@@ -1,0 +1,110 @@
+\documentclass[twoside]{article}
+\usepackage[accepted]{aistats2025}
+\usepackage{graphicx} % Required for inserting images
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{amsmath,amssymb,amsthm, bbm}
+\usepackage{stmaryrd}
+\usepackage{mathrsfs}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+%\usepackage{xcolor}         % colors
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{enumitem}
+%\usepackage{paralist}
+\usepackage[dvipsnames]{xcolor}
+%\usetikzlibrary{graphdrawing,graphs,quotes}
+%\usegdlibrary{force}
+\usepackage{subcaption} % Required for subfigures
+\usepackage[round]{natbib}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+
+\begin{document}
+\input{header}
+\twocolumn[
+
+\aistatstitle{Improved dependence on coherence in eigenvector and eigenvalue estimation error bounds}
+
+\aistatsauthor{ Hao Yan \And Keith Levin}
+
+\aistatsaddress{ Department of Statistics\\
+  University of Wisconsin--Madison\\
+  Madison, WI 53706} ]
+
+\begin{abstract}
+Spectral estimators are fundamental in low-rank matrix models and arise throughout machine learning and statistics, with applications including network analysis, matrix completion and PCA.
+These estimators aim to recover the leading eigenvalues and eigenvectors of an unknown signal matrix observed subject to noise.
+While extensive research has addressed the statistical accuracy of spectral estimators under a variety of conditions, most previous work has assumed that the signal eigenvectors are incoherent with respect to the standard basis.
+This assumption typically arises because of suboptimal dependence on coherence in one or more concentration inequalities.
+Using a new matrix concentration result that may be of independent interest, we establish estimation error bounds for eigenvector and eigenvalue recovery whose dependence on coherence significantly improves upon prior work.
+Our results imply that coherence-free bounds can be achieved when the standard deviation of the noise is comparable to its Orlicz 1-norm (i.e., its subexponential norm).
+This matches known minimax lower bounds under Gaussian noise up to logarithmic factors.
+\end{abstract}
+
+\section{INTRODUCTION}
+
+\input{introduction} \label{sec:intro}
+
+\section{MODEL AND ASSUMPTIONS} \label{sec:setup} 
+\input{setup}
+
+\section{MAIN RESULTS} \label{sec:main}
+
+In light of Theorem~\ref{thm:neumann}, perturbation bounds for eigenvectors can be derived by controlling terms of the form $\vx^\top \mH^k \vy$, where $\vx$ and $\vy$ are fixed vectors.
+Several results concerning this term exist \citep{tao2013outliers, erdos2013spectral, mao2021estimatingmixed, chen2021asymmetry, fan2022asymptotic, xie2024higherorderentrywise}, but they lack the necessary precision to yield optimal dependence on the coherence parameter $\mu$. 
+In this section, we present refined results for controlling this term under both the asymmetric and symmetric noise settings.
+In Section~\ref{sec:applications}, we apply these refined results to obtain several novel eigenvector and eigenvalue perturbation bounds.
+
+\subsection{Asymmetric noise matrix} \label{sec:asym}
+\input{kpth_moment_bound}
+\input{high-order-markov}
+\input{main-result}
+\input{kth_moment_bound}
+
+\subsection{Symmetric noise matrix} \label{sec:symmetric}
+\input{symmetric}
+
+\section{APPLICATIONS} \label{sec:applications}
+\input{applications}
+
+\section{NUMERICAL RESULTS} \label{sec:numeric}
+\input{numeric}
+
+\section{DISCUSSION} \label{sec:discussions}
+\input{discussion}
+
+\bibliography{bib}
+
+\input{checklist}
+
+\appendix
+\numberwithin{equation}{section}
+\onecolumn
+
+\input{asymm_proofs}
+
+\section{PROOFS FOR THEOREM~\ref{thm:symm-concentration} AND LEMMA~\ref{lem:symm-mean}}
+\input{symm_concen_proof}
+\input{symm_mean_proof}
+
+\section{PROOFS FOR SECTION~\ref{sec:applications}}
+\input{linear_form_proof}
+
+\section{TECHNICAL LEMMAS FOR THEOREM~\ref{thm:IExHky-moment}} \label{sec:thm2:tech}
+\input{technical-kp}
+
+\section{AUXILIARY RESULTS} \label{sec:aux}
+\input{technical}
+
+\end{document}

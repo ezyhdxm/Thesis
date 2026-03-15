@@ -1,0 +1,59 @@
+Summary:
+This paper proposes an algorithm to estimate the eigenvector of a low-rank matrix under Gaussian noise. The algorithm provides a 
+ guarantee that is coherence free for rank-one matrices, at the cost of worsening the dependence on 
+ and some technical assumptions. The main idea is to utilize the low-rank structure and relies more on the "stronger" entries that are much larger than the noise rather than "weaker" entries. Empirical evidence shows that the algorithm continues to work for general low-rank matrices.
+
+Soundness: 3: good
+Presentation: 4: excellent
+Contribution: 4: excellent
+Strengths:
+The result is a welcomed addition to the literature of low-rank estimation. Coherence-free estimation is an important step to get closer to minimax optimal estimation. Due to time constraints, I cannot check all the details of the proof, but the overall approach appears reasonable.
+
+Weaknesses:
+The main weakness is Assumption 2 and Assumption 3, which are a bit weird and could significantly worsen the bound in some cases. Also, the upper bound is only proved for rank-one matrices.
+
+Questions:
+I have no particular questions that may change my evaluation.
+
+Limitations:
+n/a
+
+Flag For Ethics Review: No ethics review needed.
+Rating: 7: Accept: Technically solid paper, with high impact on at least one sub-area, or moderate-to-high impact on more than one areas, with good-to-excellent evaluation, resources, reproducibility, and no unaddressed ethical considerations.
+Confidence: 3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work. Math/other details were not carefully checked.
+Code Of Conduct: Yes
+
+===BEGIN REBUTTAL===
+
+We thank the reviewer for their kind words.
+A brief response to their concerns is below.
+
+1) The main weakness is Assumption 2 and Assumption 3, which are a bit weird and could significantly worsen the bound in some cases. 
+
+We agree that Assumption 2 is ungainly.
+As we discuss in the paper, it seems likely that Assumption 2 can be removed.
+This is supported by our simulations, where the conjugation of $\mathbf{Y}$ by Haar-distributed $\mathbf{H}$ immediately causes Assumption 2 to be violated.
+This point is discussed in the text.
+We are committed to adding a more detailed discussion of what technical difficulties currently prevent us from removing Assumption 2.
+Removing this assumption ahead of the camera-ready deadline is a challenge, but this is a current research goal of ours, and we will update the manuscript accordingly should we achieve this before the deadline.
+
+As for Assumption 3, we assume that the reviewer is referencing the $\epsilon_0$-dependence.
+As mentioned above, our experiments in Section 5 strongly suggest that this technical condition is not necessary for our results to hold.
+As discussed in Remarks 1 and 2 and sporadically throughout Sections 2 and 6, we believe this should be removable, but a formal proof is difficult and is a current focus of our ongoing research.
+Should a breakthrough be achieved before relevant deadlines, we will update the paper accordingly.
+
+In the event that the referee's concern is with the growth assumption in Assumption 3, we note that this assumption is related to our discussion elsewhere in the paper about the two different growth regimes.
+In short, Sections 2 and 3 concern the setting where $|\lambda^*| = \Omega( \sqrt{n} )$, up to logarithmic factors, hence the growth rate in Assumption 3.
+Section 4 concerns the ``small signal'' setting, where $|\lambda^*| = O( \sqrt{n} )$.
+There, our Theorem 2 provides a lower bound on the estimation rate, which improves previous known lower bounds.
+We perhaps did not adequately highlight the fact that the two main theorems of the paper concern different growth regimes for $|\lambda^*|$.
+We will update the manuscript to make this distinction more clear.
+
+2) Also, the upper bound is only proved for rank-one matrices.
+
+We agree that a proof for the general case of $r \ge 1$ would be ideal.
+We note that our experiments in Section 5 support our claim that Algorithm 2 succeeds in the general rank-$r$ case, though of course this does not constitute a proof.
+A sketch of why the rank-$r$ case should follow similarly to our rank-$1$ case is provided just before Algorithm 2.
+We are committed to adding further detail to this sketch.
+Conditional on acceptance and if time permits, we will add detailed proofs for this general case to the appendix.
+

@@ -1,0 +1,95 @@
+Here, we prove Lemmas~\ref{lem:xHky-mean} and~\ref{lem:xHy-bound}, which are used to control the expectation of $\vx^\top \mH^k \vy$.
+To establish Lemma~\ref{lem:xHky-mean}, we first establish a coarse bound in the following technical lemma. 
+\begin{lemma} \label{lem:xHky-mean-sparse}
+    Under the same setting as Theorem~\ref{thm:IExHky-moment}, for all $2\leq k\leq 20\log n$, 
+    \begin{equation*}
+    \begin{aligned}
+        &\left| \E \left[\vx^\top \mH^k \vy\right] \right| \lesssim (2k)^k \|\vx\|_{\infty} \|\vy\|_{\infty} \max\left\{ \frac{\sigma^2 B^{k-2} S_{xy}}{k}, \left(\frac{\sigma^2 n}{k}\right)^{k/2} \frac{\|\vx\|_0 \|\vy\|_0}{n^2}\right\},
+    \end{aligned}
+    \end{equation*}
+    where $S_{x y}=\left|\left\{i: x_i \neq 0, y_i \neq 0, i \in[n]\right\}\right|$.
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{lem:xHky-mean-sparse}]
+    %We consider bounding the term $\E \left[\vx^\top \mH^k \vy\right]$, where $\mH$ has independent entries. 
+%Let $S_x$ denote the set of indexes of nonzero entries of $\vx$, and $S_y$ denote the set of indexes of nonzero entries of $\vy$. Let $N_x = \|\vx\|_0$ and $N_y = \|\vy\|_0$. 
+Expanding the term $\E \left[\vx^\top \mH^k \vy\right]$, we have 
+\begin{equation} \label{eq:expand-k}
+\E \left[\vx^\top \mH^k \vy\right] =
+    \sum_{\vj \in [n]^{p+1}} x_{j_1} y_{j_{k+1}} \E \vzeta_{\vj}.
+\end{equation}
+%In order for $\E \left[H_{i_0 i_1} H_{i_1 i_2} \cdots H_{i_{k-1} i_k}\right]$ to be nonzero, each pair of indexes must appear at least twice. 
+where $\vzeta_{\vj}$ is defined in Equation~\eqref{eq:vzeta-vj-define}. 
+For $\E \vzeta_{\vj}$, similar to the proof of Theorem~\ref{thm:IExHky-moment}, we create a graph $G$ with $k$ vertices.
+By Lemma~\ref{lem:G-cc-count}, the number $L$ of connected components of $G$ is bounded by $k/2$. 
+Accordingly, we rewrite Equation~\eqref{eq:expand-k} as
+\begin{equation*}
+\E \left[\vx^\top \mH^k \vy\right] 
+= \sum_{L=1}^{k/2} \sum_{G:c(G)=L} \sum_{\vj \in \psi^{-1}(G)} x_{j_1} y_{j_{k+1}} \E \vzeta_{\vj}
+\end{equation*}
+Taking the absolute value and applying the triangle inequality to the above display yields 
+\begin{equation*}
+\left| \E \left[\vx^\top \mH^k \vy\right] \right|
+\lesssim
+    2^k \|\vx\|_{\infty} \|\vy\|_{\infty} \sum_{L=1}^{k/2} \left(\frac{\sigma^2 k}{2}\right)^{L} \left(\frac{Bk}{2}\right)^{k-2 L}  \tau_L 
+\end{equation*}
+up to some constant, where $\tau_L$ is as defined in Equation~\eqref{eq:term-bound} of Lemma~\ref{lem:term-bound} in Section~\ref{sec:results}. 
+Similar to the proof of Theorem~\ref{thm:IExHky-moment}, we let $N_x=\|\vx\|_0$ and $N_y=\|\vy\|_0$.
+Applying Lemma~\ref{lem:term-bound} (see Section~\ref{sec:thm2:tech} below), the right hand side of the above display is bounded by
+\begin{equation*}
+\begin{aligned}
+\left| \E \left[\vx^\top \mH^k \vy\right] \right|
+&\lesssim
+    \|\vx\|_{\infty} \|\vy\|_{\infty} 2^k (Bk)^{k} \left( \frac{\sigma^2 S_{xy}}{B^2 k} + \frac{N_x N_y}{n^2} \sum_{L=2}^{k/2}  \left(\frac{\sigma^{2} n}{B^{2} k}\right)^L\right)\\
+    &\lesssim (2k)^k \|\vx\|_{\infty} \|\vy\|_{\infty} \left( \frac{\sigma^2 S_{xy}}{k} B^{k-2} + \frac{ \sigma^k N_x N_y n^{k/2-2} }{ k^{k/2} } \right),
+    %\lesssim & ~ \left(2\sqrt{k}\right)^{k} \|\vx\|_{\infty} \|\vy\|_{\infty} \sigma^k N_x N_y n^{k/2-2},
+\end{aligned}
+\end{equation*}
+where the second inequality follows from the assumption that $B \ll \sigma \sqrt{n/\log^3 n}$. 
+Lemma~\ref{lem:xHky-mean-sparse} then follows from applying the trivial inequality $a+b \leq 2\max\{a, b\}$ to the above display. 
+%the last inequality follows from $S_{xy} \leq (N_x N_y)^{1/2}$ and the assumption in Equation~\eqref{eq:B-sigma-bound}. 
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:xHky-mean}]
+    Similar to the proof of Theorem~\ref{thm:main}, we adopt the decomposition in Equation~\eqref{eq:unit:decomposition}. 
+    Expanding $\E \left[\vx^\top \mH^k \vy\right]$ and applying the triangle inequality,
+    \begin{equation} \label{eq:middle_step}
+    \begin{aligned}
+        \left|\E \left[\vx^\top \mH^k \vy\right]\right| &\leq \sum_{i_1 \in [m+1]} \sum_{i_2 \in [m+1]} \left|\E \vxb^{(i_1)\top} \mH^k \vyb^{(i_2)}\right|\\
+        &\leq (m+1)^2 \max_{1\leq i_1, i_2 \leq m+1} \left\{\left|\E \vxb^{(i_1)\top} \mH^k \vyb^{(i_2)}\right|\right\}.
+    \end{aligned}
+    \end{equation}
+    Let $S^{(i_1, i_2)}$ denote the intersection of the support of $\vx$ and $\vy$.
+    Noting that 
+    \begin{equation*}
+        S^{(i_1, i_2)} \left\|\vx^{(i_1)}\right\|_{\infty} \left\|\vy^{(i_2)}\right\|_{\infty} \leq \left(\left\|\vx^{(i_1)}\right\|_{0} \left\|\vy^{(i_2)}\right\|_{0}\right)^{1/2}\left\|\vx^{(i_1)}\right\|_{\infty} \left\|\vy^{(i_2)}\right\|_{\infty} 
+        \leq e^2, 
+    \end{equation*}
+    where the last inequality follows from Equation~\eqref{eq:construction}. 
+    Combining the above display with Lemma~\ref{lem:xHky-mean-sparse}, Equation~\eqref{eq:middle_step} is bounded by
+    \begin{equation*}
+    \begin{aligned}
+        (\log n)^2 (2k)^k \max_{1\leq i_1, i_2 \leq m+1}\left\{ \frac{\sigma^2 B^{k-2}}{k} , \left(\frac{\sigma^2 n}{k}\right)^{k/2} \frac{(\left\|\vx^{(i_1)}\right\|_{0} \left\|\vy^{(i_2)}\right\|_{0})^{1/2}}{n^2}\right\}.
+        %&\leq \left(2\sqrt{k}\right)^{k} \sigma^k n^{k/2-1} (\log n)^2. 
+    \end{aligned}
+    \end{equation*}
+    up to some constant factors, which is further bounded by
+    \begin{equation*} \begin{aligned}
+        (\log n)^2 (2k)^k \max \left\{ \frac{\sigma^2 B^{k-2}}{k} , \left(\frac{\sigma^2 n}{k}\right)^{k/2-2}\right\},
+    \end{aligned}     \end{equation*}
+    and completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:xHy-bound}]
+By Assumption~\ref{assump:1}, 
+\begin{equation*}
+    \max_{1\leq i, j \leq n}\left|x_i y_j H_{ij} \right| \leq \|\vx\|_{\infty} \|\vy\|_{\infty} B
+~~~\text{ and }~~~
+\sum_{1\leq i, j \leq n} \E \left[(x_i y_j )^2 H_{ij}^2\right] \leq \sigma^2.
+\end{equation*}
+Setting $L = \|\vx\|_{\infty} \|\vy\|_{\infty} B \quad$ and $\nu = \sigma^2$
+and applying Bernstein's inequality \citep[see, e.g.,][ or refer to Lemma~\ref{lem:bernstein} proved below in Section~\ref{sec:aux}]{vershynin2018HDP}, we have for any $t > 0$,
+\begin{equation*}
+    \Pr\left\{\left|\vx^\top \mH \vy\right| \geq t\right\} \leq 2\exp\left\{-\min\left(\frac{t^2}{4\sigma^2}, \frac{3t}{4\|\vx\|_{\infty} \|\vy\|_{\infty} B}\right)\right\}.
+\end{equation*}
+Taking $t = c_2\max\left\{\sigma \sqrt{\log n}, \|\vx\|_{\infty} \|\vy\|_{\infty} B \log n\right\}$ for $c_2$ chosen sufficiently large ensures that Equation~\eqref{eq:xHy-bound} in Lemma~\ref{lem:xHy-bound} holds with probability at least $1 - O(n^{-40})$.  
+\end{proof}

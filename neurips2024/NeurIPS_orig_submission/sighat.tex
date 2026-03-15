@@ -1,0 +1,75 @@
+\begin{proof}
+    Expanding the right hand side of Equation~\eqref{eq:sigma-plug-in}, we have 
+    \begin{equation*}    \begin{aligned}
+        \sighat^2 &= \frac{2}{n(n+1)} \sum_{1\leq i\leq j\leq n} \left(\Mstar_{ij} - \Mhat_{ij} + W_{ij}\right)^2 \\
+        &= \frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n}  \left(\Mstar_{ij} - \Mhat_{ij}\right)^2 + \frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n} W_{ij}^2 \\
+        &~~~~~~~~~+ \frac{4}{n(n+1)}\sum_{1\leq i\leq j\leq n} W_{ij} \left(\Mstar_{ij} - \Mhat_{ij}\right).
+    \end{aligned}    \end{equation*}
+    Subtracting $\sigma^2$ on both sides and applying the triangle inequality, we have
+    \begin{equation} \label{eq:sig-diff}
+    \begin{aligned}
+        \left|\sighat^2 - \sigma^2\right| &\leq \frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n}  \left(\Mstar_{ij} - \Mhat_{ij}\right)^2 + \left|\frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n} W_{ij}^2 - \sigma^2\right| \\
+        &~~~~~~~~~+ \left|\frac{4}{n(n+1)}\sum_{1\leq i\leq j\leq n} W_{ij} \left(\Mstar_{ij} - \Mhat_{ij}\right)\right|\\
+        &\leq \frac{2}{n(n+1)} \left\|\mMstar - \mMhat\right\|^2_{\frobnorm} + \left|\frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n} W_{ij}^2 - \sigma^2\right|\\
+        &~~~~~~~~~+ \left|\frac{2}{n(n+1)} \tr \mW \left(\mMstar - \mMhat \right) \right| + \frac{2}{n(n+1)}\left|\sum_{i=1}^n W_{ii}\left(\Mstar_{ii} - \Mhat_{ii}\right)\right|.
+    \end{aligned}
+    \end{equation}
+    We proceed to bound each term in the last inequality of Equation~\eqref{eq:sig-diff} separately. 
+
+    For the first term in Equation~\eqref{eq:sig-diff}, applying Equation (3.16) in \cite{chen2021spectral} yields that with probability at least $1 - O(n^{-8})$,
+    \begin{equation}\label{eq:term-1}
+        \frac{2}{n(n+1)} \left\|\mMhat - \mMstar\right\|^2_{\frobnorm} \leq \frac{200\sigma^2 r}{n+1}.
+    \end{equation}
+    
+    For the second term in Equation~\eqref{eq:sig-diff}, applying standard concentration inequalities for $\chi^2$ random variables (see Example 2.11 in \cite{wainwright2019high}), we have that for all $t \in (0,1)$,  
+    \begin{equation*}
+        \Pr\left(\left|\frac{2}{n(n+1)\sigma^2}\sum_{1\leq i\leq j\leq n} W_{ij}^2 - 1\right| \geq t\right) \leq 2e^{-n(n+1)t^2/16}.
+    \end{equation*}
+    Taking $t = 12\sqrt{(n(n+1))^{-1}\log n}$,  with probability at least $1-O(n^{-9})$,
+    \begin{equation}\label{eq:term-2}
+        \left|\frac{2}{n(n+1)\sigma^2}\sum_{1\leq i\leq j\leq n} W_{ij}^2 - \sigma^2\right|
+        \leq \frac{ 12\sigma^2 \sqrt{\log n} }{n}.
+    \end{equation}
+
+    For the third term in Equation~\eqref{eq:sig-diff}, using the matrix H\"older inequality (see Corollary IV.2.6 in \cite{bhatia2013matrix}), we have 
+    \begin{equation*}     \begin{aligned}
+        \left|\tr \mW \left(\mMstar - \mMhat\right) \right|
+        &\leq \|\mW\| \|\mMstar - \mMhat\|_{*},
+    \end{aligned} \end{equation*}
+    where $\| \cdot \|_{*}$ denotes the nuclear norm, defined to be the sum of the singular values.
+    Using the fact that $\mMstar - \mMhat$ has at most rank $2r$, we have
+    \begin{equation*}
+        \left|\tr \mW \left(\mMstar - \mMhat\right) \right| \leq 2r \|\mW\| \|\mMstar - \mMhat\|
+    \end{equation*}
+    By Equations (3.12) and (3.15) in \cite{chen2021spectral}, we have 
+    \begin{equation*}
+        \|\mW\| \leq 5\sigma \sqrt{n} \; \text{ and } \; \|\mMstar - \mMhat\| \leq 10\sigma \sqrt{n}
+    \end{equation*}
+    with probability at least $1 - O(n^{-8})$. It follows that 
+    \begin{equation}\label{eq:term-3}
+        \frac{2}{n(n+1)}\left|\tr \mW \left(\mMstar - \mMhat\right) \right| \leq \frac{200\sigma^2 r}{n+1}
+    \end{equation}
+    holds with probability at least $1 - O(n^{-8})$. 
+
+    For the fourth term in Equation~\eqref{eq:sig-diff}, we have
+    \begin{equation*}  \begin{aligned}
+        \left|\sum_{i=1}^n W_{ii} \left(\Mstar_{ii} - \Mhat_{ii}\right)\right|
+        &\leq \max_{i\in[n]} \left\{|W_{ii}|\right\} \|\mMhat - \mMstar\|_{*} \\
+        &\leq 80\sigma^2 r\sqrt{n\log n},
+    \end{aligned} \end{equation*}
+    where the last inequality holds with probability at least $1 - O(n^{-8})$, since by standard Gaussian concentration inequality and (3.15) in \cite{chen2021spectral},
+    \begin{equation*}
+        \max_{i\in[n]} |W_{ii}| \leq 5\sigma \sqrt{\log n} ~ \text{ and } ~ \|\mMhat - \mMstar\|_{*} \leq 20\sigma r \sqrt{n}
+    \end{equation*}
+    both hold with probability at least $1 - O(n^{-8})$.
+    Therefore, with probability at least $1 - O(n^{-8})$,
+    \begin{equation}\label{eq:term-4}
+        \frac{2}{n(n+1)}\left|\sum_{i=1}^n W_{ii} \left(\Mstar_{ii} - \Mhat_{ii}\right)\right| \leq \frac{200\sigma^2 r\sqrt{\log n}}{n^{3/2}}.
+    \end{equation}
+
+    Applying Equations~\eqref{eq:term-1},~\eqref{eq:term-2},~\eqref{eq:term-3} and \eqref{eq:term-4} to Equation~\eqref{eq:sig-diff}, with probability at least $1 - O(n^{-8})$,
+    \begin{equation*}
+        |\sighat^2 - \sigma^2| \leq \frac{400\sigma^2 r}{n} + \frac{12\sigma^2 \sqrt{\log n}}{n} + \frac{200 \sigma^2 r \sqrt{\log n}}{n^{3/2}},
+    \end{equation*}
+    as we set out to show.
+\end{proof}

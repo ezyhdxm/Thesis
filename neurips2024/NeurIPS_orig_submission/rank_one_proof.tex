@@ -1,0 +1,720 @@
+
+Without loss of generality, we derive our results under the assumption that 
+\begin{equation*}
+    d_{\infty}\left(\vu, \vustar\right) = \|\vu - \vustar\|_{\infty}.
+\end{equation*}
+Otherwise, we can replace $\vu$ with $-\vu$ and obtain the same results. We remind the reader that we use $c$ and $C$ to denote constants with respect to $n$, whose precise value might change from line to line.
+To prove Theorem~\ref{thm:positive:rank-one:upper}, we first state and prove a few technical lemmas.
+
+\subsection{Technical lemmas}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Lemma: lambda-sign %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\iffalse{
+\begin{lemma}\label{lem:lambda-sign}
+Let $\mY = \lambdastar \ustar {\ustar}^\top + \mW$ as in Equation~\eqref{eq:signal-plus-noise}. If $|\lambdastar| > 5\sigma \sqrt{n}$, then, letting $\lambda$ be the largest-magnitude eigenvalue of $\mY$, it holds with probability at least $1 - O(n^{-8})$ that
+    \begin{equation*}
+        \sgn{\lambda} = \sgn{\lambdastar}.
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    By Weyl's inequality (see Lemma 2.2 in \cite{chen2021spectral}), we have 
+    \begin{equation*}
+        |\lambda - \lambdastar| \leq \|\mW\|_{\opnorm}.
+    \end{equation*}
+    By inequality (3.12) in \cite{chen2021spectral}, it holds with probability at least $1 - O(n^{-8})$ that
+    \begin{equation*}
+        \|\mW\|_{\opnorm} \leq 5\sigma \sqrt{n}.
+    \end{equation*}
+    Thus, under the assumption that $|\lambdastar| > 5\sigma \sqrt{n}$, if $\lambdastar > 0$, then 
+    \begin{equation*}
+        \lambda \geq \lambdastar - |\lambda - \lambdastar| \geq \lambdastar - 5\sigma \sqrt{n} > 0,
+    \end{equation*}
+    which implies that $\lambda > 0$ with probability at least $1 - O(n^{-8})$.
+    Similarly, when $\lambdastar < 0$, we have $\lambda < 0$ with probability at least $1 - O(n^{-8})$, and it follows that $\sgn{\lambda} = \sgn{\lambdastar}$ with probability at least $1 - O(n^{-8})$, as we set out to show.
+\end{proof}
+}\fi
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Lemma: refined:loo %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lemma}\label{lem:refined:loo}
+If $|\lambdastar| \geq 80\sigma \sqrt{n}$, then under Assumption~\ref{assump:W-Gauss}, it holds with probability at least $1-O(n^{-8})$ that for all $\ell \in [n]$,
+\begin{equation} \label{eq:refined:loo-bound}
+    \min\left\{\left|u_\ell - \ustar_\ell\right|, \left|u_\ell + \ustar_\ell\right| \right\}\leq \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n}  |\ustar_\ell|}{|\lambdastar|}. 
+\end{equation}
+\end{lemma}
+\begin{proof}
+    We largely follow the proof of Theorem 4.1 in \cite{chen2021spectral}, albeit with a slightly more careful analysis to get the desired bound.
+    Here, we only sketch out a few key points and refer the reader to Section 4.1.4 of \cite{chen2021spectral} for a full proof.
+    For each $\ell \in [n]$, we construct a leave-one-out copy $\mY^{(\ell)}$ as 
+    \begin{equation*}
+        \mY^{(\ell)} = \lambdastar \vustar {\vustar}^\top + \mW^{(\ell)}, 
+    \end{equation*}
+    where
+    \begin{equation*}
+        W_{ij}^{(\ell)} = 
+        \begin{cases} %KDL: I recommend using mbox instead of text in cases environments. %YH: got it
+            W_{ij}, & \mbox{ if } \ell \not \in \{i,j\} \\ %i \neq \ell \text{ and } j \neq \ell \\
+            0 & \mbox{ otherwise. }
+        \end{cases}
+    \end{equation*}
+    For each $\ell \in [n]$, let $\lambda^{(\ell)}$ and $\vu^{(\ell)}$ denote, respectively, the largest-magnitude eigenvalue of $\mY^{(\ell)}$ and its corresponding eigenvector.
+    Without loss of generality, flipping signs if necessary, we assume that 
+    \begin{equation*}
+        d_\infty\left(\vu, \vustar\right) = \|\vu - \vustar\|_{\infty}.
+    \end{equation*}
+    By Equation (4.20) in \cite{chen2021spectral}, with probability at least $1-O\left(n^{-8}\right)$ we have 
+    \begin{equation} \label{eq:vhat-vu:LOO:entrywise}
+        \left|u_{\ell}^{(\ell)} - \ustar_\ell \right| %= u_\ell^\star \left(\frac{\lambda_0 - \lambda^{(\ell)}}{\lambda^{(\ell)}} \vu^{\star \top} \vu^{(\ell)}\right) + u_{\ell}^\star \vu^{\star \top} \left(\vu^{(\ell)} - \vustar\right)
+        \leq \frac{20\sigma \sqrt{n}}{|\lambdastar|} |u_{\ell}^\star|.
+    \end{equation}
+    By Equation (4.15) in \cite{chen2021spectral}, we have
+    \begin{equation*}
+        \left\|\vu - \vu^{(\ell)}\right\|_2 \leq \frac{4\left\|\left(\mY - \mY^{(\ell)}\right) \vu^{(\ell)}\right\|_2}{|\lambdastar|}.
+    \end{equation*}
+    Following the argument just after Equation (4.18) in \cite{chen2021spectral}, one can show that 
+    \begin{equation*}
+        \left\|\left(\mY - \mY^{(\ell)}\right)\vu^{(\ell)}\right\|_2 \leq 5\sigma \sqrt{\log n} + 5\sigma\sqrt{n} \left|u_\ell\right| + 5\sigma \sqrt{n} \left\|\vu - \vu^{(\ell)}\right\|_2,
+    \end{equation*}
+    with probability at least $1-O\left(n^{-8}\right)$.
+    Combining the above two displays and rearranging slightly,
+    \begin{equation*} 
+	\left( 1 - \frac{ 5\sigma\sqrt{n} }{ |\lambdastar| } \right)        
+    \|\vu - \vu^{(\ell)}\|_2
+	\leq \frac{5\sigma \sqrt{\log n} + 5\sigma\sqrt{n}\left|u_\ell\right|}{|\lambdastar|}.
+    \end{equation*}
+    Since $\lambdastar \geq 40\sigma \sqrt{n}$ by assumption, it follows that
+    \begin{equation} \label{eq:vhat-vu:LOO:euclidean}
+        \|\vu - \vu^{(\ell)}\|_2 \leq \frac{40\sigma \sqrt{\log n} + 40\sigma\sqrt{n}\left|u_\ell\right|}{|\lambdastar|}.
+    \end{equation}
+    
+    Combining the triangle inequality with the trivial upper bound
+    $\|\vu - \vu^{(\ell)}\|_{\infty} \leq \|\vu - \vu^{(\ell)}\|_2$,
+    we have for any $\ell \in [n]$, 
+    \begin{equation*}
+    \left|u_\ell - \ustar_\ell\right| \leq \left|\ustar_\ell - u_\ell^{(\ell)}\right| + \left\|\vu - \vu^{(\ell)}\right\|_2.
+    \end{equation*}
+    Applying Equations~\eqref{eq:vhat-vu:LOO:entrywise} and~\eqref{eq:vhat-vu:LOO:euclidean}, it holds with probability at least $1-O(n^{-8})$ that
+    \begin{equation*}     \begin{aligned}
+    \left|u_\ell - u^\star_\ell\right| 
+    &\leq  \frac{20\sigma \sqrt{n}}{|\lambdastar|} \left|u_{\ell}^\star\right| + \frac{40\sigma \sqrt{\log n} + 40\sigma\sqrt{n}\left|u_\ell\right|}{|\lambdastar|}\\
+    &\leq \frac{20\sigma \sqrt{n}}{|\lambdastar|} |u_{\ell}^\star| + \frac{40\sigma \sqrt{\log n} + 40\sigma\sqrt{n}|u_\ell^\star| + 40\sigma\sqrt{n}\left|u_\ell - \ustar_\ell \right|}{|\lambdastar|},
+    \end{aligned}
+    \end{equation*}
+    where the second inequality follows from the triangle inequality.
+    After rearranging terms and using the fact that $|\lambdastar| \ge 80\sigma \sqrt{n}$, we obtain the desired bound 
+    \begin{equation*}
+        \left|u_\ell - \ustar_\ell\right| \leq \frac{80\sigma \sqrt{\log n} + 120\sigma\sqrt{n}|\ustar_{\ell}|}{|\lambdastar|},
+    \end{equation*}
+    for all $\ell \in [n]$, completing the proof.
+\end{proof}
+
+Lemma~\ref{lem:Ihat-alpha}, which controls the behavior of the index set $\Ihat$ in Algorithm~\ref{alg:rank:one:simple}, follows from an application of Lemma~\ref{lem:refined:loo}.
+
+\begin{lemma} \label{lem:Ihat-alpha}
+    Under the model in Equation~\eqref{eq:signal-plus-noise} with $\mMstar = \lambdastar \ustar {\ustar}^\top$, suppose that Assumption~\ref{assump:W-Gauss} holds and Assumption~\ref{assump:lambdastar} holds with constant $C_1 > 2400/\epsilon_0$, where $\epsilon_0 \in (0,1)$ is fixed.
+    %is as required by Assumption~\ref{assump:u:gap} (note, however, that this lemma does not depend on the conditions of Assumption~\ref{assump:u:gap}).
+    For $\alpha \in \calA$, define 
+    \begin{equation*}
+        \Ihat_{\alpha} = \left\{i : |u_i| \geq \alpha\right\},
+    \end{equation*}
+    where $\vu$ is the leading eigenvector of $\mY$, as in Step~\ref{step:topeig} of Algorithm~\ref{alg:rank:one:simple}.
+    For all sufficiently large $n$, the following all hold with probability at least $1 - O(n^{-8} \log n)$:
+    \begin{equation} \label{eq:subset:i}
+        \{i:|\ustar_i| \geq (1+\epsilon_0/2)\alpha\} \subseteq \Ihat_{\alpha} \subseteq \{i:|\ustar_i| \geq (1-\epsilon_0/2)\alpha\},
+    \end{equation}
+    \begin{equation}\label{eq:subset:ii}
+    \begin{aligned}
+         \left\{ i: (1-\epsilon_0/2) \alpha < \left| u_{i} \right| < (1+\epsilon_0/2)\alpha\right\}
+         &\subseteq  \left\{ i: (1-\epsilon_0) \alpha < \left| \ustar_{i} \right| < (1+\epsilon_0) \alpha\right\},
+    \end{aligned}
+    \end{equation}
+    \begin{equation}\label{eq:subset:iii}
+    \begin{aligned}
+        \left\{i:\left|\ustar_i\right| \geq \alpha \right\} \subseteq \left\{ i: \left| u_{i} \right| > (1-\epsilon_0/2) \alpha  \right\}
+    \end{aligned}
+    \end{equation}
+    and
+    \begin{equation}\label{eq:subset:iv}
+        \left\{ i: \left| u_{i} \right| \geq (1+\epsilon_0/2) \alpha  \right\} \subseteq \left\{i:\left|\ustar_i\right| \geq \alpha\right\}.
+    \end{equation}
+\end{lemma}
+\begin{proof} %[Proof of Lemma \ref{lem:Ihat-alpha}]
+    Fix $\alpha \in \calA$.
+    For any $i \in \Ihat_{\alpha}$, we have $\left|u_i\right| \geq \alpha$ by definition.
+    We have
+    \begin{equation}\label{eq:ui-upper-prob}
+    \begin{aligned}
+        \Pr&\left(\bigcup_{i \in \Ihat_{\alpha}} \left\{|\ustar_i| < \alpha - \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n}  |\ustar_i|}{|\lambdastar|}\right\}\right)\\
+        &~~~~~~\leq \Pr\left(\bigcup_{i \in \Ihat_{\alpha}} \left\{|\ustar_i| < \left|u_i\right| - \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n}  |\ustar_i|}{|\lambdastar|} \right\} \right)\\
+        &~~~~~~\leq \Pr\left(\bigcup_{i \in [n]} \left\{|\ustar_i| < \left|u_i\right| - \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n}  |\ustar_i|}{|\lambdastar|} \right\} \right)
+        \leq O(n^{-8}).
+    \end{aligned} \end{equation}
+    where the first inequality follows from the fact that $|u_i| \geq \alpha$ for $i \in \Ihat_{\alpha}$, the second inequality follows from set inclusion, and the last inequality follows from combining the triangle inequality with Lemma~\ref{lem:refined:loo}.
+    If
+    \begin{equation} \label{eq:ustari:lb}
+        |\ustar_i| \geq \alpha - \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n}  |\ustar_i|}{|\lambdastar|}
+    \end{equation}
+    and we take $C_1 > 2400/\epsilon_0$ in Assumption~\ref{assump:lambdastar}, then we have
+    \begin{equation*} %\label{eq:ustar-lower:i}
+    \begin{aligned}
+        |\ustar_i| &\geq \alpha - \frac{80\epsilon_0\sigma\sqrt{\log n}}{2400 \sigma \sqrt{n \log n}} - \frac{120\epsilon_0\sigma\sqrt{n}}{2400 \sigma \sqrt{n\log n}}|\ustar_i|
+        \geq \alpha - \frac{\epsilon_0}{30}\sqrt{\frac{1}{n}} - \frac{\epsilon_0}{20\sqrt{\log n}}|\ustar_i|.
+    \end{aligned} \end{equation*}
+    Since $\alpha \geq \sqrt{1/2n}$, after rearranging the terms,
+    \begin{equation} \label{eq:ustar-lower:ii}
+    |\ustar_i| \geq \left(1 + \frac{\epsilon_0}{20\sqrt{\log n}}\right)^{-1} \left(\alpha - \frac{\epsilon_0}{30} \sqrt{\frac{1}{n}}\right)\geq \left(1 + \frac{\epsilon_0}{20\sqrt{\log n}}\right)^{-1} \left(1 - \frac{\epsilon_0}{15}\right) \alpha > (1-\epsilon_0/2)\alpha,   
+    \end{equation}
+    where the last inequality holds for all $i \in [n]$ satisfying Equation~\eqref{eq:ustari:lb} (i.e., all $i \in \Ihat_\alpha$) when $n$ is sufficiently large.
+    Thus, we conclude that, applying a union bound followed by Equation~\eqref{eq:ui-upper-prob},
+    \begin{equation} \label{eq:Ihat-alpha-subset}
+    \begin{aligned}
+        \Pr\left(\Ihat_{\alpha} \! \subseteq \{i\!:\!|\ustar_i| \geq (1\!-\!\epsilon_0/2)\alpha\}\!\right) &= 
+        \Pr\left( \bigcap_{i \in \hat{I}_{\alpha}} \left\{|u_i^\star| \geq (1-\epsilon_0/2)\alpha \right\}\right) \\
+        &\geq 1\! - \!\Pr\!\left(\bigcup_{i \in \hat{I}_{\alpha}} \!\left\{|\ustar_i| \!< \!\alpha\! -\! \frac{80\sigma\sqrt{\log n} + 120\sigma\sqrt{n} |\ustar_i|}{|\lambdastar|}\!\right\}\!\right)\\
+        & \geq 1 - O(n^{-8}).
+    \end{aligned} 
+    \end{equation}
+    Following a similar argument, we can show that Equation~\eqref{eq:subset:iv} holds with probability at least $1-O(n^{-8})$, and that, also with probability at least $1 - O(n^{-8})$,
+    \begin{equation}\label{eq:subset-partial-ii-lower}
+        \left\{i:\left(1-\epsilon_0 / 2\right) \alpha<\left|u_i\right|\right\} \subseteq \left\{i: (1-\epsilon_0) \alpha < |\ustar_i|\right\}.
+    \end{equation}
+    
+    On the other hand, combining the triangle inequality with the bound in Equation~\eqref{eq:refined:loo-bound} in Lemma~\ref{lem:refined:loo}, it holds with probability at least $1 - O(n^{-8})$ that for all $i \in [n]$ satisfying $|\ustar_i| \geq (1+\epsilon_0/2)\alpha$,
+    \begin{equation*} \begin{aligned}
+    \left|u_i\right|
+    \geq |\ustar_i| - \left|u_i - \ustar_i \right|
+    \geq \left(1+\frac{\epsilon_0}{2}\right)\alpha - \frac{\epsilon_0}{30 \sqrt{n}} - \frac{\epsilon_0(1+\epsilon_0/2) \alpha}{20\sqrt{\log n}} > \alpha,
+    \end{aligned} \end{equation*}
+    where the last inequality holds when $n$ is sufficiently large. It follows that 
+    \begin{equation} \label{eq:vi:lower}
+    \begin{aligned}
+    \Pr \left( \Ihat_\alpha \supseteq \{i:|\ustar_i| \geq (1+\epsilon_0/2)\alpha\} \right)
+    &= \Pr \left(\bigcap_{i \in \{i:|\ustar_i| \geq (1+\epsilon_0/2)\alpha\}} \left\{ \left|u_i\right| \geq \alpha \right\}\right) \\
+    &\geq 1 - O(n^{-8}). 
+    \end{aligned} \end{equation}
+    Following the same argument, we have that Equation~\eqref{eq:subset:iii}
+    holds with probability at least $1 - O(n^{-8})$ and that
+    \begin{equation}\label{eq:subset-partial-ii-upper}
+    \{i : |\ustar_i| \geq (1+\epsilon_0)\alpha\}
+    \subseteq
+    \left\{i : \left|u_i\right| \geq (1+\epsilon_0/2)\alpha \right\} 
+    \end{equation}
+    also with probability at least $1-O(n^{-8})$. 
+   
+    Combining Equation~\eqref{eq:Ihat-alpha-subset} and Equation~\eqref{eq:vi:lower} yields that Equation~\eqref{eq:subset:i} holds with probability at least $1 - O(n^{-8})$. 
+    Similarly, combining Equations~\eqref{eq:subset-partial-ii-lower} and~\eqref{eq:subset-partial-ii-upper} implies that Equation~\eqref{eq:subset:ii} holds with probability at least $1 - O(n^{-8})$.
+    A union bound over all $\alpha \in \calA$ yields that Equations~\eqref{eq:subset:i},~\eqref{eq:subset:ii}~\eqref{eq:subset:iii} and~\eqref{eq:subset:iv} hold simultaneously for all $\alpha \in \calA$ with probability at least $1 - O(|\calA| n^{-8})$.
+    Recalling from Equation~\eqref{eq:Acal} that $|\calA| = O(\log n)$ completes the proof.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%
+%     Lemma: Ihat    %
+%%%%%%%%%%%%%%%%%%%%%%
+
+The results in Lemma~\ref{lem:Ihat-alpha} lead to Lemma~\ref{lem:Ihat}.
+
+\begin{lemma} \label{lem:Ihat} 
+Consider the model in Equation~\eqref{eq:signal-plus-noise} with $\mMstar = \lambdastar \vustar {\vustar}^\top$ and suppose that Assumptions~\ref{assump:W-Gauss},~\ref{assump:u:gap} and~\ref{assump:lambdastar} hold.
+  For each $\alpha \in \calA$, let
+    \begin{equation} \label{eq:Ialpha-define}
+        I_\alpha := \{i: |\ustar_i| \geq \alpha\}
+    \end{equation}
+    and define the set
+    \begin{equation} \label{eq:calA0-define}
+        \calA_0 = \{\alpha \in \calA: |I_\alpha| \geq (\alpha^2 \log^2 n)^{-1}\},
+    \end{equation}
+    where $\calA$ is as defined in Equation~\eqref{eq:Acal}.
+    Let $\Ihat$ be the set constructed in Step~\ref{step:pickalpha0} of Algorithm~\ref{alg:rank:one:simple} with $\beta = \epsilon_0/2$.
+    With probability at least $1 - O(n^{-8} \log n)$, there exists an $\alpha \in \calA_0$ such that $\Ihat = I_\alpha$.
+\end{lemma}
+\begin{proof} %[Proof of Lemma \ref{lem:Ihat}]
+    We first show that with probability at least $1 - O(n^{-8}\log n)$, for any $\alpha \in \calA$ satisfying Equations~\eqref{eq:alpha0} and \eqref{eq:gap}, we have $\alpha \in \calA_0$ and $\Ihat_\alpha = I_\alpha$, where $\Ihat_\alpha$ is as defined in Lemma~\ref{lem:Ihat-alpha}.
+    We then prove that there exists at least one $\alpha \in \calA_0 \subseteq \calA$ such that both Equations~\eqref{eq:alpha0} and \eqref{eq:gap} hold.
+    Having established this, the value $\alphahat \in \calA$ chosen in Step~\ref{step:pickalpha0} of Algorithm~\ref{alg:rank:one:simple}, which satisfies Equations~\eqref{eq:alpha0} and \eqref{eq:gap} by definition, must be an element of $\calA_0 \subseteq \calA$. Since $\Ihat = \Ihat_{\alphahat}$ by definition, we must have $\Ihat = I_{\alphahat}$ with probability at least $1 - O(n^{-8}\log n)$, which will complete the proof.
+
+Suppose that $\alpha \in \calA$ satisfies Equations~\eqref{eq:alpha0} and~\eqref{eq:gap}.
+Trivially, by the definition of $\calA_0$ in Equation~\eqref{eq:calA0-define}, Equation~\eqref{eq:alpha0} implies that $\alpha \in \calA_0$.
+By Lemma~\ref{lem:Ihat-alpha},
+with probability at least $1-O(n^{-8} \log n)$, Equations~\eqref{eq:subset:iii} and~\eqref{eq:subset:iv} hold for all elements of $\calA$.
+Thus, in particular,
+    \begin{equation*}
+        \left\{ i: \left| u_i \right| \geq (1+\epsilon_0/2) \alphahat \right\} \subseteq \left\{i:\left|\ustar_i\right| \geq \alphahat \right\} \subseteq \left\{ i: \left| u_{i} \right| > (1-\epsilon_0/2) \alphahat \right\}.
+    \end{equation*}
+    By Equation~\eqref{eq:gap} and the choice $\beta = \epsilon_0/2$ in Algorithm~\ref{alg:rank:one:simple},
+    \begin{equation*}
+        \Ihat_\alpha = \left\{ i: \left| u_{i} \right| > (1-\epsilon_0/2) \alpha \right\} = \left\{ i: \left| u_{i} \right| \geq (1+\epsilon_0/2) \alpha \right\},
+    \end{equation*}
+    from which it follows that $\Ihat_\alpha = I_{\alpha}$ with probability at least $1 - O(n^{-8} \log n)$.
+
+We now establish the existence of at least one $\alpha \in \calA_0 \subseteq \calA$ satisfying Equations~\eqref{eq:alpha0} and~\eqref{eq:gap}.
+By Assumption~\ref{assump:u:gap}, for sufficiently large $n$, there exists $\alpha \in \calA$ such that Equation~\eqref{eq:u-cardinal-bound} holds, from which $\alpha \in \calA_0$ immediately.
+    Also by Assumption~\ref{assump:u:gap}, there are no $i \in [n]$ for which
+    \begin{equation*}
+    (1-\epsilon_0) \alpha \le |\ustar_i| \le (1+\epsilon_0) \alpha.
+    \end{equation*}
+    By Lemma~\ref{lem:Ihat-alpha}, Equation~\eqref{eq:subset:i} holds with probability at least $1 - O(n^{-8}\log n)$ for all elements of $\calA_0 \subseteq \calA$, and thus $\Ihat_\alpha = I_\alpha$. 
+    Therefore, we have $|\Ihat_{\alpha}| = |I_\alpha| \geq (\alpha^2\log^2 n)^{-1}$, where the lower-bound follows from Equation~\eqref{eq:u-cardinal-bound}.
+    As a result, any such $\alpha$ guaranteed by Assumption~\ref{assump:u:gap} satisfies Equation~\eqref{eq:alpha0}.
+
+    By Equation~\eqref{eq:subset:ii} in Lemma~\ref{lem:Ihat-alpha} and the fact that $\alpha$ satisfies Assumption~\ref{assump:u:gap}, with probability at least $1 - O(n^{-8} \log n)$ we have
+    \begin{equation*}
+    \left\{ i: (1-\epsilon_0/2) \alpha < \left| u_{i} \right| < (1+\epsilon_0/2)\alpha\right\} = \emptyset.
+    \end{equation*}
+    Thus, with $\beta = \epsilon_0/2$, this particular $\alpha$ also satisfies Equation~\eqref{eq:gap} and we conclude that with probability at least $1 - O(n^{-8} \log n)$, there exists at least one $\alpha \in \calA_0$ such that both Equations~\eqref{eq:alpha0} and \eqref{eq:gap} hold.
+
+    Our argument above ensures that with probability at least $1-O(n^{-8} \log n)$, there exists $\alpha \in \calA_0$ satisfying Equations~\eqref{eq:alpha0} and~\eqref{eq:gap}.
+    Thus, $\alphahat \in \calA_0$ as constructed in Step~\ref{step:pickalpha0} exists, and our argument above ensures that $\Ihat$ as constructed in Step~\ref{step:pickalpha0} satisfies $\Ihat = \Ihat_{\alphahat} = I_{\alphahat}$, completing the proof.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%
+%     Lemma: sign    %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lemma} \label{lem:sign}
+    Under Assumptions~\ref{assump:W-Gauss} and~\ref{assump:lambdastar}, with probability at least $1 - O(n^{-8})$ it holds for all $i \in [n]$ that
+    \begin{equation*}
+        |\ustar_i| \geq \frac{1}{24\sqrt{n}}
+        ~~\text{ implies }~~
+        \sgn{u_i} = \sgn{\ustar_i}.
+    \end{equation*}
+\end{lemma}
+\begin{proof}[Proof of Lemma \ref{lem:sign}]
+    Let $i \in [n]$ and suppose that $|\ustar_i| \geq 1/{24\sqrt{n}}$ with $\ustar_i \geq 0$.
+    The case for $\ustar_i < 0$ follows by an analogous argument and details are omitted.
+    By Equation~\eqref{eq:refined:loo-bound} in Lemma \ref{lem:refined:loo}, it holds with probability at least $1-O(n^{-8})$ that for all $i \in [n]$ such that $\ustar_i \geq 0$,
+    \begin{equation*}\begin{aligned}
+        u_i &\geq \ustar_i - \left|u_i - \ustar_i \right|
+        \geq \left(1 - \frac{120 \sigma \sqrt{n}}{|\lambdastar|}\right) \ustar_i - \frac{80\sigma\sqrt{\log n}}{|\lambdastar|}.
+    \end{aligned} \end{equation*}
+    By Assumption~\ref{assump:lambdastar}, it follows that when $|\lambdastar| \geq 2400\sigma \sqrt{n}$
+    \begin{equation*}
+        u_i \geq \frac{19}{20} \ustar_i - \frac{80\sigma\sqrt{\log n}}{|\lambdastar|}.
+    \end{equation*}
+    Since $\ustar_i \geq 1/{24 \sqrt{n}}$ by assumption, it follows that when $|\lambdastar| \geq 2400\sigma \sqrt{n}$, we have
+    \begin{equation*}
+        \ustar_i \geq \frac{100\sigma\sqrt{\log n}}{|\lambdastar|}, 
+    \end{equation*}
+    from which we have $u_i > 0$ and therefore $\sgn{u_i} = \sgn{\ustar_i}$.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%
+%  Lemma: W:I:alpha  %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lemma} \label{lem:W:I:alpha}
+Fix $\alpha \in \calA$ and $\vs  \in \{\pm 1\}^{n}$.
+For a random noise matrix $\mW \in \R^{n \times n}$ satisfying Assumption~\ref{assump:W-Gauss}, it holds with probability at least $1-O(n^{-8})$ that
+\begin{equation} \label{eq:W:Ialpha-bound}
+    \left|\sum_{j,k \in I_\alpha} s_j s_k W_{jk}\right| \leq C \sigma |I_\alpha| \sqrt{\log n}
+\end{equation}
+and
+\begin{equation} \label{eq:Wj:Ialpha-bound}
+    \max_{j \in [n]} \left|\sum_{k \in I_\alpha} s_j s_k W_{jk}\right| \leq C \sigma \sqrt{|I_\alpha|\log n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+    Since $\vs \in \{\pm 1\}^n$ is fixed and the entries of $\mW$ are symmetric about zero, we assume without loss of generality that $\vs$ is a vector of all $1$'s.
+    By standard Gaussian concentration inequalities, we have that for any $t > 0$,
+\begin{equation*}
+    \Pr\left(\left|\sum_{j,k \in I_\alpha} W_{jk}\right| \geq t\right) 
+    \leq  2\exp\left(-\frac{t^2}{8|I_\alpha|^2\sigma^2}\right).
+\end{equation*}
+Setting $t = 8\sigma |I_\alpha| \sqrt{\log n}$, Equation~\eqref{eq:W:Ialpha-bound} holds with probability at least $1-O(n^{-8})$.
+Similarly, by standard Gaussian concentration inequalities and a union bound over $j \in [n]$, for any $t > 0$,
+\begin{equation*}
+    \Pr\left(\max_{j \in [n]} \left|\sum_{k \in I_\alpha} W_{jk}\right| > t\right) \leq 2n\exp\left(-\frac{t^2}{2|I_\alpha| \sigma^2}\right).
+\end{equation*}
+Taking $t^2 = 18|I_\alpha|\sigma^2 \log n$, Equation~\eqref{eq:Wj:Ialpha-bound} holds with probability at least $1-O(n^{-8})$.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%
+%   MAIN THEOREM 1   %
+%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Proof of Theorem \ref{thm:positive:rank-one:upper}}
+\label{subsec:thm1:proof}
+
+\begin{proof}
+In this proof, we control the estimation error of $\vuhat$ under $d_\infty$. There are two types of entries of $\vuhat$, as stated in Step~\ref{step:final} of Algorithm~\ref{alg:rank:one:simple}.
+One type is derived from $\vvhat$ constructed in Step~\ref{step:vhat} of Algorithm~\ref{alg:rank:one:simple}, and corresponds to large entries of $\vustar$.
+The other type is given by the top eigenvector $\vu$ of $\mY$, corresponding to small entries of $\vustar$.
+We handle these two types of entries separately.
+In \textbf{Part I} of the proof, we control the estimation error corresponding to the first type of entries, derived from $\vvhat$.
+In \textbf{Part II} of the proof, we control the estimation error corresponding to the second type of entries, derived from $\vu$.
+Combining these two parts, we obtain a high probability bound for the estimation error $d_\infty(\vuhat, \vustar)$.
+
+\textbf{Part I. Estimation error related to $\vvhat$.}
+
+We define the event $\calE_1$ according to 
+\begin{equation} \label{eq:calE1:define}
+    \calE_1 := \{|\lambdahat - \lambdastar| \leq C_2 \sigma \log ^{5 / 2} n\}.
+\end{equation}
+On event $\calE_1$, if $\lambdastar > 0$, then by the triangle inequality, we have
+\begin{equation} \label{eq:lambdahat-sgn}
+    \lambdahat \geq \lambdastar - \left|\lambdastar - \lambdahat\right| \geq \lambdastar - C_2 \sigma \log ^{5 / 2} n > 0,
+\end{equation}
+where the second inequality holds for all sufficiently large $n$ by Assumption~\ref{assump:lambdastar}. Similarly, for all sufficiently large $n$ we have $\lambdahat < 0$ if $\lambdastar < 0$. In other words, for all sufficiently large $n$, we have
+\begin{equation*}
+    \sgn{\lambdahat} = \sgn{\lambdastar}
+\end{equation*}
+on event $\calE_1$. Hence, Step \ref{step:topeig} in Algorithm \ref{alg:rank:one:simple} guarantees that we work with the original $\mY$ when $\lambdastar > 0$, or with $-\mY$ when $\lambdastar < 0$. In either case, the algorithm proceeds with a signal matrix that has a positive leading eigenvalue on $\calE_1$. Without loss of generality, we assume that $\lambdastar > 0$.
+
+On event $\calE_1$, we have
+\begin{equation} \label{eq:lambda-ratio}
+    \left| \frac{\lambdastar }{\lambdahat} - 1\right|
+    \leq \frac{C_2\sigma (\log n)^{5/2}}{\lambdastar - |\lambdastar - \lambdahat|} \leq 
+    \frac{C\sigma (\log n)^{5/2}}{\lambdastar}. 
+\end{equation}
+where the second inequality holds for all sufficiently large $n$ by Assumption~\ref{assump:lambdastar}.
+Similarly, for $n$ sufficiently large, following Equation~\eqref{eq:lambda-ratio}, event $\calE_1$ also implies
+\begin{equation} \label{eq:lambda-ratio-ii}
+    1/2 \leq |\lambdastar/\lambdahat| \leq 2.
+\end{equation}
+
+Recalling the set $\calA_0$ from Equation~\eqref{eq:calA0-define} and $I_\alpha$ from Equation~\eqref{eq:Ialpha-define} above, for each $\alpha \in \calA_0$, define the events $\calE_{2,\alpha}$ and $\calE_{3,\alpha}$ according to
+\begin{equation} \label{eq:calE2:define}
+    \calE_{2,\alpha} := \{\Ihat = I_\alpha\},
+\end{equation}
+where $\Ihat$ is as constructed in Step~\ref{step:pickalpha0} of Algorithm~\ref{alg:rank:one:simple}, and
+\begin{equation}\label{eq:calE3:define}
+    \calE_{3,\alpha} := \{ Q_{kk} = \sgn{\ustar_k} \text{ for all } k \in I_\alpha, \; \text{and} \; Q_{kk} = 1 \text{ for all } k \in I_\alpha^c\}.
+\end{equation}
+
+Define $\vs \in \{\pm 1\}^n$ according to
+\begin{equation} \label{eq:s-define}
+s_k := \begin{cases}
+    \sgn{\ustar_k} & \mbox{ if } k \in I_{\alpha},\\
+    1 & \mbox{ otherwise, }
+\end{cases}
+\end{equation}
+and for each $\alpha \in \calA_0$, define the event $\calE_{4,\alpha}$ as
+\begin{equation}\label{eq:calE4:define}
+    \calE_{4,\alpha} := \left\{\left|\sum_{j,k \in I_\alpha} s_j s_k W_{jk}\right| \leq C\sigma |I_\alpha| \sqrt{\log n}\right\}.
+\end{equation}
+ 
+For $\Shat$ given in Step~\ref{step:vhat} of Algorithm~\ref{alg:rank:one:simple}, plugging in $\mYt = \mQ \mY \mQ$ and expanding, it follows that on the event $\calE_{2,\alpha} \cap \calE_{3,\alpha}$, 
+\begin{equation} \label{eq:S1:expand}
+    \Shat^2 = 
+    \sum_{j,k \in \Ihat} Q_{jj} Q_{kk} Y_{jk}
+    = \lambdastar\left(\sum_{k \in I_\alpha} |\ustar_k|\right)^2 + \sum_{j,k \in I_\alpha} s_j s_k W_{jk}.
+\end{equation}
+On the event $\calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha}$, we can lower-bound this right-hand side, obtaining
+\begin{equation} \label{eq:S2-well-defined}
+    \Shat^2
+    \ge \lambdastar\left(\sum_{k \in I_\alpha} |\ustar_k|\right)^2 - C\sigma |I_\alpha| \sqrt{\log n} \\
+    \geq \lambdastar |I_\alpha|^2 \alpha^2 - C\sigma |I_\alpha| \sqrt{\log n},
+\end{equation}
+where the first inequality follows from the fact that event $\calE_{4,\alpha}$ holds,
+the second inequality follows from the definition of $I_\alpha$ in Equation~\eqref{eq:Ialpha-define}.
+Using the fact that $\alpha \in \calA_0$ and Equation~\eqref{eq:calA0-define}, we may further bound this by
+\begin{equation*}
+   \Shat^2
+    \ge \frac{|I_\alpha|}{\log^2 n} \left(\lambdastar - C\sigma \log^{5/2} n\right) > 0,
+\end{equation*}
+where the second inequality holds under Assumption~\ref{assump:lambdastar} when $n$ is sufficiently large.
+Thus, on the event $\calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha}$, we have $\sum_{j,k \in \Ihat} \Yt_{jk} > 0$ and thus $\Shat$ is well-defined (i.e., it is the square root of a positive number).
+
+We now show that $\Shat$ is close to its population target.
+Rearranging the terms in Equation~\eqref{eq:S1:expand}, we have that on the event $\calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}$,
+\begin{equation}\label{eq:v-sum-u-sum}
+    \left|\Shat^2  - \lambdastar\left(\sum_{k \in I_\alpha} |\ustar_k|\right)^2\right|
+    \leq C\sigma |I_\alpha| \sqrt{\log n}.
+\end{equation}
+Dividing both sides by $\Shat + \sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k|$, when the event $\calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}$ holds, we have
+\begin{equation}\label{eq:S1-bound} \begin{aligned}
+    \left| \Shat - \sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k| \right|
+    \leq \frac{C\sigma |I_\alpha| \sqrt{\log n}}{\left(\Shat + \sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k|\right)} 
+    \leq \frac{C\sigma |I_\alpha| \sqrt{\log n}}{\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|}
+    \leq \frac{C\sigma \sqrt{\log n}}{\sqrt{\lambdastar} \alpha}, 
+\end{aligned} \end{equation}
+where the second inequality follows from the fact that $\Shat > 0$ and the last inequality follows from the definition of $I_\alpha$ in Equation~\eqref{eq:Ialpha-define}.
+Dividing by $\sqrt{\lambdastar}\sum_{k\in I_\alpha} |\ustar_k|$ on both sides (note that this quantity is positive by definition of $I_\alpha$ and the fact that $\alpha \in \calA_0$), it follows that on the event $\calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}$,
+\begin{equation} \label{eq:u-sum-diff}
+\begin{aligned}
+    \left| \frac{\Shat}{\sqrt{\lambdastar}\sum_{k\in I_\alpha} |\ustar_k|} - 1\right|
+    \leq \frac{C\sigma \sqrt{\log n}}{\lambdastar \alpha\sum_{k \in I_\alpha} |\ustar_k|}
+    \leq \frac{C\sigma \sqrt{\log n}}{\lambdastar |I_\alpha| \alpha^2}\leq \frac{C\sigma(\log n)^{5/2}}{\lambdastar}, \\
+\end{aligned} \end{equation}
+where the second inequality follows from the definition of $I_\alpha$ in Equation~\eqref{eq:Ialpha-define}, the last inequality follows from Equation~\eqref{eq:calA0-define}.
+
+We move on to Step~\ref{step:vhat} of Algorithm~\ref{alg:rank:one:simple}, from which we recall, for ease of reference, that
+\begin{equation} \label{eq:def:vhat}
+    \vhat_j  = \frac{\sum_{k \in \Ihat} \Yt_{j k}}{\sqrt{\lambdahat}\Shat} \quad \text { for } j \in[n].
+\end{equation}
+%Note that under Assumptions~\ref{assump:lambdastar} and~\ref{assump:lambdahat}, when $n$ is sufficiently large, we have 
+%\begin{equation*}
+%    \lambdahat > \lambdastar - |\lambdastar - \lambdahat| > 0,
+%\end{equation*}
+%and thus 
+Note that by Equation~\eqref{eq:lambdahat-sgn}, the square root of $\lambdahat$ is well-defined on $\calE_1$.
+Rearranging the definition of $\vhat_j$ in Equation~\eqref{eq:def:vhat}, plugging in $\mYt = \mQ \mY \mQ$ and expanding, we have for $j \in [n]$,
+\begin{equation*}
+    \frac{\vhat_j \Shat}{\sqrt{\lambdastar}}
+    = \sqrt{\frac{\lambdastar}{\lambdahat}} Q_{jj} \ustar_j \sum_{k \in \Ihat} Q_{kk} \ustar_k + \frac{\sum_{k \in \Ihat} Q_{jj}Q_{kk}W_{j k}}{\sqrt{\lambdahat \lambdastar}}.
+\end{equation*}
+Rearranging terms and adding $\vhat_j \sum_{k \in \Ihat} Q_{kk} \ustar_k$ to both sides, we have for any $j \in [n]$ 
+\begin{equation*} \begin{aligned}
+\left(\vhat_j-Q_{jj} \ustar_j\right) \sum_{k \in \Ihat} Q_{kk} \ustar_k
+&=\vhat_j\left(\sum_{k \in \Ihat} Q_{kk} \ustar_k-\frac{\Shat}{\sqrt{\lambdastar}}\right)\\
+&~~~~~~~~~+ \left(\sqrt{\frac{\lambdastar}{\lambdahat}}-1\right) Q_{jj} \ustar_j \sum_{k \in \Ihat} Q_{kk} \ustar_k + \frac{\sum_{k \in \Ihat} Q_{jj}Q_{kk}W_{j k}}{\sqrt{\lambdahat \lambdastar}}.
+\end{aligned} \end{equation*}
+Dividing by $\sum_{k \in \Ihat} Q_{kk} \ustar_k$ on both sides (again noting that this quantity is positive on event $\calE_{2,\alpha} \cap \calE_{3,\alpha}$),
+\begin{equation} \label{eq:v-sub-Qu} 
+\vhat_j\!-Q_{jj} \ustar_j
+= \vhat_j\!\left(\! 1 - \frac{\Shat}{\sqrt{\lambdastar} \sum_{k \in \Ihat} Q_{kk} \ustar_k} \right) +
+\left(\!\sqrt{\frac{\lambdastar}{\lambdahat}}-1 \!\right)\!Q_{jj} \ustar_j
++ \frac{\sum_{k \in \Ihat} Q_{jj}Q_{kk}W_{j k}}{\sqrt{\lambdahat \lambdastar} \sum_{k \in \Ihat} Q_{kk} \ustar_k }.
+\end{equation}
+
+Taking absolute values in Equation~\eqref{eq:v-sub-Qu} and applying the triangle inequality,
+\begin{equation*}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq |\vhat_j|\left|1-\frac{\Shat}{\sqrt{\lambdastar}\sum_{k \in \Ihat} Q_{kk} \ustar_k}\right|+ \left|\sqrt{\frac{\lambdastar}{\lambdahat}}-1\right| \left|Q_{jj} \ustar_j\right|  + \left|\frac{\sum_{k \in \Ihat} Q_{jj}Q_{kk}W_{j k}}{\sqrt{\lambdahat\lambdastar} \sum_{k \in \Ihat} Q_{kk} \ustar_k}\right|.
+\end{equation*}
+Trivially, $|Q_{jj} \ustar_j| \le 1$.
+Further, on the event $\calE_{2,\alpha} \cap \calE_{3,\alpha}$, we have $\Ihat = I_\alpha$ and $Q_{jj} = \sgn{\ustar_j} = s_j$ for all $j \in I_\alpha$.
+Thus, we may further write
+\begin{equation} \label{eq:pauseforlambda}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq
+|\vhat_j|\left|1-\frac{\Shat}{\sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k|}\right|+ \left|\sqrt{\frac{\lambdastar}{\lambdahat}}-1\right|  + \left|\frac{\sum_{k \in I_\alpha} s_j s_k W_{j k}}{\lambdastar \sum_{k \in I_\alpha} |\ustar_k|}\right|\sqrt{\frac{\lambdastar}{\lambdahat}}.
+\end{equation}
+On the event $\calE_1$, applying Equations~\eqref{eq:lambda-ratio} and~\eqref{eq:lambda-ratio-ii} yields that
+\begin{equation} \label{eq:sqrtlambdaratio}
+    \left|\sqrt{\frac{\lambdastar}{\lambdahat}}-1\right| = \frac{\left|\frac{\lambdastar}{\lambdahat} - 1\right|}{\sqrt{\frac{\lambdastar}{\lambdahat}} + 1} \leq \frac{C\sigma (\log n)^{5/2}}{\lambdastar}.
+\end{equation}
+Applying this bound in Equation~\eqref{eq:pauseforlambda}, on the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha}$, we have
+\begin{equation*}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq
+|\vhat_j|\left|1-\frac{\Shat}{\sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k|}\right|
++ \frac{C\sigma (\log n)^{5/2}}{\lambdastar}
++ \left|\frac{\sum_{k \in I_\alpha} s_j s_k W_{j k}}{\lambdastar \sum_{k \in I_\alpha} |\ustar_k|}\right|\sqrt{\frac{\lambdastar}{\lambdahat}}.
+\end{equation*}
+We remind the reader that in the proof, constants $C$ and $c$ may change their precise values from line to line.
+Another application of Equation~\eqref{eq:sqrtlambdaratio} and using Assumption~\ref{assump:lambdastar} yields
+\begin{equation*}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq
+|\vhat_j|\left|1-\frac{\Shat}{\sqrt{\lambdastar}\sum_{k \in I_\alpha} |\ustar_k|}\right|
++ \frac{C\sigma (\log n)^{5/2}}{\lambdastar}
++ C \left|\frac{\sum_{k \in I_\alpha} s_j s_k W_{j k}}{\lambdastar \sum_{k \in I_\alpha} |\ustar_k|}\right|.
+\end{equation*}
+On the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}$, Equation~\eqref{eq:u-sum-diff} holds and we have
+\begin{equation} \label{eq:vhat:almostthere}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq
+|\vhat_j|
+\frac{ C \sigma \log^{5/2} n }{ \lambdastar }
++ \frac{C\sigma \log^{5/2} n}{\lambdastar}
++ C \left|\frac{\sum_{k \in I_\alpha} s_j s_k W_{j k}}{\lambdastar \sum_{k \in I_\alpha} |\ustar_k|}\right|.
+\end{equation}
+
+Define the event
+\begin{equation} \label{eq:calE5:define}
+    \calE_{5,\alpha} := \left\{ \max_{j \in [n]} \left|\sum_{k\in I_\alpha} s_j s_k W_{jk}\right| \leq C\sigma \sqrt{|I_\alpha| \log n} \right\}.
+\end{equation}
+Under the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha} \cap \calE_{5,\alpha}$, we can further bound Equation~\eqref{eq:vhat:almostthere} by
+\begin{equation*}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq
+|\vhat_j|\frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C \sigma \sqrt{|I_\alpha| \log n}}{\lambdastar |I_\alpha| \alpha}.
+\end{equation*}
+Applying the definition of $\calA_0$ in Equation~\eqref{eq:calA0-define}, on the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha} \cap \calE_{5,\alpha}$, it holds for all $j \in [n]$ that
+\begin{equation} \label{eq:vhat:lastone}
+\left|\vhat_j-Q_{jj}\ustar_j\right|
+\leq |\vhat_j|\frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C\sigma(\log n)^{5/2}}{\lambdastar}
+%\leq |\vhat_j - Q_{jj} \ustar_j|\frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C\sigma(\log n)^{5/2}}{\lambdastar}.
+\end{equation}
+Applying the triangle inequality and using the fact that $|Q_{jj} \ustar_j| \le 1$ by definition,
+\begin{equation*} \begin{aligned}
+|\vhat_j|\frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C\sigma(\log n)^{5/2}}{\lambdastar}
+&\le
+|\vhat_j - Q_{jj} \ustar_j| \frac{C\sigma(\log n)^{5/2}}{\lambdastar}
++ \left( |Q_{jj} \ustar_j| + 1 \right) \frac{C\sigma(\log n)^{5/2}}{\lambdastar} \\
+&\le
+|\vhat_j - Q_{jj} \ustar_j| \frac{C\sigma(\log n)^{5/2}}{\lambdastar}
++ \frac{C\sigma(\log n)^{5/2}}{\lambdastar}.
+\end{aligned} \end{equation*}
+Applying this bound to Equation~\eqref{eq:vhat:lastone},
+\begin{equation*} \begin{aligned}
+    \left|\vhat_j-Q_{jj} \ustar_j\right| 
+    &\leq |\vhat_j - Q_{jj} \ustar_j|\frac{C\sigma(\log n)^{5/2}}{\lambdastar} + \frac{C\sigma(\log n)^{5/2}}{\lambdastar}.
+\end{aligned} \end{equation*}
+
+Rearranging the terms, under Assumption~\ref{assump:lambdastar} for $n$ sufficiently large and when the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha} \cap \calE_{5,\alpha}$ holds, we have for all $j \in [n]$,
+\begin{equation} \label{eq:vhat:mainbound}
+    \left|\vhat_j-Q_{jj} \ustar_j\right| \leq \frac{C\sigma(\log n)^{5/2}}{\lambdastar}.
+\end{equation}
+
+Recall from Step~\ref{step:final} of Algorithm~\ref{alg:rank:one:simple} that $\uhat_j = Q_{jj} \vhat_j$ for all $j \in [n]$ such that $u_j  > (\sigma/\lambdahat) \log n$.
+For any such $j$, on the event
+$\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha} \cap \calE_{5,\alpha}$, Equation~\eqref{eq:vhat:mainbound} holds, and we have
+\begin{equation} \label{eq:u-bound}
+|\uhat_j - \ustar_j| = |Q_{jj}\vhat_j - Q_{jj}^2 \ustar_{j}|
+    = |Q_{jj}| | \vhat_j - Q_{jj} \ustar_j |
+    \leq \frac{C\sigma(\log n)^{5/2}}{\lambdastar}.
+\end{equation}
+
+Consider the event
+\begin{equation*}
+    \calE := \left\{ \|\mQ \vvhat - \vustar\|_{\infty} \leq \frac{C\sigma(\log n)^{5/2}}{\lambdastar}\right\},
+\end{equation*}
+we have
+\begin{equation} \label{eq:calE-pr-i}
+\begin{aligned}
+    \Pr\left(\calE\right) &\geq \Pr\left(\calE \cap \calE_1 \cap \left(\bigcup_{\alpha \in \calA_0} \calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}\cap \calE_{5, \alpha}\right)\right)\\
+    &= \Pr\left(\bigcup_{\alpha \in \calA_0} \calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}\cap \calE_{5, \alpha}\right),
+\end{aligned}
+\end{equation}
+where the last equality holds because for any $\alpha \in \calA_0$, the event $\calE$ is implied by the event $\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha} \cap \calE_{4,\alpha} \cap \calE_{5,\alpha}$, which is a fact established in the proof of Equations~\eqref{eq:vhat:mainbound} and~\eqref{eq:u-bound}. 
+We pause to remind the reader that the events $\calE_1, \calE_{2,\alpha}, \calE_{3,\alpha}, \calE_{4,\alpha}$ and $\calE_{5,\alpha}$ are each defined in Equations~\eqref{eq:calE1:define} \eqref{eq:calE2:define} \eqref{eq:calE3:define} \eqref{eq:calE4:define} and \eqref{eq:calE5:define}, respectively.
+
+Since by the definition in Equation~\eqref{eq:calE2:define}, $\{\calE_{2, \alpha}\}_{\alpha \in \calA_0}$ are disjoint events, it follows from Equation~\eqref{eq:calE-pr-i} that 
+\begin{equation} \label{eq:calE-lower-i:setup}
+\begin{aligned}
+    \Pr\left(\calE\right)
+    &\geq \sum_{\alpha \in \calA_0} \Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha}\cap \calE_{4, \alpha}\cap \calE_{5, \alpha}\right)\\
+    &= \sum_{\alpha \in \calA_0} \left[ \Pr\left(\calE_1 \cap \calE_{2,\alpha}\right) - \Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap (\calE_{3,\alpha}\cap \calE_{4, \alpha}\cap \calE_{5, \alpha})^c \right) \right].
+\end{aligned} \end{equation}
+By the union bound and basic set inclusions,
+\begin{equation*} \begin{aligned}
+\Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap (\calE_{3,\alpha}\cap \calE_{4, \alpha}\cap \calE_{5, \alpha})^c \right)
+&=
+\Pr\left[\calE_1 \cap \calE_{2,\alpha} \cap
+        \left( \calE_{3,\alpha}^c \cup \calE_{4, \alpha}^c \cup \calE_{5, \alpha})^c \right) \right] \\
+&\le
+\Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap \calE_{3,\alpha}^c \right)
++
+\Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap \calE_{4,\alpha}^c \right) \\
+&~~~~~~~~~~~~+
+\Pr\left(\calE_1 \cap \calE_{2,\alpha} \cap \calE_{5,\alpha}^c \right) \\
+&\le
+\Pr\left(\calE_{2,\alpha} \cap \calE_{3,\alpha}^c \right)
++
+\Pr\left( \calE_{4,\alpha}^c \right)
++
+\Pr\left( \calE_{5,\alpha}^c \right).
+\end{aligned} \end{equation*}
+Applying this bound in Equation~\eqref{eq:calE-lower-i:setup},
+\begin{equation} \label{eq:calE-lower-i}
+\begin{aligned}
+    \Pr\left(\calE\right)
+    &\geq \sum_{\alpha \in \calA_0} \left[\Pr\left(\calE_1 \cap \calE_{2,\alpha}\right) - \left(\Pr(\calE_{2,\alpha}\cap\calE^c_{3,\alpha}) + \Pr(\calE^c_{4, \alpha}) + \Pr(\calE^c_{5, \alpha})\right)\right]
+\end{aligned} \end{equation}
+
+The terms $\Pr(\calE^c_{4, \alpha})$ and $\Pr(\calE^c_{5, \alpha})$ are bounded in Lemma \ref{lem:W:I:alpha}, which satisfies 
+\begin{equation}\label{eq:calE4c:calE5c}
+    \Pr(\calE^c_{4, \alpha}) + \Pr(\calE^c_{5, \alpha}) \leq O(n^{-8}).
+\end{equation}
+For the term $\Pr(\calE_{2,\alpha}\cap\calE^c_{3,\alpha})$, we have 
+\begin{equation*}
+\begin{aligned}
+    \Pr(\calE_{2,\alpha}\cap\calE^c_{3,\alpha}) &= \Pr\left(\bigcup_{k \in I_\alpha} \left\{ Q_{kk} \neq \sgn{u_k^\star}, \Ihat = I_\alpha\right\} \cup \bigcup_{k \in I^c_\alpha} \left\{Q_{kk} \neq 1, \Ihat = I_\alpha\right\}\right).
+\end{aligned}
+\end{equation*}
+By Step \ref{step:setQ} in Algorithm \ref{alg:rank:one:simple}, we must have 
+\begin{equation*}
+    \bigcup_{k \in I^c_\alpha} \left\{Q_{kk} \neq 1, \Ihat = I_\alpha\right\} = \bigcup_{k \in \Ihat^c} \left\{Q_{kk} \neq 1, \Ihat = I_\alpha\right\} = \emptyset.
+\end{equation*}
+It follows that 
+\begin{equation}\label{eq:calE_3-Pr-mid}
+\begin{aligned}
+    \Pr(\calE_{2,\alpha}\cap\calE^c_{3,\alpha}) &= \Pr\left(\bigcup_{k \in I_\alpha} \left\{ \sgn{u_k} \neq \sgn{\ustar_k}, \Ihat = I_\alpha\right\}\right)\\
+    &\leq \Pr\left(\bigcup_{k \in I_\alpha} \left\{ \sgn{u_k} \neq \sgn{\ustar_k}\right\}\right).
+\end{aligned}
+\end{equation}
+For any $k \in I_\alpha$, by the construction of $\calA$ in Equation~\eqref{eq:Acal}, we must have $|\ustar_k| \geq \alpha \geq 1/\sqrt{2n}$.
+Thus, by Lemma~\ref{lem:sign}, we can further bound Equation~\eqref{eq:calE_3-Pr-mid} as
+\begin{equation} \label{eq:calE3c}
+    \Pr(\calE_{2,\alpha}\cap\calE^c_{3,\alpha}) \leq O(n^{-8}). 
+\end{equation}
+
+Applying Equations~\eqref{eq:calE4c:calE5c} and~\eqref{eq:calE3c} to Equation~\eqref{eq:calE-lower-i}, we have
+\begin{equation*} \begin{aligned}
+    \Pr(\calE)
+    &\geq \sum_{\alpha \in \calA_0}
+	\Pr\left(\calE_1 \cap \calE_{2,\alpha}\right) - O(|\calA_0|n^{-8}) \\
+    &= 1 - \Pr\left(\calE_1^c \cup \left(\bigcap_{\alpha\in\calA_0} \calE_{2,\alpha}^c\right)\right) - O(|\calA_0|n^{-8}) \\ 
+    &\geq 1 - \Pr(\calE_1^c) - \Pr\left(\bigcap_{\alpha\in\calA_0} \left\{\Ihat \neq I_\alpha\right\}\right) - O(|\calA_0|n^{-8}).
+\end{aligned} \end{equation*}
+Under Assumption~\ref{assump:lambdahat}, we have $\Pr(\calE_1^c) \leq O(n^{-8}\log n)$, and it follows that
+\begin{equation*}
+    \Pr(\calE) \geq 1 - O(n^{-8}\log n) - \Pr\left(\bigcap_{\alpha\in\calA_0} \left\{\Ihat \neq I_\alpha\right\}\right) - O(|\calA_0|n^{-8}).
+\end{equation*}
+Applying Lemma~\ref{lem:Ihat} to the right hand side yields that 
+\begin{equation*}
+    \Pr(\calE) \geq 1 - O(n^{-8}\log n) - O(n^{-8}) - O(|\calA_0|n^{-8}) \geq 1 - O(n^{-8} \log n), 
+\end{equation*}
+where the last inequality follows from the fact that $|\calA_0| \leq |\calA|$ and $|\calA|= O(\log n)$ by Equation~\eqref{eq:Acal}. 
+
+At this stage, we have shown that with probability at least $1 - O(n^{-8} \log n)$,
+\begin{equation} \label{eq:Qvhat-vustar}
+    \|\mQ\vvhat - \vustar\|_{\infty} \leq \frac{C \sigma(\log n)^{5 / 2}}{\lambda^{\star}}.
+\end{equation}
+
+\textbf{Part II. Estimation error related to $\vu$.}
+
+Note that Step~\ref{step:final} in Algorithm~\ref{alg:rank:one:simple} further refines $\vvhat$ to adjust the estimates of small entries of $\vustar$.
+In the remainder of the proof, we show that this refinement does not affect our bound in Equation~\eqref{eq:Qvhat-vustar}. 
+By Lemma~\ref{lem:refined:loo}, it holds with probability at least $1 - O(n^{-8})$ that for all $j \in [n]$,
+\begin{equation*} \begin{aligned}
+    |u_j - \ustar_j| &\leq \frac{80 \sigma \sqrt{\log n}+120 \sigma \sqrt{n}\left|\ustar_{j} \right|}{\lambdastar}\\
+    &\leq \frac{80 \sigma \sqrt{\log n}}{\lambdastar} + \frac{120\sigma \sqrt{n}  }{\lambdastar}\left(\left|u_j\right| + \left|u_j - \ustar_j\right|\right),
+\end{aligned} \end{equation*}
+where the second line follows from the triangle inequality.
+Rearranging terms and noting that $\lambdastar > 240\sigma \sqrt{n \log n}$ under Assumption \ref{assump:lambdastar}, we have that with probability at least $1 - O(n^{-8})$, it holds for all $j \in [n]$ that
+\begin{equation*} \begin{aligned}
+    |u_j - \ustar_j|
+    &\leq \frac{1}{1-\frac{120\sigma \sqrt{n}}{\lambdastar}} \left(\frac{80 \sigma \sqrt{\log n}}{\lambdastar} + \frac{120\sigma \sqrt{n} }{\lambdastar} \left|u_j \right| \right)\\
+    &\leq \frac{160 \sigma \sqrt{\log n}}{\lambdastar} + \frac{\left|u_j \right|}{\sqrt{\log n}}.
+\end{aligned} \end{equation*}
+That is, defining the event
+\begin{equation} \label{eq:calE6:define}
+    \calE_6 := \bigcap_{j=1}^n\left\{|u_j - \ustar_j| \leq \frac{160 \sigma \sqrt{\log n}}{\lambdastar} + \frac{\left|u_j\right|}{\sqrt{\log n}}\right\},
+\end{equation}
+we have
+\begin{equation} \label{eq:calE6:prbound}
+  \Pr(\calE_6^c) \leq O(n^{-8}).
+\end{equation}
+
+Note that by Equation~\eqref{eq:lambda-ratio} and Assumption~\ref{assump:lambdastar}, when $\calE_1$ holds, we have $|\lambdastar/\lambdahat| \leq 2$ for sufficiently large $n$.
+It follows that when $\calE_1$ holds, for all $j\in [n]$ such that $|u_j| \leq ( \sigma / \lambdahat) \log n$, we have
+\begin{equation} \label{eq:uj-upper}
+     \left|u_j\right|
+     = \frac{\sigma \log n}{\lambdastar} \cdot \frac{\lambdastar}{\lambdahat}
+     \leq \frac{2\sigma \log n}{\lambdastar},
+\end{equation}
+where the last inequality follows from Equation~\eqref{eq:lambda-ratio}.  
+Define the set $\Jhat := \{j: |u_j| \leq (\sigma/\lambdahat) \log n\}$. We have
+\begin{equation*} \begin{aligned}
+\Pr& \left(\bigcup_{j \in \Jhat} \left\{|u_j - \ustar_j| > \frac{162\sigma \sqrt{\log n}}{\lambdastar}\right\}\right) \\
+   &~~~\leq\Pr\left(\bigcup_{j \in \Jhat} \left\{|u_j - \ustar_j| > \frac{162\sigma \sqrt{\log n}}{\lambdastar}\right\} \cap \calE_1\right) + \Pr(\calE_1^c)\\
+   &~~~\leq \Pr\left(\bigcup_{j \in \Jhat} \left\{|u_j - \ustar_j| > \frac{160\sigma \sqrt{\log n}}{\lambdastar} + \frac{\left|u_j\right|}{\sqrt{\log n}}\right\} \cap \calE_1\right) + O( n^{-8} ),
+\end{aligned} \end{equation*}
+where the second inequality follows from Equation~\eqref{eq:uj-upper} and Assumption~\ref{assump:lambdahat}.
+Recalling the definition of $\calE_6$ in Equation~\eqref{eq:calE6:define} and using the fact that $\Jhat \subseteq [n]$, we have that the set in the last inequality of the above display is a subset of $\calE_6^c$. Following the above bound and basic set inclusions, we have
+%and Equation~\eqref{eq:calE6:prbound}, we have
+\begin{equation*}
+\begin{aligned}
+    \Pr\left(\bigcup_{j \in \hat{J}} \left\{|u_j - \ustar_j| > \frac{162\sigma \sqrt{\log n}}{\lambdastar}\right\}\right)
+    %&~~~\le \Pr\left(\bigcup_{j=1}^n \left\{|u_j - \ustar_j| > \frac{160\sigma \sqrt{\log n}}{\lambdastar} + \frac{\left|u_j\right|}{\sqrt{\log n}}\right\} \cap \calE_1\right) + O( n^{-8} )\\
+    %\leq & \Pr\left(\bigcup_{j=1}^n \left\{|u_j - \ustar_j| > \frac{160\sigma \sqrt{\log n}}{\lambdastar} + \frac{\left|u_j\right|}{\sqrt{\log n}}\right\}\right) + \Pr(\calE_1^c)\\
+    %\le \Pr(\calE_6^c) + \Pr(\calE_1^c)
+    \le \Pr(\calE_6^c) + O(n^{-8}) \leq O(n^{-8}).
+\end{aligned}
+\end{equation*}
+Combining this with Equation~\eqref{eq:Qvhat-vustar} and recalling the definition of $\vuhat$ in Step~\ref{step:final}, we have
+that with probability at least $1 - O(n^{-8})$,
+\begin{equation*}
+    d_{\infty}(\vuhat, \vustar) \leq \frac{C\sigma (\log n)^{5/2}}{\lambdastar},
+\end{equation*}
+as we set out to show.
+\end{proof}
+
+

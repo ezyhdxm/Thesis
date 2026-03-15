@@ -1,0 +1,42 @@
+
+We thank the referees and area chairs for their time, efforts and for their helpful comments, which have greatly improved the paper.
+
+Two common themes among the reviewers' reports were Assumption 2 and the extension of Theorem 1 to the general $r \ge 1$ case.
+In addition to these two points, two reviewers asked questions about other non-spectral methods.
+We address these three themes below.
+
+{\bf Concerning Assumption 2}
+
+We agree with the opinion expressed by several reviewers that Assumption 2 is not especiall natural.
+Per Remarks 1 and 2 in the paper, we believe that Assumption 2 is entirely technical, and can likely be removed.
+Our Section 5 experiments support this belief: our methods succeed even when Assumption 2 fails (e.g., Fig. 1).
+For example, Alg. 1 outperforms "pure" spectral methods when $u^*$ is Haar-distributed, though this violates Assumption 2.
+
+We note that to the best of our knowledge, this is the first paper to remove dependence on coherence, so there are not yet many tools for this setting.
+The main difficulty arises from the fact that without Assumption 2, the selected entries $\hat{I}$ depend on $W$ in a complicated way.
+We will add a more detailed discussion of these technical difficulties to the manuscript.
+We aim to develop the tools for analyzing this challenging setting, but removing Assumption 2 is fundamentally hard.
+Nonetheless, this is the focus of ongoing work, and we will update the manuscript accordingly should a breakthrough be achieved before the deadline.
+
+{\bf Extension of Theorem 1 to $r > 1$}
+
+We agree that a proof for the general case of $r \ge 1$ would be ideal.
+As discussed in the text, our experiments in Section 5 support our claim that Algorithm 2 succeeds in the general rank-$r$ case, though of course this does not constitute a proof.
+A sketch of why the rank-$r$ case should follow similarly to our rank-$1$ case is provided just before Algorithm 2.
+We have given a more detailed sketch in our response to reviewer "pryd", and we will incorporate this sketch into the manuscript to provide additional intuition.
+Conditional on acceptance and if time permits, we will add detailed proofs for this general case to the appendix.
+
+{\bf Comparison with other non-spectral methods}
+
+To the best of our knowledge, we are the first paper to consider the problem of non-spectral entrywise eigenvector estimation.
+The nearest obvious method for comparison is one based on approximate message passing (AMP; see "A Unifying Tutorial on Approximate Message Passing" by Feng, Venkataramanan, Rush, Cynthia and Samworth for an overview).
+We include in our attached PDF a figure summarizing additional experiments comparing our method to another non-spectral method: one based on approximate message passing (AMP).
+These are analogous to our experiments in Figure 1 of the manuscript, now includ
+ing an additonal method. 
+These experiments demonstrate that our method in Algorithm 1 outperforms the only other non-spectral eigenvector recovery method of which we are aware, namely one based on AMP.
+
+AMP methods make no explicit coherence assumptions, but the underlying mechanism essentially requires incoherence: inherent to AMP methods for eigenvector recovery is that the eigenvector is modeled as having all its entries drawn i.i.d.~according to a common distribution.
+Specifically, AMP methods make a mean field assumption whereby the empirical distribution of $\{ u^*_i : i \in [n] \}$ converges in $\ell_2$ to a distribution $\pi$.
+AMP-based methods fail in entrywise recovery problems because they are tailored to $\ell_2$-recovery: small $\ell_2$ error does not necessary imly small entrywise recovery.
+Adapting AMP-based methods to target entrywise recovery is an interesting direction for future work, but well beyond the scope of this paper.
+

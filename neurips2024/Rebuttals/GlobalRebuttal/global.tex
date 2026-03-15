@@ -1,0 +1,58 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%    \PassOptionsToPackage{square,numbers}{natbib}
+% before loading neurips_2024
+
+% ready for submission
+\usepackage{neurips_2024}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2024}
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2024}
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2024}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{stmaryrd}
+\usepackage{mathrsfs}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{subcaption} % Required for subfigures
+
+\begin{document}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/amp_ec.png}
+    \caption{ Comparison of our algorithm with spectral and non-spectral methods. Error under $d_{\infty}$ as a function of size $n$, by approximate message passing (AMP; green), the leading eigenvector (blue) and Algorithm 1 (orange) for $\sqrt{n}\|\boldsymbol{u}^\star\|_{\infty}$ equal to $3n^{1/3}$ (solid lines), $3n^{1/4}$ (dashed lines) or $3n^{1/5}$ (dotted lines) under Gaussian noise.
+    Each data point is the mean of 30 independent trials.
+    }
+    \label{fig:rank-1:amp}
+\end{figure}
+
+%To compare our method with the AMP method, we ran one additional experiment. 
+%We generate $\vustar$ using the following procedure:
+%set a random entry of $\vustar$ to be $a \in \{3n^{1/3}/\sqrt{n}, 3n^{1/4}/\sqrt{n}, 3n^{1/5}/\sqrt{n}\}$, then generate the remaining entries by drawing uniformly from $\{\pm 1\}^{n-1}$ and normalizing these to have $\ell_2$ norm $\sqrt{1-a^2}$. This way, $\|\vustar\|_{\infty} = a$ and the coherence is $\mu = a^2 n$. The reason we choose this setting is that the prior limiting distribution satisfies the AMP method's assumptions, and the update procedures are available using Equations (22) (34) and the example after Equation (35) in \cite{feng2022unifying}  
+%Having generated $\mY = \mMstar + \mW$, we estimate $\vustar$ using both the spectral estimate $\vu$, the AMP method and our method as described in Section 5 and measure the error between these estimates and the target $\vustar$ under $d_\infty$.
+%We report the mean of 30 independent trials for each combination of conditions (i.e., each combination of problem size $n$ and magnitude $a$). We vary the matrix size $n$ from $3000$ to $22000$, with a step size of $1000$.
+
+%Figure~\ref{fig:rank-1:amp} compares the accuracy in estimating $\vustar$ using the AMP method (green), the leading eigenvector of $\mY$ (blue) and our Algorithm (orange). 
+%Across settings, our Algorithm recovers $\vustar$ with a much smaller estimation error under $d_\infty$ compared to the other two estimates, and shows an error rate with no visible dependence on the coherence.
+%Both the spectral method and the AMP method exhibit different estimation error rate as coherence increases, and the AMP method performs much worse due to the fact that it is a mean field approximation method and not well-suited for our setting. 
+\end{document}

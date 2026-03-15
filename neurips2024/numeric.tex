@@ -1,0 +1,133 @@
+
+We turn to a brief experimental exploration of our theoretical results.
+All experiments were run in a distributed environment on commodity hardware
+without GPUs.
+%at the Center for High Throughput Computing at the University of Wisconsin--Madison \citep{chtc2006}. Cite CHTC in the non-anonymized version.
+In total, the experiments reported below used 3425 compute-hours.
+Mean memory usage was 3.5 GB, with a maximum of 11 GB.
+%The total CPU time for the rank-one %simulation is $6550227$ seconds and rank-$r$ simulations is each roughly 10 weeks. %$5772449$ seconds.  The largest instances on average take 84 minutes to run. The peak memory usage is roughly 11 GB. 
+
+\subsection{Simulations for rank-one eigenspace estimation}
+\label{subsec:rank-one-sim}
+We begin with the rank-one setting considered in Algorithm~\ref{alg:rank:one:simple}, in which we observe
+\begin{equation*}
+    \mY = \mMstar + \mW = \lambdastar \vustar {\vustar}^\top + \mW,
+\end{equation*}
+and wish to recover $\vustar \in \bbS^{n-1}$.
+We take $\lambdastar = \sqrt{n\log n}$ in all experiments, matching the rate in Remark~\ref{rem:lambdastar}.
+We consider three distributions for the entries of $\mW$:
+%To generate $\mW$, which we recall is symmetric with independent mean-zero entries, we consider three distributions:
+Gaussian, Laplacian and Rademacher, all scaled to have variance $\sigma^2 = 1$. 
+We consider two approaches to generating $\vustar$.
+In either case, we set a random entry of $\vustar$ to be $a \in \{0.3, 0.55, 0.8\}$, then generate the remaining entries by either
+\begin{enumerate}
+    \vspace{-2mm}
+    \item \label{item:haar} drawing uniformly from $\sqrt{1-a^2} \bbS^{n-2}$, or
+    \vspace{-1mm}
+    \item \label{item:bern} drawing uniformly from $\{\pm 1\}^{n-1}$ then normalizing these to have $\ell_2$ norm $\sqrt{1-a^2}$.
+    \vspace{-1.5mm}
+\end{enumerate}
+%In the second case, $\|\vustar\|_{\infty} = a$ and in the first case, $\|\vustar\|_{\infty} = a$ with high probability, since the typical fluctuation of the other entries is $O(\sqrt{\log n/n})$, which is much smaller than $0.3$ when $n$ is a few hundred.
+In both cases, $\|\vustar\|_{\infty} \!\!=\!\! a$ and $\mu \!=\! a^2 n$ with high probability.
+We take $a \!\!=\!\! \Theta(1)$, since in finite samples, $Cn^{-1/2} \log n$ (which is nearly incoherent) is hard to discern from a constant (e.g., when $n \!=\! 20000$, $4n^{-1/2} \!\log n \approx 0.28$, nearly matching $a\! =\! 0.3$).
+Having generated $\mY = \mMstar + \mW$, we estimate $\vustar$ using both the spectral estimate $\vu$ and Algorithm~\ref{alg:rank:one:simple} and measure their estimation error under $d_\infty$.
+We report the mean of 20 independent trials for each combination of problem size $n$, magnitude $a$ and methods for generating $\vustar$ and $\mW$.
+We vary $n$ from $100$ to $15100$ in increments of $1000$.
+
+When running Algorithm~\ref{alg:rank:one:simple}, we use the debiased estimate $\lambdahatc$ from Equation~\eqref{eq:biased-correct}.
+This requires an estimate of $\sigma$, for which we use the plug-in estimator in Equation~\eqref{eq:sigma-plug-in}.
+We set $\beta = 0$, eliminating Equation~\eqref{eq:gap}.
+Similar to Algorithm~\ref{alg:rank:r:simple}, we conjugate $\mY$ by a random orthogonal matrix $\mH \in \bbO_n$.
+%Working with $\mH \mY \mH^\top$ rather than $\mY$ ensures that $\mH \vustar$ follows a uniform distribution over $\bbS^{n-1}$ (see Theorem 2.1 in \cite{o2016eigenvectors}).
+We expect the top eigenvector $\vutilde$ of $\mH \mY \mH^\top$ to be approximately uniformly distributed on $\bbS^{n-1}$, as it is close to $\mH \vustar$ (see Theorem 2.1 in \cite{o2016eigenvectors}).
+Thus, the median of the absolute values of $\vutilde$ should be $\Theta(n^{-1/2})$.
+Instead of selecting $\alpha_0$ according to Equation~\eqref{eq:alpha0}, we set $\alpha_0$ to be this median.
+The requirement in Equation~\eqref{eq:alpha0} is then fulfilled, since there are roughly $n/2$ entries larger than the median. 
+%In practice, generating $\mO$ from the Haar measure is time-consuming.
+%Since our primary goal is to get a delocalized $\mO \vustar$, assuming that the first entry of $\vustar$ is much larger than the rest, we may start with a identity matrix $\mI_n$, substitute its first row with a random vector distributed uniformly over the set $\{\pm 1/\sqrt{n}\}^{n} \subset \bbS^{n-1}$, then perform a QR decomposition to get $\mO$.
+%We then input $\mO \mY \mO^\top$ into Algorithm \ref{alg:rank:one:simple} instead of $\mY$.
+After obtaining $\vuhat$ from Algorithm~\ref{alg:rank:one:simple}, we return $\mH^\top \vuhat$ as our estimate of $\vustar$.
+We note that this random rotation further serves to illustrate that Assumption~\ref{assump:u:gap} is merely a technical requirement:
+% since the generation scheme in \ref{item:haar} violates this assumption.
+after a random rotation, with high probability, $\mH \vustar$ does not satisfy Assumption~\ref{assump:u:gap}. 
+
+Figure~\ref{fig:rank-one:eigvec} compares the accuracy in estimating $\vustar$ using the leading eigenvector of $\mY$ (blue) and Algorithm~\ref{alg:rank:one:simple} (orange) under the three noise settings and two generating procedures for $\vustar$. 
+Shaded bands indicate $95\%$ bootstrap confidence intervals (CIs).
+Across settings, Algorithm \ref{alg:rank:one:simple} recovers $\vustar$ with a much smaller estimation error under $d_\infty$ compared to the na\"{i}ve spectral estimate, especially when $\|\vustar\|_{\infty}$ (i.e., the coherence $\mu$) is large.
+The spectral method degrades noticeably as coherence increases, while Algorithm~\ref{alg:rank:one:simple} has far less dependence on $\mu$.
+Indeed, under Gaussian noise (the first column of Figure~\ref{fig:rank-one:eigvec}), it has no visible dependence on $\mu$.
+Under Rademacher noise (middle column of Figure~\ref{fig:rank-one:eigvec}), the dependence of Algorithm~\ref{alg:rank:one:simple} on $\mu$ appears slightly reversed from that of the spectral estimator.
+Under Laplacian noise (right column of Figure~\ref{fig:rank-one:eigvec}), there seems to be a slight dependence on $\mu$.
+Further examination in the appendix suggests that this is due to estimating the entries {\em other} than the largest element of $\vustar$, and is likely asymptotically smaller than the rate in Theorem~\ref{thm:positive:rank-one:upper}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figs/combined_ec.png}
+    \caption{Estimation error measured in $d_{\infty}$ as a function of dimension $n$, by the leading eigenvector (blue) and Algorithm~\ref{alg:rank:one:simple} (orange),
+    %for three choices of $\|\vustar\|_{\infty}$: $0.8$ (dotted lines), $0.55$ (dashed lines) and $0.3$ (solid lines).
+    for $\|\vustar\|_{\infty}$ equal to $0.8, 0.55$ and $0.3$ (dotted, dashed and solid lines, respectively).
+    We consider $\vustar$ generated from the Bernoulli (top row) and Haar (bottom row) schemes,
+    and we consider Gaussian (left), Rademacher (middle) and Laplacian (right) noise.
+    %The top and bottom rows correspond to $\vustar$ generated from the Haar and Bernoulli schemes, respectively.
+    %The columns, from left to right, correspond to Gaussian, Rademacher and Laplacian noise.
+    %Each data point is the average of 20 independent trails.
+    }
+    \label{fig:rank-one:eigvec}
+\end{figure}
+
+\subsection{Simulations for rank-$r$ eigenvector estimation}
+\label{subsec:rank-r-sim}
+For the rank-$r$ setting, we have a signal matrix with eigenvalues $|\lambdastar_1| \geq \ldots \geq |\lambdastar_r|$. We observe
+\begin{equation*}
+    \mY = \mMstar + \mW = \mUstar \mLambdastar \mUstar + \mW,
+\end{equation*}
+where $\mLambdastar = \diag(\lambdastar_1, \dots, \lambdastar_r)$, and we wish to recover $\mUstar \in \R^{n \times r}$.
+We take $\sigma = 1$ and $\lambdastar_r = \sqrt{n \log n}$.
+Recovering each column of $\mUstar$ separately requires an eigengap, defined for $k \in [r]$ as $\Delta_k := |\lambdastar_k - \lambdastar_{k+1}|$ and $\Delta_0 = \infty$.
+Typically, the estimation error of the $k$-th eigenvector has a $O(\min\{\Delta_{k}, \Delta_{k-1}\}^{-1})$ dependence on the eigengaps \cite{wang2024analysis}.
+Here, we set  $\Delta_{k} = 0.5\sqrt{n \log n}$, so $\lambdastar_k = 0.5(r-k+2)\sqrt{n \log n}$ for all $k \in [r]$. 
+As in the rank-one case, we generate entries of $\mW$ from  Gaussian, Laplacian and Rademacher distributions, all scaled to have unit variance.
+The true eigenvectors $\mUstar$ are generated by repeating the following procedure for $k \in [r]$:
+\begin{enumerate}
+    \vspace{-2mm}
+    \item Randomly select an element of $\vv \in \R^n$ and set it to be $a \in \{0.3, 0.55, 0.8\}$.
+    \vspace{-1mm}
+    \item Generate the rest of $\vv$ by drawing uniformly from $\sqrt{1-a^2} \bbS^{n-2}$.
+    \vspace{-1mm}
+    \item Set $\vustar_k = \left(\mI_n - \mUstar_{\cdot, 1:(k-1)}  \mUstar_{\cdot, 1:(k-1)}^\top\right) \vv$, normalize $\vustar_k$ to have unit $\ell_2$ norm, and set $\mUstar_{\cdot, k} = \vustar_k$. If $k = 1$, then we take $\mUstar_{\cdot, 1:(k-1)}  \mUstar_{\cdot, 1:(k-1)}^\top$ to be the zero matrix. 
+\end{enumerate}
+ \vspace{-1.75mm}
+Under this procedure, %$\|\vustar_k\|_{\infty} \approx a$ for $k \in [r]$ and
+each $\vustar_k$ has coherence approximately $a^2 n$.
+Since the large entries of the $\vustar_k$ are unlikely to appear in the same rows, $\mUstar$ also has coherence $a^2 n$.
+We take $r=2$ here.
+%We provide results for $r = 3$ in the appendix.
+
+Having generated $\mY \!\!=\! \mMstar \!\!+ \!\mW$, we obtain estimates via the na\"{i}ve spectral method and Algorithm~\ref{alg:rank:r:simple}.
+%on $\mY$ with the debiased estimate $\lambdahat_{k,c}$ given in Equation~\eqref{eq:debiased-k-lambdahat} and $\sigma$ estimated via the plug-in estimator in Equation~\eqref{eq:sigma-plug-in}
+and measure their estimation error under $d_\infty$.
+We vary $n$ from $100$ to $15100$ in increments of $1000$ and report the mean of $20$ independent trials for each combination of $n$, $a$ and noise distribution.
+%In Step~\ref{step:r:pick-alpha} of Algorithm~\ref{alg:rank:r:simple}, we pick $\alpha_0$ to be the median of the absolute value of $\mUt_{\cdot, k}$, where we recall from Step~\ref{step:i:rank-r} that $\mUt$ is the matrix of top-$r$ eigenvectors of $\mH\mY\mH^\top$ and $\mH \in \bbO_{n}$ is a randomly generated orthogonal matrix.
+The results are summarized in Figure~\ref{fig:rank-2:eigvec}, showing the error for $\vustar_k$, $k \!\in\! \{1,2\}$ using the spectral estimate (blue/purple) and Algorithm~\ref{alg:rank:r:simple} (orange/red), under Gaussian (left), Rademacher (middle) and Laplacian (right) noise.
+Shaded bands indicate $95\%$ bootstrap CIs.
+In all settings, Algorithm~\ref{alg:rank:r:simple} improves markedly on the spectral estimator.
+Algorithm~\ref{alg:rank:r:simple} shows no visible dependence on $\mu$ under Gaussian noise.
+Under Rademacher noise, its $\mu$-dependence is the reverse of the spectral estimator.
+Under Laplacian noise, it shows slight dependence on $\mu$, which we again expect to be asymptotically smaller than the rate in Theorem~\ref{thm:positive:rank-one:upper}.
+In the appendix, we consider $r\!=\!3$ and measure error under $\dtti$, and we again find that Algorithm~\ref{alg:rank:r:simple} outperforms spectral estimators and
+is far less sensitive to $\mu$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figs/rank_2_combined_ec.png}
+    \caption{ Estimation error under $d_{\infty}$ as a function of size $n$, by the $k$-th eigenvector (blue/purple) and the estimator in Algorithm~\ref{alg:rank:r:simple} (orange/red) for $\|\vustar\|_{\infty}$ equal to $0.8$ (dotted lines), $0.55$ (dashed lines) or $0.3$ (solid lines) with Gaussian (left), Rademacher (center) or Laplacian (right) noise.
+    }
+    \label{fig:rank-2:eigvec}
+\end{figure}
+
+\subsection{Comparison with other methods} \label{subsec:compare:AMP}
+
+To the best of our knowledge, we are the first paper to consider the task of non-spectral entrywise eigenvector estimation.
+The nearest obvious competing method might be based on approximate message passing (AMP; see \cite{feng2022unifying} for an overview).
+Such a comparison is included in the appendix, where our experiments indicate that while AMP performs well in recovering the signal eigenvectors as measured by $\ell_2$ error, our method as specified in Algorithms~\ref{alg:rank:one:simple} and~\ref{alg:rank:r:simple} perform better under entrywise and $\ell_{2,\infty}$ error.
+Experimental details and further discussion can be found in the appendix.

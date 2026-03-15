@@ -1,0 +1,127 @@
+Summary:
+This paper mainly studies the problem of eigenvector estimation in low-rank signal-plus-noise matrix models and some new lower bounds for estimation rates in such models are derived. Specifically, the entrywise estimation error of the proposed procedure has no dependence on the coherence 
+ for the rank-one signal matrices, and could achieve the optimal estimation rate up to log-factors.
+
+Soundness: 2: fair
+Presentation: 3: good
+Contribution: 2: fair
+Strengths:
+The classical spectral estimator has an intrinsic dependence on the coherence 
+. That is, when 
+ is large, the low-rank signal exhibits additional structures (e.g., sparsity) beyond low-rankness, and the spectral estimator performs particularly poorly due to its failure to fully utilize these additional structures. This paper proposes a new estimator designed to eliminate this dependence on 
+.
+This paper carefully designs a series of simulations to further validate its theoretical findings (as shown in Figure 1), demonstrating that the proposed estimation procedure has little dependence on the coherence 
+.
+Weaknesses:
+The theoretical  results presented in this paper only fit for the scenarios where the low-rank signal matrix is symmetric, thereby limiting its practical use.
+Assumption 2 seems to be confusing, according to the following comments.
+a) Firstly, in the first example given by the authors, and 
+ and 
+ that satisfy condition 
+ are related to 
+, while the authors state that they are constants (line 125).
+
+b) Secondly, 
+ is related to 
+, meaning 
+ is related to 
+. Therefore, under Assumption 2, considering the influence of 
+, what will happen to the coherence? For example, will it no longer be related to 
+? In other words, Assumption 2 and the coherence condition are coupled together, making it difficult to determine whether the disappearance of coherence in the proposed method is due to the careful design of the algorithm or the existence of Assumption 2.
+
+The lower bound derived in this paper does not seem to align with the environmental conditions. In other words, the upper bound is given under the assumption that Assumptions 1 through 4 are satisfied. When constructing a bad instance to prove the lower bound, this bad instance should also satisfy such assumptions. Additionally, the selection of 
+ does not conform to Assumption 3.
+
+The work lacks experimental validation on real-world datasets.
+
+Questions:
+The description of Algorithm 1 is too brief. Could you provide a more in-depth discussion?
+The paper mentions that the computation of the simulation requires 3425 hours, which seems to be very very time-consuming. Do the classical spectral algorithms or other related algorithms also need this high kind of computational cost?
+Limitations:
+See points 1 and 4 in the weaknesses part above.
+
+Flag For Ethics Review: No ethics review needed.
+Rating: 5: Borderline accept: Technically solid paper where reasons to accept outweigh reasons to reject, e.g., limited evaluation. Please use sparingly.
+Confidence: 4: You are confident in your assessment, but not absolutely certain. It is unlikely, but not impossible, that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work.
+Code Of Conduct: Yes
+
+
+
+===BEGIN REBUTTAL===
+
+1) The theoretical  results presented in this paper only fit for the scenarios where the low-rank signal matrix is symmetric, thereby limiting its practical use.
+
+While we agree that the case of a symmetric signal matrix is not the most general possible setting, we would point out that this restriction by no means renders this method practically useless.
+There are a large number of applications (see, e.g., network analysis, matrix completion, neuroimaging, covariance estimation) where the target low-rank matrix to be estimated is symmetric.
+
+As for whether or not the result can be extended to the asymmetric case (i.e., the signal matrix is now $\lambda^* v^* v^{* T}$), this should be feasible via standard matrix dilation arguments.
+We will add a brief discussion of this point to the paper.
+
+2) Assumption 2 seems to be confusing, according to the following comments.
+
+a) Firstly, in the first example given by the authors, $c_1$ and $c_1$ that satisfy condition $\|u^*\|_2=1$ are related to  $n$, while the authors state that they are constants (line 125).
+
+We apologize for the miscommunication.
+What we meant in this example was that $c_1$ and $c_2$, which are chosen to ensure that $u^*$ has norm $1$, are both $\Theta(1)$, i.e., are asymptotically constant with respect to $n$.
+We will clarify the example in the manuscript to avoid this misunderstanding in the camera-ready version.
+
+b) Secondly, $\alpha_0$ is related to $n$, meaning $u^*$ is related to $n$. Therefore, under Assumption 2, considering the influence of $\alpha_0$, what will happen to the coherence? For example, will it no longer be related to 
+$n$? In other words, Assumption 2 and the coherence condition are coupled together, making it difficult to determine whether the disappearance of coherence in the proposed method is due to the careful design of the algorithm or the existence of Assumption 2.
+
+$u^*$ is related to $n$, but not necessarily via $\alpha_0$.
+Inherently, $u^*$ is of dimension $n$, so given a fixed coherence, the choice of $n$ partially informs the behavior of $u^*$.
+For a particular choice of coherence, certain values of $\alpha_0$ are compatible with such a coherence, and others are not.
+For example, if $\alpha_0$ is large, $u^*$ must be coherent.
+
+This coupling of coherence and Assumption 2 is perhaps a red herring: the important aspect of our result is that spectral estimation methods will depend inherently on the coherence (whether Assumption 2 holds or not), while our method achieves an estimation rate that does not depend on the coherence, provided that Assumption 2 holds.
+
+As we discuss in the paper, it seems likely that Assumption 2 can be removed, suggesting that the answer to the referee's question ``whether the disappearance of coherence in the proposed method is due to the careful design of the algorithm or the existence of Assumption 2.'' is that the Algorithm is the reason for the disappearance of the coherence.
+This is supported by our simulations, where the conjugation of $\mathbf{Y}$ by Haar-distributed $\mathbf{H}$ immediately causes Assumption 2 to be violated.
+This point is discussed in the text.
+We are committed to adding a more detailed discussion of what technical difficulties currently prevent us from removing Assumption 2.
+Removing this assumption ahead of the camera-ready deadline is a challenge, but this is a current research goal of ours, and we will update the manuscript accordingly should we achieve this before the deadline.
+
+
+3) The lower bound derived in this paper does not seem to align with the environmental conditions. In other words, the upper bound is given under the assumption that Assumptions 1 through 4 are satisfied. When constructing a bad instance to prove the lower bound, this bad instance should also satisfy such assumptions. Additionally, the selection of $\lambda^*$ does not conform to Assumption 3.
+
+To clarify, the upper bound in Theorem 1 is under the setting of Assumptions 1 through 4 and should be compared to the lower bound in Equation (9).
+The lower-bound in Section 4 is mean to address a different regime, and establishes an impossibility result.
+
+In the beginning of Section 4, we explain that the lower bound in Equation (9) may be suboptimal in certain regimes (namely when $\lambda^*$ is small).
+The estimation lower bound presented in Section 4 improves the lower bound in Equation (9) in this small-$\lambda^*$ regime.
+
+We apologize for not making this distinction more clear early in the paper.
+We will edit the introduction and Section 4 to ensure that future readers do not have this same confusion.
+
+4) The work lacks experimental validation on real-world datasets.
+
+We agree with the reviewer that validation on real world data sets is always nice to have.
+We note that this is primarily a theoretical paper, concerned with understanding the fundamental limits of estimation in a particular estimation problem.
+Validation on real world data would require lengthy discussion of what the appropriate notion of ``ground truth'' would be (similar issues arise in, e.g., assessing clustering methods on real world data).
+We would suggest that experiments on real data are best left for follow-up work dedicated to the engineering problems subsequent to this theoretical work.
+
+Questions:
+
+Q1) The description of Algorithm 1 is too brief. Could you provide a more in-depth discussion?
+
+TODO: brief explanation of intuition for Alg 1.
+
+We will add a brief discussion similar to that in the paragraph above just after Algorithm 1 in the manuscript.
+
+%Alg 1 explain:
+Consider a entry of $\mY$ given by $\lambdastar \ustar_i \ustar_j + W_{ij}$.
+Intuitively, locations corresponding to small entries of $\vustar$ produce small $\ustar_i \ustar_j$ and has a smaller signal to noise ratio, while on the other hand, locations corresponding to larger entries of $\vustar$ has a larger signal to noise ratio. If we know the locations of the large entries of $\vustar$, then based on those locations, we can obtain a more accurate estimate of $\vustar$. So essentially, both our Algorithm 1 and 2 consist of two parts: finding the large locations, and using those locations to improve estimate of $\vustar$.  
+
+Q2) The paper mentions that the computation of the simulation requires 3425 hours, which seems to be very very time-consuming. Do the classical spectral algorithms or other related algorithms also need this high kind of computational cost?
+
+The 3425 figure is the total computation time expended on all reported experiments in the paper, both our method and the classical methods.
+That is, this is the total number of compute hours that were used on our cluster to produce the experimental results.
+This figure was included in accordance with the NeurIPS checklist requirement concerning ``Experiments Compute Resources'', which reads ``For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
+''
+Note that this figure comprised some 6000 or so
+% 3noises * 3a's * 20reps * 16ns * 3 ranks * 2schemes *2methods. TODO:HY: verify how many total experiment runs and correect this if there's a mismatch?
+experimental runs (i.e., individual problem instances) in total, including running on particularly large-scale problem instances, which account for the vast majority of the total compute time.
+
+The runtime of our novel method and spectral methods are essentially the same, as discussed at the bottom of page 4 in the submitted manuscript.
+We will add more detailed dicussion of this point and an explicit timing comparison (again, the two methods are essentially the same: our method is a refinement of the spectral estimates, and this refinement can be found quickly) to the manuscript.
+

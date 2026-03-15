@@ -1,0 +1,62 @@
+%Compared with the upper bound given in Equation~\eqref{eq:rank-r-spectral-upper}, we see that when $\lambda_0 \gtrsim \sigma \sqrt{n \log n}$ and $\kappa = O(1)$, our minimax lower bound given in Equation~\eqref{eq:rank-r:minimax} matches with the upper bound up to a logarithmic factor.  %In summary, this suggests that the spectral method achieves minimax rate optimality up to logarithmic factors, at least when $\kappa = O(1)$.
+
+To handle the more general case in which the signal matrix $\mMstar$ is rank $r$, we propose Algorithm~\ref{alg:rank:r:simple}, which yields an estimate of $\mUstar$.
+This is achieved by estimating the $r$ leading eigenvectors separately, then combining them into an estimate $\mUhat \in \R^{n \times r}$.
+We explore the empirical performance of Algorithm~\ref{alg:rank:r:simple} via simulation in Section~\ref{subsec:rank-r-sim} and leave its theoretical analysis to  future work.
+Algorithm~\ref{alg:rank:r:simple} requires the observed matrix $\mY$ and an estimate of the $k$-th leading eigenvalue $\lambdastar_k$ of $\mMstar$ as input.
+Similar to the rank-one case, the top-$r$ leading eigenvalues $\lambda_1, \lambda_2, \dots, \lambda_r$ of $\mY$ are biased \cite{peng2012eigenvalues}.
+We again use a debiased estimator $\lambdahat_{k,c}$ for $k \in [r]$ as input to Algorithm~\ref{alg:rank:r:simple}, given by
+\begin{equation} \label{eq:debiased-k-lambdahat}
+    \lambdahat_{k,c} = \frac{1}{2}\left(\lambda_k + \sqrt{\lambda_k^2 - 4n\sigma^2}\right).
+\end{equation}
+
+Algorithm~\ref{alg:rank:r:simple} is a natural extension of Algorithm~\ref{alg:rank:one:simple}. Essentially, it converts the problem of estimating $\vustar_k$ into an eigenvector estimation problem under a rank-one signal-plus-noise model given by
+\begin{equation*}
+    \mY = \lambdastar_k \vustar_k \vu^{\star\top}_k + (\mMstar_{-k} + \mW) = \lambdastar_k \vustar_k \vu^{\star\top}_k + \left(\mMstar - \lambdastar_k \vustar_k \vu^{\star\top}_k + \mW\right),
+\end{equation*}
+where $\mMstar_{-k}=\mMstar - \lambdastar_k \vustar_k \vu^{\star\top}_k$. 
+There are two differences between Algorithms
+~\ref{alg:rank:one:simple}
+and
+~\ref{alg:rank:r:simple}. 
+%First, we do not require $\alpha_0$ to be picked from the set $\calA$ defined in Equation~\eqref{eq:Acal}. 
+%A detailed description for picking $\alpha_0$ is provided in Section~ \ref{subsec:rank-one-sim}.
+First, we remove Equation~\eqref{eq:gap} from Algorithm~\ref{alg:rank:one:simple}, as this is mainly a technical requirement (see Remark~\ref{rem:u:gap}).
+More importantly, in Algorithm~\ref{alg:rank:r:simple}, we conjugate $\mY$ by a random orthogonal matrix $\mH \in \bbO_{n}$.
+The $(r\!-\!1)$ leading eigenvectors of $\mH\mMstar_{-k}\mH^\top$ form a random subspace of $\R^{n \times (r-1)}$,
+%Each of these eigenvectors is delocalized with high probability and their entries have random signs,
+which allows us to treat $\mH\mMstar_{-k}\mH^\top$ as a noise matrix.
+By way of illustration, consider the rank-$2$ case with $\mMstar_{-1} = \lambdastar_2 \vustar_2 \vu_2^{\star\top}$.
+$\mH \vustar_2$ behaves similarly to a random vector drawn uniformly from $\bbS^{n-1}$.
+Therefore, one would expect $\mH\vustar_2 \vu_2^{\star\top}\mH$ to behave similarly to a noise matrix $n^{-1} \vg \vg^\top$, where $\vg \sim N(0, \mI_n)$ (see Chapter 3 of \cite{vershynin2018HDP}).
+As in the discussion after Lemma~\ref{lem:positive}, we can find a set of indices $I_{\alpha_0}$ such that the signal in the corresponding entries of $\mH \vustar_1$ dominates the noise.
+%The basic intuition around $I_{\alpha_0}$ is similar to Algorithm \ref{alg:rank:one:simple} and we refer the reader to the discussion after Lemma~\ref{lem:positive}. 
+
+\iffalse
+Suppose that $\mH \vustar_1$ is entrywise positive (we can always flip the signs of its entries to make this happen).
+Then, as in the discussion after Lemma~\ref{lem:positive}, we can find a subset of indices $I_{\alpha_0}$ for $\mH \vustar_1$ and summing the entries $i,j \in I_{\alpha_0}$.
+We provide a detailed description for picking $\alpha_0$ in Section~ \ref{subsec:rank-one-sim}.
+The sum over the entries of $\lambdastar_1 \vustar_1 \vu_1^{\star\top}$ 
+indexed by $i,j \in I_{\alpha_0}$
+grows as $\Omega(|\lambdastar_1||I_{\alpha_0}| \log^{-2} n)$, while the sum of the corresponding entries of $\mH\mMstar_{-1}\mH^\top$ is expected to grow as $O(n^{-1}\sqrt{\log n}|\lambdastar_2||I_{\alpha_0}|)$, which will be dominated by the former term when the condition number of $\mMstar$ is $O(1)$.
+Utilizing the sum properly is beneficial for estimating $\vustar_1$.  
+\fi
+
+\begin{algorithm}
+\caption{Coherent optimal eigenvector estimation algorithm}\label{alg:rank:r:simple}
+\begin{algorithmic}[1]
+\Require Observed matrix $\mY \in \R^{n\times n}$; $k$-th leading eigenvalue estimate $\lambdahat_k$. If $\lambdahat_k\!\! < \!0$, set $\mY\!\! = \!-\mY$.
+\Ensure $\vuhat_k \in \R^n$
+\State %Obtain the $k$th-largest eigenvalue in absolute value $\widehat{\lambda}_k$ of $\mY$. 
+Obtain the top-$r$ eigenvectors $\mUt$ of $\mH \mY \mH^\top\!$, where $\mH \!\in \! \bbO_n$ is Haar-distributed.
+\State \label{step:i:rank-r} Set $\mQ = \diag\left(\sgn{\mUt_{\cdot,k}}\right)$ and set $\mYt = \mQ \mH \mY \mH^\top \mQ$. 
+\State \label{step:r:pick-alpha} Pick an $\alpha_0 \in \calA$ such that for $\Ihat := \left\{i : |\Ut_{i,k}| \geq \alpha_0\right\}$, $|\Ihat| \geq 1/\alpha_0^2 \log^2 n.$ 
+\State Set $\Shat=\left(\sum_{j, k \in \hat{I}} \Yt_{j k}\right)^{1 / 2}$ and set $\vhat_j=\sum_{k \in \Ihat} \Yt_{j k} \Big/ \left( \Shat \sqrt{\lambdahat_k} \right)$ for $j \in [n]$.
+\State Let $\mU = \mH^\top \mUt$.~
+    For $j \in [n]$, set
+    $\uhat_{k,j} = \begin{cases}  U_{k,j} &\mbox{ if } |U_{k,j}| \le \left(\sigma \big/ |\lambdahat_k| \right) \log n \\
+            \left(\mH^\top \mQ \vvhat \right)_{j} &\mbox{ otherwise.}
+            \end{cases}$
+\end{algorithmic}
+\end{algorithm}
+

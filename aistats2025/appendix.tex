@@ -1,0 +1,62 @@
+\documentclass[twoside]{article}
+\usepackage{aistats2025}
+
+%\usepackage{graphicx} 
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+%\usepackage{hyperref}       % hyperlinks
+%\usepackage{url}            % simple URL typesetting
+%\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{amsmath,amssymb,amsthm, bbm}
+\usepackage{stmaryrd}
+\usepackage{mathrsfs}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+%\usepackage{xcolor}         % colors
+%\usepackage{algorithm}
+%\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xr}
+\externaldocument{main}
+%\usetikzlibrary{graphdrawing,graphs,quotes}
+%\usegdlibrary{force}
+\usepackage{subcaption} % Required for subfigures
+\usepackage[round]{natbib}
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+
+
+\begin{document}
+\onecolumn
+\aistatstitle{Improved dependence on coherence in eigenvector and eigenvalue estimation error bounds: \\
+Supplementary Materials}
+\input{header}
+\setcounter{lemma}{4}
+\setcounter{theorem}{7}
+
+\appendix
+\numberwithin{equation}{section}
+
+\input{asymm_proofs}
+
+\section{Proofs for Theorem~\ref{thm:symm-concentration} and Lemma~\ref{lem:symm-mean}}
+\input{symm_concen_proof}
+\input{symm_mean_proof}
+
+\section{Proofs for Section~\ref{sec:applications}}
+\input{linear_form_proof}
+
+\section{Technical Lemmas for Theorem~\ref{thm:IExHky-moment}} \label{sec:thm2:tech}
+\input{technical-kp}
+
+\section{Auxiliary Results} \label{sec:aux}
+\input{technical}
+
+\bibliography{bib}
+\end{document}

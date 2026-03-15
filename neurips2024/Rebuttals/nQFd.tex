@@ -1,0 +1,211 @@
+Summary:
+The authors consider the spiked Gaussian Wigner matrices, where the main goal is to estimate the (low-rank) spike. Since the known performance of the spectral method for the estimation (of the spike) deteriorates as the maximal entry of the spike (more precisely, the incoherence parameter) increases, the authors propose a new algorithm that does not depend on the incoherence parameter. Roughly, the main idea of the proposed algorithm is that under several assumptions the entries of the noisy data corresponding to the large entries of the spike are dominated by the spike, and thus those entries themselves can be used to approximate the spike instead of the eigenvectors of the data matrix. Mathematical analysis and numerical experiments for the algorithm are presented.
+
+Soundness: 2: fair
+Presentation: 2: fair
+Contribution: 2: fair
+Strengths:
+The proposed algorithm is new, and the error bound indeed does not depend on the incoherence parameter.
+The error bound of the algorithm is mathematically analyzed and also tested by numerical experiments.
+Weaknesses:
+Non-spectral methods are not discussed. Since the proposed algorithm is not entirely spectral, I think its performance should be compared with other non-spectral methods as well.
+Assumption 2 is strange and cannot hold in many important cases. For example, if the spike 
+ contains many entries of the size 
+, then Assumption 2 may not hold due to a similar reason as it does not hold when 
+ is drawn uniformly from [the unit ball].
+Several claims are not rigorous in the sense that they are cited from references in which assumptions are different from those in the current manuscript. (See Questions.)
+Questions:
+Below, I collected several previous results used in the current paper that are not directly applicable since the assumptions in the original papers are different from those in the current paper.
+
+In line 44, the results in [6] assume that all entries of the spike 
+ are 
+.
+In line 46, the original BBP transition in [8] is not for the signal-plus-noise matrix models. (It was for a Gaussian matrix where the spike is contained in the covariance matrix.)
+In line 52, the case 
+ is not considered in [8] and thus it is unclear whether the results in Lemma 1 can be applied to this case. Moreover, strictly speaking, when 
+, Lemma 1 only says that 
+, not about the asymptotic bound for 
+.
+In line 144, the result in [22] is under the assumption that 
+ and the result in [45] is under the assumption that the noise matrix is GOE. (The noise matrix 
+ in the current paper is not a GOE matrix since the variance of the diagonal entries is the same as that of the off-diagonal entries.)
+In the inequality below line 491, since the probability estimate on 
+ is basically a union bound, with the coefficient 
+, it seems to hold only with probability 
+.
+Limitations:
+The work does not seem to have potential negative societal impact.
+
+Flag For Ethics Review: No ethics review needed.
+Rating: 3: Reject: For instance, a paper with technical flaws, weak evaluation, inadequate reproducibility and/or incompletely addressed ethical considerations.
+Confidence: 4: You are confident in your assessment, but not absolutely certain. It is unlikely, but not impossible, that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work.
+Code Of Conduct: Yes
+
+
+===BEGIN REBUTTAL===
+
+We thank the referee for their insightful comments and careful reading of the technical portions of the paper.
+We must politely disagree with the referee's claim that ``Several claims are not rigorous in the sense that they are cited from references in which assumptions are different from those in the current manuscript.'', but we admit that this is due to shortcomings in our presentation.
+Below, we have carefully clarified the technical results of the paper.
+We trust that this will assuage the referee's concerns.
+We are committed to making these same clarifications in the camera-ready version of the paper to avert similar miscommunications to future readers.
+
+We address the reviewer's specific questions below:
+
+1) Non-spectral methods are not discussed. Since the proposed algorithm is not entirely spectral, I think its performance should be compared with other non-spectral methods as well.
+
+We agree that a comparison against other, explicitly non-spectral methods would be good.
+The most obvious competitor method would be based on approximate message passing \citep{deshpande2014information, montanari2021estimation, feng2022unifying}.
+We point out, however, that to the best of our knowledge, there are no results for entrywise estimation for AMP-based methods (or any other non-spectral methods, for that matter).
+For example, most AMP-based methods for related problems only yield recovery as measured by the inner product $\hat{u}^T u^*$ (i.e., this inner product is bounded away from zero), which is a typical $\ell_2$-type error measure.
+See, for example, Chapter 3 of \cite{feng2022unifying}, in particular Corollary 3.2 and Theorem 3.10.
+Such results cannot be directly translated to a nontrivial entrywise error bound, as a small $\ell_2$ error does not imply uniform estimation of all entries (e.g., $\ell_2$ error may be small because one entry is estimated very poorly but the rest are estimated very accurately).
+
+We have included in the global rebuttal file a plot showing a comparison of our method with several others in the entrywise estimation task considered in our paper.
+
+TODO: Hao will incorporate the figure caption here to briefly explain the experiment setup to the referee.
+
+% Explanations are added after we explained AMP.
+
+%TODO: Hao will give sketch of why AMP doesn't really work here. Basically, you can't get $\pi$ in AMP survey Prop 3.4 to produce vectors with any coherence. As soon as $v/\sqrt{n}$ is coherent WHP, we also have that $\E V^2$ (where $V \sim \pi$) is going to diverge away from 1.
+%Said another way, the fact that AMP needs to specify a prior $\pi$ such that $n^{-1} \sum_i v_i^2 \rightarrow 1$ forces it to look for incoherent vectors only.
+
+%To compare our method with the AMP method, we ran one additional experiment. 
+%We generate $\vustar$ using the following procedure:
+%set a random entry of $\vustar$ to be $a \in \{3n^{1/3}/\sqrt{n}, 3n^{1/4}/\sqrt{n}, 3n^{1/5}/\sqrt{n}\}$, then generate the remaining entries by drawing uniformly from $\{\pm 1\}^{n-1}$ and normalizing these to have $\ell_2$ norm $\sqrt{1-a^2}$. This way, $\|\vustar\|_{\infty} = a$ and the coherence is $\mu = a^2 n$. The reason we choose this setting is that the prior limiting distribution satisfies the AMP method's assumptions, and the update procedures are available using Equations (22) (34) and the example after Equation (35) in \cite{feng2022unifying}  
+%Having generated $\mY = \mMstar + \mW$, we estimate $\vustar$ using both the spectral estimate $\vu$, the AMP method and our method as described in Section 5 and measure the error between these estimates and the target $\vustar$ under $d_\infty$.
+%We report the mean of 30 independent trials for each combination of conditions (i.e., each combination of problem size $n$ and magnitude $a$). We vary the matrix size $n$ from $3000$ to $22000$, with a step size of $1000$.
+
+%Figure~\ref{fig:rank-1:amp} compares the accuracy in estimating $\vustar$ using the AMP method (green), the leading eigenvector of $\mY$ (blue) and our Algorithm (orange). 
+%Across settings, our Algorithm recovers $\vustar$ with a much smaller estimation error under $d_\infty$ compared to the other two estimates, and shows an error rate with no visible dependence on the coherence.
+%Both the spectral method and the AMP method exhibit different estimation error rate as coherence increases, and the AMP method performs much worse due to the fact that it is a mean field approximation method and not well-suited for our setting. 
+
+TODO: HY will condense the below.
+
+The Approximate Message Passing algorithm for low-rank matrix estimation can be found in \cite{deshpande2014information, montanari2021estimation, feng2022unifying}. It is a Bayesian method that requires knowing the limiting prior distribution $\pi$ of $\vustar$, which is not accessible in our setting. Furthermore, while AMP is well-suited for exploiting structural signals such as sparsity, we argue that to the best of our knowledge, it is only suitable for estimating incoherent $\vustar$. 
+To see this, denote the empirical distribution of $\sqrt{n} \vustar$ as
+\begin{equation*}
+    \nu_n = \frac{1}{n} \sum_{i=1}^n \delta_{\sqrt{n} \ustar_i},
+\end{equation*}
+the prior $\pi$ is then the limiting distribution of $\nu_n$ which needs to satisfy the conditions in Proposition 3.4 in \cite{feng2022unifying} or the conditions in Section 2.1 of \cite{montanari2021estimation}. If a coherence eigenvector share the same limiting prior distribution with an incoherent eigenvectors, then the AMP method would fail since it is unable to distinguish these two. Otherwise, one can show that the coherence eigenvector corresponds to a $\pi$ that violates the aforementioned conditions, making the AMP not applicable. 
+%For a random variable $V \sim \pi$, those conditions imply that
+%\begin{equation*}
+%    \E V^2 = 1 \quad \text{and} \quad \nu_n \stackrel{w}{\to} \pi, 
+%\end{equation*}
+%where $\stackrel{w}{\to}$ means weak convergence. 
+%When $\vustar$ is coherent, namely, there is a subset $J$ of entries such that $\sqrt{n}|\ustar_i| = \omega(1)$, we rewrite $\nu_n$ as 
+%\begin{equation*}
+%    \nu_n = \frac{1}{n}\sum_{i \in J} \delta_{\sqrt{n} \ustar_i} + \frac{1}{n} \sum_{i \in J^c} \delta_{\sqrt{n} \ustar_i} =: \nu_n^{(1)} + \nu_n^{(2)}.
+%\end{equation*}
+%If $\nu_n^{(1)} \stackrel{w}{\to} 0$, then the limiting prior distribution $\pi$ cannot distinguish an incoherent empirical measure $\nu_n^{(2)}$ from a coherent measure $\nu_n$. Otherwise, since the $\delta_{\sqrt{n} \ustar_i}$ mass for $i \in J$ would eventually escape to infinity as $n$ tends to infinity, $\pi$ has a non-negligible mass on infinity, making it an invalid probability distribution and not satisfying the conditions $\E V^2 = 1$. This implies that AMP is essentially an algorithm for incoherence eigenvectors. 
+
+To compare our method with the AMP method, we ran one additional experiment.  
+We generate $\vustar$ using the following procedure:
+set a random entry of $\vustar$ to be $a \in \{3n^{1/3}/\sqrt{n}, 3n^{1/4}/\sqrt{n}, 3n^{1/5}/\sqrt{n}\}$, then generate the remaining entries by drawing uniformly from $\{\pm 1\}^{n-1}$ and normalizing these to have $\ell_2$ norm $\sqrt{1-a^2}$. This way, $\|\vustar\|_{\infty} = a$ and the coherence is $\mu = a^2 n$. Under this setting, the prior limiting distribution satisfies the AMP method's assumptions, and the update procedures for AMP are available using Equations (22) (34) and the example after Equation (35) in \cite{feng2022unifying}. 
+Having generated $\mY = \mMstar + \mW$, we estimate $\vustar$ using both the spectral estimate $\vu$, the AMP method and our method as described in Section 5 and measure the error between these estimates and the target $\vustar$ under $d_\infty$.
+We report the mean of 30 independent trials for each combination of conditions (i.e., each combination of problem size $n$ and magnitude $a$). We vary the matrix size $n$ from $3000$ to $22000$, with a step size of $1000$.
+
+The figure%~\ref{fig:rank-1:amp} 
+in the global PDF file compares the accuracy in estimating $\vustar$ using the AMP method (green), the leading eigenvector of $\mY$ (blue) and our Algorithm (orange). 
+Across settings, our Algorithm recovers $\vustar$ with a much smaller estimation error under $d_\infty$ compared to the other two estimates, and shows an error rate with no visible dependence on the coherence.
+Both the spectral method and the AMP method exhibit different estimation error rate as coherence increases, and the AMP method performs much worse due to the fact that it is a mean field approximation method and not well-suited for our setting.  
+
+We are committed to including a detailed description of the above experiment as well as a brief discussion of why $\ell_2$ eigenvector estimation methods are unsuitable for entrywise estimation conditional on acceptance.
+
+
+
+2) Assumption 2 is strange and cannot hold in many important cases. For example, if the spike 
+ contains many entries of the size 
+, then Assumption 2 may not hold due to a similar reason as it does not hold when $u^*$ is drawn uniformly from $S^{n-1}$.
+
+%TODO
+We agree that assumption 2 is not the most natural assumption. As stated in the paper, (See Remark 2), we hypothesize that assumption 2 is mostly a technical assumption. We also show numerically in Section 5 that our algorithm does not depend much on the coherence when we conjugate $Y$ by $H$, which violates Assumption 2.
+
+Without assumption 2, the subset of selected entries $\Ihat$ has a complicated dependence on the noise $\mW$, which requires a more delicate analysis. We intend to leave this matter to future work. We also emphasis that we are the first paper to attempt to remove this dependence on the coherence. As such, there are not yet many tools for analyzing this setting. We fully hope to develop those tools in future papers, but the techniques required to remove Assumption 2 are fundamentally hard.
+
+Additionally, our method can work under other settings without Assumption 2. Since our method basically involves two steps: selecting relatively large entries, and fitting using those entries, the issue we need to handle is the dependence between the fitting procedure and the selecting procedure. If we have an i.i.d. copy of the observation, such dependence is resolved and we expect most of our results to hold without Assumption 2. Additionally, in the rank-one case, it is possible to use data splitting to remove Assumption 2. We expect our method can be applied to more settings without many technical difficulties and intend to explore them in the future work. 
+
+%-Assumption 2 can hold even for highly incoherent choices of $u^*$. TODO: HY point to example in text. %YH: I am not sure whether we need to point this out.
+
+%-Mention that our experiments suggest that Assumption 2 really is just technical: even when we conjugate $Y$ by $H$, rendering $u^*$ fully incoherent, our Algorithms 1 and 2 succeed.
+
+
+
+3) In line 44, the results in [6] assume that all entries of the spike are $O( 1/\sqrt{n} )$.
+
+The referee is correct that citation [6] is for the case where the spikes are entrywise $O( 1/\sqrt{n} )$.
+The purpose of citing [6] is not in support of our technical results (i.e., Theorem 1 or Theorem 2), but rather to support the claim that in general, there is a belief in the literature that when the signal $|\lambdastar|$ is too small, a polynomial algorithm may not exist and there is possibly a gap between what is statistically possible and what is computationally possible (see, e.g., the discussion after Lemma 1 in [6]). 
+Said another way, we are not citing the results from [6] in order to use them in our proofs, but rather to provide context to the main questions of our paper.
+
+TODO: remove this paragraph?
+To the best of our knowledge, there is very little literature in the regime where $|\lambdastar| \ll \sigma\sqrt{n}$, and we reiterate that this ince it is not the key focus of this paper to show whether there is an efficient estimation method when $|\lambdastar| \ll \sigma\sqrt{n}$, 
+
+4) In line 46, the original BBP transition in [8] is not for the signal-plus-noise matrix models. (It was for a Gaussian matrix where the spike is contained in the covariance matrix.)
+
+The referee is correct that the results in [8] (the first paper to analyze such a phase transition) are specific for Gaussian covariances.
+In the ensuing years, similar phase transitions have been established for a range of other models, including the one under study here in our illustrative example.
+Our assumption was that a reference to the original paper would be sufficient to jog the memories of readers from this community, but we agree that in hindsight this was insufficient.
+A more accurate paper to cite for the signal-plus-noise matrix models considered in our paper would be \cite{Florent2011eigenvalues}.
+In particular, we will update the manuscript to point interested readers to Section 1 in \cite{Florent2011eigenvalues} and Section 3 in \cite{feng2022unifying} for a brief review on this type of phase transition phenomenon. 
+
+5) In line 52, the case $\lambda^* \gg \sqrt{n}$ is not considered in [8] and thus it is unclear whether the results in Lemma 1 can be applied to this case. Moreover, strictly speaking, when $|\lambda^*| = \Theta( \sqrt{n \log n} )$, Lemma 1 only says that $\lim \inf_n d_\infty( u, \u^* ) \ge 0$, not about the asymptotic bound for $d_\infty( u, \u^* )$.
+
+The referee is correct that our citation [8] does not consider the setting where $\lambda^* \gg \sqrt{n}$, but our point is not to apply the result in [8] in relation to Lemma 1 (or to apply Lemma 1 to the setting of [8]).
+Rather, the purpose of Lemma 1 is to demonstrate that the upper bound for sample eigenvectors in Equation (4) is in general not improvable and thus, the estimation error rate of the leading sample eigenvector has an intrinsic dependence on the coherence $\mu$.
+It is the goal of this paper to remove this dependence by considering methods that are not ``purely spectral'' (i.e., are not solely based on the leading eigenvector and eigenvalue).
+
+Said another way, Lemma 1 supports the idea that if we wish to remove the dependence on the coherence seen in other papers, we must consider a method that does not rely solely on the leading eigenvector (i.e., a method that is not purely spectral).
+We acknowledge that the result cannot be directly applied to $|\lambdastar| = \Theta( \sqrt{n \log n} )$, but we use Lemma 1 to suggest that one would expect a similar lower bound on the entrywise estimation error rate of the spectral estimator, since there is no phase transition in this regime. 
+
+Alternatively, we can strengthen Lemma 1 to a nonasymptotic statement that also allows the regime $|\lambdastar| = \Theta( \sqrt{n \log n} )$ using Theorem 3 in \cite{o2023matrices}.
+Carefully following the proof of Theorem 3 in \cite{o2023matrices} reveals that 
+\begin{equation*}
+    \inner{\vu, \vustar}^2 \leq 1 - C\frac{\sigma^2 n}{{\lambdastar}^2} 
+\end{equation*}
+holds with high probability for some constant $C > 0$, whenever $\lambdastar > c\sigma^2 n$ for some sufficiently large constant $c>0$.
+We can then use this inequality in our proof, substituting the above equation in place of our Equation (23), to establish a nonasymptotic version of Lemma 1.   
+
+6) In line 144, the result in [22] is under the assumption that $|\lambda^*| = \Theta( \sqrt{n} )$ and the result in [45] is under the assumption that the noise matrix is GOE. (The noise matrix  in the current paper is not a GOE matrix since the variance of the diagonal entries is the same as that of the off-diagonal entries.)
+
+As discussed at the bottom of page 4, our Algorithm 1 yields a novel estimator for the leading eigenvalue, whose properties are proved and discussed in AppendixE (starting on line 705 of the submitted manuscript).
+As mentioned in the paper, rather than using our estimator for this leading eigenvalue, we use the estimator in Equation (14) in our experiments because it is well-studied and a known quantity to most researchers in this subfield.
+This allows us to investigate precisely our eigenvector estimation procedure without having to account for also changing the eigenvalue estimation procedure at the same time.
+As such, we mostly elide a detailed technical discussion of the estimator in Equation (14), as these details have already been established elsewhere in the literature.
+The citations that the referee is taking issue with are not being made in order to claim specifically that this estimator has a particular behavior, but rather to point to previous papers that have studied this estimator and provide context to our use of it.
+
+To address the referee's specific points:
+
+Concerning citation [22], we cite the list of papers that we did (e.g., [25], [49], [16]) by way of illustration of the different previous results that all give various flavors of a decomposition $\lambda = \lambda^* + n\sigma^2 / \lambda^* + O(\sigma\sqrt{\log n})$.
+That is, these are not cited in order to claim that they all hold in our specific setting, but rather to serve as illustrations of other papers where similar ideas have been applied.
+The specific claim we are making is about the bias-corrected estimate in Equation (14), for which the necessary proof ideas are found in [25].
+We will clarify the discussion around this point to make this claim more clearly.
+
+The referee is correct that our noise matrix is not precisely a GOE matrix owing to the diagonal entries.
+While the diagonal entries do influence the behavior of some important quantities in random matrix theory (e.g., the empirical spectral distribution and the eigenvalues near the edge), the on-diagonal entries of the noise matrix do not typically influence estimation rates.
+In short, there are only $n$ on-diagonal entries, which are swamped by the $O(n^2)$ off-diagonal entries of the matrix.
+Again, the important point is that we are citing [45] to give an example of places where this estimator has been studied before, not necessarily under precisely the same setting as us.
+We will update the manuscript to clarify this point.
+
+We note in passing that one could achieve similarly good bounds for our setting by applying Weyl's inequality to show that the diagonal entries are uniformly bounded as $O(\sqrt{\log n})$.
+This $O(\sqrt{\log n})$ factor is swamped by the $\sqrt{n}$ factors in other parts of the relevant bounds.
+For a more general statement that directly applies to our case, see for example Theorem 1.3 in \cite{feral2007largest}.
+
+7) In the inequality below line 491, since the probability estimate on $\max_i |W_{ii}|$ is basically a union bound, with the coefficient $4$, it seems to hold only with probability $1-O(n^{-7})$.
+
+We thank the referee for identifying this error.
+We have increased the constant on the union bound and corrected the statement of Lemma 3 accordingly.
+The old bound read  
+$$
+|\hat{\sigma}^2 - \sigma^2|
+\le \frac{400 \sigma^2 r}{n}
+    + \frac{ 12 \sigma^2 \sqrt{ \log n } }{ n }
+    + \frac{ 160 \sigma^2 r \sqrt{\log n} }{ n^{3/2} }.
+$$
+The updated bound now reads
+$$
+|\hat{\sigma}^2 - \sigma^2|
+\le
+\frac{400 \sigma^2 r}{n}
+    + \frac{ 12 \sigma^2 \sqrt{ \log n } }{ n }
+    + \frac{ 200 \sigma^2 r \sqrt{\log n} }{ n^{3/2} }.
+    $$

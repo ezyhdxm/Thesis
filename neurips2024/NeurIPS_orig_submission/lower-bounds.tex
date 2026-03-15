@@ -1,0 +1,54 @@
+%We provide a brief review of the related minimax lower bounds. 
+Minimax lower bounds have been established for a variety of subspace estimation problems, including sparse PCA~\cite{cai2013sparse, vu2013minimax}, matrix denoising~\cite{cai2018rate-optimal}, structural matrix estimation~\cite{cai2021optimal}, network estimation ~\citep{chao2021minimax, zhou2021rate-optimal} and estimating linear functions of eigenvectors \citep{li2021minimax, cheng2021tackling}.
+Most of these studies focus on minimax lower bounds under the Frobenius or operator norm, derived using the packing numbers of Grassmann manifolds \cite{pajor1998metric,bendokat2024grassmann}.
+In the matrix denoising literature, it is well-known that for $r \geq 1$, 
+\vspace{-0.5mm}
+\begin{equation} \label{eq:op-norm-minimax}
+    \min_{\mGamma \in \bbO_r} \left\|\widehat{\mU} \mGamma -\mUstar\right\|_{\frobnorm} \gtrsim
+    \min\left\{\frac{ \sigma \sqrt{n r}}{|\lambdastar_r|} , \sqrt{r} \right\}
+\end{equation}
+holds in a minimax sense (see Theorem 3 in \cite{cheng2021tackling} or Theorem 4 in \cite{zhou2021rate-optimal}). 
+Far fewer papers have considered lower bounds under $\dtti$ \cite{cai2021subspace, agterberg2022estimating}, and these results are derived
+%directly from minimax results under the Frobenius norm or operator norm
+via the trivial lower bound 
+\begin{equation} \label{eq:trivial:lower}
+d_{2,\infty}(\mUhat, \mUstar) \geq \frac{1}{\sqrt{n}} \min_{\mGamma \in \bbO_r} \left\|\mUhat \mGamma -\mUstar\right\|_{\frobnorm},
+\end{equation}
+which holds for any $\mUhat, \mUstar \in \R^{n\times r}$.
+Applying the lower bounds in Equations~\eqref{eq:op-norm-minimax} and~\eqref{eq:trivial:lower}, we have
+\begin{equation} \label{eq:trivial:lower:II}
+\sup_{\mUstar \in \R^{n\times r}: {\mUstar}^\top \mUstar = \mI_r} d_{2,\infty}(\mUhat, \mUstar) \gtrsim \min\left\{ \frac{\sigma\sqrt{r}}{|\lambdastar_r|}, \sqrt{\frac{r}{n}} \right\}
+\end{equation}
+holds for any estimator $\mUhat \in \R^{n\times r}$.
+When $\mUstar$ is incoherent, meaning that $\mu = O(1)$, this lower bound is achieved by the spectral estimation rate in Equation~\eqref{eq:rank-r-spectral-upper} when $|\lambdastar_r| = \Omega( \sigma\sqrt{n\log n} )$, and is achieved trivially by $\mUhat = \mZero_{n,r}$ when $|\lambdastar_r| = o( \sigma \sqrt{n} )$.
+On the other hand, when $\mUstar$ is coherent, in the sense that $\mu = \omega(1)$, and $|\lambdastar_r| = \Omega( \sigma\sqrt{n\log n} )$, our discussion above in Section~\eqref{subsec:intro:eigenspace} (including our new results in Theorem~\ref{thm:positive:rank-one:upper}) suggests that the rate in Equation~\eqref{eq:trivial:lower:II} can be achieved up to log-factors.
+
+This leaves open the question of the minimax rate when $\mu = \omega(1)$ and $|\lambdastar_r| = o( \sigma \sqrt{n} )$.
+In this case, the lower bound in Equation~\eqref{eq:trivial:lower:II} cannot exceed $\sqrt{r/n}$.
+This seems suboptimal, as we expect some dependence on $\|\mUstar\|_{2,\infty}$ (for example, consider the extreme case when $\lambdastar$ is very near zero).
+This suboptimality arises from the na\"{i}ve lower bound in Equation~\eqref{eq:trivial:lower}.
+In Theorem~\ref{thm:minimax}, we improve this lower bound, removing the $\sqrt{r/n}$ dependence in Equation~\eqref{eq:trivial:lower:II}.
+This improved lower bound makes use of novel metric entropy bounds for singular subspaces, which may be of independent interest.
+
+\iffalse
+
+On the other hand, when $\mu = \omega( 1 )$, the lower bound in Equation~\eqref{eq:trivial:lower:II} cannot exceed $\sqrt{r/n}$ even when $|\lambdastar_r| \ll \sigma\sqrt{n}$.
+
+In general, however, this bound cannot exceed $\sqrt{r/n}$ even when $|\lambdastar_r| \ll \sigma\sqrt{n}$.
+This is sub-optimal, since in this regime, the estimation error is expected to have some dependence on $\|\mUstar\|_{2,\infty}$ and can exceed $\sqrt{r/n}$ if $\mu = \omega(1)$.
+Such sub-optimality comes from the naive lower bound in Equation~\eqref{eq:trivial:lower}.
+In Theorem~\ref{thm:minimax}, we remove the $\sqrt{r/n}$ term in Equation~\eqref{eq:trivial:lower:II}. %KDL: in what regime? Growth on mu, lambda? Reiterate: this is for the regime when lambdastar_r is small, then in the next paragraph make sure we're relating our Theorem 1 and algorithms to this result (namely, they're kind of orthogonal)
+
+On the other hand, when $|\lambdastar_r| = \Omega(\sigma \sqrt{n})$, the lower bound becomes $\Omega(\sigma\sqrt{r}/|\lambdastar_r|)$, having no dependence on $\mu$.
+As discussed in Section~\ref{subsec:intro:eigenspace}, we believe that the lower bound captures the correct minimax rate in this regime. 
+%and take it as another evidence that the spectral estimator might be sub-optimal as its estimation error depends on $\mu$. %KDL: suboptimal because... because the spectral estimator's estimation error appears to depend on mu?
+%- This bound stays at $\sqrt{r/n}$ when $|\lambdastar_r| \ll \sigma\sqrt{n}$,  %KDL: why is it suboptimal? %YH: rewritten 
+%KDL: rewrite this sentence to make it clear 1) why this is suboptimal-- when is this bound clearly not large enough? 2) where the suboptimality arises from (you already said this)
+%KDL: great! Why no mention of Theorem 1 in the previous subsection? The point of this part of the intro is to set up what we do in this paper and how it relates to previous work)!
+%More importantly, we note that the lower bound in  has no dependence on $\mu$, resulting in a gap between . %KDL: an upper gap between the upper bound in Eq~\eqref{eq:rank-r-spectral-upper} and what? If there is a gap, it is a gap between two things...
+%KDL: I don't think you need to cite specific algorithms, here. Just give an overview of things; technical assumptions and their details can wait for their actual statements below!
+Algorithm~\ref{alg:rank:one:simple}, along with Theorem~\ref{thm:positive:rank-one:upper} close the gap between the lower bound in Equation~\eqref{eq:trivial:lower:II} and the upper bound in Equation~\eqref{eq:rank-r-spectral-upper}, %KDL: this requires that you highlight what the gap is very explicitly in the preceding paragraph! Make sure you do that!
+by avoiding dependence on $\mu$.
+In particular, under mild technical assumptions, Theorem~\ref{thm:positive:rank-one:upper} show that Algorithm~\ref{alg:rank:one:simple} provides, up to log-factors, an optimal $\ell_\infty$ estimation error with no dependence on $\mu$ in the rank-one case.
+
+\fi

@@ -1,0 +1,65 @@
+\begin{proof}
+    Let $\theta = \lim_{n \to \infty} (\sigma\sqrt{n})^{-1} \lambdastar$.  
+    For any $\vustar \in \bbS^{n-1}$, by the Baik-Ben Arous-P\'{e}ch\'{e} (BBP) phase transition (\cite{baik2005bbp}; see also Theorem 2 in \cite{haddadi2021eigenvectors}), the top eigenvector $\vu$ of $\mY$ obeys
+    \begin{equation}\label{eq:bbp-innerp}
+        \inner{\vu, \vustar}^2 \xrightarrow{\text { a.s. }} 
+        \begin{cases}1-\theta^{-2} & \text { if } \theta>1 \\
+        0 & \text { if } \theta \leqslant 1\end{cases}.
+    \end{equation}
+    Let $s = \lceil n/\mu \rceil$, and consider % $a = \sqrt{1/s}$ and consider 
+    \begin{equation}\label{eq:ustar-construct}
+        \vustar = \left( \frac{1}{\sqrt{s}} \vone_s^\top, \vo_{n-s}^\top \right)^\top \in \R^n.
+    \end{equation}
+    Without loss of generality, we assume that $d_{\infty}(\vu, \vustar) = \|\vu - \vustar\|_{\infty}$, since
+    otherwise we can repeat the following argument with $-\vu$ instead of $\vu$.
+    We have 
+    \begin{equation}\label{eq:dinfty:lower}
+        d_{\infty}(\vu, \vustar)
+        \geq \max_{i \in [s]} \left|u_i - \ustar_i\right|
+        \geq \frac{1}{\sqrt{s}} \left(\sum_{i=1}^s \left|u_i - \ustar_i\right|^2\right)^{1/2}.
+    \end{equation}
+    Expanding term inside the square root,
+    \begin{equation}\label{eq:diff-expand}
+        \sum_{i=1}^s \left|u_i - \ustar_i\right|^2
+        = \sum_{i=1}^s u_i^2 + \sum_{i=1}^s u^{\star 2}_i - 2 \sum_{i=1}^s \ustar_i u_i
+        = \sum_{i=1}^s u_i^2 + 1 - 2 \inner{\vustar, \vu},
+    \end{equation}
+    where the last equality follows from the construction of $\vustar$ in Equation~\eqref{eq:ustar-construct}.
+    By the Cauchy-Schwarz inequality, we have
+    \begin{equation} \label{eq:cs-inequality}
+        \sum_{i=1}^s u_i^2
+        \geq \frac{1}{s}\left( \sum_{i=1}^s u_i \right)^2
+        = \left( \sum_{i=1}^s \frac{1}{\sqrt{s}} u_i \right)^2
+        = \inner{\vustar, \vu}^2,
+    \end{equation}
+    where the last equality follows from the construction of $\vustar$ in Equation~\eqref{eq:ustar-construct}.
+    Plugging Equation~\eqref{eq:cs-inequality} into Equation~\eqref{eq:diff-expand}, we obtain
+    \begin{equation*}
+        \sum_{i=1}^s \left|u_i - \ustar_i\right|^2
+        \geq \inner{\vustar, \vu}^2 + 1 - 2 \inner{\vustar, \vu}
+        = \big(1 - \inner{\vustar, \vu}\big)^2. 
+    \end{equation*}
+    When $\theta > 1$, applying Equation~\eqref{eq:bbp-innerp} yields that 
+    \begin{equation} \label{eq:liminf}
+        \liminf_{n \to \infty} \sum_{i=1}^s \left|u_i - \ustar_i\right|^2 \geq \liminf_{n \to \infty} \left(1 - \inner{\vustar, \vu}\right)^2 = \left(1 - \sqrt{1 - \frac{1}{\theta^2}}\right)^2
+    \end{equation}
+    holds almost surely.
+    Again using the fact that $\theta > 1$, we have 
+    \begin{equation}\label{eq:liminf-lower}
+        1 - \sqrt{1 - \frac{1}{\theta^2}} = \left(1 + \sqrt{1 - \frac{1}{\theta^2}}\right)^{-1} \left[1 - \left(1 - \frac{1}{\theta^2}\right)\right] \geq \frac{1}{2\theta^2}. 
+    \end{equation}
+    Combining Equations~\eqref{eq:dinfty:lower}, \eqref{eq:liminf} and \eqref{eq:liminf-lower}, it holds almost surely that 
+    \begin{equation*}
+        \liminf_{n\to \infty} d_{\infty}(\vu, \vustar) \geq \liminf_{n \to \infty} \frac{1}{\sqrt{s}} \left(\left|u_i - \ustar_i\right|^2 \right)^{1/2} \geq \lim_{n\to\infty} \frac{1}{2\theta^2} \cdot \frac{1}{\sqrt{1 +  n / \mu}},
+    \end{equation*}
+    where the last inequality follows from $s = \lceil n / \mu\rceil$. Since $\mu \le n$, it follows that
+    \begin{equation*}
+        \liminf_{n\to \infty} d_{\infty}(\vu, \vustar) \geq \lim_{n\to\infty} \frac{1}{2\theta^2} \cdot \sqrt{\frac{\mu}{\mu + n}} \geq \lim_{n\to\infty} \frac{1}{2\sqrt{2}~\theta^2} \cdot \sqrt{\frac{\mu}{n}}
+    \end{equation*}
+    almost surely.
+    By the definition of $\theta$, we have
+    \begin{equation*}
+        \liminf_{n\to \infty} d_{\infty}(\vu, \vustar) \geq \lim_{n \to \infty} \frac{\sigma^2 n}{2\sqrt{2} |\lambdastar|^2} \sqrt{\frac{\mu}{n}} = \lim_{n \to \infty} \frac{\sigma^2 \sqrt{n \mu}}{2\sqrt{2} |\lambdastar|^2},
+    \end{equation*}
+    completing the proof.
+\end{proof}

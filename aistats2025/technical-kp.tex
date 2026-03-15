@@ -1,0 +1,1112 @@
+In this section, we provide technical lemmas for Theorem~\ref{thm:IExHky-moment} and their detailed proof.
+To begin with, we provide more discussion on the graph $G$ introduced in the proof of Theorem~\ref{thm:IExHky-moment}.
+We remind the reader that the graph $G$ has $pk$ vertices identified with elements of the set $\calI$ given in Equation~\eqref{eq:def:calI}. 
+Given $\mJ\in [n]^{p(k+1)}$, the edges of $G$ are constructed according to Rule~\ref{rule:(i)}, and we define the mapping $\psi:[n]^{p(k+1)} \to \calG(\calI)$ given by
+\begin{equation}\label{eq:psi-define}
+    \psi(\mJ) = G.
+\end{equation}
+
+An example graph %satisfying Condition~\ref{cond:graph:I} 
+constructed from the Rule~\ref{rule:(i)} when $\mJ\in[n]^{p(k+1)}$ for $p=4$ and $k=2$ satisfying the constraints
+\begin{equation*}
+    \left(j^{(1)}_{1}, j^{(1)}_{2}\right) = \left(j^{(2)}_{2}, j^{(2)}_{3}\right), \left(j^{(2)}_{1}, j^{(2)}_{2}\right) = \left(j^{(4)}_{2}, j^{(4)}_{3}\right), \left(j^{(1)}_{2}, j^{(1)}_{3}\right) = \left(j^{(3)}_{1}, j^{(3)}_{2}\right)
+\end{equation*}
+and 
+\begin{equation*}
+    \left(j^{(3)}_{2}, j^{(3)}_{3}\right) = \left(j^{(4)}_{1}, j^{(4)}_{2}\right)
+\end{equation*}
+is shown in Figure~\ref{fig:example}. 
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1, every node/.style={draw, circle, minimum size=0.8cm}]
+        % Place the vertices in 2 rows and 4 columns
+        \node (v11) at (0, 0) {$(1,1)$};
+        \node (v12) at (2, 0) {$(2,1)$};
+        \node (v13) at (4, 0) {$(3,1)$};
+        \node (v14) at (6, 0) {$(4,1)$};
+        
+        \node (v21) at (0, -2) {$(1,2)$};
+        \node (v22) at (2, -2) {$(2,2)$};
+        \node (v23) at (4, -2) {$(3,2)$};
+        \node (v24) at (6, -2) {$(4,2)$};
+        
+        % Connect the vertices with edges
+        \draw (v11) -- (v22);
+        \draw (v12) -- (v24);
+        \draw (v13) -- (v21);
+        \draw (v14) -- (v23);
+    \end{tikzpicture}
+    \caption{A graph created following Rule~\ref{rule:(i)} when $k = 2$ and $p = 4$.}\label{fig:example}
+\end{figure}
+This example shows that different $\mJ$ can correspond to the same graph $G$, as long as $\mJ$ satisfies the constraints imposed by $G$. 
+One concrete example of $\mJ$ satisfying the above constraints would be $\vjj{1} = (1,2,3), \vjj{2} = (4,1,2), \vjj{3} = (2,3,4), \vjj{4} = (3,4,1)$, so we have $\E \prod_{r=1}^4 (\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}})$  given by
+\begin{equation*}
+\begin{aligned}
+     \E \! \left[(H_{12}H_{23} \!-\! \E H_{12}H_{23})(H_{41}H_{12} \!-\! \E H_{41}H_{12})(H_{23}H_{34} \!-\! \E H_{23}H_{34})(H_{34}H_{41} \!-\! \E H_{34}H_{41})\right]
+    = \E \!\left[H_{12}^2 H_{23}^2 H_{34}^2 H_{41}^2\right]. 
+\end{aligned}
+\end{equation*}
+It is straightforward to see that the choice $\vjj{1} = (5,6,1), \vjj{2} = (4,5,6), \vjj{3} = (6,1,4), \vjj{4} = (1,4,5)$ would also produce the same $G$, which corresponds to $\E[H_{56}^2 H_{61}^2 H_{14}^2 H_{45}^2 ]$. 
+
+We will demonstrate that the graph $G$ effectively groups similar $\mJ$ together, in the sense that for all $\mJ \in \psi^{-1}(G)$, the terms given by Equation~\eqref{eq:single-moment} all share the same upper in the noise parameter $\sigma$ and $B$. 
+Moreover, this upper bound only depends on $c(G)$, the number of connected components in $G$ (Lemmas~\ref{lem:G-cc-size-2} and~\ref{lem:single-moment-bound}).
+We then bound the number of graphs that have the same number of connected components in Lemma~\ref{lem:G-cc-count}. 
+
+
+Before we proceed, we introduce one extra notation. 
+Note that every vertex $(r,l) \in \calI$ in the same connected component $G_\ell$ of $G$, 
+%$\left(j_{l_1}^{(r_1)}, j_{l_1+1}^{(r_1)}\right)$ and $\left(j_{l_2}^{(r_2)}, j_{l_2+1}^{(r_2)}\right)$ must take the same tuple of values in $[n] \times [n]$, 
+$H_{j_{l}^{(r)} j_{l+1}^{(r)}}$ must all correspond to the same entry in $\mH$ by Rule~\ref{rule:(i)}. 
+Denote this entry as 
+\begin{equation}\label{eq:phi:define}
+    H_{\phi(G_\ell)}, \quad \phi(G_{\ell}) \in [n] \times [n]. 
+\end{equation}
+
+\subsection{Details of Technical Lemmas~\ref{lem:G-cc-size-2}, ~\ref{lem:single-moment-bound} and~\ref{lem:G-cc-count}} \label{sec:moment-bounds}
+
+We introduce the following condition:
+\begin{condition}\label{cond:graph:I}
+    The size of each connected component of the graph $G$ is an even number.  
+\end{condition}
+Lemma~\ref{lem:G-cc-size-2} shows that Condition~\ref{cond:graph:I} holds for all $G = \psi(\mJ)$ such that Equation~\eqref{eq:single-moment} is nonzero.
+
+\begin{lemma} \label{lem:G-cc-size-2}
+    Recall that $\vzeta_{\vjj{r}}$ is defined in Equation~\eqref{eq:vzeta-vj-define}. 
+    For Equation~\eqref{eq:single-moment} to be nonzero, every connected component in $G = \psi(\mJ)$ must have a size of even number, where $\psi(\mJ)$ is defined in Equation~\eqref{eq:psi-define}. %, where $G$ is defined according to Rule~\ref{rule:(i)}. 
+\end{lemma}
+\begin{proof}
+    Suppose that $G_\ell$ is a connected component in $G$ that has an odd size.
+    Recall that $\phi(G_{\ell})$ is introduced in Equation~\eqref{eq:phi:define}. 
+    There must be a $r_0 \in [p]$ such that $H_{\phi(G_{\ell})}$ appears an odd number of times in $\vzeta_{\vjj{r_0}}$, and therefore,
+    \begin{equation*}
+        \E \vzeta_{\vjj{r_0}} = 0.
+    \end{equation*}
+    Hence, we can rewrite Equation~\eqref{eq:single-moment} as 
+    \begin{equation*}
+        \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]
+        = \E \Bigg[\vzeta_{\vjj{r_0}}\prod_{r \neq r_0} \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]
+        = \sum_{\vd \in \{0,1\}^{p-1} } \E \left[\vzeta_{\vjj{r_0}} \prod_{r\neq r_0} F_{d_r}\left(\vzeta_{\vjj{r}}\right) \right]
+    \end{equation*}
+    where in the last equality, we have expanded the product in the first equality and defined
+    \begin{equation*}
+        F_0\left(\vzeta_{\vjj{r}}\right) = \vzeta_{\vjj{r}} \quad \text{and} \quad F_1\left(\vzeta_{\vjj{r}}\right) = -\E\vzeta_{\vjj{r}}.
+    \end{equation*}
+    We observe that the term 
+    \begin{equation*}
+        \E \left[\prod_{r\neq r_0, d_r = 1} F_1\left(\vzeta_{\vjj{r}}\right)\right] = (-1)^{\sum_{r\neq r_0} d_r} \prod_{\substack{r\neq r_0 \\ d_r = 1}} \E\vzeta_{\vjj{r}}
+    \end{equation*}
+    is zero unless for all $r \neq r_0$ and $d_r = 1$, the term $\vzeta_{\vjj{r}}$ contains an even number of $H_{\phi(G_{\ell})}$.
+    On the other hand, the term
+    \begin{equation*}
+        \E\left[\vzeta_{\vjj{r_0}} \prod_{r\neq r_0, d_r = 0} F_0\left(\vzeta_{\vjj{r}}\right)\right] = \E\left[\vzeta_{\vjj{r_0}} \prod_{r\neq r_0, d_r = 0} \vzeta_{\vjj{r}}\right]
+    \end{equation*}
+    is zero unless $\vzeta_{\vjj{r_0}} \prod_{r\neq r_0, d_r = 0} \vzeta_{\vjj{r}}$ contains an even number of $H_{\phi(G_{\ell})}$.
+    Since $G_\ell$ is of odd size by assumption, there is an odd number of $H_{\phi(G_{\ell})}$ terms in total.
+    Thus, by combining the above two displays, we must have 
+    \begin{equation*}
+\E \left[\vzeta_{\vjj{r_0}} \prod_{r\neq r_0} F_{d_r}\left(\vzeta_{\vjj{r}}\right) \right]
+=\E \left[\prod_{r\neq r_0, d_r = 1} F_1\left(\vzeta_{\vjj{r}}\right)\right]\E\left[\vzeta_{\vjj{r_0}} \prod_{r\neq r_0, d_r = 0} F_0\left(\vzeta_{\vjj{r}}\right)\right] = 0.
+    \end{equation*}
+    Since this must hold for all $\vd \in \{0,1\}^{p-1}$, it follows that
+\begin{equation*}
+    \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg] = 0. 
+\end{equation*}
+Thus, %combined with Rule~\ref{rule:(i)}, 
+for a graph $G$ that makes Equation~\eqref{eq:single-moment} nonzero, its connected components must all have an even number size, as we set out to show.
+\end{proof}
+
+Decomposing $G = \cup_{\ell=1}^L G_{\ell}$ into its nonempty connected components, we have $1\leq L \leq pk/2$ by Lemma~\ref{lem:G-cc-size-2}. 
+Lemma~\ref{lem:single-moment-bound} shows that for any graph $G$ constructed from Rule~\ref{rule:(i)}, the terms in Equation~\eqref{eq:single-moment} with $\mJ \in \psi^{-1}(G)$ all share the same upper bound, and this bound only depends on $G$ through $c(G)$, the number of connected components in $G$.  
+
+\begin{lemma} \label{lem:single-moment-bound}
+    For any graph $G$ constructed according to Rule~\ref{rule:(i)} with $c(G) = L \in [1, pk/2]$ connected components, any term in Equation~\eqref{eq:single-moment} with $\mJ \in \psi^{-1}(G)$ satisfies the bound
+    \begin{equation*}
+        \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right| \leq 2^p \sigma^{2L} B^{pk - 2L}.
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    Applying triangle inequality to Equation~\eqref{eq:single-moment}, we have 
+    \begin{equation} \label{eq:zeta-prod}
+        \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right|
+        \leq \E \Bigg[\prod_{r=1}^p \left(\prod_{l=1}^k \left|H_{\jr{l} \jr{l+1}}\right| + \E \prod_{l=1}^k \left|H_{\jr{l} \jr{l+1}}\right|\right)\Bigg]
+    \end{equation}
+    By Lyapunov's inequality, for any $a > b > 0$ and any random variable $X$, we have  
+    \begin{equation*}
+        \E |X|^{a} = \left(\E|X|^{a}\right)^{\frac{b}{a}} \left(\E|X|^{a}\right)^{\frac{a-b}{a}} \geq \E |X|^{b} \E |X|^{a-b}.
+    \end{equation*}
+    For any connected component $G_\ell$ of $G$, recall that all of its indices are assigned the same $\phi(G_\ell) \in [n]\times [n]$.
+    Let $\gamma_\ell$ denote the size of $G_\ell$.
+    Expanding Equation~\eqref{eq:zeta-prod} into $2^p$ terms, and using the decomposition $G = \cup_{\ell=1}^L G_{\ell}$ together with Lyapunov's inequality, it follows that Equation~\eqref{eq:zeta-prod} is further bounded as
+    \begin{equation*}
+        \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right|
+        \le 2^p \E \Bigg[\prod_{r=1}^p \prod_{l=1}^k \left|H_{\jr{l} \jr{l+1}}\right|\Bigg]
+        = 2^p \prod_{\ell=1}^L \E \left|H_{\phi(G_\ell)}\right|^{\gamma_\ell}.
+    \end{equation*}
+    Since $\gamma_\ell \geq 2$ by Lemma~\ref{lem:G-cc-size-2}, it follows that %from Equation~\eqref{eq:high-moment} that the above display is bounded by
+    \begin{equation} \label{eq:cc-bound}
+    \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right|
+    \le 2^p \prod_{\ell=1}^L \sigma^2 B^{\gamma_\ell - 2}.
+    \end{equation}
+    Using the fact that $\sum_{\ell=1}^L \gamma_\ell = pk$, we conclude that
+    \begin{equation*}
+    \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right|
+    \le 2^p \sigma^{2L} B^{pk - 2L},
+    \end{equation*}
+    completing the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:G-cc-count}
+    The number of different graphs constructed from $pk$ vertices with $L$ connected components where each connected component has an even size  is bounded by
+    \begin{equation*}
+        2^{p k} L^{p k-L}. 
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    This is Lemma 7 in \cite{chen2021asymmetry}. 
+    For completeness, we include the proof here. 
+    We first pick $L$ vertices and assign them to $L$ different components, which can be achieved in $\binom{pk}{L}$ ways. 
+    We still have $pk-L$ vertices left, and the number of ways to assign them to $L$ components is upper bounded by $L^{pk-L}$. 
+    Thus, the number of different graphs is bounded by
+    \begin{equation*}
+        \binom{pk}{L} L^{pk-L} \leq 2^{pk} L^{pk-L},
+    \end{equation*}
+    as we set out to show.
+\end{proof}
+
+\subsection{Bounding the cardinality of $\psi^{-1}(G)$} \label{sec:bound}
+
+In view of Equation~\eqref{eq:grand-decomposition}, it remains to bound $|\psi^{-1}(G)|$ to complete the upper bound of Equation~\eqref{eq:moment-i}.
+The difficulty arises from the fact that we have three different types of indexes, $j_{1}^{(r)}$, $j_{k+1}^{(r)}$ and $j_{l}^{(r)}$ for $2\leq l \leq k$. 
+While $j_{l}^{(r)}$ for $2\leq l \leq k$ can generally take any value from $[n]$, the values of $j_1^{(r)}$ and $j_{k+1}^{(r)}$ are restricted by the support of $\vx$ and $\vy$, respectively. 
+The prior literature does not take into account that $N_x := \|\vx\|_0$ and $N_y := \|\vy\|_0$ may be much smaller than $n$ and we will provide a finer counting argument considering $N_x$ and $N_y$. 
+In Section~\ref{sec:new-graph}, we set the stage and obtain preliminary results. 
+The results controlling $|\psi^{-1}(G)|$ are then given in Section~\ref{sec:results}.
+
+\subsubsection{Creating a new graph from $G$}\label{sec:new-graph}
+
+To start with, we note that there is a critical constraint of $\mJ$ not captured by $G$. 
+Recall the notation $\phi(G_\ell)$ introduced in Equation~\eqref{eq:phi:define}.
+If a connected component $G_{\ell_1}$ contains $(r, l) \in \calI$ and another connected component $G_{\ell_2}$ contains $(r, l+1) \in \calI$, then we must have that the second value of $\phi(G_{\ell_1})$ and the first value of $\phi(G_{\ell_2})$ are the same. 
+To enforce this constraint, we construct a new {\em directed} graph, $\Gnew$, from the graph $G$. 
+Letting $G = \cup_{\ell \in [L]} G_\ell$ be the decomposition of $G$ into its connected components, we identify the vertices of $\Gnew$ with these $L$ connected components.
+Since we identify $G_1,G_2,\dots,G_L$ with the vertices of $\Gnew$, we abuse notation slightly and simply use $G_{\ell}$ to denote the $\ell$-th node of $\Gnew$.
+Whether we intend to refer to a node of $\Gnew$ or a connected component of $G$ will be clear from the context.
+By construction, $\Gnew$ has $L$ vertices.
+We connect pairs of vertices in $\Gnew$ according to Rule~\ref{rule:(ii)}:
+\begin{enumerate}[label=(\roman*)]\addtocounter{enumi}{1}
+    \item \label{rule:(ii)} Form a {\em directed} edge from node $G_{\ell_1}$ to $G_{\ell_2}$ in $\Gnew$ if there exists some $(r,l) \in \calI$ such that $(r,l)$ is in $G_{\ell_1}$ and $(r,l+1) \in \calI$ is in $G_{\ell_2}$. 
+\end{enumerate} 
+Figure~\ref{fig:example-new} depicts an example graph constructed from the graph in Figure~\ref{fig:example} according to Rule~\ref{rule:(ii)}.
+
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.3, every node/.style={draw, circle, minimum size=0.7cm}]
+        % Place the vertices in 2 rows and 4 columns
+        \node (v1122) at (0, 0) {$(1,1), (2,2)$};
+        \node (v1231) at (2, 0) {$(1,2), (3,1)$};
+        \node (v2142) at (0, -2) {$(2,1), (4,2)$};
+        \node (v3241) at (2, -2) {$(3,2), (4,1)$};
+        
+        % Connect the vertices with edges
+        \draw[-latex] (v1122) -- (v1231);
+        \draw[-latex] (v1231) -- (v3241);
+        \draw[-latex] (v2142) -- (v1122);
+        \draw[-latex] (v3241) -- (v2142);
+    \end{tikzpicture}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.3, every node/.style={draw, circle, minimum size=2cm}]
+        % Place the vertices in 2 rows and 4 columns
+        \node (v1122) at (0, 0) {};
+        \fill[red] (-0.2,0) circle (0.1cm);
+        \fill[blue] (0.2,0) circle (0.1cm);
+        \node (v1231) at (2, 0) {};
+        \fill[blue] (2-0.2,0) circle (0.1cm);
+        \fill[Melon] (2+0.2,0) circle (0.1cm);
+        \node (v2142) at (0, -2) {};
+        \fill[cyan] (0-0.2,-2) circle (0.1cm);
+        \fill[red] (0+0.2,-2) circle (0.1cm);
+        \node (v3241) at (2, -2) {};
+        \fill[Melon] (2-0.2,-2) circle (0.1cm);
+        \fill[cyan] (2+0.2,-2) circle (0.1cm);
+        
+        % Connect the vertices with edges
+        \draw[-latex] (v1122) -- (v1231);
+        \draw[-latex] (v1231) -- (v3241);
+        \draw[-latex] (v2142) -- (v1122);
+        \draw[-latex] (v3241) -- (v2142);
+    \end{tikzpicture}
+    \end{subfigure}
+    \caption{A graph $\Gnew$ created following Rule~\ref{rule:(ii)} when $p = 2$ from the graph $G$ in Figure~\ref{fig:example}. 
+    The left plot shows the labels included in nodes of $\Gnew$ (which corresponds to connected components of $G$, see Figure~\ref{fig:example}). The right plot displays a possible coloring of $\Gnew$ (see Section~\ref{sec:coloring-scheme} below).}\label{fig:example-new}
+\end{figure} 
+
+\subsubsection{Coloring scheme} \label{sec:coloring-scheme}
+
+To more explicitly encode the constraints that certain indices have to take on the same value, it is helpful to introduce a coloring scheme.
+\begin{definition}[Coloring scheme] \label{def:coloring}
+    For $\mJ \in [n]^{p(k+1)}$, if two indices $j^{(r_1)}_{\ell_1}$ and $j^{(r_2)}_{\ell_2}$ are assigned the same value from $[n]$, we associate these two indexes with the same color.
+    Otherwise, they are associated with different colors. 
+\end{definition}
+
+This way, any connected component $G_{\ell}$ of $G$ and any node in $\Gnew$ receives a tuple of two colors.
+For example, if $(r,l) \in V(G_{\ell})$, then the first color of $G_{\ell}$ is the color associated with $j_{l}^{(r)}$, and the second color is associated with $j_{l+1}^{(r)}$.
+An example of a colored graph is shown in the right subplot of Figure~\ref{fig:example-new}. 
+
+Following the coloring scheme, different connected components have different pairs of colors (the order of the pair of colors also matters) since they must correspond to different entries of $\mH$. 
+In addition, we have the following observation:
+\begin{observation} \label{obs:color}
+    For any two nodes $G_1, G_2 \in V(\Gnew)$, if there is an edge from $G_1$ to $G_2$, then the first color of $G_2$ must match the second color of $G_1$. 
+\end{observation}
+
+We introduce a few definitions that will be used repeatedly throughout the proof to facilitate the discussion. 
+\begin{definition}\label{def:start-end} 
+    A node $v \in V(\Gnew)$ is called a \textbf{start node} if, for some $r \in [p]$, $(r, 1) \in v$, and an \textbf{end node} if $(r, k) \in v$, for some $r \in [p]$. 
+\end{definition}
+
+To distinguish the contribution of the three different types of indexes $j_{1}^{(r)}$, $j_{k+1}^{(r)}$ and $j_{l}^{(r)}$ for $2\leq l \leq k$ mentioned at the start of Section~\ref{sec:bound}, we introduce the following definitions: 
+\begin{definition}\label{def:colors}
+    We refer to the first color of a start node as a \textbf{start color}, the second color of an end node as an \textbf{end color}. 
+If a color is neither a start nor end color, we call it an \textbf{internal color}.
+If a color is either a start or end color, we call it a \textbf{terminal color}. 
+%If a color is both a start and end color, we call it a \textbf{mixed color}.
+\end{definition}
+Definition~\ref{def:colors} helps us to count $\psi^{-1}(G)$.
+Recall from our coloring scheme in Definition~\ref{def:coloring} that corresponding indices must take the same value from $[n]$ if their colors are the same. 
+More precisely, we have the following observation:
+\begin{observation} \label{obs:color-value}
+    If an index $j_l^{(r)}$ for some $(r,l) \in \calI$ receives a start color, then for some $s \in [p]$, $j_l^{(r)} = j_1^{(s)}$, and thus, its value has $N_x$ possible choices; if $j_l^{(r)}$ receives an end color, then $j_l^{(r)} = j_{k+1}^{(s)}$ for some $s \in [p]$, and its value has $N_y$ choices; if $j_l^{(r)}$ receives an internal color, it has $n$ choices of values. %and if it receives a mixed color, its value has $S_{xy}$ choices, where $S_{xy} = |\{i\in [n]: x_i \neq 0, y_i\neq 0\}|$.  
+\end{observation}
+By counting the number of distinct colors of each type that can be assigned to $\Gnew$, we can derive a bound for $|\psi^{-1}(G)|$.
+We first derive a result that controls the total number of distinct colors that can be assigned to a weakly connected component of $\Gnew$ in Lemma~\ref{lem:color-bound}, disregarding the types of colors. 
+
+\begin{lemma} \label{lem:color-bound}
+    For a weakly connected component $\Gnew_l$ in $\Gnew$ having $\beta_l$ nodes, we can assign at most $\beta_l+1$ distinct colors to $\Gnew_l$. 
+\end{lemma}
+\begin{proof}
+    Recall that a weakly connected component is a connected component when we view the directed graph as an undirected graph. 
+    To prove Lemma~\ref{lem:color-bound}, we take a spanning tree of $\Gnew_l$ and pick a root node arbitrarily. 
+    We can consider the spanning tree as an undirected graph.
+    The only thing that matters to us is that if there is an edge between two nodes, these two nodes must share one color following Observation~\ref{obs:color}.
+    An example spanning tree is shown in Figure~\ref{fig:example-spt}. 
+    We start at the root node, which can be assigned a pair of distinct colors. 
+    Suppose the number of child nodes at depth $h$ is $\beta_{l,h}$, and the depth of the spanning tree is $h_0$. 
+    By Observation~\ref{obs:color}, it is straightforward to see that after fixing the colors of the root node, the number of distinct colors at depth $1$ is $\beta_{l,1}$.
+    Similarly, fixing the child nodes at depth $h$ and moving to depth $h+1$, we see that the number of distinct colors that can be assigned at depth $h+1$ is $\beta_{l,h+1}$. 
+    Since the total number of nodes in the spanning tree of $\Gnew_l$ is given by
+    \begin{equation*}
+       1 + \sum_{h=1}^{h_0} \beta_{l, h} = \beta_l,
+    \end{equation*}
+    the maximum number of distinct colors that can be assigned to the spanning tree of $\Gnew_l$ is given by
+    \begin{equation*}
+        2 + \sum_{h=1}^{h_0} \beta_{l, h} = \beta_l+1,
+    \end{equation*}
+    as we set out to show.
+    \end{proof}
+    
+    \begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.3, every node/.style={draw, circle, minimum size=1.5cm}]
+        % Place the vertices in 2 rows and 4 columns
+        \node (r) at (0, 1.5) {};
+        \fill[red] (-0.2,1.5) circle (0.1cm);
+        \fill[blue] (0.2,1.5) circle (0.1cm);
+        \node (v1) at (1, 0) {};
+        \fill[blue] (1-0.2,0) circle (0.1cm);
+        \fill[Melon] (1+0.2,0) circle (0.1cm);
+        \node (v2) at (-1, 0) {};
+        \fill[cyan] (-1-0.2,0) circle (0.1cm);
+        \fill[red] (-1+0.2,0) circle (0.1cm);
+        \node (v3) at (2, -1.5) {};
+        \node (v4) at (-2, -1.5) {};
+        \node (v5) at (-3, 0) {};
+        %\fill[Melon] (2-0.2,-2) circle (0.1cm);
+        %\fill[cyan] (2+0.2,-2) circle (0.1cm);
+        % Connect the vertices with edges
+        \draw (r) -- (v1);
+        \draw (r) -- (v2);
+        \draw[dashed] (v1) -- (v3);
+        \draw[dashed] (v2) -- (v4);
+        \draw[dashed] (r) -- (v5);
+    \end{tikzpicture}
+    \caption{An example spanning tree. To color it, we start from the root node and then assign colors level by level. Dashed edges and empty nodes represent the remaining subtrees of the spanning tree. }\label{fig:example-spt}
+\end{figure}
+
+\subsubsection{Details for graph-counting lemmas: Lemmas~\ref{lem:tree-terminals},~\ref{lem:forest-color} and~\ref{lem:loops}} \label{sec:preliminary}
+
+Our proof relies on graphical tools, and we pause to review some general graph terminologies that will be used frequently throughout the rest of the proof.
+
+In a directed graph, a \textbf{source} is a node with no incoming edge, a \textbf{sink} is a node with no outgoing edge, and a \textbf{terminal} is either a source or a sink. 
+A \textbf{branch node} has at least two outgoing edges or two incoming edges.
+A \textbf{leaf} is a node with degree one (either in-degree or out-degree).
+For any two nodes $u$ and $v$ in a directed graph $\Gamma$, we denote the \emph{shortest path} from $u$ to $v$ in a directed graph as $P(u, v; \Gamma)$.
+When there are multiple shortest paths, we pick one path arbitrarily.
+The \textbf{directed distance} $d(u,v; \Gamma)$ is the number of edges in the shortest path from $u$ to $v$. 
+The \textbf{undirected distance} $d_0(u,v; \Gamma)$ is the number of edges in the shortest path from $u$ to $v$ when we view the directed graph as an undirected graph. 
+When it is clear from context, we suppress the dependence on $\Gamma$ and write $d(u,v; \Gamma)$ and $d_0(u,v; \Gamma)$ as $d(u,v)$ and $d_0(u,v)$, respectively.
+Denote the closest source node to $u$ in a graph $\Gamma$ as 
+\begin{equation} \label{eq:source}
+    s_{\Gamma}(u)
+\end{equation}
+and the closest sink node to $u$ as 
+\begin{equation} \label{eq:sink}
+    e_{\Gamma}(u). 
+\end{equation}
+If there are multiple closest nodes, we choose one arbitrarily.
+
+Before proceeding to the details of Lemmas~\ref{lem:tree-terminals}-\ref{lem:loops}, we provide a roadmap.
+Lemma~\ref{lem:color-bound} establishes a general bound on the total number of distinct colors, without considering the specific color types defined in Definition~\ref{def:colors}. 
+The goal of Lemmas~\ref{lem:tree-terminals} through \ref{lem:loops} is to further refine this bound by determining the number of distinct colors of each type that can be assigned.
+In view of the proof of Lemma~\ref{lem:color-bound}, we see that trees are easier to handle, as they have a well-defined hierarchical structure that allows for assigning colors level-by-level. 
+This structure also makes it relatively straightforward to distinguish and separate each node type defined in Definition~\ref{def:start-end} within the tree.
+Therefore, we first prove results for trees in Lemma~\ref{lem:tree-terminals}. 
+The next closest graphical object to a tree is a \emph{forest}, and Lemma~\ref{lem:forest-color} extends the results of Lemma~\ref{lem:tree-terminals} from trees to forest. 
+Finally, in Lemma~\ref{lem:loops}, we prove results for arbitrary graphs by reducing them to forests. 
+
+In Lemmas~\ref{lem:tree-terminals} through \ref{lem:loops}, we will often refer to graphs that satisfy the following conditions:
+\begin{condition}\label{cond:start-end}
+    Every source is a start node, and every sink is an end node. 
+    The reverse also holds: every start node is a source, and every end node is a sink.
+\end{condition}
+\begin{condition}\label{cond:k-forest}
+    For every node $u$ in the graph, there exists a source node $u_s$ and a sink node $u_e$ in the graph such that $d(u_s, u) + d(u, u_e) \leq k-1$. 
+\end{condition}
+As a remark, the integer $k$ in Condition~\ref{cond:k-forest} is the same $k$ in the term $\vx^\top \mH^k \vy$. 
+Condition~\ref{cond:k-forest} captures the combinatorial structure that every index $(j^{(r)}_l, j^{(r)}_{l+1})$ for $(r, l) \in \calI$ is in a index sequence
+\begin{equation*}
+    (j_1^{(r)}, j_2^{(r)}), (j_2^{(r)}, j_3^{(r)}), \cdots, (j_k^{(r)}, j_{k+1}^{(r)})
+\end{equation*}
+of length $k$, so for every node $u \in V(\Gnew)$, there will be a path with at most $k-1$ edges, which contains a start node, an end node, and the node $u$.
+If $\Gnew$ satisfies Condition~\ref{cond:start-end}, then the start node is a source, and the end node is a sink, so $\Gnew$ satisfies Condition~\ref{cond:k-forest}. 
+Although $\Gnew$ does not always satisfy Condition~\ref{cond:start-end}, it is possible to find a graph that satisfies both Conditions~\ref{cond:start-end} and~Condition~\ref{cond:k-forest}. 
+The distinct number of colors of each type in this graph provides an upper bound for the corresponding number of colors in $\Gnew$.
+This forms the main idea behind Lemmas~\ref{lem:tree-terminals} through \ref{lem:loops}.
+
+%\begin{lemma}\label{lem:branch}
+%    If Condition~\ref{cond:k-forest} holds, then there is no directed path of length more than $k-1$ without a branch node in the graph. 
+%\end{lemma}
+%\begin{proof}
+%    If a path of length more than $k-1$ without a branch exists, we take the middle node $u$ in the path and see that it must contain a start node and an end node. 
+%    This contradicts the first condition in Condition~\ref{cond:k-forest} since the start and end nodes cannot both be terminals. 
+%\end{proof}
+
+%%%%%%%%%%%%
+% LEMMA 10 %
+%%%%%%%%%%%
+
+\begin{lemma}\label{lem:tree-terminals}
+For integers $k \ge 2$ and $t \ge 1$, consider a directed tree $T$ with $\beta$ nodes where $\beta \geq \max\left\{(t-1)k+1, 2\right\}$ such that Condition~\ref{cond:k-forest} holds with the integer $k$.
+$T$ must have at least $t+1$ terminal nodes. 
+\end{lemma}
+\begin{proof}
+    We refer the reader to Section~\ref{sec:preliminary} for a summary of the definitions.
+    To start, we observe that every leaf node in a tree $T$ is either a source or a sink, and thus, every leaf node is a terminal.
+    For $t = 1$, the claim in Lemma~\ref{lem:tree-terminals} holds trivially since every tree with at least $2$ nodes has at least $2$ leaves, which are both terminals.
+    We prove the claim for $t\geq 2$ by induction. 
+    For the base case $t=2$, if $T$ only has $2$ terminals, it is a path that can not contain more than $k$ nodes by Condition~\ref{cond:k-forest}. 
+    Therefore, our claim holds for $t=2$ by contradiction.
+    
+    Suppose the statement in Lemma~\ref{lem:tree-terminals} holds for all $t \in \{2,3,\dots, t'\}$. 
+    We show that it also holds for $t = t'+1$.
+    Any tree has at least one source node. 
+    When there is only one source, from the argument above, the tree must have at least two sinks. 
+    Reversing the direction of all the edges in the tree, we have at least two sources,
+    so without loss of generality, we assume that there are at least two sources.
+    
+    We break the remaining proof into four steps. 
+    In Step 1, we divide $T$ into two disjoint trees $T_1$ and $T_2$. 
+    We verify in Step 2 that $T_1$ satisfies Condition~\ref{cond:k-forest}, and in Step 3 that $T_2$ also satisfies Condition~\ref{cond:k-forest}. 
+    We then use the induction hypothesis on $T_1$ and $T_2$ in Step 4 to complete the proof.
+    
+    \paragraph{Step 1. Divide $T$ into $T_1$ and $T_2$.}
+    Starting from any source node $v_1$, we follow one of its outgoing edges to reach another node $v'$, and then continue by following one of the outgoing edges of $v'$.
+    Repeating this process, eventually, we reach a node $u_1$ that has at least two incoming edges. 
+    We denote this directed path from $v_1$ to $u_1$ as $P_1$.
+    Tracing back along one of the other incoming edges of $u_1$, we reach a node $u_0$.
+    By tracing back along any of the incoming edges of $u_0$ and continuing this process, we eventually arrive at a node with no incoming edge, which is another source node, which we denote $v_2$.
+    We denote this directed path from $v_2$ to $u_0$ as $P_2$.
+    A graphical illustration is shown in Figure~\ref{fig:tree-illustrate}.
+
+    \begin{figure}[ht]
+        \centering
+        \begin{subfigure}{0.45\textwidth}
+        \begin{tikzpicture}[scale=1.5, roundnode/.style={draw, circle, minimum size=7mm},]
+            % Place the vertices in 2 rows and 4 columns
+            \node[roundnode] (v1) at (-1, 1) {$v_1$};
+            \node[roundnode] (v2) at (1, 1) {$v_2$};
+            \node[roundnode] (v') at (-0.5, 0.5) {$v'$};
+            \node[roundnode] (u1) at (0, -1) {$u_1$};
+            \node[roundnode] (u0) at (1, -0.3) {$u_0$};
+
+            \draw [dashed] plot [smooth cycle] %
+            coordinates {(-1.3, 1.5) (-1.5, 0.8)  (-0.2, -1.3) (0.3, -1) (-0.3, 0.8)};
+            \node at (-0.8, 0) {$T_1$};
+
+            \draw [dashed] plot [smooth cycle] %
+            coordinates {(1, 1.5) (0.6, 1.2)  (0.6, -0.5) (1.4, -0.5) (1.4, 1.2) };
+            \node at (1.2, 0.3) {$T_2'$};
+            
+            % Connect the vertices with edges
+            \draw[-latex] (v1) -- (v');
+            \draw[dashed, -latex] (v') -- (u1);
+            \draw[-latex] (u0) -- (u1);
+            \draw[dashed, -latex] (v2) -- (u0);
+        \end{tikzpicture}
+        \end{subfigure}
+        \begin{subfigure}{0.45\textwidth}
+        \begin{tikzpicture}[scale=1.5, roundnode/.style={draw, circle, minimum size=7mm},]
+            % Place the vertices in 2 rows and 4 columns
+            \node[roundnode] (v1) at (-1, 1) {$v_1$};
+            \node[roundnode] (v2) at (2, 1) {$v_2$};
+            \node[roundnode] (v') at (-0.5, 0.5) {$v'$};
+            \node[roundnode] (u1) at (0, -1) {$u_1$};
+            \node[roundnode] (u0) at (1.5, 0) {$u_0$};
+            \node[roundnode] (u2) at (1.5, -1) {$u_2$};
+
+            \draw [dashed] plot [smooth cycle] %
+            coordinates {(-1.3, 1.5) (-1.5, 0.8)  (-0.2, -1.3) (0.3, -1) (-0.3, 0.8)};
+            \node at (-0.8, 0) {$T_1$};
+
+            \draw [dashed] plot [smooth cycle] %
+            coordinates {(1.2, 1.5) (1, -1.2) (2, -1) (2.4, 1.2) };
+            \node at (1.4, 0.6) {$T_2$};
+            
+            % Connect the vertices with edges
+            \draw[-latex] (v1) -- (v');
+            \draw[dashed, -latex] (v') -- (u1);
+            \draw[-latex] (u0) -- (u2);
+            \draw[dashed, -latex] (v2) -- (u0);
+        \end{tikzpicture}
+        \end{subfigure}
+        \caption{Left: An graphical illustration of the relation between $v_1$, $v_2$, $u_0$ and $u_1$ in the tree $T$. Right: A graphical illustration of how we create the two trees $T_1$ and $T_2$ from $T$. We remind the reader that these two plots do not include all the nodes in $T$.}
+        \label{fig:tree-illustrate}
+    \end{figure}
+
+    Recall the definition of $s_\Gamma(\cdot)$ and $e_{\Gamma}(\cdot)$ for any graph $\Gamma$ from Equations~\eqref{eq:source} and~\eqref{eq:sink}.
+    Since there are at least two incoming edges to $u_1$, at least one of the two edges is not in $P(s_T(u_1), u_1; T)$, the shortest path from $s_T(u_1)$ to $u_1$. 
+    Without loss of generality, we assume that $P(s_T(u_1), u_1; T)$ does not contain the edge $u_0 \to u_1$. 
+    %\begin{equation} \label{eq:v1_shorter}
+    %    d(v_1, u_1) \leq d(v_2, u_1)
+    %\end{equation}
+    %Suppose that in $P_2$, the node before $u_1$ is $u_0$.  
+    Removing the edge $u_0 \to u_1$, the tree $T$ becomes two trees $T_1$ and $T_2'$, where $T_1$ contains $v_1$ and $u_1$, $T_2'$ contains $v_2$ and $u_0$.
+    We add an extra node $u_2$ to $T_2'$ by assigning an outgoing edge from $u_0$ to $u_2$, obtaining another tree $T_2$. 
+    Noting that $u_2$ is a sink in $T_2$.
+    See a graphical illustration in the right plot of Figure~\ref{fig:tree-illustrate}.
+    
+    We claim that $T_1$ and $T_2$ satisfy Condition~\ref{cond:k-forest}. A proof follows.
+
+    \paragraph{Step 2. $T_1$ satisfies Condition~\ref{cond:k-forest}.}
+    Note that the edge $u_0 \to u_1$ is the only edge connecting $T_2$ to $T_1$ and there is no outgoing edge from $T_1$ to $T_2$.
+    An immediate result is that for any node $w \in T_1$, the path $P(w, e_T(w); T)$ does not contain any node in $T_2$.
+    %Removing the edge $u_0 \to u_1$ does not affect $d(w, e_T(w); T)$.
+    It follows that
+    \begin{equation} \label{eq:eT1}
+        e_{T_1}(w) = e_T(w), \quad \text{and} \quad d(w, e_{T_1}(w); T_1) = d(w, e_T(w); T).
+    \end{equation}
+    Let $s_2$ be any source node in $T_2$. 
+    Note that for every node $w$ in $T_1$, the path $P(s_2, w; T)$, if it exists, must go through the edge $u_0 \to u_1$.
+    In particular, since $u_1 \in V(T_1)$, the path $P(s_2, u_1; T)$ must contain the edge $u_0 \to u_1$. 
+    Therefore, for every node $w$ in $T_1$,
+    \begin{equation*}
+        d(s_T(u_1), w; T) \leq d(s_T(u_1), u_1; T) + d(u_1, w; T) \leq d(s_2, u_1; T) + d(u_1, w; T) = d(s_2, w; T),
+    \end{equation*}
+    where the first inequality holds from the definition of $d(\cdot, \cdot)$; the second inequality holds by the assumption that $P(s_T(u_1), u_1; T)$ does not contain the edge $u_0 \to u_1$, while $P(s_2, u_1; T)$, if exists, must contain $u_0 \to u_1$;
+    the last equality holds since any shortest path from $s_2$ to $w$ must include the edge $u_0 \to u_1$, therefore can be decomposed into a path from $s_2$ to $u_1$, and a path from $u_1$ to $w$.  
+    Furthermore, by definition of $s_T(w)$ in Equation~\eqref{eq:source},
+    \begin{equation*}
+        d(s_T(w), w; T) \leq d(s_T(u_1), w; T) \leq d(s_2, w; T).
+    \end{equation*}
+    Therefore, we conclude that $s_{T}(w)$ is in $T_1$, and we have 
+    \begin{equation}\label{eq:sT1}
+        d(s_{T_1}(w), w; T_1) = d(s_{T}(w), w; T).
+    \end{equation}
+    Combining Equations~\eqref{eq:eT1} and~\eqref{eq:sT1}, we see that removing the edge $u_0 \to u_1$ does not violate Condition~\ref{cond:k-forest} for $T_1$, since for every node $w \in T_1$,
+    \begin{equation*}
+        d(s_{T_1}(w), w; T_1) + d(w, e_{T_1}(w); T_1) = d(s_{T}(w), w; T) + d(e_{T}(w), w; T) \leq k-1. 
+    \end{equation*}
+
+    \paragraph{Step 3. $T_2$ satisfies Condition~\ref{cond:k-forest}.}
+    For any node $w' \in T_2$, we must have $s_T(w') \in T_2$ since there is no outgoing edge from $T_1$ to $T_2$.
+    Therefore, we have 
+    \begin{equation}\label{eq:sT2}
+        s_T(w') = s_{T_2}(w') \quad \text{and} \quad d\left(s_{T_2}(w'), w'; T_2\right) = d\left(s_{T}(w'), w'; T\right).
+    \end{equation}
+    %Specifically, since $u_0 \in T_2$, we must have $s_T(u_0) \in T_2$ and $s_{T_2}(u_0) = s_T(u_0)$.
+    %In the original tree $T$, by Condition~\ref{cond:k-forest}, we have 
+    %\begin{equation*}
+    %    d\left(s_{T_2}(u_0), u_0; T\right) + d\left(u_0, e_T(u_0); T\right) \leq k-1.
+    %\end{equation*}
+    If $P(w', e_T(w'); T)$, the shortest path from $w'$ to $e_T(w')$, does not contain the edge $u_0 \to u_1$, then we have $e_{T_2}(w') = e_T(w')$ and by Equation~\ref{eq:sT2}, Condition~\ref{cond:k-forest} holds for $w'$.
+    Otherwise, if $P(w', e_T(w'); T)$ contains $u_0 \to u_1$, since $u_0$ has an outgoing edge $u_0 \to u_1$ in $T$, $u_0$ is not a sink, and we must have 
+    \begin{equation}\label{eq:eTu0}
+        e_T(w') = e_T(u_0) \quad \text{and} \quad d(u_0, e_T(u_0); T) \geq 1.
+    \end{equation}
+    It follows that
+    \begin{equation*}
+    \begin{aligned}
+        d\left(w', u_2; T_2\right) &= d\left(w', u_0; T_2\right) + 1 \\
+        &\leq d\left(w', u_0; T\right) + d\left(u_0, e_T(u_0); T\right) = d(w', e_{T}(w'); T),
+    \end{aligned}
+    \end{equation*}
+    where the first equality follows from the fact that $P(w', u_2; T_2)$ can be decomposed into the shortest path from $w'$ to $u_0$ and the edge $u_0 \to u_2$; the first and last inequalities follow from Equation~\eqref{eq:eTu0}.
+    Since $u_2$ is a sink in $T_2$, we conclude that 
+    \begin{equation*}
+        d(w', e_{T_2}(w'); T_2) \leq d\left(w', e_T(w'); T\right).
+    \end{equation*}
+    Thus, combining the above display with Equation~\eqref{eq:sT2}, we conclude that Condition~\ref{cond:k-forest} also holds for $T_2$.
+
+    \paragraph{Step 4. Finishing the proof.}
+    We have verified that both $T_1$ and $T_2$ satisfy Condition~\ref{cond:k-forest}, thus, we can make use of the induction hypothesis on both $T_1$ and $T_2$.
+    We proceed by considering three different cases:
+    \begin{itemize}
+        \item $T_2$ contains less than $k+1$ nodes
+        \item $T_1$ contains less than $k+1$ nodes
+        \item Both $T_1$ and $T_2$ contain at least $k+1$ nodes
+    \end{itemize}
+    If $T_2$ contains less than $k+1$ nodes, since $u_2 \neq v_2$, it must be that $T_2$ has at least two leaves.
+    Since 
+    \begin{equation*}
+        |T_1| = |T| + 1 - |T_2| = \beta+ 1 - |T_2| \geq t' k + 2 - k > (t'-1)k + 1,    
+    \end{equation*}
+    applying the induction hypothesis, it follows that there are $t'+1$ terminals in $T_1$. 
+    Note that every terminal in $T_1$ is also a terminal in $T$,
+    and every terminal in $T_2$ except $u_2$ is a terminal in $T$. 
+    Combining $T_1$ and $T_2$ together, we see that there are at least $(t'+1) + 2 - 1 = t'+2$ terminals in $T$, establishing the claim for $t = t'+1$.
+
+    On the other hand, if $T_1$ contains less than $k+1$ nodes, since $v_1, u_1 \in T_1$ and $u_1 \neq v_1$, $T_1$ also has at least two leaves. 
+    Following the same argument as above, we conclude that there are $t'+2$ terminals in $T$.
+    
+    Finally, if both $T_1$ and $T_2$ contain at least $k+1$ nodes, suppose that $|T_1| = t_1 k + l_1$ for $1\leq l_1 < k$.
+    We have 
+    \begin{equation*}
+        |T_2| = \beta+ 1 - |T_1| \geq (t'-t_1)k + 2 - l_1 > (t'-t_1-1)k + 2.
+    \end{equation*}
+    By the induction hypothesis, there are at least $t_1+2$ terminals in $T_1$ and at least $t'-t_1+1$ terminals in $T_2$.
+    Thus, $T$ contains at least $(t_1+2)+(t'-t_1+1)-1 = t'+2$ terminals.
+    Therefore, the claim also holds for $t = t'+1$, and the proof is complete.
+\end{proof}
+
+
+%%%%%%%%%%%%
+% LEMMA 11 %
+%%%%%%%%%%%
+
+Lemma~\ref{lem:forest-color} extends Lemma~\ref{lem:tree-terminals} to forests. 
+
+\begin{lemma}\label{lem:forest-color}
+    Consider a forest $\Gamma$ with $\beta$ nodes such that Condition~\ref{cond:start-end} holds.
+    If $\beta= 1$, we cannot assign any internal colors to this forest.
+    If $\beta\geq \max\left\{(t-1)k+1, 2\right\}$ for $t \geq 1$ and $k \geq 2$, such that Condition~\ref{cond:k-forest} holds for $\Gamma$ with $k$, we can assign at most $\beta-t$ unique internal colors to this forest.
+\end{lemma}
+\begin{proof}
+    We remind the reader that summaries of all the definitions and terminologies we introduce are given in Sections~\ref{sec:coloring-scheme} and~\ref{sec:preliminary}. 
+    When $\beta = 1$, there is only one node in the forest. 
+    By Condition~\ref{cond:start-end} and Definition~\ref{def:colors}, we see that $\Gamma$ accepts no internal color. 
+    
+    When $\beta > 1$, we first consider $\Gamma$ to be a single tree $T$. 
+    We assign colors to the terminals first.
+    We note that the first color of a source or the second color of a sink can be assigned independently of all other colors in a graph,
+    and by Condition~\ref{cond:start-end}, the first color of a source or the second color of a sink is not an internal color. 
+    By Lemma~\ref{lem:tree-terminals}, a tree has at least $t+1$ terminals, which accepts $t+1$ distinct terminal colors. 
+    Since each tree with $\beta$ nodes accepts at most $\beta+1$ distinct colors by Lemma~\ref{lem:color-bound}, fixing the sources' first colors and the sinks' second colors, we can assign at most 
+    \begin{equation} \label{eq:tree-internal-color}
+        (\beta+1)-(t+1) = \beta - t   
+    \end{equation}
+    distinct internal colors.
+
+    If $t = 1$ and $2 \leq \beta\leq k$, we can also prove Lemma~\ref{lem:forest-color} directly. 
+    Decomposing the forest into disjoint trees $\cup_{l=1}^K T_l$ where $K\geq 1$, by Lemma~\ref{lem:color-bound} and the fact that each tree accepts at least $2$ terminal colors,
+    we see that the forest accepts at most 
+    \begin{equation*}
+        \sum_{l=1}^K (|T_l|+1-2) = \beta-K \leq \beta-1 = \beta - t
+    \end{equation*} 
+    distinct internal colors.
+
+    We now prove the general case by induction.
+    For the base case $t = 2$, if the forest $\Gamma$ is a single tree, the previous discussion has proved this statement true. 
+    Otherwise, $\Gamma$ can be decomposed into disjoint trees $\cup_{l=1}^K T_l$ where $K\geq 2$.
+    By Lemma~\ref{lem:color-bound}, it accepts at most $\sum_{l=1}^K (|T_l|+1-2) = \beta-K \leq \beta-2$ distinct internal colors, which establishes the claim for $t=2$.
+
+    Suppose that our claim holds for all $t \in \{2,3,\dots,t'\}$. 
+    We show that it also holds for $t = t'+1$.
+    The claim has already been proved if the forest is a single tree.
+    We now discuss two separate cases.
+    \begin{enumerate}
+        \item If the forest contains a tree $T_0$ such that $(t_0-1)k+1 \leq |T_0|\leq t_0 k$ for $2\leq t_0 \leq t'+1$, by Equation~\eqref{eq:tree-internal-color}, $T_0$ accepts at most $|T_0|-t_0$ distinct internal colors. 
+    There remains 
+    \begin{equation*}
+        \beta-|T_0| \geq t'k+1-t_0 k = (t'-t_0+1-1)k+1
+    \end{equation*} 
+    nodes in $\Gamma\backslash T_0$.
+    
+    If $\beta-|T_0| \geq 2$, then by the induction hypothesis, $\Gamma\backslash T_0$ accepts at most $\beta-|T_0|-(t'-t_0+1)$ internal colors. 
+    Thus, the forest accepts at most
+    \begin{equation*}
+        |T_0|-t_0 + \beta-|T_0|-t'+t_0-1 = \beta- t' - 1 = \beta- t
+    \end{equation*}
+    distinct internal colors as desired. 
+    
+    Otherwise, we have $|T_0| = \beta-1$, $t_0 = t'+1$ and $\Gamma\backslash T_0$ accepts no internal colors. 
+    The forest accepts at most $(\beta-1) - (t'+1) < \beta-t$ in this case.
+    \item If all the trees in the forest have a size at most $k$, we decompose the forest into disjoint trees $\cup_{l=1}^K T_l$. 
+    It is straightforward to see that $K \geq t$ since
+    \begin{equation*}
+        (t-1)k+1 \leq \beta = \sum_{l=1}^K |T_l| \leq K \cdot k.
+    \end{equation*}
+    By Lemma~\ref{lem:color-bound}, the forest accepts $\sum_{l=1}^K (|T_l|-1) = \beta-K \leq \beta-t$ distinct internal colors, yields the desired bound.
+    \end{enumerate}
+    Combining these two cases, we see that under the induction hypothesis, our claim holds for $t = t'+1$, and the proof is complete.
+\end{proof}
+
+%%%%%%%%%%%%
+% LEMMA 12 %
+%%%%%%%%%%%
+
+With the groundwork laid in Lemmas~\ref{lem:tree-terminals} and~\ref{lem:forest-color}, we can now prove a general statement for any weakly connected component of $\Gnew$.  
+
+\begin{lemma}\label{lem:loops}
+    Consider a weakly connected component $\Gnew_l$ of a graph $\Gnew$ constructed according to Rule~\ref{rule:(ii)} with $\beta_l$ nodes.
+    If $\beta_l= 1$, we cannot assign any internal colors to $\Gnew_l$.
+    If $\beta_l\geq \max\left\{(t-1)k+1, 2\right\}$ for $t \geq 1$ and $k \geq 2$, we can assign at most $\beta_l-t$ distinct internal colors to $\Gnew_l$.
+\end{lemma}
+\begin{proof}
+    The case when $\beta_l=1$ follows immediately from Lemma~\ref{lem:forest-color}. 
+    To prove the statement for $\beta_l\geq \max\left\{(t-1)k+1, 2\right\}$, we perform a series of operations to obtain a forest with at least as many internal colors as $\Gnew_l$ and apply Lemma~\ref{lem:forest-color} to obtain the desired bound. 
+    The proof is involved, so we divide it into four steps.
+    In Step 1, we convert $\Gnew_l$ into a new graph $\Gnewb_l$ satisfying Condition~\ref{cond:start-end}. 
+    In Step 2, we verify that $\Gnewb_l$ satisfies Condition~\ref{cond:k-forest}. 
+    In Step 3, we ascertain that there are two types of cycles in $\Gnewb_l$. 
+    In Step 4, we show that we can remove these cycles and reduce $\Gnewb_l$ to a forest without changing the bounds on the number of distinct internal colors. 
+    We then apply Lemma~\ref{lem:forest-color} to bound the number of internal colors in $\Gnew$ and finish the proof.
+    We remind the reader that a summary of the terminologies and definitions used below can be found in Sections~\ref{sec:coloring-scheme} and~\ref{sec:preliminary}. 
+    
+    \paragraph{Step 1. Preprocess $\Gnew_l$.} We perform the following procedure on $\Gnew_l$:
+    \begin{enumerate}
+        \item \label{op:mark} For every node $u \in V(\Gnew_l)$, if $u$ connects to a start node $v_s$ through an directed edge $u \to v_s$, we mark $u$ as an end node. 
+        If $u$ receives an edge $v_e \to u$ from an end node $v_e$, we mark $u$ as a start node. 
+        \item \label{op:case1:op} Repeat the above procedure recursively until there is no new start or end node, then remove all incoming edges to the start nodes and all outgoing edges from the end nodes. 
+    \end{enumerate} 
+    The justification for the two operations is that if we first assign colors to the original start and end nodes in $\Gnew_l$, the first or second colors of these new start and end nodes, respectively, are fixed and are not internal colors.
+    Thus, performing Operations~\ref{op:mark} and~\ref{op:case1:op} will not change the number of distinct internal colors.
+    We denote the new graph as $\Gnewb_l$.
+    It is straightforward to verify that Condition~\ref{cond:start-end} holds for $\Gnewb_l$ by Operation~\ref{op:case1:op}. 
+    
+    \paragraph{Step 2. Verify Condition~\ref{cond:k-forest} for $\Gnewb_l$.} 
+    Take any node $v_0$ in $\Gnewb_l$.
+    We will find a source and a sink in $\Gnewb_l$ such that Condition~\ref{cond:k-forest} holds for $v_0$.
+    Suppose that $(r, \ell) \in v_0$ for some $(r, \ell) \in \calI$.
+    We take the start node $u_s$ containing $(r, 1)$ and the end node $u_e$ containing $(r,k)$.
+    By construction of $\Gnew$ in Rule~\ref{rule:(ii)}, we have  
+    \begin{equation} \label{eq:v0-gnewl-k}
+        d\left(u_s, v_0; \Gnew_l\right) + d\left(v_0, u_e; \Gnew_l\right) \leq k-1
+    \end{equation}
+    in $\Gnew_l$.
+    Consider the path $P(u_s, v_0; \Gnew_l)$.
+    If this path contains an edge $u_1 \to u_2$ removed in Operation~\ref{op:case1:op}, then $u_2$ must be both a start node and a source in $\Gnew_l$. 
+    We only need to consider the path $P(u_2, v_0; \Gnew_l)$ since $u_2$ is a closer source to $v_0$ than $u_s$ in $\Gnew_l$.
+    Repeating the above argument, there must be a source $\bar{u}_s$ in $\Gnewb_l$, satisfying 
+    \begin{equation*}
+        d(\bar{u}_s, v_0; \Gnewb_l) \leq d(u_s, v_0; \Gnew_l).
+    \end{equation*} 
+    By a similar argument, there must be a sink $\bar{u}_e$ in $\Gnewb_l$, satisfying 
+    \begin{equation*}
+        d(v_0, \bar{u}_e; \Gnewb_l) \leq d(v_0, \bar{u}_e; \Gnew_l).
+    \end{equation*} 
+    Thus, combined the above two displays with Equation~\eqref{eq:v0-gnewl-k}, we have 
+    \begin{equation*}
+        d(\bar{u}_s, v_0; \Gnewb_l) + d(v_0, \bar{u}_e; \Gnewb_l) \leq k-1
+    \end{equation*}
+    establishing Condition~\ref{cond:k-forest} for $\Gnewb_l$.
+
+    \paragraph{Step 3. Reduce $\Gnewb_l$ to a forest.}
+    We observe that there are two kinds of cycles in $\Gnewb_l$: cycles contain at least one branch node, and cycles contain no branch node. 
+    We handle these two cases separately.
+    \begin{enumerate}[label=\Roman*.]
+        \item Suppose that $\Gnewb_l$ contains a cycle with a branch node $v_0$. 
+        Without loss of generality, we assume that $v_0$ has two outgoing edges $v_0 \to v_1$ and $v_0 \to v_2$ in the cycle.
+        If $v_0$ receives two incoming edges, we can reverse the directions of all the edges in $\Gnewb_l$ and apply the same argument described below. 
+        Figure~\ref{fig:step3-case1} presents a graphical illustration of this case. 
+
+        \begin{figure}[hb!]
+            \centering
+            \begin{tikzpicture}[scale=1.5, every node/.style={draw, circle, minimum size=0.8cm}]
+            % Place the vertices in 2 rows and 4 columns
+            \node (v0) at (0, 0) {$v_0$};
+            \node (u) at (-0.5, 0.8) {$u$};
+            \node (v1) at (1.5, 0.5) {$v_1$};
+            \node (v2) at (1.5, -0.5) {$v_2$};
+            \node (w) at (0.5, -0.8) {$w$};
+            \node (ve) at (4, 0) {};
+            
+            % Connect the vertices with edges
+            \draw[-latex] (u) -- (v0);
+            \draw[-latex] (v0) -- (v1);
+            \draw[-latex] (v0) -- (v2);
+            \draw[-latex] (w) -- (v2);
+            \draw[dashed] (v1) -- (ve);
+            \draw[dashed] (v2) -- (ve);
+            \end{tikzpicture}
+            \caption{A graphical illustration of the first case, where $v_0$ is a branch node with two outgoing edges. Dashed lines and the empty node represent the other edges and nodes in the cycle. The directions of the dashed lines do not matter and are left unspecified. As a reminder, the figure does not necessarily contain every node and edge in $\Gnewb_l$.}\label{fig:step3-case1}
+        \end{figure}
+
+        Recall the definition of $s_\Gamma(\cdot)$ and $e_{\Gamma}(\cdot)$ for any graph $\Gamma$ from Equations~\eqref{eq:source} and~\eqref{eq:sink}.
+        Without loss of generality, we assume that 
+        \begin{equation}\label{eq:v1-v2-shorter}
+            d\left(v_1, e_{\Gnewb_l}(v_1); \Gnewb_l\right) \leq d\left(v_2, e_{\Gnewb_l}(v_2); \Gnewb_l\right),
+        \end{equation}
+        and take the following operation:
+        \begin{enumerate}[label=(\Roman{enumi}.\alph*)]
+            \item \label{op:step3-case1-op1} For every node $w$ with an edge $w \to v_2$, we change this edge to $w \to v_1$.
+        \end{enumerate}
+        Since the vertices $v_1$ and $v_2$ both receive an incoming edge from $v_0$, they must share the same first color.
+        Thus, Operation~\ref{op:step3-case1-op1} does not modify the color of $w$, and so does not affect the number of distinct internal colors we can assign. 
+        It is straightforward to see that Condition~\ref{cond:start-end} still holds after this operation. 
+        By Equation~\eqref{eq:v1-v2-shorter}, the distance $d(w, e_{\Gnewb_l}(w); \Gnewb_l)$ does not increase, and $d(s_{\Gnewb_l}(w), w; \Gnewb_l)$ remains the same.
+        Therefore, Condition~\ref{cond:k-forest} still holds.
+        
+        We then take the following operation: 
+        \begin{enumerate}[label=(\Roman{enumi}.\alph*)]\addtocounter{enumii}{1}
+            \item \label{op:step3-case1-op2} Remove the edge $v_0 \to v_2$ and mark $v_2$ as a start node. 
+        \end{enumerate}
+        An illustration of the resulting graph is shown in Figure~\ref{fig:step3-case1-after}. 
+        \begin{figure}[ht]
+            \centering
+            \begin{tikzpicture}[scale=1.5, every node/.style={draw, circle, minimum size=0.8cm}]
+            % Place the vertices in 2 rows and 4 columns
+            \node (v0) at (0, 0) {$v_0$};
+            \node (u) at (-0.5, 0.8) {$u$};
+            \node (v1) at (1.5, 0.5) {$v_1$};
+            \node (v2) at (1.5, -0.5) {$v_2$};
+            \node (w) at (0.5, 0.8) {$w$};
+            \node (ve) at (4, 0) {};
+            
+            % Connect the vertices with edges
+            \draw[-latex] (u) -- (v0);
+            \draw[-latex] (v0) -- (v1);
+            %\draw[-latex] (v0) -- (v2);
+            \draw[-latex] (w) -- (v1);
+            \draw[dashed] (v1) -- (ve);
+            \draw[dashed] (v2) -- (ve);
+            \end{tikzpicture}
+            \caption{A graphical illustration of the first case after performing the Operations~\ref{op:step3-case1-op1} and~\ref{op:step3-case1-op2}.}\label{fig:step3-case1-after}
+        \end{figure}
+        In $\Gnewb_l$, the first color of $v_2$ is fixed once we fix the second color of $v_0$ by Observation~\ref{obs:color}. 
+        Removing the edge $v_0 \to v_2$ and changing $v_2$ to a start node does not affect the number of internal colors, so the new graph obtained from Operation~\ref{op:step3-case1-op2} provides a valid upper bound for the number of distinct internal colors.
+
+        Denote the new graph obtained from performing Operations~\ref{op:step3-case1-op1} and~\ref{op:step3-case1-op2} on $\Gnewb_l$ as $\Gnewt_l$.
+        Verifying that $\Gnewt_l$ satisfies Condition~\ref{cond:start-end} is straightforward.
+        We now demonstrate that Condition~\ref{cond:k-forest} holds.
+        
+        %consider any path in $\Gnewb_l$ that does not contain an incoming edge to $v_2$; this path still exists in $\Gnewt_l$. 
+        First, we observe that for any node $u_0$, if neither of the paths $P(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l)$ nor $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$ passes through $v_2$, then these two paths still exist in $\Gnewt_l$ and Condition~\ref{cond:k-forest} holds for $u_0$ in $\Gnewt_l$.
+        Now consider the case where there is an edge $w \to v_2$ either in $P(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l)$ or $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$.
+        
+        In the first case, we must have $e_{\Gnewb_l}(u_0) = e_{\Gnewb_l}(v_2)$.
+        It follows that 
+        \begin{equation*}
+        \begin{aligned}
+            d\left(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l\right) &= d\left(u_0, w; \Gnewb_l\right) + d\left(w, v_2; \Gnewb_l\right) + d\left(v_2, e_{\Gnewb_l}(v_2); \Gnewb_l\right)\\
+            &\geq d\left(u_0, w; \Gnewb_l\right) + 1 + d\left(v_1, e_{\Gnewb_l}(v_1); \Gnewb_l\right),
+        \end{aligned}
+        \end{equation*}
+        where the inequality follows from Equation~\eqref{eq:v1-v2-shorter}. 
+        Since the shortest path from $u_0$ to $w$ does not contain any incoming edge to $v_2$ and $d\left(w, v_1; \Gnewt_l\right) = 1$ by Operation~\ref{op:step3-case1-op1}, the right hand side in the above display is equal to
+        \begin{equation*}
+        \begin{aligned}
+            d\left(u_0, w; \Gnewt_l\right) + d\left(w, v_1; \Gnewt_l\right) + d\left(v_1, e_{\Gnewb_l}(v_1); \Gnewt_l\right)
+            \geq d\left(u_0, e_{\Gnewt_l}(u_0); \Gnewt_l\right).
+        \end{aligned}
+        \end{equation*}
+        Combining the above two displays, we conclude that
+        \begin{equation}\label{eq:u0et}
+            d\left(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l\right) \geq d\left(u_0, e_{\Gnewt_l}(u_0); \Gnewt_l\right). 
+        \end{equation}
+
+        If there is an edge $w \to v_2$ in $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$, then clearly
+        \begin{equation*}
+            d\left(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l\right) \geq d\left(v_2, u_0; \Gnewb_l\right).
+        \end{equation*}
+        Since $v_2$ is a new start node and source in $\Gnewt_l$ by Operation~\ref{op:step3-case1-op2}, and the shortest path $P(v_2, u_0; \Gnewb_l)$ does not contain any edge incoming to $v_2$, from the above display we immediately have 
+        \begin{equation}\label{eq:stu0}
+            d\left(s_{\Gnewt_l}(u_0), u_0; \Gnewt_l\right) \leq d\left(v_2, u_0; \Gnewt_l\right) \leq d\left(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l\right).
+        \end{equation}
+        
+        Combining Equations~\eqref{eq:u0et} and~\eqref{eq:stu0}, we conclude that Condition~\ref{cond:k-forest} is not violated in $\Gnewt_l$.
+        %By Equation~\eqref{eq:v1-v2-shorter}, for any node $u$ with an incoming edge to $v_0$, the shortest path from $u$ to $e_{\Gnewb_l}(u)$ will not include the edge $v_0\to v_2$ since 
+        %\begin{equation*}
+        %\begin{aligned}
+        %    d\left(u, e_{\Gnewb_l}(u)\right) &\leq d(u, v_0) + d(v_0, v_1) + d\left(v_1, e_{\Gnewb_l}(v_1)\right)\\
+        %    &\leq d(u, v_0) + d(v_0, v_2) + d\left(v_2, e_{\Gnewb_l}(v_2)\right).
+        %\end{aligned}
+        %\end{equation*}
+        %so removing the edge $v_0 \to v_2$ does not violate Condition~\ref{cond:k-forest}. 
+        
+        \item Suppose that $\Gnewb_l$ contains a cycle with no branch node. 
+        Since Step 2 shows that $\Gnewb_l$ satisfies Conditions~\ref{cond:start-end}, no start or end node can exist within such a cycle. 
+        There must be both an incoming and an outgoing edge connecting nodes inside the cycle to those outside it.
+
+        \begin{figure}[ht]
+            \centering
+            \begin{tikzpicture}[scale=1.5, every node/.style={draw, circle, minimum size=1.1cm}]
+            % Place the vertices in 2 rows and 4 columns
+            \node (vs) at (0, 0) {};
+            \node (vi1) at (1, 0.8) {};
+            \node (vi2) at (2+0.2, 0.8) {$v_{i}$};
+            \node (v0) at (3+0.2, 0) {$v_0$};
+            \node (w) at (3+0.2, -1.6) {$w$};
+            \node (v1) at (2+0.2, -0.8) {$v_1$};
+            \node (vi3) at (1, -0.8) {};
+            \node (u) at (4+0.2, -0.8) {$u$};
+            \node (ev0) at (6+0.2, -1) {$e(v_0)$};
+            
+            % Connect the vertices with edges
+            \draw[dashed, -latex] (vs) -- (vi1);
+            \draw[-latex] (vi1) -- (vi2);
+            \draw[-latex] (vi2) -- (v0);
+            \draw[-latex] (v0) -- (v1);
+            \draw[-latex] (v0) -- (u);
+            \draw[-latex] (v1) -- (vi3);
+            \draw[-latex] (w) -- (v1);
+            \draw[dashed, -latex] (vi3) -- (vs);
+            \draw[dashed, -latex] (u) -- (ev0);
+            \end{tikzpicture}
+            \caption{A graphical illustration of the second case. Dashed edges indicate paths, which means that there might be multiple nodes and edges along them. As a reminder, the figure does not necessarily include all the nodes and edges in the graph.}\label{fig:step3-case2}
+        \end{figure}
+
+        Denote the cycle as $P_0$.
+        Suppose that $v_0 \in V(P_0)$ such that for any other node $v_i \in V(P_0)$,
+        \begin{equation} \label{eq:v0-shortest}
+            d\left(v_0, e_{\Gnewb_l}(v_0); \Gnewb_l\right) \leq d\left(v_i, e_{\Gnewb_l}(v_i); \Gnewb_l\right).
+        \end{equation}
+        Then there must be an outgoing edge from $v_0$ to a node $u \notin V(P_0)$, and
+        \begin{equation} \label{eq:u-in-v0ev0}
+            u \in V(P(v_0, e_{\Gnewb_l}(v_0); \Gnewb_l)). 
+        \end{equation}
+        A graphical illustration is included in Figure~\ref{fig:step3-case2}. 
+        
+        Denote the vertex following $v_0$ in $P_0$ as $v_1$, meaning that the edge $v_0 \to v_1$ is in $P_0$.
+        Then $u$ and $v_1$ share the same first color.
+        We perform operations similar to Operation~\ref{op:step3-case1-op1} on $\Gnewb_l$:
+        \begin{enumerate}[label=(\Roman{enumi}.\alph*)]
+            \item \label{op:step3-case2-op1} For every node $w \notin V(P_0)$ with an edge $w \to v_1$, we change this edge to $w \to u$.
+            \item \label{op:step3-case2-op2} Remove the edge $v_0 \to v_1$ and mark $v_1$ as a start node. 
+        \end{enumerate}
+        An illustration of the resulting graph is shown in Figure~\ref{fig:step3-case2-after}.
+        Since $u$ and $v_1$ share the same first color, Operation~\ref{op:step3-case2-op1} does not modify the color of $w$, and therefore, it does not affect the number of unique internal colors we can assign. 
+        In $\Gnewb_l$, the first color of $v_1$ is fixed once we determine the second color of $v_0$.
+        Marking $v_1$ as a start node does not alter the number of internal colors, ensuring that the new graph still provides a valid bound on the number of unique internal colors.
+
+        \begin{figure}[ht]
+            \centering
+            \begin{tikzpicture}[scale=1.5, every node/.style={draw, circle, minimum size=1.1cm}]
+            % Place the vertices in 2 rows and 4 columns
+            \node (vs) at (0, 0) {};
+            \node (vi1) at (1, 0.8) {};
+            \node (vi2) at (2+0.2, 0.8) {$v_{i}$};
+            \node (v0) at (3+0.2, 0) {$v_0$};
+            \node (w) at (3+0.2, -1.6) {$w$};
+            \node (v1) at (2+0.2, -0.8) {$v_1$};
+            \node (vi3) at (1, -0.8) {};
+            \node (u) at (4, -0.8) {$u$};
+            \node (ev0) at (6, -1) {$e(v_0)$};
+            
+            % Connect the vertices with edges
+            \draw[dashed, -latex] (vs) -- (vi1);
+            \draw[-latex] (vi1) -- (vi2);
+            \draw[-latex] (vi2) -- (v0);
+            %\draw[-latex] (v0) -- (v1);
+            \draw[-latex] (v0) -- (u);
+            \draw[-latex] (v1) -- (vi3);
+            \draw[-latex] (w) -- (u);
+            \draw[dashed, -latex] (vi3) -- (vs);
+            \draw[dashed, -latex] (u) -- (ev0);
+            \end{tikzpicture}
+            \caption{A graphical illustration of the second case after performing Operations~\ref{op:step3-case2-op1} and~\ref{op:step3-case2-op2}. Dashed edges indicate paths, meaning multiple nodes and edges might be along them. As a reminder, the figure does not necessarily include all the nodes and edges in the graph.}\label{fig:step3-case2-after}
+        \end{figure}
+
+        Denote the new graph obtained from performing Operations~\ref{op:step3-case2-op1} and~\ref{op:step3-case2-op2} on $\Gnewb_l$ as $\Gnewt_l$. 
+        Verifying that $\Gnewt_l$ satisfies Condition~\ref{cond:start-end} is straightforward, and it remains to show that $\Gnewt_l$ satisfies Condition~\ref{cond:k-forest}.
+        
+        Similar to the discussion in the first case, for any node $u_0$ in $\Gnewb_l$, if neither $P(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l)$ nor $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$ passes through $v_1$ in $\Gnewb_l$, then these two paths still exist in $\Gnewt_l$ and Condition~\ref{cond:k-forest} holds for such $u_0$ in $\Gnewt_l$.
+        
+        Consider the case where there is an edge $w \to v_1$ in either $P(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l)$ or $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$.
+        In the first case, we must have $e_{\Gnewb_l}(u_0) = e_{\Gnewb_l}(v_1)$, and it follows that 
+        \begin{equation}\label{eq:u0eu0}
+        \begin{aligned}
+            d\left(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l\right) &= d\left(u_0, w; \Gnewb_l\right) + d\left(w, v_1; \Gnewb_l\right) + d\left(v_1, e_{\Gnewb_l}(v_1); \Gnewb_l\right)\\
+            &\geq d\left(u_0, w; \Gnewb_l\right) + 1 + d\left(v_0, e_{\Gnewb_l}(v_0); \Gnewb_l\right),
+        \end{aligned}
+        \end{equation}
+        where the inequality follows from Equation~\eqref{eq:v0-shortest}. 
+        Since the paths $P(u_0, w; \Gnewb_l)$ and $P(v_0, e_{\Gnewb_l}(v_0); \Gnewb_l)$ do not contain any incoming edge to $v_1$ (otherwise, they are not shortest paths), we have 
+        \begin{equation*} 
+            P(v_0, e_{\Gnewt_l}(v_0); \Gnewt_l) = P(v_0, e_{\Gnewb_l}(v_0); \Gnewb_l) \quad \text{and} \quad P(u_0, w; \Gnewt_l) = P(u_0, w; \Gnewb_l).
+        \end{equation*}
+        Applying the above display and Equation~\eqref{eq:u-in-v0ev0} to Equation~\eqref{eq:u0eu0}, we obtain 
+        \begin{equation*}\label{eq:u0eu0-rhs}
+        \begin{aligned}
+        d\left(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l\right)
+        &\ge
+        %d\left(u_0, w; \Gnewt_l\right) + 1 + d\left(v_0, e_{\Gnewb_l}(v_0); \Gnewt_l\right)\\
+        %= &
+            d\left(u_0, w; \Gnewt_l\right) + 1 + d\left(v_0, u; \Gnewt_l\right) + d\left(u, e_{\Gnewb_l}(v_0); \Gnewt_l\right). 
+        \end{aligned}
+        \end{equation*}
+        From the definition of $d(\cdot, \cdot)$, we have 
+        \begin{equation*}
+        \begin{aligned}
+            d\left(u_0, w; \Gnewt_l\right) + d\left(w, u; \Gnewt_l\right) + d\left(u, e_{\Gnewb_l}(v_0); \Gnewt_l\right)
+            \geq d\left(u_0, e_{\Gnewt_l}(u_0); \Gnewt_l\right). 
+        \end{aligned}
+        \end{equation*}
+        Since $d\left(w, u; \Gnewt_l\right) = 1$ by Operation~\ref{op:step3-case2-op1}, combining the above two displays yields 
+        \begin{equation}\label{eq:gnewl-u0-e}
+            d\left(u_0, e_{\Gnewt_l}(u_0); \Gnewt_l\right) \leq d\left(u_0, e_{\Gnewb_l}(u_0); \Gnewb_l\right). 
+        \end{equation}
+
+        For the second case, if there is an edge $w \to v_1$ in $P(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l)$, then clearly,
+        \begin{equation*}
+            d\left(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l\right) \geq d\left(v_1, u_0; \Gnewb_l\right).
+        \end{equation*}
+        Since $v_1$ is a new start node and source in $\Gnewt_l$ by Operation~\ref{op:step3-case2-op2}, and the path $P(v_1, u_0; \Gnewb_l)$ does not contain any incoming edge to $v_1$ (otherwise, it is not the shortest path), it follows from the above display that
+        \begin{equation}\label{eq:gnewl-s-u0}
+            d\left(s_{\Gnewt_l}(u_0), u_0; \Gnewt_l\right) \leq d\left(v_1, u_0; \Gnewt_l\right) \leq d\left(s_{\Gnewb_l}(u_0), u_0; \Gnewb_l\right).
+        \end{equation}
+        Combining Equations~\eqref{eq:gnewl-u0-e} and~\eqref{eq:gnewl-s-u0}, we conclude that Condition~\ref{cond:k-forest} holds for $\Gnewt_l$.
+    \end{enumerate}
+
+    \paragraph{Step 4. Apply Lemma~\ref{lem:forest-color}.} Finally, by performing Operations~\ref{op:step3-case1-op1}, \ref{op:step3-case1-op2}, \ref{op:step3-case2-op1} and~\ref{op:step3-case2-op2}, we remove one edge each time. 
+    These steps gradually simplify the graph structure while maintaining the necessary bounds on the number of distinct internal colors.
+    Since there are only a finite number of edges, the above procedure eventually produces a cycle-free graph. 
+    Noting that no new node is introduced in the above procedure, we successfully reduce $\Gnew_l$ to a forest with $\beta_l$ nodes, satisfying Conditions~\ref{cond:start-end} and~\ref{cond:k-forest}. 
+    Applying Lemma~\ref{lem:forest-color} yields the desired result. 
+\end{proof}
+
+\subsubsection{Results for bounding $|\psi^{-1}(G)|$}\label{sec:results}
+
+With results in Lemmas~\ref{lem:color-bound} through \ref{lem:loops}, we can provide bounds for $|\psi^{-1}(G)|$. 
+Based on Rule~\ref{rule:(ii)}, each $G$ corresponds to a $\Gnew$. 
+Given a $\Gnew$, one can also recover $G$ by identifying which vertices of $G$ are included in the same vertex of $\Gnew$.
+Thus, there is a bijection $\eta: G \mapsto \Gnew$ and bounding $|\psi^{-1}(G)|$ can be achieved by bounding $|(\eta \circ \psi)^{-1} (\Gnew)|$.
+For notational simplicity, we define a mapping $\pi = \eta \circ \psi$, which maps $\mJ$ to $\Gnew$. 
+
+From the coloring scheme described in Definition~\ref{def:coloring} and Observation~\ref{obs:color-value}, we see that $|\pi^{-1}(\Gnew)|$ can be controlled by bounding the number of distinct colors of each type defined in Definition~\ref{def:colors}. 
+Since each connected component $\Gnew_l$ of $\Gnew$ can be colored independently, we can first bound the number of terms associated with each $\Gnew_l$ separately, then combine to get a bound for $\Gnew$. 
+Lemma~\ref{lem:term-bound-cc} first considers the bound for each $\Gnew_l$. 
+
+\begin{lemma}\label{lem:term-bound-cc}
+    Consider a weakly connected component $\Gnew_l$ of a graph $\Gnew$ constructed according to Rule~\ref{rule:(ii)} with $\beta_l$ nodes.
+    Without loss of generality, assume that $0\leq N_x \leq N_y \leq n$, where $N_x = \|\vx\|_0$, $N_y = \|\vy\|_0$. Let $S_{xy} = |\{i \in [n]: x_i \neq 0, y_i \neq 0\}|$.
+    Recall that the integer $k \geq 2$ is the same as in the term $\vx^\top \mH^k \vy$. 
+    The number of terms associated with $\Gnew_l$ is bounded by
+    \begin{equation}\label{eq:term-bound-ccs}
+    \bar{\tau}_{\beta_l} := \begin{cases}
+        S_{xy}, & \mbox{ for } \beta_l = 1,\\
+        N_x N_y n^{\beta_l-2}, & \mbox{ for } 2 \leq \beta_l < k,\\
+        N_x N_y n^{\beta_l-1}, & \mbox{ for } \beta_l = k,\\
+        N_x N_y^{t} n^{\beta_l-t},  & \mbox{ for } \beta_l \geq (t-1)k+1, t\geq 2, t \mbox{ is an integer}.
+    \end{cases}
+    \end{equation}
+\end{lemma}
+\begin{proof}
+    We refer the reader to Sections~\ref{sec:coloring-scheme} and~\ref{sec:preliminary} for summaries of the definitions and terminologies introduced for the proof. 
+
+    When $\beta_l \geq  \max\left\{k, (t-1)k+1\right\}$ for some integers $t \geq 1$ and $k \geq 2$, by Lemma~\ref{lem:loops}, $\Gnew_l$ accepts at most $\beta_l-t$ internal colors, which contributes a factor of $n^{\beta_l - t}$ to the number of terms. 
+    By Lemma~\ref{lem:color-bound}, $\Gnew_l$ accepts at most $\beta_l + 1$ total unique colors, so we can assign at most $t+1$ additional unique terminal colors to it. 
+    Since every graph must have at least a start and an end node, we can assign a start color and $t$ end color and obtain the third and last bounds.
+
+    It remains to obtain the bound for $1 \leq \beta_l < k$. 
+    Suppose that a node in $\Gnew_l$ contains the vertex $(r, \ell) \in \calI$. Then, the vertex sequence
+    \begin{equation*}
+        (r,1), (r,2), \ldots, (r,k)
+    \end{equation*}
+    appear in vertices of $\Gnew_l$. 
+    Since there are fewer than $k$ nodes in $\Gnew_l$, at least two vertices in the sequence above must be in the same node of $\Gnew_l$. 
+    When $\beta_l = 1$, all vertices in the sequence above are in the same node of $\Gnew_l$, so $(j_l^{(r)}, j_{l+1}^{(r)})$ for $l \in [k]$ must all be the same, which further implies that $j_1^{(r)} = j_2^{(r)} = \cdots = j_{k+1}^{(r)}$. 
+    Denote the value of these index as $\phi^{(0)}$, it is straightforward to see that $\phi^{(0)} \in \{i \in [n]: x_i \neq 0, y_i \neq 0\}$, yielding the first bound.
+
+    Consider $2\leq \beta_l < k$.
+    Suppose that $v_s$ and $v_e$ are two nodes in $\Gnew_l$, such that $(r,1) \in v_s$ and $(r,k) \in v_e$. 
+    We note that if there is an edge $v_e \to v_s$, it can be removed without loss of generality: since there is always a path in $\Gnew_l$ that travels from $v_s$ to $v_e$, $\Gnew_l$ remains weakly connected after removing the edge $v_e \to v_s$.
+    Additionally, since edges restrict how colors can be assigned by Observation~\ref{obs:color}, removing edges in $\Gnew_l$ reduces these constraints and does not decrease the number of distinct colors allowed in $\Gnew_l$, providing an upper bound on the number of distinct colors. 
+    Hence, we assume without loss of generality that the edge $v_e \to v_s$ does not exist in $\Gnew_l$, so we can always assign a start color and an end color to $\Gnew_l$. 
+    
+    If there is no cycle in $\Gnew_l$, since there are less than $k$ nodes in $\Gnew_l$, there must be a $(r, \ell) \in \calI$ such that both $(r, \ell)$ and $(r, \ell+1)$ are in the same node $v$ of $\Gnew_l$. 
+    By Rule~\ref{rule:(ii)} and the coloring scheme in Section~\ref{sec:coloring-scheme}, the first and second colors of $v$ must be the same color. 
+    Following the proof of Lemma~\ref{lem:color-bound}, one sees that the number of total unique colors $\Gnew_l$ accepts is bounded by $\beta_l$. 
+
+    If there is at least one cycle in $\Gnew_l$, we apply the techniques introduced in Step 3 of the proof of Lemma~\ref{lem:loops}.
+    We remove an edge from $\Gnew_l$ and mark one node as a start or end node. 
+    This keeps $\Gnew_l$ weakly connected while allowing it to have one extra terminal color.
+    Removing this terminal color and applying Lemma~\ref{lem:color-bound}, we see that the total number of unique colors in $\Gnew_l$ is bounded by $\beta_l$. 
+    Thus, after assigning the start and end colors to $\Gnew_l$, the number of unique internal colors is bounded by $\beta_l-2$.
+    And it follows that the total number of terms contributed by $\Gnew_l$ is bounded by $N_x N_y n^{\beta_l - 2}$ as desired.
+\end{proof}
+
+Using the bound for the number of terms associated with each connected component of $\Gnew$ in Lemma~\ref{lem:term-bound-cc}, we obtain a bound for $|\pi^{-1}(\Gnew)|$, which is also a bound for $|\psi^{-1}(G)|$.
+
+\begin{lemma} \label{lem:term-bound}
+    Without loss of generality, suppose that $0\leq N_x \leq N_y\leq n$ (otherwise, we switch the role of $\vx$ and $\vy$).
+    For a graph $\Gnew$ constructed from Rule~\ref{rule:(ii)} with $L$ nodes, the number of terms associated with $\Gnew$ in Equation~\eqref{eq:moment-i}, $|\pi^{-1}(\Gnew)|$ , is bounded by 
+    \begin{equation} \label{eq:term-bound}
+    \tau_L := \begin{cases}
+        S_{xy}, & \mbox{ for } L = 1, \\
+        N_x N_y n^{L-2}, & \mbox{ for } 2 \leq L < k, \\
+        N_x^{t-1} N_y^{t} n^{L-t} & \mbox{ for } (t-1)k+1 \leq L < tk, \; 2 \leq t \leq p/2,\\
+        N_x^{t} N_y^{t} n^{L-t}, & \mbox{ for } L = tk, \; 1 \leq t \leq p/2.
+    \end{cases}
+    \end{equation}
+\end{lemma}
+\begin{proof}
+    The case $L=1$ follows directly from Lemma~\ref{lem:term-bound-cc}. 
+    For $L \geq 2$, suppose that $\Gnew = \cup_{l=1}^K \Gnew_l$ contains $K$ connected components each of size $\beta_l$.
+    Since $S_{xy} \leq \min\left\{N_x, N_y\right\}$, if any $\beta_l = 1$, $\Gnew$ contributes less terms compared to the case with no $\beta_l = 1$. 
+    Thus, we only need to consider $\beta_l \geq 2$ for all $\Gnew_l$. 
+    
+    Suppose that for $l \in \calC_0 \subseteq [K]$, $2\leq \beta_l < k$; for $l \in \calC_1\subseteq [K]$, $\beta_l = k$, and for $l \in \calC_t\subseteq [K]$, $tk \geq \beta_l \geq(t-1) k+1$ for $2 \leq t \leq p/2$. 
+    By Lemma~\ref{lem:term-bound-cc}, we obtain the bound for $|\pi^{-1}(\Gnew)|$
+    \begin{equation}\label{eq:num-terms}
+    \begin{aligned}
+        \prod_{t=0}^{p/2}\prod_{l \in \calC_t} \bar{\tau}_{\beta_l}
+        &= \left(n^{-2} N_x N_y\right)^{|\calC_0|} n^{\sum_{l \in \calC_0} \beta_l} ~ \prod_{t=1}^{p/2} \left(n^{-t} N_x N_y^t\right)^{|\calC_t|} n^{\sum_{l \in \calC_t} \beta_l} \\
+        &= n^{L} ~ \left(\frac{N_x N_y}{n^2}\right)^{|\calC_0|} ~\prod_{t=1}^{p/2} \left(\frac{N_x N_y^t}{n^t}\right)^{|\calC_t|},
+    \end{aligned}
+    \end{equation}
+    where $\bar{\tau}_{\beta_l}$ is defined in Equation~\eqref{eq:term-bound-ccs}, which bounds the number of terms associated with $\Gnew_l$ when $\Gnew_l$ has $\beta_l$ nodes. 
+    
+    For $2 \leq L < k$, the above display is given by
+    \begin{equation*}
+        n^{L} \cdot \left(\frac{N_x N_y}{n^2}\right)^{|\calC_0|},
+    \end{equation*}
+    which is maximized when $|\calC_0| = 1$ since $N_x \leq N_y \leq n$ and $|\calC_0| \geq 1$, yielding the second bound in Equation~\eqref{eq:term-bound}.
+
+    We now consider the case $L \geq k$. 
+    Note that for any $\beta$ nodes in $\Gnew$, with $(t-1)k \leq \beta < tk$ for $t \geq 2$, these $\beta$ nodes can form
+    \begin{enumerate}
+        \item one connected component $\Gnew_l$ with $l \in \calC_t$, 
+        \item $t-2$ different connected components $\Gnew_l$ with $l \in \calC_1$ and one connected component $\Gnew_{l'}$ with $l' \in \calC_2$,
+        \item $t-1$ different connected components $\Gnew_l$ with $l \in \calC_1$ and one connected component $\Gnew_{l'}$ with $l' \in \calC_0$.
+    \end{enumerate}
+    Since for any $t \geq 3$,
+    \begin{equation*}
+        \frac{N_x N_y^t}{n^t} \leq \left(\frac{N_x N_y}{n}\right)^{t-2} \frac{N_x N_y^2}{n^2} = \frac{N_x^{t-1} N_y^t}{n^t},
+    \end{equation*}
+    and 
+    \begin{equation*}
+        \frac{N_x^2 N_y^2}{n^3} \leq \frac{N_x N_y^2}{n^2},
+    \end{equation*}
+    the first and third choices contribute fewer terms than the second choice. 
+    Thus, Equation~\eqref{eq:num-terms} is maximized when we take $|\calC_0|=0$ and $|\calC_t| = 0$ for all $t \geq 3$, and maximizing $|\calC_1|$.
+    Hence, taking $|\calC_0| = 0$ and $|\calC_t| = 0$ for $t \geq 3$, Equation~\eqref{eq:num-terms} becomes
+    \begin{equation*}
+        n^{L} \cdot \left(\frac{N_x N_y}{n}\right)^{|\calC_1|} \cdot \left(\frac{N_x N_y^2}{n^2}\right)^{|\calC_2|}, 
+    \end{equation*}
+    which is maximized when $|\calC_1| = t$ and $|\calC_2| = 0$ if $L = tk$, and $|\calC_1| = t-2$, $|\calC_2| = 1$ if $(t-1)k+1 \leq L < tk$. 
+    Thus, we obtain the last two bounds in Equation~\eqref{eq:term-bound}, completing the proof.
+\end{proof}
+

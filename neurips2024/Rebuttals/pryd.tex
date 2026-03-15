@@ -1,0 +1,120 @@
+Summary:
+The authors propose a new method for coherence free entrywise estimation of eigenvectors in signal plus noise model. Namely, entrywise estimation error usually depends on incoherence of the underlying matrix and can significantly increase error bounds for coherent matrix estimation. In this work, authors show that in suitable regime, entrywise error for recovery of rank-1 matrices scales provably as 
+ w.h.p. This is achieved by reestimating eigenvector entries with high amplitude. Moreover, authors propose general rank-
+ algorithm that they empirically validate. Finally, authors prove a new lower bound on minimax eigenvectors estimation in 
+.
+
+Soundness: 4: excellent
+Presentation: 3: good
+Contribution: 3: good
+Strengths:
+Theorem 1 showing coherence free entrywise estimation of eigenvectors is very interesting. It is a very practical result that can improve any experiments requiring good entrywise estimates. Also, the algorithm itself and its guarantee are interesting for their own sake.
+
+Even though authors do not prove guarantee in general rank-
+ setting, it is praiseworthy that they propose and empirically evaluate a generalization of rank-
+ algorithm.
+
+As authors nicely describe in Section 1.2, lower bounds for matrix (or eigenvector) estimation in 
+ are usually derived based on lower bounds for Frobenius norm estimation, and are generally not tight. I am not aware of any previous results that are as tight as the one claimed in Theorem 2.
+
+Lastly, experimental results complement really well theoretical results, and show that proposed algorithms look very promising even in practice.
+
+Weaknesses:
+The main theorem is proven only in rank-
+ setting, and rank-
+ setting is only empirically tested.
+
+Gaussianity assumption is restricting. If your results hold under less restrictive assumptions (you mention Assumption 1 in Chen et al. 2021), I would prefer having at least a statement of an analogue of Theorem 1 in the most general setting you can have.
+
+Bounds might be improvable in log terms.
+
+Questions:
+You consider only symmetric matrices in the paper. Are all results easily transferable to asymmetric case (for example, by symmetrization trick)?
+
+In rank-
+ case when you split matrix 
+ into 
+ and the remaining terms that you consider as noise, how would you mitigate the fact that this new noise containing all non-
+ eigenvectors is dependent on signal i.e. on 
+-th eigenvector? Is this an issue at all?
+
+Could you please give some more precise hints why is rank-
+ case more difficult than rank-
+ case?
+
+Are there any other entrywise lower bounds in the literature that are not simple corollaries of Frobenius lower bounds?
+
+How does your method compare with other coherence free methods? For example, using leverage scores for sampling more the entries with high coherence (effectively reducing noise on those entries)? I agree that your model is not the same, but if you could comment on high level differences between the two methods.
+
+Limitations:
+The authors have addressed limitations adequately.
+
+Flag For Ethics Review: No ethics review needed.
+Rating: 7: Accept: Technically solid paper, with high impact on at least one sub-area, or moderate-to-high impact on more than one areas, with good-to-excellent evaluation, resources, reproducibility, and no unaddressed ethical considerations.
+Confidence: 3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work. Math/other details were not carefully checked.
+Code Of Conduct: Yes
+
+
+===BEGIN REBUTTAL===
+
+We thank the reviewer for their praise and for their thoughtful suggestions.
+Specific responses to their concerns and questions are given below.
+
+1) The main theorem is proven only in rank-$1$ setting, and rank-$r$ setting is only empirically tested.
+
+We agree that a proof for the general case of $r \ge 1$ would be ideal.
+As the referee notes, our experiments in Section 5 support our claim that Algorithm 2 succeeds in the general rank-$r$ case, though of course this does not constitute a proof.
+A sketch of why the rank-$r$ case should follow similarly to our rank-$1$ case is provided just before Algorithm 2.
+We are committed to adding further detail to this sketch.
+Conditional on acceptance and if time permits, we will add detailed proofs for this general case to the appendix.
+
+2) Gaussianity assumption is restricting. If your results hold under less restrictive assumptions (you mention Assumption 1 in Chen et al. 2021), I would prefer having at least a statement of an analogue of Theorem 1 in the most general setting you can have.
+
+We note that in all cases where we invoke Gaussianity, we do so only to ensure an appropriate tail bound (i.e., concentration inequality).
+As such, our Gaussian assumption can be relaxed to a Gaussian tail decay.
+We will update the theorem statements and proofs accordingly to encompass this more general case.
+
+3) Bounds might be improvable in log terms.
+
+We agree with this conjecture.
+As with many results in the low-rank estimation literature, the logarithmic terms in our bounds are incurred typically due to union bounds and/or the extra factors needed to ensure that concentration inequalities hold with probability polynomially small in $n$.
+As the referee is surely aware, removing these terms typically requires a great deal of highly technical work for a gain that is interesting primarily as a technical challenge.
+As such, we would suggest leaving this further analysis for future work in a probability or mathematics journal.
+
+===Questions===
+
+Q1) You consider only symmetric matrices in the paper. Are all results easily transferable to asymmetric case (for example, by symmetrization trick)?
+
+In short, the answer is yes, using standard matrix dilation arguments (i.e., symmetrization).
+We will update the manuscript to include a sketch of this argument.
+
+Q2) In rank-$r$ case when you split matrix $\mathbf{Y}$ into $\lambda^*_k u_k^* u_k^{* T}$ and the remaining terms that you consider as noise, how would you mitigate the fact that this new noise containing all non-$k$ eigenvectors is dependent on signal i.e. on $k$-th eigenvector? Is this an issue at all?
+
+TODO
+
+Q3) Could you please give some more precise hints why is rank-$r$ case more difficult than rank-$1$ case?
+
+TODO
+
+Q4) Are there any other entrywise lower bounds in the literature that are not simple corollaries of Frobenius lower bounds?
+
+To the best of our knowledge, this is the first such entrywise result that does not simply fall back on Frobenius lower bounds.
+
+Q5) How does your method compare with other coherence free methods? For example, using leverage scores for sampling more the entries with high coherence (effectively reducing noise on those entries)? I agree that your model is not the same, but if you could comment on high level differences between the two methods.
+
+We are not aware of any other coherence-free methods against which to compare.
+The referee's suggestion to use leverage scores to identify high-coherence entries is a good one, except that this is not easily done without already having a good estimate of the coherence.
+Indeed, at a high level, the intuition behind our Algorithm 1 is precisely that of the referees: we want to focus our efforts on the high-coherence entries, but we must identify them first.
+We will update the manuscript to discuss this point in more detail.
+
+If one must find a method to compare against aside from the ``purely spectral'' method in our experiments, the best we are aware of would be an approximate message passing (AMP) method for eigenvector recovery.
+This AMP method makes no explicit coherence assumptions, but its underlying mechanism essentially requires incoherence: inherent to AMP methods for eigenvector recovery is that the eigenvector is modeled as having all its entries drawn i.i.d.~according to a common distribution.
+Specifically, AMP methods make a mean field assumption whereby the empirical distribution of $\{ u^*_i : i \in [n] \}$ converges in $\ell_2$ to a distribution $\pi$.
+This essentially immediately rules out high-coherence choices of $u^*$.
+Further, AMP methods aim to recover $u^*$ in $\ell_2$ error, rather than under the $\infty$-norm (i.e., entrywise) estimation that we study here.
+
+These concerns suggest that AMP methods should fail in the task that is the focus of this paper.
+Nonetheless, we have conducted additional experiments to compare our novel method against an approximate message passing (AMP) method for eigenvector recovery.
+A plot of the results is included in our global rebuttal file.
+In short, a competing AMP method for eigenvector recovery falls far short of our method when assessed by entrywise estimation error.
+

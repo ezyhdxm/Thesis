@@ -1,0 +1,182 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+    \PassOptionsToPackage{square,numbers}{natbib}
+% before loading neurips_2024
+
+% ready for submission
+\usepackage{neurips_2024}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2024}
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2024}
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2024}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{stmaryrd}
+\usepackage{mathrsfs}
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{subcaption} % Required for subfigures
+
+%\title{Formatting Instructions For NeurIPS 2024}
+\title{Coherence-free Entrywise Estimation of Eigenvectors in Low-rank Signal-plus-noise Matrix Models}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+\author{%
+  Hao Yan
+  \And
+  Keith Levin
+  \thanks{Use footnote for providing further information
+    about author (webpage, alternative address)---\emph{not} for acknowledging
+    funding agencies.} \\
+  Department of Statistics\\
+  University of Wisconsin--Madison\\
+  Madison, WI 53706\\
+  \texttt{{hyan84,kdlevin}@wisc.edu} \\
+  % examples of more authors
+  % \And
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \AND
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \And
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \And
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+}
+
+\begin{document}
+\input{header}
+
+\maketitle
+
+\begin{abstract}
+  Spectral methods are widely used to estimate eigenvectors of a low-rank signal matrix subject to noise.
+  These methods use the leading eigenspace of an observed matrix to estimate this low-rank signal.
+  Typically, the entrywise estimation error of these methods depends on the coherence of the low-rank signal matrix with respect to the standard basis.
+  In this work, we present a novel method for eigenvector estimation that avoids this dependence on coherence.
+  Assuming a rank-one signal matrix, under mild technical conditions, the entrywise estimation error of our method provably has no dependence on the coherence under Gaussian noise (i.e., in the spiked Wigner model), and achieves the optimal estimation rate up to logarithmic factors.
+  Simulations demonstrate that our method performs well under non-Gaussian noise and that an extension of our method to the case of a rank-$r$ signal matrix has little to no dependence on the coherence.
+  In addition, we derive new metric entropy bounds for rank-$r$ singular subspaces under $\ell_{2,\infty}$ distance, which may be of independent interest.
+  We use these new bounds to improve the best known lower bound for rank-$r$ eigenspace estimation under $\ell_{2,\infty}$ distance. 
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+\input{introduction}
+
+\section{Rank-one matrix eigenspace estimation}
+\label{sec:rank-1}
+%\subsection{Upper Bounds}
+%\label{subsec:upper-one}
+\input{upper_bound_one}
+
+\section{Rank-$r$ matrix eigenspace estimation}
+\label{sec:rank-r}
+%\subsection{Upper Bounds}
+\input{upper_bound_r}
+
+\section{Estimation lower bounds under $\ell_{2,\infty}$ distance}
+\label{sec:metric-entropy}
+\input{packing_number}
+
+\section{Numerical experiments}
+\label{sec:numeric}
+\input{numeric}
+
+\section{Discussion, limitations and conclusion}
+\label{sec:discussion}
+\input{discussion}
+
+\appendix
+
+\begin{ack} %TODO.
+Use unnumbered first level headings for the acknowledgments. All acknowledgments
+go at the end of the paper before the list of references. Moreover, you are required to declare
+funding (financial activities supporting the submitted work) and competing interests (related financial activities outside the submitted work).
+More information about this disclosure can be found at: \url{https://neurips.cc/Conferences/2024/PaperInformation/FundingDisclosure}.
+
+Do {\bf not} include this section in the anonymized submission, only in the final paper. You can use the \texttt{ack} environment provided in the style file to automatically hide this section in the anonymized submission.
+\end{ack}
+
+%\section*{References} % natbib is automatically writing "References" for us, with no heading number,  which is what the spec wants, and in the same font size as the NeurIPS style file
+{\small 
+\bibliographystyle{abbrvnat}
+\bibliography{bib}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\appendix
+
+%\section{Supplemental material}
+%Optionally include supplemental material (complete proofs, additional experiments and plots) in appendix.
+%All such materials \textbf{SHOULD be included in the main submission.}
+
+\section{Proof of Lemma~\ref{lem:tight}}
+\input{tight}
+
+\section{Proof of Lemma~\ref{lem:positive}}
+\input{lem-positive}
+
+\section{Proof of Lemma~\ref{lem:sighat}}
+\input{sighat}
+
+\section{Proof of Theorem~\ref{thm:positive:rank-one:upper}}
+\input{rank_one_proof}
+
+\section{A new estimator for $\lambdastar$}
+\input{lambda_bound}
+
+\section{Proofs for lower bounds of metric entropy under $\dtti$}
+\input{metric_entropy_lower_proof}
+
+\section{Upper bounds of metric entropy under $\dtti$}
+\input{metric_entropy_upper_proof}
+
+\section{Proof of Theorem~\ref{thm:minimax}}
+\input{yang-barron}
+
+\section{Additional experiments}
+\input{more_numeric}
+
+\clearpage % Same as \newpage, but we want to avoid floats crossing the boundary.
+
+\section*{NeurIPS Paper Checklist}
+\input{neurips_checklist}
+
+\end{document}

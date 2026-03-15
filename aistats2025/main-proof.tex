@@ -1,0 +1,151 @@
+\begin{proof}
+We start by grouping the entries in $\vx$ and $\vy$ according to their magnitudes. 
+To avoid the clumsy notation $\lfloor \frac{1}{2}\log n \rfloor$, we again assume that $\frac{1}{2}\log n$ is an integer. 
+Extending the proof to the case where $\frac{1}{2}\log n$ is not an integer is straightforward and we omit the details here.
+
+Set $m = \frac{1}{2}\log n$ and let 
+\begin{equation*}
+    I_1 = \left(e^{-1}, 1\right], \; I_2 = \left(e^{-2}, e^{-1}\right], \cdots, I_{m} = \left(e^{-m}, e^{-m+1}\right], 
+\end{equation*}
+and
+\begin{equation*}
+    I_{m+1} = \left[0, e^{-\frac{\log n}{2}}\right] = \left[0, \frac{1}{\sqrt{n}}\right]. 
+\end{equation*}
+%We first permute the entries of $\vx$ (and the entries of $\vy$ and the rows and columns of $\mH^k$ accordingly) so that for $r \in [m+1]$, we assume that without loss of generality
+%\begin{equation*}
+%    |x_i| \in I_r \quad \text{ for all } i \in [N_r] + \sum_{j=1}^{r-1} N_{j},
+%\end{equation*}
+%where $N_r = \left|\{i: |x_i| \in I_r\}\right|$. 
+%We then permute the entries of $\vy$, so that without loss of generality, 
+%\begin{equation*}
+%    |y_i| \in I_r \quad \text{ for all } i \in \sum_{j=1}^{r-1} N_{j} []
+%\end{equation*}
+%This is valid, since $\mH$ has i.i.d.~entries, for any permutation matrix $\mPi \in \R^{n\times n}$, we have 
+%\begin{equation*}
+%    \mPi \mH \mPi^{\top} \stackrel{d}{=} \mH,
+%\end{equation*}
+%and thus,
+%\begin{equation*}
+%    \mH^{k} \stackrel{d}{=} \left(\mPi \mH \mPi^{\top}\right)^{k} = \underbrace{\mPi \mH \mPi^\top \mPi \mH \mPi^\top \cdots \mPi \mH \mPi^\top}_{k} = \mPi \mH^k \mPi^{\top},
+%\end{equation*}
+%so it follows that 
+%\begin{equation*}
+%    \vx^\top \mH^k \vy \stackrel{d}{=}  \vx^\top \mPi \mH^k \mPi^{\top} \vy. 
+%\end{equation*}
+For any $i_1, i_2 \in [m+1]$, we construct vectors $\vxb^{(i_1)}$ and $\vyb^{(i_2)}$ by 
+\begin{equation*}
+    \xb^{(i_1)}_l = 
+    \begin{cases}
+        x_l, & \mbox{ if } |x_l| \in I_{i_1},\\
+        0 & \mbox{ otherwise }
+    \end{cases}
+~~~\text{ and } ~~~
+    \yb^{(i_2)}_l = 
+    \begin{cases}
+        y_l, & \mbox{ if } |y_l| \in I_{i_2}, \\
+        0 & \mbox{ otherwise }.
+    \end{cases}
+\end{equation*}
+We can then decompose $\vx$ and $\vy$ into
+\begin{equation} \label{eq:unit:decomposition}
+    \vx = \sum_{i_1=1}^{m+1} \vxb^{(i_1)} \quad \text{and} \quad \vy = \sum_{i_2=1}^{m+1} \vyb^{(i_2)}.
+\end{equation}
+
+By definition, we have
+\begin{equation} \label{eq:decomposition:max-bound}
+    \left\|\vxb^{(r)}\right\|_{\infty} \leq e\cdot e^{-r} \quad \text{for all } r \in [m], \quad \text{and } \left\|\vxb^{(m+1)}\right\|_{\infty} \leq n^{-1/2}. 
+\end{equation}
+Since $\|\vx\|^2_2 = 1$, it follows that for all $r \in [m]$, we have $e^{-2r}\left\|\vxb^{(r)}\right\|_{0} \leq 1$, from which
+\begin{equation} \label{eq:decomposition:l0-bound}
+\left\|\vxb^{(r)}\right\|_{0} \leq e^{2r}
+\end{equation}
+and trivially, $\|\vxb^{(m+1)}\|_{0} \leq n$. 
+
+%We divide $\vx$ and $\vy$ into blocks 
+%\begin{equation*}
+%    (\vx^{(1,1) \top}, \vx^{(1,2) \top}, \cdots, \vx^{(1,m+1) \top}, \vx^{(2,1) \top}, \cdots, \vx^{(m+1,m+1) \top})^\top
+%\end{equation*}
+%and 
+%\begin{equation*}
+%    (\vy^{(1,1) \top}, \vy^{(1,2) \top}, \cdots, \vy^{(1,m+1) \top}, \vy^{(2,1) \top}, \cdots, \vy^{(m+1,m+1) \top})^\top
+%\end{equation*}
+%accordingly. 
+%Let 
+%\begin{equation*}
+%    \xb^{(i,j)}_{l} := 
+%    \begin{cases}
+%        x^{(i,j)}_{l} & \mbox{ if } \\
+%        0
+%    \end{cases}
+%\end{equation*}
+%and define $\vyb^{(i,j)}$ accordingly, we have 
+%\begin{equation*}
+%    \vx = \sum_{i_1=1}^{m+1} \sum_{i_2=1}^{m+1} \vxb^{(i_1,i_2)} \quad \text{and} \quad \vy = \sum_{i_3=1}^{m+1} \sum_{i_4=1}^{m+1} \vyb^{(i_3,i_4)},
+%\end{equation*}
+Thus, by Equation~\eqref{eq:unit:decomposition}, we have the decomposition
+\begin{equation*}
+\begin{aligned}
+    &\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy = \sum_{i_1 \in [m+1]} \sum_{i_2 \in [m+1]} \left(\vxb^{(i_1) \top} \mH^k \vyb^{(i_2)} - \E \vxb^{(i_1) \top} \mH^k \vyb^{(i_2)} \right).
+\end{aligned}
+\end{equation*}
+Taking absolute value on both sides and applying the triangle inequality, we have
+\begin{equation*}
+\left| \vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right|
+\le
+    \left(\frac{\log n}{2}+1\right)^2 \max_{i_1, i_2 \in [m+1]} \left|\vxb^{(i_1) \top} \mH^k \vyb^{(i_2)} - \E \vxb^{(i_1) \top} \mH^k \vyb^{(i_2)} \right|.
+\end{equation*}
+%\begin{figure}
+%    \centering
+%    \begin{tikzpicture}
+%        \draw (0,0) -- (8,0) -- (8,8) -- (0,8) -- (0,0);
+%        \draw[fill=gray!50] (0,8) rectangle (1,7) node[pos=.5] {$\mG^{(1,1)}$};
+%        %\draw[fill=gray!50] (0,8) -- (1,8) -- (1,7) -- (0,7) -- (0,8);
+%        \draw [draw=none] (1,8) rectangle (3,7) node[pos=.5] {$\mG^{(1,2)}$};
+%        \draw [dashed] (3,8) rectangle (8,7) node[pos=.5] {$\mG^{(1,3)}$};
+%        \draw [draw=none] (0,5) rectangle (1,7) node[pos=.5] {$\mG^{(2,1)}$};
+%        \draw [dashed] (0,0) rectangle (1,5) node[pos=.5] {$\mG^{(3,1)}$};
+%        \draw [draw=none] (3,7) rectangle (8,5) node[pos=.5] {$\mG^{(2,3)}$};
+%        \draw [draw=none] (1,0) rectangle (3,5) node[pos=.5] {$\mG^{(3,2)}$};
+%        \draw[fill=gray!50] (1,7) rectangle (3,5) node[pos=.5] {$\mG^{(2,2)}$};
+%        %\draw[fill=gray!50] (1,7) -- (3,7) -- (3,5) -- (1,5) -- (1,7);
+%        \draw[fill=gray!50] (3,5) rectangle (8,0) node[pos=.5] {$\mG^{(3,3)}$};
+%        %\draw[fill=gray!50] (3,5) -- (8,5) -- (8,0) -- (3,0) -- (3,5);
+%    \end{tikzpicture}
+%    \caption{Block representation of $\mG:=\mH^k$ when $m = 2$. }
+%    \label{fig:blocks}
+%\end{figure}
+Combining Equation~\eqref{eq:sparse-bound} in Corollary~\ref{cor:sparse-bound} with the union bound, the above is bounded up to constant factors by
+\begin{equation}\label{eq:main-middle}
+\begin{aligned}
+    \left( c_2^k \log^{2} n \right) \max_{i_1, i_2 \in [m+1]}&\left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty} \Biggl\{%\left(\sigma^{\frac{k}{10\log n}} e^{\frac{k}{20}} B^{1-\frac{k}{20\log n}}\right)^{k} \left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty}, \\
+    (B\log^3 n)^k,
+    \left(\sigma^2 n \log^3 n\right)^{\frac{k}{2}} \sqrt{\frac{1}{n}} \left(\left\|\vxb^{(i_1)}\right\|_{0} \left\|\vyb^{(i_2)}\right\|_0\right)^{\frac{1}{2}}
+     \Biggr\} 
+\end{aligned}
+\end{equation}
+with probability at least $1 - O(n^{-40} \log^6 n)$. 
+By Equations~\eqref{eq:decomposition:max-bound} and~\eqref{eq:decomposition:l0-bound}, we have for all $1 \leq i_1, i_2 \leq m+1$,
+\begin{equation} \label{eq:construction}
+    \left(\left\|\vxb^{(i_1)}\right\|_{0} \left\|\vyb^{(i_2)}\right\|_0\right)^{\frac{1}{2}}  \left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty} \leq e^2,
+\end{equation} %
+%we have
+%\begin{equation*}
+%    \left(\|\vxb^{(i_1)}\|_0 \|\vyb^{(i_2)}\|_0\right)^{\frac{k}{40\log n}} \leq e^{\frac{k}{20\log n}} \left(\left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty}\right)^{-\frac{k}{20\log n}}.
+%\end{equation*}
+Thus, up to some constant factor, the bounding quantity in Equation~\eqref{eq:main-middle} can be simplified to 
+\begin{equation}\label{eq:simplified-I}
+\begin{aligned}
+    &\left( c_2^k \log^2 n \right)  \max_{i_1, i_2 \in [m+1]}\Biggl\{\left(\sigma^2 n \log^3 n\right)^{\frac{k}{2}} \sqrt{\frac{1}{n}}, (B\log^3 n)^k \left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty} \Biggr\}.
+\end{aligned}
+\end{equation}
+Since by construction, for all $1 \leq i_1, i_2 \leq m+1$, 
+\begin{equation*}
+    \left\|\vxb^{(i_1)}\right\|_{\infty}\left\|\vyb^{(i_2)}\right\|_{\infty} \leq \left\|\vx\right\|_{\infty}\left\|\vy\right\|_{\infty}, 
+\end{equation*}
+substitute $\|\vx\|_{\infty}\|\vy\|_{\infty}$ into the above bound yields Equation~\eqref{eq:main-bound}. 
+%we can further bound Equation~\eqref{eq:simplified-I} by
+%\begin{equation*}
+%     \max\Biggl\{\left(\frac{\sigma^2 n}{B^2}\right)^{\frac{k^2}{40\log n}} (B\log n)^k \left\|\vx\right\|_{\infty}\left\|\vy\right\|_{\infty}, \left(\sigma^2 n \log n\right)^{\frac{k}{2}} \sqrt{\frac{1}{n}} \Biggr\} c_2^k (\log n)^{2}
+%\end{equation*}
+%and complete the proof.
+\end{proof}

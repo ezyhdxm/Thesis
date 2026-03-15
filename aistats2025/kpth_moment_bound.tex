@@ -1,0 +1,28 @@
+
+We adapt the proof strategy of Lemma 6.5 in \cite{erdos2013spectral} and first obtain a higher-order moment bound for the term $\vx^\top \mH^k \vy$ in Theorem~\ref{thm:IExHky-moment}. 
+\begin{theorem}\label{thm:IExHky-moment}
+    Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries satisfying Assumption~\ref{assump:1} and the bound in Equation~\eqref{eq:B-sigma-bound}. %there exists a universal constant $C_1 \leq 4$ such that
+    For any fixed vectors $\vx, \vy \in \R^{n}$, %satisfying $\|\vx\|_{0} \leq N_x$, $\|\vy\|_{0} \leq N_y$ and $\|\vx\|_{\infty} \leq e N_x^{-1/2}$, $\|\vy\|_{\infty} \leq e N_y^{-1/2}$, 
+    any integer $k \geq 2$ and any even integer $p \geq 2$ such that $kp \le \log^3 n$, it holds for all suitably large $n$ that $\E \left(\vx^\top \mH^k \vy - \E\vx^\top \mH^k \vy \right)^{p}$ is bounded, up to a universal constant, by
+    \begin{equation} \label{eq:moment-bound-2p}
+    \begin{aligned}
+    &2^{(k+1)p}(k p)^{k p} p (\|\vx\|_{\infty}\|\vy\|_{\infty})^p  \\
+    &~~~~~~~~~\times\max\biggl\{ 
+    \frac{\sigma^{k p} n^{\frac{k p}{2}}\!\left(\|\vx\|_0 \|\vy\|_0\right)^{p / 2}}{n^{\frac{p}{2}}(k p)^{k p / 2}}, \\
+    &~~~~~~~~~~~~~~~~~~~~~
+    \frac{ B^{pk}\sigma^{2 k} n^{k} \|\vx\|_0 \|\vy\|_0}{B^{2k} n (k p)^k} \biggr\}.
+    \end{aligned}
+    \end{equation}
+\end{theorem}
+
+The proof of Theorem~\ref{thm:IExHky-moment} relies on combinatorial techniques. 
+%We expand the higher-order moment into a summation, where many terms share the same moment upper bound in terms of $\vx$, $\vy$, $\sigma$, and $B$. 
+%To handle this, we employ graphical tools to count the number of terms in the expansion that correspond to each of these possible upper bounds.
+%Full details of the proof can be found in the supplementary material.
+Our approach begins by expanding the higher-order moment into a sum of terms, each involving products of entries from $\mH$, $\vx$ and $\vy$. 
+While many of these terms have an expectation of zero and vanish, the remaining ones require careful bounding, with their magnitude depending on how frequently different entries of $\mH$ appear in the product. 
+Since these products represent moments of $\mH$, the indices in non-vanishing terms must satisfy certain structural constraints.
+To systematically handle these terms, we analyze their structure and derive upper bounds in terms of $\vx, \vy, \sigma$ and $B$.
+Furthermore, we employ graphical tools to enforce index constraints and facilitate counting of terms associated with each possible bound.
+By carefully combining these elements, we ultimately establish the bound in Equation~\eqref{eq:moment-bound-2p}. 
+Full details of the proof are provided in the supplementary materials.

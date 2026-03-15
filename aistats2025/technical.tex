@@ -1,0 +1,48 @@
+\begin{lemma} \label{lem:lambda-asymm}
+    Suppose $\mMstar$ is a rank-$r$ symmetric matrix whose top-$r$ eigenvalues obey $|\lambdastar_1| \ge \cdots \ge |\lambdastar_r| > 0$.
+    Let $\lambda_1,\lambda_2,\dots,\lambda_r$ be the analogous $r$ leading eigenvalues of $\mM = \mMstar + \mH$, also sorted by modulus.
+    If $\|\mH\| < |\lambdastar_r| / 2$, then for any $1 \leq l \leq r$, there exists $j \in [r]$ such that 
+    \begin{equation*}
+        |\lambda_l - \lambdastar_j| \leq \|\mH\| .
+    \end{equation*}
+    In addition, if $r=1$, then both the leading eigenvalue and the leading eigenvector of $\boldsymbol{M}$ are real-valued.
+\end{lemma}
+\begin{proof}
+    See Lemma 2 in \cite{chen2021asymmetry}. 
+\end{proof}
+
+\begin{lemma} \label{lem:inner-product}
+    Suppose $\mMstar$ is a rank-$r$ symmetric matrix with $r$ non-zero eigenvalues obeying $\lambdastar_{\max} = |\lambdastar_1| \geq \cdots \geq |\lambdastar_r| = |\lambdastar_{\min}| > 0$ and associated eigenvectors $\vustar_1, \cdots, \vustar_r$. 
+    Define the condition number $\kappa = \lambdastar_{\max}/\lambdastar_{\min}$. If $\|\mH\| \leq \lambdastar_{\max}/(4\kappa)$, then the top $r$ eigenvectors $\vu_1, \vu_2, \dots, \vu_r$ of $\mM = \mMstar + \mH$ obey
+    \begin{equation} \label{eq:inner-prod}
+        \sum_{j=1}^r \left|\vustart_j \vu_l\right|^2 \geq 1 - \frac{64\kappa^4}{9\left(\lambdastar_{\max}\right)^2} \|\mH\|^2, \quad l \in [r].
+    \end{equation}
+    In addition, if $r=1$, then one further has
+    \begin{equation*}
+        \min\left\{ \|\vu - \vustar_1\|_2, \|\vu + \vustar_1\|_2 \right\} \leq \frac{8\sqrt{2}}{3|\lambdastar_1|} \|\mH\|. 
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    See Lemma 3 in \cite{chen2021asymmetry}. 
+\end{proof}
+
+\begin{lemma}[Bernstein's Inequality]\label{lem:bernstein}
+    Let $X_1, \ldots, X_n$ be independent, centered, real random variables, and assume that each one is uniformly bounded:
+    \begin{equation*}
+        \E X_k = 0, \quad \text{and} \quad |X_k| \leq L \quad \text{for each } k \in [n]. 
+    \end{equation*}
+    Introduce the sum $Z=\sum_{k=1}^n X_k$, and let $\nu(Z)$ denote the variance of the sum:
+    \begin{equation*}
+        \nu(Z)=\E Z^2=\sum_{k=1}^n \E X_k^2
+    \end{equation*}
+    Then for all $t \geq 0$,
+    \begin{equation*}
+        \Pr\{|Z| \geq t\} \leq 2 \exp \left(\frac{-t^2 / 2}{\nu(Z)+L t / 3}\right) \leq 2\exp\left\{-\min\left( \frac{t^2}{4\nu(Z)}, \frac{3t}{4L} \right)\right\} 
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    For the first inequality, see Theorem 1.6.1 in \cite{tropp2015concentration}. The second inequality follows from the observation that for any $a,b,c > 0$, 
+    \begin{equation*}
+        -\frac{c}{a+b} \leq -\min\left(\frac{c}{2a}, \frac{c}{2b}\right). 
+    \end{equation*}
+\end{proof}

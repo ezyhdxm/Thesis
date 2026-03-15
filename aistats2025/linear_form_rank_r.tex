@@ -1,0 +1,65 @@
+Assume that the $r$ non-zero eigenvalues of $\mMstar$ obey $\lambdastar_{\max} = |\lambdastar_1| \geq |\lambdastar_2| \geq \cdots \geq |\lambdastar_r| = \lambdastar_{\min}$. 
+Theorem~\ref{thm:linear-form-rank-r} extends Theorem~\ref{thm:linear-form} to the rank-$r$ case.
+
+\begin{theorem}\label{thm:linear-form-rank-r}
+ Consider a rank-$r$ symmetric matrix $\mMstar \in \R^{n\times n}$ with incoherence parameter $\mu$. 
+ Define $\kappa := \lambdastar_{\max} / \lambdastar_{\min}$. 
+ Suppose the noise matrix $\mH$ obeys Assumption~\ref{assump:1}, and assume the existence of some sufficiently large constant $C_2 \geq 0$ such that
+ \begin{equation} \label{eq:lambdastar-max}
+     %\kappa^{-1} \lambdastar_{\max} 
+     \frac{ \lambdastar_{\max} }{ \kappa }
+     \geq C_2 \max \left\{\sigma \sqrt{n \log^3 n}, B \log^3 n\right\} .
+ \end{equation}
+ Then for any fixed unit vector $\va\in\R^n$ and for any $l \in [r]$, with probability at least $1 - O(r n^{-20})$, one has
+ \begin{equation} \label{eq:master:rank-r}
+    \begin{aligned}
+        &\left|\va^\top \vu_l - \sum_{j=1}^r \frac{\lambdastar_j \vustart_j \vu_l}{\lambda_l} \va^\top \vustar\right| \lesssim \sqrt{\frac{\kappa^2 r \log^4 n}{n}}\times\\
+        &
+        \max\Bigg\{\frac{\mu^{\frac{1}{2}} B \log^3 n}{\lambdastar_{\min}} \|\va\|_{\infty}, \left(\frac{\sigma \sqrt{n \log ^3 n}}{\lambdastar_{\min}}\right)^{k_0} \Bigg\}.
+    \end{aligned}
+    \end{equation}
+\end{theorem}
+
+\begin{remark}\label{rem:eigenvector}
+    Similar to the rank-one case in Theorem~\ref{thm:linear-form}, we remove the dependence on $\mu$ from the term involving $\sigma$. 
+    The dependence on $\kappa$ is likely an artifact of the proof technique, and we do not aim to optimize this dependence in the current analysis.
+    Using Theorem~\ref{thm:linear-form-rank-r}, one can establish results for entrywise bounds and linear forms of eigenvectors when $\mMstar$ is rank $r$. 
+    We expect this approach to improve the bounds in Theorem 1 of \cite{cheng2021tackling} and provide coherence-free bounds under certain conditions, but we leave this to future work, since eigenvector estimation involves an additional debiasing procedure \citep[see Section 3.2 of][]{cheng2021tackling}, which incurs additional proof complexity.
+\end{remark}
+
+\subsubsection{Eigenvalue perturbation: Rank-$r$}
+
+As a final application, we improve Theorem 2 in \cite{cheng2021tackling}. 
+Unlike the rank-one setting, the eigen-gaps play an important role in eigenvalue estimation for the rank-$r$ case. 
+Formally speaking, the eigen-gap with respect to the $l$-th eigenvalue of $\mMstar$ is defined as
+\begin{equation} \label{eq:eigen-gap:define}
+    \Delta_l^{\star}:= \begin{cases}
+    \min _{1 \leq k \leq r, k \neq l}\left|\lambdastar_l -\lambdastar_k\right|, & \text { if } r>1 \\ \infty, & \text { otherwise }.\end{cases}
+\end{equation}
+Combining Theorem~\ref{thm:main} with tools from random matrix theory, we obtain Theorem~\ref{thm:eigenvalue:rank-r}.
+\begin{theorem}\label{thm:eigenvalue:rank-r}
+    Suppose that the noise parameters defined in Assumption~\ref{assump:1} satisfy
+    \begin{equation} \label{eq:gap-condition}
+    \begin{aligned}
+        &\Deltastar_l \! \geq \!
+        c_3 r^2 \! \max\!\left\{\! \frac{\kappa \mu B\! \log ^3\! n}{n},\! \frac{\left(\! \kappa \sigma \sqrt{n \log ^3 n}\right)^{k_0}}{\left(\lambdastar_{\max }\right)^{k_0-1}\sqrt{n}} \! \right\}
+    \end{aligned}
+    \end{equation}
+    and $\lambdastar_{\max}$ satisfies condition~\eqref{eq:lambdastar-max} for some sufficiently large constants $c_3 > 0$ and $C_2 > 0$. 
+    Then given any $l \in [r]$, with probability $1 - O(r^2 n^{-20})$, the eigenvalue $\lambda_l$ is real-valued, and
+    $|\lambda_l - \lambdastar_l|$ is upper bounded by
+    \begin{equation}\label{eq:eigenvalue-rank-r}
+    \begin{aligned}
+        %& \leq \\
+        c_3 r^2\max\Bigg\{\frac{\kappa \mu B \log ^3 n}{n},
+        \frac{\left(\kappa \sigma \sqrt{n \log ^3 n}\right)^{k_0}}{\left(\lambdastar_{\max }\right)^{k_0-1}\sqrt{n}} \Bigg\}.
+    \end{aligned}
+    \end{equation}
+\end{theorem}
+
+\begin{remark} \label{rem:challenge:asymm}
+Unlike the case of symmetric noise matrices, where Weyl's inequality allows one to relate the eigenvalues of $\mM$ to $\mMstar$ straightforwardly, the analysis of the asymmetric noise matrix demands a more nuanced approach.
+This is because the parallel result to Weyl's inequality, the Bauer-Fike Theorem \citep[see Theorem 1 in][]{chen2021asymmetry}), does not precisely specify the locations of $\lambda_1, \lambda_2, \dots, \lambda_r$.
+A common strategy is to leverage powerful tools from random matrix theory to show that, under certain conditions, the sample eigenvalues $\lambda_l$ are indeed close to their population counterparts $\lambdastar_l$ for all $l \in [r]$ with high probability.
+\end{remark}
+

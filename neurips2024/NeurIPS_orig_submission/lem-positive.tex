@@ -1,0 +1,77 @@
+\begin{proof}
+    The upper bound  
+    \begin{equation*}
+        \left|\left\{ i: |v_i| \geq \alpha_0 \right\}\right| \leq \frac{1}{\alpha_0^2}
+    \end{equation*}
+    follows trivially from the fact that $\|\vv\|_2 = 1$.
+    
+    To prove the lower bound, we consider the disjoint intervals
+    \begin{equation} \label{eq:Iscr-define}
+        \Iscr_\ell = \begin{cases}
+            \left[\log^{-1/2} n, 1\right] & \mbox{ if } \ell=0 \vspace{1mm}\\
+            \left[\log^{-(\ell+1)/2} n, \log^{-\ell/2} n\right) & \mbox{ if } \ell \in \{ 1, 2, \ldots, \lceil L\rceil - 2 \}\\
+            \left[\log^{-L/2} n, \log^{-(\lceil L\rceil - 1)/2} n\right) & \mbox{ if } \ell = \lceil L\rceil - 1.
+        \end{cases}
+    \end{equation}
+    Recall the definition of $L$ from Equation~\eqref{eq:L-define},
+    \begin{equation*}
+        L = \frac{\log(2n)}{\log \log n}.
+    \end{equation*}
+    Rearranging terms, we have
+    \begin{equation*}
+        -\frac{L}{2} \log \log n = -\frac{1}{2}\log(2n). 
+    \end{equation*}
+    Taking exponential on both sides of the above display implies
+    \begin{equation*}
+        %\log^{-\lceil L \rceil/2} n < 
+        \log^{-L/2} n = \frac{1}{\sqrt{2n}}.
+    \end{equation*}
+    Noting that by Equation~\eqref{eq:Iscr-define},
+    \begin{equation*}
+        \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell = \left[\log^{-L/2} n, 1\right] = \left[\frac{1}{\sqrt{2n}}, 1\right],
+    \end{equation*}
+    for any $i \in [n]$ such that $|v_i| \notin \cup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell$, we have
+    \begin{equation*}
+        |v_i| < \log^{-L/2} n = \frac{1}{\sqrt{2n}},
+    \end{equation*}
+    and therefore, summing over all $i \in [n]$ such that $|v_i| \notin \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell$ yields that
+    \begin{equation} \label{eq:notin-upper}
+         \sum_{i: |v_i| \notin \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell} v_i^2 < \sum_{i: |v_i| \notin \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell} \frac{1}{2n} \leq n\cdot \frac{1}{2n} = \frac{1}{2}.
+    \end{equation}
+    Let $x_\ell = |\{i: |v_i| \in \Iscr_\ell\}|$ for all $\ell \in \{0, 1, \ldots, \lceil L\rceil-1\}$.
+    We have 
+    \begin{equation*}
+        \sum_{i: |v_i| \in \Iscr_\ell} v_i^2
+        \leq x_\ell \max_{i: |v_i|  \in \Iscr_\ell} v_i^2
+        \leq \frac{x_\ell }{\log^{\ell} n},
+    \end{equation*}
+    where the last inequality follows from the definition of $\Iscr_\ell$ in Equation~\eqref{eq:Iscr-define}.
+    Summing the above display on both sides over $\ell \in \{0, 1, \ldots, \lceil L\rceil-1\}$, we have
+    \begin{equation*}
+        \sum_{\ell=0}^{\lceil L\rceil-1} \frac{x_\ell}{\log^{\ell} n}  \geq \sum_{i: |v_i|  \in \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell} v_i^2 = 1 - \sum_{i: |v_i| \notin \bigcup_{\ell=0}^{\lceil L\rceil-1} \Iscr_\ell} v_i^2 > \frac{1}{2},
+    \end{equation*}
+    where the last inequality follows from Equation~\eqref{eq:notin-upper}.
+    The above further implies that
+    \begin{equation*}
+        \lceil L\rceil \cdot \max_{\ell\in\{0, 1, \cdots, \lceil L\rceil-1\}} \left\{\frac{x_\ell}{\log^{\ell} n}\right\} \geq \sum_{\ell=0}^{\lceil L\rceil-1} \frac{x_\ell}{\log^{\ell} n} > \frac{1}{2}.
+    \end{equation*}
+    Hence, rearranging, there exists an $\ell_0 \in \{0, 1, \cdots, \lceil L\rceil-1\}$ such that
+    \begin{equation*}
+        x_{\ell_0} > \frac{\log^{\ell_0} n}{2\lceil L\rceil} > \log^{\ell_0-1} n = \frac{\log^{\ell_0 + 1} n}{\log^2 n},
+    \end{equation*}
+    where the second inequality holds for suitably large $n$ by the definition of $L$ given in Equation~\eqref{eq:L-define}.
+    
+    Finally, note that for all $i \in [n]$ such that $|v_i| \in \Iscr_{\ell_0}$, we have $|v_i| \geq \log^{-(\ell_0+1)/2}  n$ by the definition of $\Iscr_{\ell_0}$ in Equation~\eqref{eq:Iscr-define}.
+    Taking 
+    \begin{equation*}
+        \alpha_0 = \begin{cases}
+            \log^{-(\ell_0+1)/2}  n & \mbox{ if } \ell_0 \in \{0,1, \cdots,\lceil L\rceil-2\}\\
+            \log^{-L/2}  n & \mbox{ if } \ell_0 = \lceil L\rceil-1
+        \end{cases}
+    \end{equation*}
+    yields that 
+    \begin{equation*}
+        \left|\{i: |v_i| \geq \alpha_0\}\right| \geq x_{\ell_0} > \frac{1}{\alpha_0^2 \log^2 n}.
+    \end{equation*}
+    We complete the proof by noting that $\alpha_0$ is in $\calA$, where $\calA$ is defined in Equation~\eqref{eq:Acal}.  
+\end{proof}

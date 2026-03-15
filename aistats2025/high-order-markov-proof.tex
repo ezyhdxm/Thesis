@@ -1,0 +1,50 @@
+\begin{proof}
+    Similar to the proof of Corollary 4 in \cite{chen2021asymmetry}, we assume that $20 \log n$ is an integer to avoid the clumsy notation $\lfloor 20 \log n\rfloor$. 
+    Extending to the case where $20 \log n$ is not an integer is straightforward.
+
+Applying a high-order Markov inequality for any even integer $p$ and $t > 0$,
+\begin{equation*}
+    \Pr\left(\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \geq t \right) \leq \frac{\E\left(\vx^{\top} \mH^k \vy - \E \vx^{\top} \mH^k \vy\right)^p}{t^p}.
+\end{equation*}
+Using Theorem~\ref{thm:IExHky-moment} on the right-hand side yields the bound  
+%\begin{equation*}
+%    t^{-p} 2^p p(p k)^{p k} \max \left\{\sigma^{2 k} n^{k-1} B^{(p-2) k}\left(\|\vx\|_{\infty}\|\vy\|_{\infty}\right)^{p-2}, \sigma^{p k} n^{p(k-1) / 2}\right\}.
+%\end{equation*}
+%\begin{equation*}
+%\begin{aligned}
+%    p(pk)^{pk} \|\vx\|^p_{\infty}\|\vy\|^p_{\infty} \max \Biggl\{&\left(\frac{2 \sigma^{\frac{2 k}{p}} n^{\frac{k-1}{p}} B^{\frac{(p-2)k}{p}}  (N_x N_y)^{-\frac{1}{p}} }{t}\right)^p, \\&\left(\frac{2\sigma^{k} n^{\frac{k-1}{2}} (N_x N_y)^{\frac{1}{2}}}{t}\right)^p\Biggr\}
+%\end{aligned}
+%\end{equation*}
+\begin{equation*}
+\begin{aligned}
+    &p 2^{p(k+1)} (\|\vx\|_{\infty}\|\vy\|_{\infty})^p \max\biggl\{
+    \frac{(\sigma^{2} n kp)^{kp/2} n^{-\frac{p}{2}}\left(\|\vx\|_0 \|\vy\|_0\right)^{p / 2}}{t^p},  \frac{ (Bkp)^{kp } (\sigma^2 n/B^2 kp)^{k} n^{-1}\|\vx\|_0 \|\vy\|_0}{t^p} \biggr\}.
+\end{aligned}
+\end{equation*}
+Taking 
+\begin{equation*}
+\begin{aligned}
+    t &= c_2^k \|\vx\|_{\infty}\|\vy\|_{\infty} \max\Biggl\{(\sigma^2 n \log^3 n)^{\frac{k}{2}} \left(\frac{\|\vx\|_0 \|\vy\|_0}{n}\right)^{1/ 2}, \left(\frac{\sigma^2 n}{B^2}\right)^{\frac{k}{p}} \left(\frac{\|\vx\|_0 \|\vy\|_0}{n}\right)^{\frac{1}{p}} (B\log^3 n)^k\Biggr\}
+\end{aligned}
+\end{equation*}
+into the above display yields that 
+\begin{equation*}
+    p 2^{p(k+1)}\max \left\{ \frac{(kp)^{\frac{kp}{2}}}{c_2^{kp} (\log^3 n)^{\frac{kp}{2}}}, \frac{(kp)^{kp-k}}{c_2^{kp} (\log^3 n)^{kp}} \right\}
+    \leq p \max \left\{ \left(\frac{16 kp}{c_2^{2} \log^3 n}\right)^{\frac{kp}{2}}, (kp)^{-k} \left(\frac{4kp}{c_2\log^3 n}\right)^{kp} \right\} .
+\end{equation*}
+For any $k \leq 20\log n$, choosing $p = k^{-1}\log^3 n$ (here again, we assume that $p$ is an integer without loss of generality), the above display is bounded by
+\begin{equation*}
+    p \max \left\{ \left(\frac{1280}{c_2^{2}}\right)^{20\log n}, \frac{1}{(kp)^{k}} \left(\frac{320^2}{c_2^2}\right)^{20\log n} \right\},
+\end{equation*}
+which is bounded by $O(n^{-40} \log^3 n)$ for some constant $c_2$ sufficiently large. 
+Therefore, applying a union bound over $2 \leq k \leq 20 \log n$, we have Equation~\eqref{eq:sparse-bound} holds for all $2 \leq k \leq 20 \log n$ with probability at least $1 - O(n^{-40} \log^4 n)$.  
+%\begin{equation*}
+%\begin{aligned}
+%    &\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim 
+%    c_2^k \|\vx\|_{\infty}\|\vy\|_{\infty} \times \\
+%    &\max\Biggl\{(\sigma^2 n \log n)^{\frac{k}{2}} \left(\frac{\|\vx\|_0 \|\vy\|_0}{n}\right)^{1/ 2}, \left(\frac{\sigma^2 n}{B^2}\right)^{\frac{k^2}{40\log n}} \left(\frac{\|\vx\|_0 \|\vy\|_0}{n}\right)^{\frac{k}{40\log n}} (B\log n)^k\Biggr\}
+%\end{aligned}
+%\end{equation*}
+%holds 
+Noting that $n = e^{\log n}$, we obtain Equation~\eqref{eq:sparse-bound}. 
+\end{proof}

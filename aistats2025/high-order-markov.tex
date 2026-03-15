@@ -1,0 +1,16 @@
+
+Applying a higher-order Markov inequality and a union bound over all integers $2 \leq k \leq 20\log n$, we can translate Theorem~\ref{thm:IExHky-moment} into a high probability bound.
+\begin{corollary} \label{cor:sparse-bound}
+Under the same setting as Theorem~\ref{thm:IExHky-moment}, for all integers $2 \leq k \leq 20 \log n$ ,
+\begin{equation} \label{eq:sparse-bound}
+\begin{aligned}
+    &\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim %c_2^k \log^k n \|\vx\|_{\infty}\|\vy\|_{\infty} \times \\
+    %&~~~~%\max\left\{\sigma^{\frac{2 k}{p}} n^{\frac{k-1}{p}} B^{\frac{(p-2)k}{p}}\left(\|\vx\|_{\infty}\|\vy\|_{\infty}\right)^{1-\frac{2}{p}}, \sigma^{k} n^{\frac{k-1}{2}}\right\} c_2^k \log^k n
+    %\max\left\{\sigma^{\frac{k^2}{10\log n}} n^{\frac{2k^2-k}{40\log n}} B^{k-\frac{k^2}{20\log n}}\left(\|\vx\|_{\infty}\|\vy\|_{\infty}\right)^{1-\frac{k}{20\log n}}, \sigma^{k} n^{\frac{k-1}{2}}\right\} c_2^k \log^k n
+    %\max\left\{\left(\sigma^{\frac{k}{10\log n}} e^{\frac{k}{20}} B^{1-\frac{k}{20\log n}}\right)^{k}, \sigma^{k} n^{\frac{k-1}{2}} \left(\|\vx\|_{0} \|\vy\|_0\right)^{\frac{1}{2}}\right\} 
+    c_2^k \|\vx\|_{\infty}\|\vy\|_{\infty} \times \\
+    &\max\Biggl\{(\sigma^2 n \log^3 n)^{\frac{k}{2}} \sqrt{\frac{\|\vx\|_0 \|\vy\|_0}{n} }, \left(B\log^3 n\right)^k\Biggr\}
+\end{aligned}
+\end{equation}
+holds with probability at least $1 - \Otilde(n^{-40})$, where $c_2 > 0$ is a universal constant.  
+\end{corollary}

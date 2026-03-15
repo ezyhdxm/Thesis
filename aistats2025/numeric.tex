@@ -1,0 +1,79 @@
+In this section, we apply our results to three matrix estimation examples with $\mMstar = \lambdastar \vustar \vustart$ and verify our findings through numerical experiments.
+All experiments were run in a distributed environment on commodity hardware without GPUs.
+We focus on empirically verifying our findings in Corollary~\ref{cor:eigenvalue:one} for eigenvalue estimation.
+Our primary goal is to see how the estimation error $|\lambda - \lambdastar|$ varies with $\mu$. 
+To generate $\vustar$ for a given $\mu$, we consider two schemes:
+\begin{enumerate}
+    \item\label{scheme:I} Pick a random sparse unit vector $\vustar \in \R^n$ with $\|\vustar\|_{0} = \lfloor n/\mu \rfloor =: m$. 
+    Its nonzero entries are sampled uniformly over $\bbS^{m-1}$. 
+    \item\label{scheme:II} Generate an $m$-sparse vector $\vv^{(1)} \in \R^{n}$ whose nonzero entries are $\pm 1/ \sqrt{m}$ with equal probability.
+    Generate another random unit vector $\vv^{(2)}\in \bbS^{n-1}$ and set $\vustar$ to be a linear combination $0.7 \vv^{(1)} + 0.3 \vv^{(2)}$, normalized to have unit norm.
+\end{enumerate}
+These two approaches both guarantee that with high probability, $\|\vu\|_{\infty} \asymp \sqrt{\mu/n}$ up to logarithmic factors. 
+
+\subsection{Gaussian matrix denoising}
+Suppose $\mH$ has independent entries drawn from $\calN(0,\sigma_{ij}^2)$, where the $\sigma_{ij}$ are generated independently from a uniform distribution over $[0.7, 1]$. 
+This allows $\mH$ to be heteroskedastic, with $\sigma_{ij} \leq \sigma = 1$. 
+Under this construction, $\mH$ satisfies condition~\ref{item:assump-3b} in Assumption~\ref{assump:1} with $B \asymp \sigma\sqrt{\log n}$, ensuring that Equation~\eqref{eq:B-sigma-bound} holds. 
+We pick $\lambdastar = \sqrt{n \log n}$ to satisfy condition~\eqref{eq:lambdastar:assump}. 
+For a given $\mu$, we follow scheme~\ref{scheme:I} to generate $\vustar$. 
+
+Numerical results are shown in Figure~\ref{fig:gauss}.
+Each line corresponds to a fitted linear model between the estimation error and $n$.
+As $n$ increases, even though $\lambdastar$ scales as $\sqrt{n \log n}$, the average estimation error remains confined within a narrow range of $[0.6, 0.8]$, showing no clear trend or noticeable dependence on $\mu$. 
+This behavior aligns well with our bound in Equation~\eqref{eq:eigenvalue:one}. 
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ev_gauss.png}
+    \caption{Eigenvalue estimation error by the sample eigenvalue of $\mM$ as a function of $n$. Different colors represent different levels of coherence $\mu \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. Each point represents the average error over 300 independent trials. Shaded bands indicate $95\%$ bootstrap CIs for the fitted lines.}
+    \label{fig:gauss} 
+\end{figure} 
+
+\subsection{Rank-one matrix completion}
+Consider the setting in Example~\ref{ex:matrix-completion}.  
+Although our result does not strictly apply here due to the violation of condition~\ref{assump:symm}, we expect a similar result to hold, and we verify it in this context.
+We set $\lambdastar = 1$.
+To satisfy condition~\eqref{eq:lambdastar:assump}, we require $p \gtrsim \mu^2\log n/n$. 
+For $p$ to be in the range of $(0,1)$, we restrict $\mu \in [1, \sqrt{n}]$. 
+Given a specific $\mu$, we generate $\vustar$ following scheme~\ref{scheme:II}. 
+Setting $p = \mu^2 \log n/n$, our upper bound in Equation~\eqref{eq:eigenvalue:one} suggests that, up to some logarithmic factors, 
+\begin{equation} \label{eq:mc-rate}
+    |\lambda - \lambdastar| \lesssim \frac{1}{\sqrt{n}},
+\end{equation}
+indicating a coherence-free bound. 
+The simulation results in Figure~\ref{fig:mc} support our findings in Equation~\eqref{eq:mc-rate}.
+The estimation error lines for different choices of $\mu$ are almost parallel, indicating that the error rate has little dependence on $\mu$.
+This behavior aligns well with the predicted coherence-free bound.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ev_mc.png}
+    \caption{Eigenvalue estimation error as a function of $n$. Different colors represent varying levels of $\mu \in \{O(1), O(n^{0.1}), O(n^{0.2}), O(n^{0.3})\}$. The dashed lines correspond to the predicted rate from Equation~\eqref{eq:mc-rate}. Shaded bands indicate $95\%$ bootstrap CIs.}
+    \label{fig:mc} 
+\end{figure}
+
+\subsection{Random rank-one network estimation}
+Consider the setting in Example~\ref{ex:sparse-net}, with $\mP = \lambdastar \vustar \vustart$. 
+In this case, $\rho \asymp \lambdastar \mu/n$. 
+To satisfy condition~\eqref{eq:lambdastar:assump}, we require $\lambdastar \gtrsim \mu $. 
+Additionally, for $\mP$ to have entries between $(0,1)$, we restrict $\mu \in [1, \sqrt{n}]$.
+For a given $\mu$, we generate $\vustar$ following scheme~\ref{scheme:II}.
+Taking $\lambdastar = \max\{\mu, \log n\}$, our upper bound in Equation~\eqref{eq:eigenvalue:one} suggests that, up to some logarithmic factors, 
+\begin{equation} \label{eq:net-rate}
+    |\lambda - \lambdastar| \lesssim \frac{\mu}{\sqrt{n}},
+\end{equation}
+which contrasts with the $O(n^{-1/2} \mu^{3/2})$ rate derived from Equation~\eqref{eq:ev-bound-suboptimal} (i.e., the suboptimal bound established in previous work).
+While our bound indicates that the estimation error decreases as $n$ increases for all $\mu \in [1, \sqrt{n}]$, Equation~\eqref{eq:ev-bound-suboptimal} implies that the error should increase with $n$ when $\mu = \Omega(n^{1/3})$. 
+The numerical results presented in Figure~\ref{fig:net} support our theoretical findings over the previously established bound.
+The dashed lines indicate the rates predicted by Equation~\eqref{eq:net-rate}.
+We see that they agree with the empirical error, with only minor deviations that are likely due to inaccuracies caused by logarithmic factors and small values of $n$.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ev_net.png}
+    \caption{Eigenvalue estimation error as a function of $n$. Different colors represent different levels of coherence $\mu \in \{O(1), O(n^{1/3}), O(n^{2/5})\}$. The dashed lines indicate the predicted rate from Equation~\eqref{eq:net-rate}. Shaded bands indicate $95\%$ bootstrap CIs.} 
+    \label{fig:net}
+\end{figure}
+
+

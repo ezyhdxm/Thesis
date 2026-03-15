@@ -1,0 +1,8 @@
+Finally, we control $\vx^\top \mH^k \vy$ when $k = 1$, which can be easily established by Bernstein's inequality.
+\begin{lemma} \label{lem:xHy-bound}
+    Under the same setting as Theorem~\ref{thm:main},
+    \begin{equation} \label{eq:xHy-bound}
+        \left|\vx^\top \!\mH \vy\right| \leq c_2\!\max \!\left\{\sigma \!\sqrt{\log n}, \|\vx\|_{\infty} \|\vy\|_{\infty} B \!\log n\right\}
+    \end{equation}
+    holds with probability at least $1 - O(n^{-40})$, where $c_2$ is the same universal constant as in Equation~\eqref{eq:xHky-bound}.
+\end{lemma}

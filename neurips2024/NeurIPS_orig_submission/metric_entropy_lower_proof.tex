@@ -1,0 +1,349 @@
+
+To prove Lemma~\ref{lem:packing-lower}, we first state a few technical lemmas.
+
+\subsection{Technical Lemmas}
+
+For a semi-metric $\rho$ defined over a set $\bbK$, we let $\calN(\bbK, \rho, \delta)$ denote the $\delta$-covering number of $\bbK$ under $\rho$ (see Chapter 15 in \cite{wainwright2019high}). The collection of all linear subspaces of fixed dimension $r$ of the Euclidean space $\R^n$ forms the Grassmann manifold $\bbG_{n, r}$, also termed the Grassmannian. For points on the Grassmannian, we adopt the projector perspective \citep{bendokat2024grassmann}: a subspace $\calU \in \bbG_{n,r}$ is identified with the (unique) orthogonal projector $\mP \in \R^{n \times n}$ onto $\calU$, which in turn is uniquely represented by $\mP=\mU \mU^T$, where $\mU \in \R^{n\times r}$ whose columns form an orthonormal basis of $\calU$. 
+%KDL: I would write out precisely what the Grasmman manifold is (i.e., explain what the underlying set is and its metric), especially if we haven't done so in the main text. %YH: add more explanantions YH: fixed
+For any matrix $\mA \in \R^{m\times n}$ with singular values denoted by $\sigma_i(\mA)$ for $1 \leq i \leq \min\{m, n\}$, the Schatten-$q$ norm $\|\cdot\|_{S_q}$ is defined for any $1 \leq q \leq \infty$
+\begin{equation*}
+    \|\mA\|_{S_q} := \left(\sum_{i=1}^{\min \{m, n\}} \sigma_i^q(\mA)\right)^{1 / q}. 
+\end{equation*}
+
+For a pair of subspaces $\calU_1, \calU_2 \in \bbG_{n,r}$ identified with projectors $\mP_1 = \mU_1 \mU_1^\top, \mP_2 = \mU_2\mU_2^\top \in \R^{n\times n}$, respectively, we consider the distance $d_{S_q}(\cdot, \cdot)$ induced by the Schatten-$q$ norm
+\begin{equation} \label{eq:dsq}
+    d_{S_q}(\calU_1, \calU_2) := \|\mP_1 - \mP_2\|_{S_q} = \|\mU_1\mU^\top_1 - \mU_2\mU_2^\top\|_{S_q}.
+\end{equation}
+Lemma~\ref{lem:grassmann-covering} controls the covering number of $\bbG_{n,r}$ under $d_{S_q}$. 
+
+\begin{lemma}[\cite{pajor1998metric} Proposition 8] \label{lem:grassmann-covering}
+    For any integer $ 1\leq r \leq n$ such that $2r \leq n$, any $q$ such that $1 \leq q \leq \infty$ and any $\delta > 0$, we have 
+    \begin{equation*}
+        \left(\frac{c_0}{\delta}\right)^{r(n-r)} \leq \calN(\bbG_{n,r},~d_{S_q},~ \delta r^{1/q}) \leq \left(\frac{C_0}{\delta}\right)^{r(n-r)}
+    \end{equation*}
+    where $c_0, C_0 > 0$ are universal constants, $d_{S_q}$ is the distance defined in Equation~\eqref{eq:dsq} induced by the Schatten-$q$ norm.
+\end{lemma}
+
+Let $\bbV_{n, r} := \{\mU \in \R^{n\times r}: \mU^\top \mU = \mI_{r}\}$ be the $n\times r$ Stiefel manifold \citep{boumal2023introduction}. The distance $d_{S_q}(\cdot, \cdot)$ can also be viewed as a distance defined on $\bbV_{n,r}$. For a pair of orthogonal matrices $\mU_1, \mU_2 \in \bV_{n, r}$, we let
+\begin{equation*}
+    d_{S_q}(\mU_1, \mU_2) := \| \mU_1\mU_1^\top - \mU_2\mU_2^\top \|_{S_q}. 
+\end{equation*}
+When $q = 2$, the Schatten-$q$ norm coincides with the Frobenius norm, and we have
+\begin{equation*}
+    d_{S_2}(\mU_1, \mU_2) = \left\|\mU_1\mU_1^\top - \mU_2\mU_2^\top \right\|_{\rmF}. 
+\end{equation*}
+Define a distance $\dF$ over $\bbV_{n,r}$ as 
+\begin{equation}\label{eq:frob-dist}
+    \dF(\mU_1, \mU_2) := \min_{\mGamma \in \bbO_r} \|\mU_1 - \mU_2 \mGamma\|_{\rmF}.
+\end{equation}
+Lemma \ref{lem:stiefel-covering} controls the covering number of $\bbV_{n,r}$ under $\dF$, which follows immediately from Lemma \ref{lem:grassmann-covering}.
+\begin{lemma} \label{lem:stiefel-covering}
+For any integer $1 \leq r \leq n/2$ and for every $\delta>0$, we have
+\begin{equation*}
+    \left(\frac{c_0\sqrt{r}}{\delta}\right)^{r(n-r)} \leq \calN(\bV_{n, r}, \dF, \delta) \leq \left(\frac{C_0\sqrt{2r}}{\delta}\right)^{r(n-r)},
+\end{equation*}
+where $c_0, C_0 > 0$ are universal constants and $\dF$ is the 
+\end{lemma}
+\begin{proof}[Proof of Lemma \ref{lem:stiefel-covering}]
+We identify each element $\mU$ of $\bbV_{n,r}$ with the element $\mU\mU^\top$ in $\bbG_{n,r}$ and apply Lemma \ref{lem:grassmann-covering} to $\bV_{n,r}$ under $\dF$. 
+By the fact that (see Lemma 2.6 in \cite{chen2021spectral})
+\begin{equation*}
+    \frac{1}{\sqrt{2}}\left\| \mU_1\mU_1^\top - \mU_2\mU_2^\top \right\|_{\frobnorm} \leq \dF(\mU_1, \mU_2) \leq \left\| \mU_1\mU_1^\top - \mU_2\mU_2^\top \right\|_{\frobnorm},
+\end{equation*}
+we have 
+\begin{equation*}
+    \calN\left(\bV_{n, r}, d_{S_2}, \delta\right) \leq \calN(\bV_{n, r}, \dF, \delta) \leq \calN\left(\bV_{n, r}, d_{S_2}, \frac{\delta}{\sqrt{2}}\right)
+\end{equation*}
+and it follows from Lemma \ref{lem:grassmann-covering} that
+\begin{equation*}
+    \left(\frac{c_0\sqrt{r}}{\delta}\right)^{r(n-r)} \leq \calN(\bV_{s, r}, \dF, \delta) \leq \left(\frac{C_0\sqrt{2r}}{\delta}\right)^{r(n-r)}, 
+\end{equation*}
+completing the proof.
+\end{proof}
+
+For any $s \geq r$, Lemma \ref{lem:haar-packing} relates the packing number of any subset $\bbK \subseteq \bbV_{s,r}$ to its Haar measure and the covering number of $\bbV_{s,r}$. Recall that the Haar measure on $\bbV_{s,r}$ is the invariant measure under both left- and right-orthogonal transformation \citep{chikuse2012statistics}. In other words, for any subset $\bbK \subseteq \bbV_{s,r}$ and orthogonal matrices $\mGamma_1 \in \bbO_s$ and $\mGamma_2 \in \bbO_r$, we have 
+\begin{equation*}
+    \nu_H\left(\mGamma_1 \cdot \bbK\right) = \nu_H\left(\bbK\right) ~\text{ and }~ \nu_H\left(\bbK \cdot \mGamma_2\right) = \nu_H\left(\bbK\right),
+\end{equation*}
+where 
+\begin{equation*}
+    \Gamma_1 \cdot \bbK := \left\{ \mGamma_1 \mU: \mU \in \bbK \right\} ~\text{ and }~ \bbK \cdot \mGamma_2 := \left\{ \mU \mGamma_2: \mU \in \bbK \right\}.
+\end{equation*}
+For any norm $\vertiii{\cdot}$ defined over a set $\bbK$, we also use the notation $\calM(\bbK, \vertiii{\cdot}, \delta)$ and $\calN(\bbK, \vertiii{\cdot}, \delta)$ to denote the $\delta$-packing number and $\delta$-covering number of $\bbK$ under the distance induced by $\vertiii{\cdot}$, respectively. 
+With the above setup, we state Lemma \ref{lem:haar-packing} below. 
+\begin{lemma} \label{lem:haar-packing}
+    For $1 \leq r \leq s$, let $\nu_H$ denote the Haar measure on $\bbV_{s,r}$.
+    For $1\leq r\leq s$ and any $\bbK \subseteq \bbV_{s,r}$ such that $\nu_H(\bbK) \geq \gamma > 0$, for any unitarily invariant norm $\vertiii{\cdot}$ on $\R^{s\times r}$, we have
+    \begin{equation}\label{eq:haar-pack-lower}
+        \calM\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right)
+        %\geq \calN\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right)
+        %\geq \alpha \calM\left(\bbV_{s,r}, \vertiii{\cdot}, \frac{\delta}{2}\right)
+        \geq \gamma \calN\left(\bbV_{s,r}, \vertiii{\cdot}, \delta\right),
+    \end{equation}
+    and
+    \begin{equation}\label{eq:haar-pack-upper}
+        \calM\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right) \leq \calN\left(\bbV_{s,r}, \vertiii{\cdot}, \frac{\delta}{8}\right).
+    \end{equation}
+\end{lemma}
+\begin{proof}[Proof of Lemma \ref{lem:haar-packing}]
+    The bound in Equation~\eqref{eq:haar-pack-upper} follows from the fact that $\bbK \subseteq \bV_{s, r}$, and (see Exercise 4.2.10 in \cite{vershynin2018HDP}),
+    \begin{equation*}
+        \calM\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right)
+        \leq \calN\left(\bbK, \vertiii{\cdot}, \frac{\delta}{4}\right)
+        \leq \calN\left(\bV_{s,r}, \vertiii{\cdot}, \frac{\delta}{8}\right).
+    \end{equation*}
+    
+    To establish the bound in Equation~\eqref{eq:haar-pack-lower}, suppose that $\bV_{s,r}$ has a $\delta$-packing set $\calP = \{\mU^{(i)}\}_{i=1}^M$ under $\vertiii{\cdot}$, then
+\begin{equation*}
+    \bigcup_{i=1}^M \bbB\left(\mU^{(i)}, \vertiii{\cdot}, \frac{\delta}{2} \right)  \subseteq \bV_{s, r}
+\end{equation*}
+where 
+\begin{equation*}
+    \bbB\left(\mU^{(i)}, \vertiii{\cdot}, \frac{\delta}{2}\right) := \left\{ \mU \in \bV_{s, r}: \vertiii{\mU - \mU^{(i)}} \leq \delta / 2 \right\}.
+\end{equation*}
+Since $\calP$ is a $\delta$-packing set, the sets $\bbB\left(\mU^{(i)}, \vertiii{\cdot}, \delta/2\right)$ for $i=1,2,\dots,M$ are disjoint and we have
+\begin{equation}\label{eq:disjoint}
+    \sum_{i=1}^M \nu_H\left(\bbB\left(\mU^{(i)}, \vertiii{\cdot}, \frac{\delta}{2} \right)\right) = \nu_H\left(\bigcup_{i=1}^M \bbB\left(\mU^{(i)}, \vertiii{\cdot}, \frac{\delta}{2} \right)\right) \leq \nu_H(\bV_{s, r}) = 1.
+\end{equation}
+For any $\mU, \mUt \in \bV_{s, r}$, there exists $\mGamma \in \bbO_s$ such that $\mGamma \mU = \mUt$. Since $\vertiii{\cdot}$ is invariant under $\bbO_s$, we have 
+\begin{equation*}
+    \mGamma \cdot \bbB\left(\mU, \vertiii{\cdot}, \frac{\delta}{2}\right)
+    = \bbB\left(\mGamma\mU, \vertiii{\cdot}, \frac{\delta}{2}\right)
+    = \bbB\left(\mUt, \vertiii{\cdot}, \frac{\delta}{2}\right).
+\end{equation*}
+Since $\nu_H$ is invariant under left-orthogonal transformation, it follows that
+\begin{equation*}
+    \nu_H\left(\bbB\left(\mU, \vertiii{\cdot}, \frac{\delta}{2}\right)\right)
+    = \nu_H\left(\mGamma \cdot \bbB\left(\mU, \vertiii{\cdot}, \frac{\delta}{2}\right)\right)
+    = \nu_H\left(\bbB\left(\mUt, \vertiii{\cdot}, \frac{\delta}{2}\right)\right).
+\end{equation*}
+Therefore, all $\vertiii{\cdot}$-balls with the same radius have the same Haar measure, which does not depend on the particular choice of $\mU$ due to the invariance properties of $\vertiii{\cdot}$ and $\nu_H$. We denote the Haar measure of a $\vertiii{\cdot}$-balls with radius $\delta/2$ as 
+\begin{equation*}
+    \psi(\delta/2) := \nu_H\left(\bbB\left(\mU, \vertiii{\cdot}, \frac{\delta}{2}\right)\right).
+\end{equation*}
+It then follows from Equation~\eqref{eq:disjoint} that
+\begin{equation*}
+    M \psi(\delta/2) = \sum_{i=1}^M \nu_H\left(\bbB\left(\mU^{(i)}, \vertiii{\cdot}, \frac{\delta}{2} \right)\right) \leq 1,
+\end{equation*}
+from which we conclude that $M \le 1/\psi(\delta/2)$. 
+Taking the maximal such $\delta$-packing set yields that 
+\begin{equation*}
+     \calM\left(\bV_{s,r}, \vertiii{\cdot}, \delta\right) \leq \frac{1}{\psi(\delta/2) }. 
+\end{equation*}
+
+Recall that $\bbK$ is a subset of $\bV_{s,r}$ and $\nu_H(\bbK) \geq \gamma$. Suppose that $\mathscr{C}_{\bbK} = \{\mV^{(i)}\}_{i=1}^N$ is a $\delta/2$-covering set of $\bbK$ under $\vertiii{\cdot}$, then 
+\begin{equation*}
+    \bbK \subseteq \bigcup_{i=1}^N  \bbB\left(\mV^{(i)}, \vertiii{\cdot}, \frac{\delta}{2}\right) 
+\end{equation*}
+and by the subadditivity of measures, 
+\begin{equation*}
+    \sum_{i=1}^N \nu_H\left(\bbB\left(\mV^{(i)}, \vertiii{\cdot}, \frac{\delta}{2} \right)\right)
+    \geq \nu_H\left(\bigcup_{i=1}^N  \bbB\left(\mV^{(i)}, \vertiii{\cdot}, \frac{\delta}{2}\right)\right)
+    \geq \nu_H(\bbK) \geq \gamma. 
+\end{equation*}
+Thus, it follows that  
+\begin{equation*}
+    N\psi(\delta / 2) \geq \gamma \implies N \geq \gamma \calM\left(\bV_{s,r}, \vertiii{\cdot}, \delta\right). 
+\end{equation*}
+Taking the maximal $\delta/2$-covering set yields that
+\begin{equation*}
+    \calN\left(\bbK,\vertiii{\cdot}, \frac{\delta}{2}\right)
+    \geq \gamma \calM\left(\bV_{s,r}, \vertiii{\cdot}, \delta\right).
+\end{equation*}
+Finally, by Lemma 4.2.8 in \cite{vershynin2018HDP}, we have
+\begin{equation*}
+    \calM\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right)
+    \geq \calN\left(\bbK, \vertiii{\cdot}, \frac{\delta}{2}\right).
+\end{equation*}
+and
+\begin{equation*}
+    \calM\left(\bV_{s,r}, \vertiii{\cdot}, \delta\right)
+    \geq \calN\left(\bV_{s,r}, \vertiii{\cdot}, \delta\right)
+\end{equation*}
+Combining the three displays above yields Equation~\eqref{eq:haar-pack-lower}, completing the proof. 
+\end{proof}
+
+Lemma \ref{lem:haar-lower-bound} controls the Haar measure of $\bbK(s, r, \sqrt{\mu r / n})$.
+We remind the reader that $\bbK(s, r, \sqrt{\mu r/n})$ is defined in Equation~\eqref{eq:bbK}.
+\begin{lemma} \label{lem:haar-lower-bound}
+    For $n/\mu \geq \max\{4, r\}$ and $s \geq (12n/\mu) \log (12n/\mu)$ we have
+    \begin{equation*}
+        \nu_H(\bbK(s, r, \sqrt{\mu r / n})) \geq \frac{1}{2}.
+    \end{equation*}
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{lem:haar-lower-bound}]
+
+Define the set
+\begin{equation*}
+    \bbL\left(s, r, \sqrt{ \frac{\mu}{n} } \right)
+    = \left\{\mU \in \bV_{s, r}: \|\mU\|_{\infty} \geq \sqrt{\frac{\mu}{n}}\right\}, 
+\end{equation*}
+where $\|\mU\|_{\infty}$ denotes the entrywise $\ell_{\infty}$ norm (i.e., $\|\mU\|_{\infty} := \max_{i,j} |U_{i,j}|$). 
+In what follows, we omit the parameters and abbreviate $\bbL(s, r, \sqrt{\mu / n})$ to $\bbL$.
+Noting that for any $\mU \in \bbL^c$, we have $\|\mU\|_{\infty} \leq \sqrt{\mu/n}$, which implies that $\|\mU\|_{2, \infty} \leq \sqrt{\mu r / n}$. Therefore, $\bbL^c \subseteq \bbK(s, r, \sqrt{\mu r / n})$ and 
+\begin{equation} \label{eq:nuHK:LB}
+    \nu_H\left(\bbK(s, r, \sqrt{\mu r / n})\right) \geq 1 - \nu_H\left(\bbL\right).
+\end{equation}
+Since
+\begin{equation*}
+    \bbL = \bigcup_{i=1}^r \left\{\mU \in \bV_{s, r}: \left\|\mU_{\cdot,i}\right\|_{\infty} \geq \sqrt{\frac{\mu}{n}}\right\},
+\end{equation*}
+it follows that 
+\begin{equation*}
+    \nu_H\left(\bbL\right) \leq r ~\nu_H \left(\left\{\mU \in \bV_{s, r}: \left\|\mU_{\cdot,1}\right\|_{\infty} \geq \sqrt{\frac{\mu}{n}}\right\}\right).
+\end{equation*}
+
+Since $\mU$ is distributed according to the Haar measure on $\bbV_{s,r}$, the column $\mU_{\cdot, 1} \in \R^s$ is uniformly distribution on $\bbS^{s-1}$.
+As a result, we have
+\begin{equation*}
+    \nu_H \left(\left\{\mU \in \bV_{s, r}: \left\|\mU_{\cdot,1}\right\|_{\infty} \geq \sqrt{\frac{\mu}{n}}\right\}\right) = \Pr\left(\frac{\|\vg\|_{\infty}}{\|\vg\|_2} \geq \sqrt{\frac{\mu}{n}}\right),
+\end{equation*}
+where $\vg \sim N(0, \mI_s)$ (see Lemma 10.1 in \cite{o2016eigenvectors}).
+Combining the above two displays,
+\begin{equation} \label{eq:L-Haar-upper}
+    \nu_H\left(\bbL\right) \leq
+    r ~\Pr\left(\frac{\|\vg\|_{\infty}}{\|\vg\|_2} \geq \sqrt{\frac{\mu}{n}}\right).
+\end{equation}
+
+We introduce two events 
+\begin{equation*}
+    \calE_{0,1} := \left\{ \|\vg\|^2_2 \geq \frac{3n}{\mu} \log s \right\} \quad \text{and} \quad \calE_{0,2} := \left\{ \|\vg\|_{\infty} \leq \sqrt{3\log s} \right\}.
+\end{equation*} 
+By Lemma 10.2 in \cite{o2016eigenvectors}, we have for all $t > 0$
+\begin{equation*}
+    \Pr\left(\|\vg\|^2_2 \leq s - 2\sqrt{st}\right) \leq \exp\left(-t\right).
+\end{equation*}
+Taking $t = 2\log s$ yields that
+\begin{equation*}
+    \Pr\left(\|\vg\|^2_2 \leq s - 2\sqrt{2s\log s}\right) \leq \frac{1}{s^2}.
+\end{equation*}
+When $n \geq 4\mu$ and $s \geq (12n/\mu) \log \left(12 n/\mu \right)$, one can verify that
+\begin{equation*}
+    s - 2\sqrt{2s\log s} \geq s/2 \geq \frac{3n}{\mu} \log s.
+\end{equation*}
+%for $s \geq 164$, we have $s - 2\sqrt{2s\log s} > s/2$. It suffices to have
+%\begin{equation}\label{eq:s-lower}
+%    s \geq \frac{6n}{\mu} \log s.
+%\end{equation}
+%Since $f(s) = s - (6n / \mu)\log s$ is an increasing function in %$s$ when $s > 6n / \mu$ and by the fact that 
+%\begin{equation*}
+%    \frac{12n}{\mu} \log \left(\frac{12 n}{\mu}\right) > \frac{6n}{\mu} \log \left(\frac{12n}{\mu}\right) +  \frac{6n}{\mu}\log\log \left(\frac{12 n}{\mu}\right)
+%\end{equation*}
+%we have that Equation~\eqref{eq:s-lower} holds 
+%.
+%For , we have $s \geq \frac{12n}{\mu} \log \left(\frac{12 n}{\mu}\right) \geq 164$ and thus,
+Thus, it follows that
+\begin{equation} \label{eq:E_3c}
+    \Pr(\calE^c_{0,1}) \leq \Pr\left(\|\vg\|^2_2 \leq s - 2\sqrt{2s\log s}\right) \leq \frac{1}{s^2}.
+\end{equation}
+By standard Gaussian concentration inequalities and the union bound, we have 
+\begin{equation}\label{eq:E_4c}
+\begin{aligned}
+    \Pr\left(\calE_{0,2}^c\right) = \Pr\left(\|\vg\|_{\infty} \geq \sqrt{3\log s}\right) &\leq 2s \exp\left(-3 \log s\right)
+    = \frac{2}{s^2}. 
+\end{aligned}
+\end{equation}
+On the event $\calE_{0,1} \cap \calE_{0,2}$, one has
+\begin{equation*}
+\frac{ \|\vg\|_{\infty} }{ \|\vg\|_2 }
+\leq \frac{\sqrt{3\log s}}{\sqrt{3n \log s / \mu}} = \sqrt{\frac{\mu}{n}}.
+\end{equation*}
+Combining Equations~\eqref{eq:E_3c} and Equations~\eqref{eq:E_4c}, it follows that
+\begin{equation*}
+    \Pr\left(\frac{\|\vg\|_{\infty}}{\|\vg\|_2} \geq \sqrt{\frac{\mu}{n}}\right) \leq \Pr\left(\calE_{0,1}^c \cup \calE_{0,2}^c\right) \leq \frac{3}{s^2}.
+\end{equation*}
+Applying this bound to Equation~\eqref{eq:L-Haar-upper}, we obtain
+\begin{equation}\label{eq:haar-bbL}
+\begin{aligned}
+    \nu_H(\bbL) &\leq r \Pr\left(\frac{\|\boldsymbol{g}\|_{\infty}}{\|\boldsymbol{g}\|_2} \geq \sqrt{\frac{\mu}{n}}\right)
+    \leq \frac{3r}{s^2}.
+\end{aligned}
+\end{equation}
+By the assumption that $n/\mu \geq \max\{4, r\}$, for any $r \geq 1$ we have 
+\begin{equation*}
+    s \geq (12n/\mu) \log(12n / \mu) > 12r > \sqrt{6 r}.
+\end{equation*}
+Combining the above bound with Equation~\eqref{eq:haar-bbL}, we have
+\begin{equation*}
+    \nu_H(\bbL) \leq \frac{1}{2}. 
+\end{equation*}
+Finally, applying this upper bound to Equation~\eqref{eq:nuHK:LB}, we have 
+\begin{equation*}
+\nu_H(\bbK(s, r, \sqrt{\mu r / n})) \geq 1-\nu_H(\bbL) \geq \frac{1}{2},
+\end{equation*}
+as desired.
+\end{proof}
+
+\subsection{Proof of Lemma \ref{lem:packing-lower}}
+
+\begin{proof}%[Proof of Lemma \ref{lem:packing-lower}]
+    Set $s = \left\lceil c_0^2r / 8 e^2 \delta^2 \right\rceil$. % %\max \left\{\frac{12 n}{\mu} \log \left(\frac{12 n}{\mu}\right),
+    %,\right\}
+    %= cr / \delta^2 
+    Under our upper bound assumption on $\delta$ in Equation~\eqref{eq:delta-assumption} and $n/\mu \geq \max\{4, r\}$, we have 
+    \begin{equation} \label{eq:s-lower-0}
+        s \geq \frac{c_0^2r}{ 8 e^2 } \cdot \frac{96 e^2 n \log (12n /\mu)}{c_0^2 \mu r} = ( 12 n / \mu )\log \left(12 n / \mu\right) > 12 r,
+    \end{equation}
+    so that we always have
+    \begin{equation} \label{eq:s-lower}
+        s \geq \max\left\{ \frac{12 n}{\mu} \log \left(\frac{12 n}{\mu} \right), \frac{c_0^2r}{8e^2 \delta^2}\right\}. %\frac{c^2r}{4e^2 \delta^2}.
+    \end{equation}
+    Note that owing to our assumptions that $\mu \geq 12 \log (12 n)$ and $\delta^2 \geq c_0^2 r/8 e^2 n$, we have $s \leq n$. 
+    Consider the subset
+    \begin{equation*}
+        \bbK_s(n, r, \sqrt{\mu r / n}) := \left\{ \mU \in \bbK_{r,\mu}: \mU_{i, \cdot} = 0, \text{ for } s+1 \leq i \leq n \right\},
+    \end{equation*}
+    which is a subset related (but different) to $\bbK(s, r , \sqrt{\mu r / n})$ previously considered in Lemma \ref{lem:haar-lower-bound}.  
+    Our lower bound relies on the key observation that
+    \begin{equation}\label{eq:key-observation}
+         \calM(\bbK_{r,\mu}, \dtti, \delta)
+         \geq \calM(\bbK_s(n, r, \sqrt{\mu r / n}), \dtti, 2\delta)
+         \geq \calM(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s}\delta),
+    \end{equation}
+    where the first inequality follows from Exercise 4.2.10 in \cite{vershynin2018HDP}, and the second inequality follows from the fact that for any $\mU_1, \mU_2 \in \bbK_s(n, r, \sqrt{\mu r / n})$, we have
+    \begin{equation*}
+        \dtti(\mU_1, \mU_2) \geq \frac{1}{\sqrt{s}} \dF(\mU_1, \mU_2).
+    \end{equation*}
+    Starting from Equation~\eqref{eq:key-observation}, we proceed to obtain a $\sqrt{s}\delta$-packing for $\bbK_s(n, r, \sqrt{\mu r / n})$ under $\dF$. 
+     Since any $\mU \in \bbK_s(n, r, \sqrt{\mu r / n})$ can be uniquely identified with an element in $\bbK(s, r, \sqrt{\mu r / n})$ by restricting it to its first $s$ rows. By the assumption that $n/\mu \geq \max\{4, r\}$ and the lower bound on $s$ in Equation~\eqref{eq:s-lower-0}, we verify that the conditions of Lemma \ref{lem:haar-lower-bound} are all satisfied. 
+     Thus, following directly from the lower bound of  $\nu_H(\bbK(s, r, \sqrt{\mu r / n}))$ in Lemma \ref{lem:haar-lower-bound} and Lemma~\ref{lem:haar-packing}, we have 
+\begin{equation*}
+    \calM\left(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s} \delta\right) \geq \frac{1}{2} \calN\left(\bbV_{s,r}, \dF, 4\sqrt{s} \delta\right).
+\end{equation*}
+Applying the lower bound in Lemma \ref{lem:stiefel-covering} to the right hand side of the above bound, we have
+\begin{equation}  \label{eq:packing-lower-i}
+    \calM\left(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s} \delta\right) \geq \frac{1}{2} \left(\frac{c_0\sqrt{r}}{4\sqrt{s}\delta}\right)^{r(s-r)}. %\geq \frac{1}{2} \exp\left(crs\right), 
+\end{equation}
+Under our upper bound assumption on $\delta$ in Equation~\eqref{eq:delta-assumption} and $n/\mu \geq \max\{4, r\}$,
+\begin{equation*}
+    \frac{c_0^2 r}{384 e^2 \delta^2} \geq \frac{c_0^2 r}{384 e^2} \cdot \frac{96 e^2 n \log (12 n / \mu)}{c_0^2 \mu r} = \frac{n}{4\mu} \log (12 n /\mu) \geq 1,
+\end{equation*}
+from our choice of $s$, it follows that
+\begin{equation*}
+    s \leq \frac{c_0^2 r}{8 e^2 \delta^2} + 1 \leq \frac{c_0^2 r}{8 e^2 \delta^2} + \frac{c_0^2 r}{384 e^2 \delta^2} \leq \frac{c_0^2 r}{7 e^2 \delta^2},
+\end{equation*}
+which implies $\sqrt{s}\delta \leq (\sqrt{7} e)^{-1}c_0\sqrt{r}$. 
+Thus, it follows from Equation~\eqref{eq:packing-lower-i} that
+\begin{equation*}
+    \calM\left(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s} \delta\right)
+    \geq \frac{1}{2}\left(\frac{\sqrt{7}e}{4}\right)^{r(s-r)}
+    \geq \frac{1}{2}\left(\frac{\sqrt{7}e}{4}\right)^\frac{rs}{2},
+\end{equation*}
+where the last inequality follows from Equation~\eqref{eq:s-lower-0}. Noting that $\sqrt{7}e/4 \geq \sqrt{e}$, we have
+\begin{equation*}
+    \calM\left(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s} \delta\right)
+    \geq \frac{1}{2} \exp\left(\frac{rs}{4}\right) %\geq \frac{1}{2}\exp\left(\frac{c_0^2 r^2}{16e^2\delta^2}\right).
+\end{equation*}
+Applying Equation~\eqref{eq:key-observation} followed by Equation~\eqref{eq:s-lower}, we obtain
+\begin{equation} \label{eq:packing-lower-exact}
+\begin{aligned}
+    \calM\left(\bbK_{r,\mu}, \dtti, \delta\right)
+    &\geq \calM\left(\bbK_s(n, r, \sqrt{\mu r / n}), \dF, 2\sqrt{s} \delta\right) \\
+    &\geq \frac{1}{2} \exp\left( \max\left\{ \frac{3 n r}{\mu} \log \left(\frac{12 n}{\mu}\right), \frac{c_0^2 r^2}{32 e^2\delta^2} \right\} \right)
+    \geq \frac{1}{2} \exp\left( \frac{c_0^2 r^2}{32 e^2\delta^2} \right).
+\end{aligned} \end{equation}
+Taking the logarithm on both sides of the above display yields Equation~\eqref{eq:metric-lower}.
+\end{proof}
+
+
+

@@ -1,0 +1,144 @@
+We first present an outline of the proof of Theorem~\ref{thm:IExHky-moment}. 
+Some technical lemmas are deferred to Section~\ref{sec:thm2:tech}. 
+\begin{proof}
+We begin by outlining our proof strategy.
+First, we will expand the left-hand side of Equation~\eqref{eq:moment-bound-2p}.
+Many terms in this expansion have an expectation of zero.
+For the terms that do not disappear, we establish an upper bound.
+This upper bound will depend on the specifics of each term, roughly corresponding to how many times different entries of $\mH$ appear in the product.
+We will characterize how this structure corresponds to upper bound expressions in $\vx,\vy,\sigma$ and $B$.
+We will use graphical tools to count how many terms in this expansion have each such possible upper bound.
+Finally, by combining these elements, we arrive at Equation~\eqref{eq:moment-bound-2p}. 
+Detailed steps are provided below. 
+
+\textbf{Step 1.} Our first step is to expand the left hand side of Equation~\eqref{eq:moment-bound-2p}. 
+
+For any $\vj = (j_1,j_2,\dots,j_{k+1}) \in [n]^{k+1}$, define 
+\begin{equation} \label{eq:vzeta-vj-define}
+    \vzeta_{\vj} := H_{j_1 j_2} H_{j_2 j_3} \cdots H_{j_k j_{k+1}}
+\end{equation}
+we have 
+\begin{equation*}
+    \vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy  = \sum_{\vj \in [n]^{k+1}} x_{j_{1}} y_{j_{k+1}} \left(\vzeta_{\vj} - \E \vzeta_{\vj}\right).
+\end{equation*}
+Expanding $\E \left(\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy\right)^{p}$, we have 
+\begin{equation}\label{eq:moment-i}
+\begin{aligned}
+    \E  &\left[\prod_{r=1}^p \sum_{\vjj{r}\in [n]^{k+1}} x_{\jr{1}} y_{\jr{k+1}} \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right) \right] \\
+    &= \sum_{\vjj{1}\in [n]^{k+1}}\cdots \sum_{\vjj{p}\in [n]^{k+1}} \E \Bigg[\prod_{r=1}^p x_{j^{(r)}_1} y_{\jr{k+1}} \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg] \\
+    &= \sum_{\vjj{1}\in [n]^{k+1}}\cdots \sum_{\vjj{p}\in [n]^{k+1}} \left(\prod_{r=1}^p x_{j^{(r)}_1} y_{\jr{k+1}}\right) \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg].
+\end{aligned}
+\end{equation}
+
+As mentioned in the beginning of the proof, our key technique in establishing Equation~\eqref{eq:moment-bound-2p} is the use of graphical tools. 
+
+\textbf{Step 2.} 
+Every $\mJ = (\vjj{1},\vjj{2},\dots,\vjj{p}) \in [n]^{p(k+1)}$
+has a corresponding term 
+\begin{equation} \label{eq:single-moment}
+        \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]
+    \end{equation} 
+appearing in Equation~\eqref{eq:moment-i}, which we associate with an undirected, hollow graph $G$ determined by the choice of $\mJ = (\vjj{1},\vjj{2},\dots,\vjj{p}) \in [n]^{p(k+1)}$. 
+The purpose of this is two-fold, 
+\begin{enumerate}
+    \item Many of the terms in Equation~\eqref{eq:moment-i} have expectation zero.
+    Thus, we wish to characterize when Equation~\eqref{eq:single-moment} is nonzero. 
+    This is addressed in Lemma~\ref{lem:G-cc-size-2}, proved below in Section~\ref{sec:moment-bounds}.
+    \item When the quantity in Equation~\eqref{eq:single-moment} is nonzero, its upper bound will depend on the choice of $\mJ \in [n]^{p(k+1)}$, as $\mJ$ determines how many times different entries of $\mH$ appear in the product.
+    Lemma~\ref{lem:single-moment-bound}, proved in Section~\ref{sec:moment-bounds}, characterizes these bounds, and Lemma~\ref{lem:term-bound}, provided in Section~\ref{sec:results}, counts how many $\mJ$ share the same upper bound.
+\end{enumerate}
+
+The graph $G$ has $pk$ vertices, which we identify with the elements of the set 
+\begin{equation} \label{eq:def:calI}
+    \calI = \left\{(r, l): r \in [p], \; l \in [k]\right\}.
+\end{equation}
+Given $\mJ\in [n]^{p(k+1)}$, we construct the edges of $G$ according to the following rule:
+\begin{enumerate} [label=(\roman*)]
+    \item \label{rule:(i)} For $(r_1,l_1),(r_2, l_2) \in \calI$ distinct, we form an (undirected) edge between $(r_1,l_1)$ and $(r_2, l_2)$ if and only if $\left(j^{(r_1)}_{l_1}, j^{(r_1)}_{l_1+1}\right) = \left(j^{(r_2)}_{l_2}, j^{(r_2)}_{l_2+1}\right)$.
+\end{enumerate}
+Denote by $\calG(\calI)$ the set of all undirected hollow graphs with vertex set $\calI$, and let $\psi: [n]^{p(k+1)} \to \calG(\calI)$ denote the function that maps a particular $\mJ$ to an associated graph $G \in \calG(\calI)$ according to the construction in Rule~\ref{rule:(i)}. 
+We also let $\psi^{-1}$ to denote the inverse mapping of $\psi$, which maps a given graph $G \in \calG(\calI)$ to the set of all $\mJ$ that produces the same $G$ under Rule~\ref{rule:(i)}.
+
+\textbf{Step 3.} With the construction of $G$, we turn our attention back to controlling Equation~\eqref{eq:moment-i}.
+By Lemma~\ref{lem:single-moment-bound}, two graphs constructed from two different choices of $\mJ$ (i.e., two different expectation terms in the sum in Equation~\eqref{eq:moment-i}, corresponding to different instantiations of the expression in Equation~\eqref{eq:single-moment}) share the same upper bound if they have the same number of connected components. 
+Letting $c(G)$ denote the number of connected components in $G$, we may reorganize the sum in Equation~\eqref{eq:moment-i} as 
+\begin{equation*}
+\begin{aligned}
+    \sum_{L=1}^{pk/2} \sum_{G: c(G) = L} \sum_{\mJ \in \psi^{-1}(G)} \left(\prod_{r=1}^p x_{j^{(r)}_1} y_{\jr{k+1}}\right) \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg],
+\end{aligned}
+\end{equation*}
+where the innermost sum runs over all $\mJ \in [n]^{p(k+1)}$ such that $\psi(\mJ) = G$, the second sum runs over all graphs $G$ with the same number of connected components $L$ and the outermost sum runs over all possible values of $L$.
+The upper bound $L \leq pk/2$ comes from Lemma~\ref{lem:G-cc-size-2}. 
+
+Taking absolute value and applying the triangle inequality,
+\begin{equation}\label{eq:grand-decomposition}
+\begin{aligned}
+    &\left| \sum_{L=1}^{pk/2} \sum_{G: c(G) = L} \sum_{\mJ \in \psi^{-1}(G)} \left(\prod_{r=1}^p x_{j^{(r)}_1} y_{\jr{k+1}}\right) \E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg] \right| \\
+    &~~~~~~~~~\le \sum_{L=1}^{pk/2} \sum_{G: c(G) = L} \sum_{\mJ \in \psi^{-1}(G)}
+    \left(\prod_{r=1}^p \left|x_{j^{(r)}_1} y_{\jr{k+1}}\right|\right) \left|\E \Bigg[\prod_{r=1}^p \left(\vzeta_{\vjj{r}} - \E \vzeta_{\vjj{r}}\right)\Bigg]\right|\\
+    &~~~~~~~~~\leq \sum_{L=1}^{pk/2} \sum_{G: c(G) = L} \sum_{\mJ \in \psi^{-1}(G)} \|\vx\|_{\infty}^p \|\vy\|_{\infty}^p 2^p \sigma^{2 L} B^{p k-2 L},
+\end{aligned}
+\end{equation}
+where the second inequality follows from Lemma~\ref{lem:single-moment-bound}. 
+Applying Lemmas~\ref{lem:G-cc-count} (proved in Section~\ref{sec:moment-bounds}) and~\ref{lem:term-bound}, we obtain the bound
+\begin{equation*}
+\begin{aligned}
+    &2^{p(k+1)} \|\vx\|_{\infty}^{p} \|\vy\|_{\infty}^{p} \sum_{L=1}^{pk/2}  (\sigma^2L)^{L} (BL)^{p k-2 L} \tau_L,
+\end{aligned}
+\end{equation*}
+where $\tau_L$ is defined in Equation~\eqref{eq:term-bound} of Lemma~\ref{lem:term-bound} in Section~\ref{sec:results}, which bounds the number of terms associated with $G$ when $c(G) = L$. 
+
+\textbf{Step 4.} We expand $\tau_L$ and simplify the expression. Letting $N_x = \|\vx\|_0$ and $N_y = \|\vy\|_0$, and define $S_{xy} = |\{i: x_i \neq 0, y_i \neq 0, i\in [n]\}|$, expanding $\tau_L$ according to Equation~\eqref{eq:term-bound} yields that Equation~\eqref{eq:single-moment} is bounded by
+\begin{equation*}
+\begin{aligned}
+    2^{p(k+1)} (Bkp)^{pk} \|\vx\|_{\infty}^{p} \|\vy\|_{\infty}^{p} & \Biggl( \frac{\sigma^2 S_{xy}}{B^2 kp} + \sum_{L=2}^{k-1} \left(\frac{\sigma^2 n}{B^2 kp}\right)^L \frac{N_x N_y}{n^2} + \sum_{t=1}^{p/2} \left(\frac{\sigma^2 n}{B^2 kp}\right)^{tk} \left(\frac{N_x N_y}{n}\right)^t \\
+    &~~~~~~~~~~~+ \sum_{t=2}^{p/2} \sum_{L=(t-1)k+1}^{tk-1} \frac{1}{N_x}\left(\frac{\sigma^2 n}{B^2kp}\right)^{L} \left(\frac{N_x N_y}{n}\right)^t \Biggr).
+\end{aligned}
+\end{equation*}
+Under the assumption in Equation~\eqref{eq:B-sigma-bound}, we have 
+\begin{equation*}
+    \sum_{L=a}^{b} \left(\frac{\sigma^2 n}{B^2 kp}\right)^L \lesssim \left(\frac{\sigma^2 n}{B^2 kp}\right)^b 
+\end{equation*}
+for any $a \leq b$. 
+Thus, the above term inside the bracket can be simplified to
+\begin{equation}\label{eq:middle:bound:I}
+\begin{aligned}
+    &\frac{\sigma^2 S_{xy}}{B^2 kp} %+ \left(\frac{\sigma^2 n}{B^2 kp}\right)^{k-1} \frac{N_x N_y}{n^2} 
+    %\frac{\sigma^4 N_x N_y}{B^4(kp)^2} \cdot \frac{1-\left(\frac{\sigma^2 n}{B^2 kp}\right)^{k-2}}{1-\frac{\sigma^2 n}{B^2kp}}  
+    + %\frac{\sigma^{2k} n^{k-1} N_xN_y}{B^{2k}(kp)^k} + %\left(1 + \frac{\left(\frac{\sigma^2 n}{B^2 kp}\right)^{-k+1}-1}{N_x\left(1-\frac{\sigma^2 n}{B^2 kp}\right)}\right) \sum_{t=2}^{p/2} \left(\frac{\sigma^{2k} n^{k-1} N_xN_y}{B^{2k}(kp)^k}\right)^{t},
+    \sum_{t=1}^{p/2} %\left(1 + N_x^{-1} \left(\frac{\sigma^2 n}{B^2kp}\right)^{-1}\right) 
+    \left(\frac{N_x N_y}{n}\right)^t \left(\frac{\sigma^2 n}{B^2kp}\right)^{tk}
+\end{aligned}
+\end{equation}
+up to some constant factor. 
+Furthermore,  since
+\begin{equation*}
+    \frac{\sigma^2 S_{xy}}{B^2 kp} \leq \frac{\sigma^2 (N_x N_y)^{1/2}}{B^2 kp}
+\end{equation*}
+and
+\begin{equation*}
+    \left(\frac{N_x N_y}{n}\right) \left(\frac{\sigma^2 n}{B^2kp}\right)^{k} \geq \left(\frac{N_x N_y}{n}\right) \left(\frac{\sigma^2 n}{B^2kp}\right) = \frac{\sigma^2 N_x N_y}{B^2 kp}  \geq \frac{\sigma^2 (N_x N_y)^{1/2}}{B^2 kp},
+\end{equation*}
+Equation~\eqref{eq:middle:bound:I} can be further bounded by 
+\begin{equation} \label{eq:middle:bound:II}
+    \sum_{t=1}^{p/2} \left(\frac{\sigma^{2} n^{1-1/k} (N_x N_y)^{1/k}}{B^{2} kp}\right)^{kt}
+\end{equation}
+up to some constant. 
+
+\textbf{Step 5.} The bound in Equation~\eqref{eq:middle:bound:II} can be further simplified under different conditions.
+If $B^2 kp \leq \sigma^{2} n^{1-1/k} (N_x N_y)^{k}$, Equation~\eqref{eq:middle:bound:II} is bounded by
+\begin{equation*}
+    \frac{p}{2} \left(\frac{\sigma^{2} n^{1-1/k} (N_x N_y)^{1/k}}{B^{2} kp}\right)^{kp/2} = \frac{p\sigma^{kp} n^{\frac{kp}{2} - \frac{p}{2}} (N_x N_y)^{p/2} }{2B^{kp} (kp)^{kp/2}}
+\end{equation*}
+Otherwise, it is bounded by
+\begin{equation*}
+    \frac{p}{2} \left(\frac{\sigma^{2} n^{1-1/k} (N_x N_y)^{1/k}}{B^{2} kp}\right)^{k} = \frac{p\sigma^{2k} n^{k-1} (N_x N_y)}{2B^{2k} (kp)^k}. 
+\end{equation*}
+
+Combining the above two cases, Equation~\eqref{eq:moment-i} is up to some constant factor bounded by
+\begin{equation*}
+    p 2^{p(k+1)} ~(k p)^{k p} ~ (\|\vx\|_{\infty}\|\vy\|_{\infty})^p ~\max\biggl\{
+    \frac{\sigma^{k p} n^{\frac{k p}{2}-\frac{p}{2}}\left(N_x N_y\right)^{p / 2}}{(k p)^{k p / 2}},  \frac{ B^{(p-2) k}\sigma^{2 k} n^{k-1} N_x N_y}{(k p)^k} \biggr\}
+\end{equation*}
+as desired.
+\end{proof}

@@ -1,0 +1,65 @@
+
+1) The theoretical results [...] only fit for the scenarios where the low-rank signal matrix is symmetric, thereby limiting its practical use.
+
+We note that there are many applications (see, e.g., network analysis, matrix completion, neuroimaging, covariance estimation) where the target low-rank matrix to be estimated is symmetric.
+
+As for whether or not the result can be extended to the asymmetric case (i.e., the signal matrix is now $\lambda^* u^* v^{* T}$), this should be feasible via standard matrix dilation arguments.
+We will add a brief discussion of this point to the paper.
+
+2) a) Firstly, in the first example given by the authors, $c_1$ and $c_1$ that satisfy condition $\|u^*\|_2=1$ are related to  $n$, while the authors state that they are constants (line 125).
+
+We apologize for the miscommunication.
+In this example was that $c_1$ and $c_2$, which are chosen to ensure that $u^*$ has norm $1$, are both are asymptotically constant with respect to $n$.
+We will clarify the example in the manuscript to avoid this misunderstanding.
+
+2) b) Secondly, $\alpha_0$ is related to $n$, meaning $u^*$ is related to $n$. Therefore, under Assumption 2, considering the influence of $\alpha_0$, what will happen to the coherence? [...] Assumption 2 and the coherence condition are coupled together, making it difficult to determine whether the disappearance of coherence in the proposed method is due to the careful design of the algorithm or the existence of Assumption 2.
+
+$u^*$ is related to $n$, but not necessarily via $\alpha_0$.
+Inherently, $u^*$ is of dimension $n$, so given a fixed coherence, $n$ partially informs the behavior of $u^*$.
+For a particular choice of coherence, certain values of $\alpha_0$ are compatible with such a coherence, and others are not.
+For example, if $\alpha_0$ is large, $u^*$ must be coherent.
+
+This coupling of coherence and Assumption 2 is perhaps a red herring: the important aspect of our result is that spectral estimation methods will depend inherently on the coherence (whether Assumption 2 holds or not).
+Our method achieves an estimation rate that does not depend on the coherence, provided that Assumption 2 holds.
+
+As we discuss in the paper, it seems likely that Assumption 2 can be removed, suggesting that the answer to the referee's question "whether the disappearance of coherence in the proposed method is due to the careful design of the algorithm or the existence of Assumption 2." is that the algorithm is the reason for the disappearance of the coherence.
+This is supported by our simulations, where Alg. 1 performs well even under the conjugation of $\mathbf{Y}$ by Haar-distributed $\mathbf{H}$, which immediately causes Assumption 2 to be violated.
+We are committed to adding a more detailed discussion of the technical difficulties in removing Assumption 2.
+Removing this assumption is a current research goal of ours, and we will update the manuscript accordingly if we achieve this before the deadline.
+
+3) The lower bound derived in this paper does not seem to align with the environmental conditions. In other words, the upper bound is given under the assumption that Assumptions 1 through 4 are satisfied. When constructing a bad instance to prove the lower bound, this bad instance should also satisfy such assumptions. Additionally, the selection of $\lambda^*$ does not conform to Assumption 3.
+
+To clarify, the upper bound in Theorem 1 is under Assumptions 1 through 4 and should be compared to the lower bound in Equation (9).
+The lower-bound in Section 4 concerns a different regime, and establishes an impossibility result.
+In the beginning of Section 4, we explain that the lower bound in Equation (9) may be suboptimal in certain regimes (i.e., when $\lambda^*$ is small).
+Theorem 2 in Section 4 improves the lower bound in Equation (9) in this small-$\lambda^*$ regime.
+
+We will edit the introduction and Section 4 to clarify this point.
+
+4) The work lacks experimental validation on real-world datasets.
+
+We agree that validation on real world data sets is always nice to have.
+This is a theoretical paper, concerned with understanding the fundamental limits of estimation in a particular problem.
+We would suggest that experiments on real data are best left for follow-up work dedicated to the engineering problems subsequent to this theoretical work.
+
+Questions:
+
+Q1) [...] Could you provide a more in-depth discussion [of Alg. 1]?
+
+Consider an entry of $Y$ given by
+$ \lambda^* u_i^* u_j^* + W_{ij} $.
+If $i,j \in [n]$ correspond to large entries of $u^*$, then $u^*_i u^*_j$ is large, and $Y_{ij}$ has a large SNR.
+If we knew the locations of these large entries, we could obtain a more accurate estimate of $u^*$ by concentrating on these locations.
+Essentially, Alg. 1 and Alg. 2 have two steps: finding large locations, then using them to improve the spectral estimate of $u^*$.
+We will expand the discussion of Alg. 1 accordingly.
+
+Q2) The paper mentions that the computation of the simulation requires 3425 hours, which seems to be very very time-consuming. Do the classical spectral algorithms or other related algorithms also need this high kind of computational cost?
+
+The 3425 number is the total computation time expended on all experiments reported in the paper.
+That is, this is the total number of compute hours  to produce the experimental results (both spectral and our method).
+This was included in accordance with the NeurIPS "Experiments Compute Resources" checklist requirement, which reads "For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?"
+Note that this figure comprised some 6000 or so experimental runs (i.e., individual problem instances) in total, including a few very large-scale problem instances, which account for the vast majority of the total compute time.
+
+The runtimes of our method and spectral methods are quite close, as discussed at the bottom of page 4: our method is a refinement of the spectral estimate, and this refinement can be done quickly.
+We will add more detailed discussion of this point and an explicit timing comparison.
+

@@ -1,0 +1,78 @@
+\subsection{Proof of Lemma \ref{lem:Sk-lem}}
+
+\begin{proof}[Proof of Lemma \ref{lem:Sk-lem}]
+%From Equation~\eqref{eq:est-eq:S},
+Let $\vx = \sqrt{\lambdastar} \mQ\vustar$ and $\widetilde{\mW} = \mQ \mW \mQ$.  We denote
+\begin{equation*}
+    I = \{i: |u_i^\star| \geq \alpha_0\}
+\end{equation*}
+for the $\alpha_0$ chosen in Equation~\eqref{eq:alpha0}, and let $K:= |I|$.  
+It follows that
+\begin{equation*}
+    \sum_{j, k \in \hat{I}} \Yt_{j k} = \left(\sum_{k\in \Ihat} x_k\right)^2 + \sum_{j,k\in \hat{I}} \Wt_{jk}.
+\end{equation*}
+By Lemma \ref{lem:Ihat}, we have with probability at least $1 - O(n^{-8})$ that $\Ihat = I$,
+which also implies that
+\begin{equation*}
+    Q_{kk} = \sgn{\widehat{v}_k^{(0)}} = \sgn{u_k^\star}
+\end{equation*}
+and
+\begin{equation*}
+    x_k = \sqrt{\lambdastar} Q_{kk}u^\star_k = \sqrt{\lambdastar} |u^\star_k|
+\end{equation*}
+for all $k \in \hat{I}$.
+
+For any $k \in [n]$, we denote $s^\star_k := \sgn{u_k^\star}$ and $\widehat{s}_k := \sgn{\widehat{v}^{(0)}_k}$. 
+For any $t > 0$,  we have
+\begin{equation*}
+\begin{aligned}
+    \Pr\left(\left|\sum_{j,k \in \hat{I}} \Wt_{jk}\right| \geq t\right) &\leq \Pr\left(\left|\sum_{j \in \hat{I}} W_{jj} + 2\sum_{j<k; j,k\in \hat{I}} W_{jk}s^\star_j s^\star_k\right| \geq t\right) \\
+    &~~~ + \Pr\left(\exists k \in I \text{ s.t. }  \widehat{s}_k \neq s^\star_k \right) + \Pr\left(\Ihat \neq I\right)\\
+    &\leq \Pr\left(\left|\sum_{j\in I} W_{jj} + 2\sum_{j<k; j,k\in I} W_{jk}s^\star_j s^\star_k\right| \geq t\right) + O(n^{-8}).\\
+\end{aligned} 
+\end{equation*}
+Applying Gaussian concentration inequality (see Equation (2.9) in \cite{wainwright2019high}) yields that
+\begin{equation*}
+\begin{aligned}
+    \Pr\left(\left|\sum_{j,k\in \Ihat} \Wt_{jk}\right| \geq t\right) &\leq 2\exp\left(-\frac{t^2}{2\sigma^2(2K^2-K)}\right) + O(n^{-8}),
+\end{aligned} 
+\end{equation*}
+where $c > 0$ is universal constant. Taking $t = 5K\sigma\sqrt{\log n}$, it follows that with probability at least $1 - O(n^{-8})$ that 
+\begin{equation*}
+    \left|\sum_{j,k \in \Ihat} \Wt_{jk}\right| \leq 5K\sigma\sqrt{\log n},
+\end{equation*}
+and thus,
+\begin{equation} \label{eq:SK2-diff}
+    \left|\sum_{j, k \in \Ihat} \Yt_{j k} - \lambdastar \left(\sum_{k \in I} |u_k^\star|\right)^2\right| \leq 5K\sigma \sqrt{\log n}
+\end{equation}
+with probability at least $1 - O(n^{-8})$. By Lemma \ref{lem:positive} and Lemma \ref{lem:Ihat}, we have with probability at least $1 - O(n^{-8})$ that 
+\begin{equation*}
+    |u_k^\star| \geq \alpha_0, \quad \text{and } \quad  K \geq \frac{1}{\alpha_0^2 \log^2 n},
+\end{equation*}
+which implies that
+\begin{equation*}
+    \lambdastar \left(\sum_{k \in I} |u_k^\star|\right)^2 \geq \lambdastar K^2 \alpha_0^2 \geq \frac{\lambdastar K}{\log^2 n}.
+\end{equation*}
+Thus, as long as
+\begin{equation*}
+    \lambdastar \geq 5 \sigma \log^{5/2} n, 
+\end{equation*}
+we have
+\begin{equation*}
+    \sum_{j, k \in \Ihat} \Yt_{j k} \geq \lambdastar \left(\sum_{k \in I} |u_k^\star|\right)^2 - 5K\sigma\sqrt{\log n} > 0,
+\end{equation*}
+and it make sense to take the square root of $\sum_{j, k \in \Ihat} \Yt_{j k}$. 
+
+Combining Equation~\eqref{eq:est-eq:S} and Equation~\eqref{eq:SK2-diff}, we have
+\begin{equation*}
+    \left|\Shat^2 - \lambdastar \left(\sum_{k \in I} |u_k^\star|\right)^2\right| \leq 5K\sigma \sqrt{\log n},
+\end{equation*}
+which implies that
+\begin{equation*}
+\begin{aligned}
+    \left|\Shat - \sqrt{\lambdastar} \sum_{k \in I} |u_k^\star|\right| &\leq \frac{5K\sigma \sqrt{\log n}}{\Shat + \sqrt{\lambdastar} \sum_{k \in I} |u_k^\star|} \leq \frac{5K\sigma \sqrt{\log n}}{(\lambda^\star)^{1/2}\sum_{k \in I} |u_k^\star|}\\
+    &\leq \frac{5\sigma \sqrt{\log n}}{(\lambda^\star)^{1/2} \alpha_0},
+\end{aligned}
+\end{equation*}
+where the last inequality follows from Lemma \ref{lem:Ihat}. Our proof is complete. 
+\end{proof}

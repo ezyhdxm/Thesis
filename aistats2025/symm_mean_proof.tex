@@ -1,0 +1,59 @@
+\begin{proof}[Proof of Lemma~\ref{lem:symm-mean}]
+    It is straightforward to see that for all $i \in [n]$, the term $\E \left(\ve_i^\top \mW^k \ve_i\right)$ shares the same upper bound in terms of $B$ and $\sigma$ and it suffices to provide an upper bound for 
+\begin{equation*}
+    \frac{1}{n} \sum_{i=1}^n \E \left(\ve_i^\top \mW^k \ve_i\right) = \frac{1}{n} \E \tr(\mW^k).
+\end{equation*}
+Alternatively, one can easily adapt the proof for $\frac{1}{n} \E \tr(\mW^k)$ to $\E \left(\ve_i^\top \mW^k \ve_i\right)$ by fixing the first index to be $i$ and see that they share the same bound; we omit the details here.  
+The term $\frac{1}{n} \E \tr(\mW^k)$ is a well-studied quantity in random matrix theory for establishing semicircle law.
+See Chapter 2 in \cite{bai2010spectral} and Chapter 2 in \cite{tao2012topics}. 
+By Theorem 2.3.16 and Remark 2.3.17 in \cite{tao2012topics}, we have
+\begin{equation*}
+    \frac{1}{n} \E \tr(\mW^k) \lesssim C_{k/2} (\sigma^2 n)^{k/2}
+\end{equation*}
+when $k$ is an even integer, and $\E \tr(\mW^k) = 0$ when $k$ is odd.
+%When $k$ is an odd integer, following the same proof of Theorem 2.3.16 in \cite{tao2012topics}, there must be a circle of odd length, which shows that $\E \tr(\mW^k) = 0$. 
+
+When $i \neq j$, we have 
+\begin{equation} \label{eq:ei-ej-mean-zero}
+    \E \left(\ve_i^\top \mW^k \ve_j\right) = 0. 
+\end{equation}
+To see this, we take $i = 1, j=2$ and expand the term $\ve_1^\top \mW^k \ve_2$, 
+\begin{equation*} 
+    \E \ve_1^\top \mW^k \ve_2 = \sum_{j_1 \in [n]} \sum_{j_2 \in [n]} \cdots \sum_{j_{k-1} \in [n]} \E W_{j_0 j_1} W_{j_1 j_2} \cdots W_{j_{k-1} j_k}, 
+\end{equation*}
+where $j_0 = 1$ and $j_{k} = 2$.  
+Suppose that for some $0 \leq r \leq k-1$, $W_{j_r j_{r+1}}$ is the last term where $j_r = j_0 = 1$. It is straightforward to see that $1$ appears an odd number of times in the sequence $(1,j_1), (j_1, j_2), \cdots, (j_r, j_{r+1})$ since if $j_s = 1$ for some $1 \leq s \leq r$, then $1$ appears both in $(j_{s-1}, j_s)$ and $(j_s, j_{s+1})$, while $1$ also appears in $(j_0, j_1) = (1, j_1)$. 
+For 
+\begin{equation*}
+    \E W_{j_0 j_1} W_{j_1 j_2} \cdots W_{j_{k-1} j_k}
+\end{equation*}
+to be nonzero, each $W_{j_r j_{r+1}}$ or $W_{j_{r+1} j_{r}}$ must appear an even number of times by the symmetric condition in Assumption~\ref{assump:1}. 
+Thus, for $\E W_{j_0 j_1} W_{j_1 j_2} \cdots W_{j_{k-1} j_k}$ to be nonzero, every index must also appear an even number of times. 
+Since $1$ appears an odd number of times, we have 
+\begin{equation*}
+    \E \ve_1^\top \mW^k \ve_2 = 0
+\end{equation*}
+and Equation~\eqref{eq:ei-ej-mean-zero} follows similarly. 
+
+Thus, for any fixed vector $\vx, \vy \in \R^n$, we have 
+\begin{equation}\label{eq:middle-step}
+\begin{aligned}
+    \E \left[\vx^\top \mW^k \vy\right] &= \sum_{i=1}^n x_i y_i \E \left[\ve_i^\top \mW^k \ve_i\right] + \sum_{1\leq i\neq j\leq n} x_i y_j \E \left[\ve_i^\top \mW^k \ve_j\right]\\
+    &= \sum_{i=1}^n x_i y_i \E \left[\ve_i^\top \mW^k \ve_i\right],
+\end{aligned}
+\end{equation}
+and Equation~\eqref{eq:Poff-k} follows immediately. 
+When $\mW$ has i.i.d.~on-diagonal and i.i.d.~off-diagonal entries, $\E \left[\ve_i^\top \mW^k \ve_i\right]$ are all the same for all $i \in [n]$ and we have 
+\begin{equation*}
+    \E \left[\ve_i^\top \mW^k \ve_i\right] = \frac{1}{n} \E \tr(\mW^k).
+\end{equation*}
+As a result, Equation~\eqref{eq:iid-k-moment} follows from the above display immediately.
+Applying the Cauchy-Schwarz inequality to Equation~\eqref{eq:middle-step}, we have
+\begin{equation*}
+\begin{aligned}
+    \left|\sum_{i=1}^n x_i y_i \E \left[\ve_i^\top \mW^k \ve_i\right]\right| &\leq \sum_{j=1}^n \frac{1}{2}\left(x_j^2 + y_j^2\right) \cdot \max_{i\in[n]} \left|\E \left[\ve_i^\top \mW^k \ve_i\right]\right|\\
+    &\lesssim C_{k / 2}\left(\sigma^2 n\right)^{k / 2},
+\end{aligned}
+\end{equation*}
+which yields Equation~\eqref{eq:on-diag}, completing the proof. 
+\end{proof}

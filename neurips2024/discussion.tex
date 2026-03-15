@@ -1,0 +1,15 @@
+
+We have presented new methods for eigenvector estimation in signal-plus-noise matrix models and new lower bounds for estimation rates in these models. %metric entropy bounds for singular subspaces that improve the best known lower bounds.
+The entrywise estimation error of our method has no dependence on the coherence $\mu$ %under mild technical conditions
+for rank-one signal matrices, and achieves the optimal estimation rate up to log-factors.
+Simulations show that our method tolerates non-Gaussian noise and its extension to rank-$r$ signal matrices has little dependence on $\mu$.
+%Our method has the potential to be applied to other problems, such as PCA, network estimation and matrix denoising, which we will pursue in future work.
+%One limitation of our method is that the noise $\mW$ is assumed to be homoscedastic.
+One limitation of our method is that it assumes homoscedastic noise.
+Future work will aim to relax this assumption and the technical condition in Assumption~\ref{assump:u:gap}.
+In the rank-$r$ case, Algorithm~\ref{alg:rank:r:simple} estimates each eigenvector separately, requiring an eigengap.
+Future work will avoid this by simultaneously or iteratively estimating multiple eigenvectors.
+We note in closing that inequitable social impacts from abuse or misuse of models and methods are common, but we see no particular such impacts in the present work.
+%We note in closing that while there is always potential for abuse or misuse of statistical models and methods resulting in inequitable social impacts, we see no particular potential for such impacts in the present work.
+%We are also interested in exploring ways to apply our method in the small $|\lambdastar|$ regime.
+%We leave these directions for future study. 

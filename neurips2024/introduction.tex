@@ -1,0 +1,192 @@
+
+Spectral methods are extensively used in contemporary data science and engineering \cite{chen2021spectral}.
+The fundamental idea underlying these methods is that the eigenspace or singular subspace of an observed matrix reflects important structure present in the data from which it is derived.
+Spectral methods have been deployed successfully in a variety of tasks, including low-rank matrix denoising \citep{donoho2014minimax, bao2021singular}, factor analysis \citep{cai2013sparse, fan2021robust, agterberg2022entrywise, zhang2022heteroskedastic, bao2022statistical, zhou2023deflated}, community detection \citep{rohe2011spectral, sussman2013consistent, emmanuel2018community,lei2022bias, rubin2022statistical}, pairwise ranking \citep{negahban2012iterative, chen2022partial} and matrix completion \citep{recht2011simpler, sourav2015matrix, athey2021matrix}. 
+The widespread use of spectral methods has driven extensive research into the theoretical properties of eigenspaces and singular subspaces,
+yielding %both asymptotic \cite{bao2021singular, bao2022statistical, fan2022asymptotic} and non-asymptotic \cite{xia2021normal} %KDL: look for one or two more papers about non-asy results? 
+%YH: did not find any, rephrased
+normal approximation results \cite{bao2021singular, bao2022statistical, fan2022asymptotic, xia2021normal, agterberg2022entrywise-singular} %for the leading eigenvectors of random matrices.
+%Another line of research has explored 
+as well as perturbation bounds \cite{yu2014useful, cai2018rate-optimal, cape2019two-to-infinity, o2023matrices}. %for eigenspaces and singular subspaces of random matrices.
+For a more comprehensive recent review of spectral methods, see \cite{chen2021spectral}. 
+
+\subsection{Eigenspace estimation in low-rank matrix models}
+% KDL From the style guide: "All headings should be lower case (except for first word and proper nouns), flush left, and bold."
+\label{subsec:intro:eigenspace}
+
+Consider an unknown symmetric matrix $\mMstar = \mUstar \mLambdastar {\mUstar}^\top \in \R^{n\times n}$, where $\mUstar \in \R^{n\times r}$ has orthonormal columns and $\mLambdastar \in \R^{r\times r}$ is diagonal, containing the nonzero eigenvalues of $\mMstar$ ordered so that $|\lambdastar_1| \ge |\lambdastar_2| \ge \cdots \ge |\lambdastar_r| > 0$.
+Our goal is to estimate $\mUstar$ from a noisy observation 
+\vspace{-0.1mm}
+\begin{equation} \label{eq:signal-plus-noise}
+    \mY = \mMstar + \mW \in \R^{n \times n},
+    \vspace{-0.2mm}
+\end{equation}
+where $\mW = [W_{ij}]_{1\leq i, j\leq n}$ is a symmetric random noise matrix with mean zero.
+We restrict our attention here to the symmetric case for the sake of simplicity, but we expect that our results can be extended to the asymmetric case using standard dilation arguments \cite{tropp2015concentration}.
+
+Throughout this paper, we assume that the entries of $\mW$ are subgaussian.
+\vspace{-0.1mm}
+\begin{assumption}\label{assump:W-Gauss}
+    The entries of ~$\mW$ on and above the diagonal are independent and symmetric about zero with common variance $\sigma^2$ and common subgaussian parameter $\nuW$.
+\end{assumption}
+\vspace{-1.5mm}
+We remind the reader that the subgaussian parameter $\nuW$ serves as a ``proxy'' for the variance.
+Indeed, in the Gaussian case, we have $\sigma^2 = \nuW$, while $\sigma^2 \le \nuW$ more generally \cite{vershynin2018HDP,wainwright2019high}.
+
+Spectral methods often estimate $\mUstar$ directly using the $r$ leading eigenvectors $\mU$ of $\mY$.
+%To provide a fine-grained analysis of spectral methods,
+As a result, the entrywise and row-wise behavior of $\mU$ has attracted considerable attention
+%Many works focus on developing perturbation bounds based on $\ell_{\infty}$ and $\ell_{2,\infty}$ distances for subspace estimation 
+\citep{fan2018ell_, cape2019two-to-infinity, lei2019unified, abbe2020entrywise, agterberg2022estimating, bhardwaj2024matrix}. 
+Given an estimator $\mUhat \in \R^{n\times r}$, the estimation error is measured in terms of the $\ell_{2, \infty}$ distance 
+\vspace{-0.1mm}
+\begin{equation}\label{eq:dtti}
+    \dtti(\mUhat , \mUstar) = \min_{\mGamma \in \bbO_r} \|\mUstar - \mUhat \mGamma\|_{2, \infty},
+\end{equation}
+where the presence of $\mGamma$ is to resolve rotational non-identifiability.
+In the rank-one case, this reduces to the $\ell_{\infty}$ distance,
+ \vspace{-0.1mm}
+\begin{equation}\label{eq:dinfty}
+    d_\infty(\vuhat , \vustar) = \min \left\{\|\vustar - \vuhat\|_{\infty}, \|\vustar + \vuhat\|_{\infty}\right\}
+\end{equation}
+for $\vustar \in \R^n$ and a given estimator $\vuhat \in \R^n$. 
+Estimation error bounds in $\ell_\infty$ or $\ell_{2,\infty}$ distance
+%estimation error bounds for the leading eigenvectors $\mUhat$ of $\mY$ rely
+typically rely on the incoherence parameter $\mu$ of $\mUstar$, defined as
+\vspace{-0.1mm}
+\begin{equation*}
+    \mu = \frac{ n }{ r } \left\|\mUstar\right\|_{2,\infty}^2 \in [1,n/r].
+\end{equation*}
+In the rank-one case with Gaussian noise, if the leading eigenvalue $\lambdastar$ of $\mMstar$ satisfies $|\lambdastar| = \Omega(\sigma\sqrt{n})$, Theorem 4.1 of \cite{chen2021spectral} shows that with probability at least $1 - O(n^{-8})$, the leading eigenvector $\vu$ of $\mY$ satisfies
+\vspace{-0.1mm}
+\begin{equation} \label{eq:rank-one-spectral-upper}
+    d_{\infty}(\vu, \vustar) \lesssim \frac{\sigma \left(\sqrt{\log n} + \sqrt{n}\|\vustar\|_{\infty}\right)}{|\lambdastar|} = \frac{\sigma \sqrt{\log n} + \sigma\sqrt{\mu} }{|\lambdastar|}.
+\end{equation}
+%Since $\mu$ can be as large as $\Theta(n)$, this bound is large for large $\mu$. 
+When $\sigma \sqrt{n} \lesssim |\lambdastar| \lesssim \sigma \sqrt{n \log n}$, a regime of most interest (no ploynomial-time algorithm is known when $|\lambdastar| \ll \sigma \sqrt{n}$ \citep{ahmed2020fundamental}, and estimation is easy when $|\lambdastar| \gg \sigma \sqrt{n \log n}$), we show in Lemma~\ref{lem:tight} that Equation~\eqref{eq:rank-one-spectral-upper} is not improvable up to log-factors , as a result of the Baik-Ben Arous-P\'{e}ch\'{e} 
+(BBP) phase transition \cite{baik2005bbp} (see \cite{Florent2011eigenvalues,haddadi2021eigenvectors,feng2022unifying} for BBP-style phase transitions in the setting of this paper). 
+\begin{lemma}\label{lem:tight}
+%I think we can show this for the general case of Assumption~\ref{assump:W-Gauss}. Do we want to do that? For now, I put an extra sense below mentioning that it can be done, citing haddadi2021eigenvectors
+Under Equation~\eqref{eq:signal-plus-noise} with Gaussian noise, let $\mMstar\! = \!\lambdastar \vustar {\vustar}^\top$.
+If both limits $\lim_{n \to \infty} \lambdastar/(\sigma\sqrt{n}) > \!1$ and $\lim_{n\to\infty} \mu/n$ exist,
+%Let \vuhat$ be the top eigenvector of $\mY$.
+then for any $\mu \! \in \! [1,n]$, there exists $\vustar \in \bbS^{n-1}$ such that almost surely,
+\vspace{-1.1mm}
+\begin{equation} \label{eq:uhat-tight}
+    \liminf_{n\to\infty} d_\infty(\vu, \vustar) \geq \lim_{n \to \infty} \frac{\sigma^2 \sqrt{n \mu}}{2\sqrt{2} |\lambdastar|^2}.
+\end{equation}
+    \vspace{-4mm}
+\end{lemma}
+Equation~\eqref{eq:uhat-tight} shows that the spectral estimate $\vu$ has an intrinsic dependence on $\mu$, with especially bad performance when $\mu$ is large and $|\lambdastar| \!= \!\Theta(\sigma \sqrt{n \log n})$.
+In this large-$\mu$ regime, beyond low-rankedness, $\mMstar$ exhibits additional structure (e.g., sparsity) that is not fully utilized by the spectral estimator.
+This suggests that the dependence on $\mu$ in Equations~\eqref{eq:rank-one-spectral-upper} and~\eqref{eq:uhat-tight} is a shortcoming of the spectral estimator.
+In Algorithm~\ref{alg:rank:one:simple}, we present a new estimator designed to remove this dependence on $\mu$.
+Theorem~\ref{thm:positive:rank-one:upper} shows that up to log-factors, it matches the minimax lower bound discussed below (see Equation~\eqref{eq:trivial:lower:II} in Section~\ref{subsec:lower-bounds}).
+Experiments in Section~\ref{sec:numeric} further support our theoretical results.
+%We note in passing that Lemma~\ref{lem:tight} can be extended to the more general setting of Assumption~\ref{assump:W-Gauss}, at the expense of more careful bookkeeping and additional notation \cite{haddadi2021eigenvectors}. 
+
+\iffalse{
+To see the tightness of Equation~\eqref{eq:rank-one-spectral-upper}, we let $\theta = \lim_{n \to \infty} \lambdastar/(\sigma\sqrt{n})$.
+By the Baik-Ben Arous-P\'{e}ch\'{e} (BBP) phase transition (\cite{baik2005bbp}; see also Theorem 2 in \cite{haddadi2021eigenvectors}), the top eigenvector $\widehat{\vu}$ of $\mY$ obeys
+\begin{equation}\label{eq:bbp-innerp}
+    \inner{\vuhat, \vustar}^2 \xrightarrow{\text { a.s. }} 
+    \begin{cases}1-\theta^{-2} & \text { if } \theta>1 \\
+    0 & \text { if } \theta \leqslant 1\end{cases}.
+\end{equation}
+Taking $\vustar = \ve_1$, for $\theta > 1$, Equation~\eqref{eq:bbp-innerp} implies that %under Equation~\eqref{eq:simple:standard}, %KDL: there's a hidden step where you're doing 1-innerproduct; I think this might confuse a reader. This line of reasoning is dedicated to lower-bounded d_\infty, yes? So maybe start with d_\infty and work backwards to get the lower bound? In any event, I think we need to rearrange this section a bit to make it easier to follow.
+%\begin{equation*}
+%    |\uhat_1| = |\inner{\widehat{\vu}, \ve_1}| \to \sqrt{1 - \frac{1}{\theta^2}},
+%\end{equation*}
+%which further implies a lower bound on the $\ell_\infty$ estimation error
+\begin{equation} \label{eq:bbp}
+\begin{aligned}
+    d_\infty(\widehat{\vu}, \ve_1) &\geq \min\{|\widehat{u}_1 - 1|, |\widehat{u}_1 + 1|\} \to 1 - \sqrt{1-\frac{1}{\theta^2}}
+    \geq \frac{1}{2\theta^2} = \lim_{n \to \infty} \frac{\sigma^2n}{2(\lambdastar)^2}.
+\end{aligned} \end{equation}
+%Compared to the upper and lower bounds given in Equation~\eqref{eq:rank-one-spectral-upper} and \eqref{eq:trivial:lower:II}, respectively, we see that spectral methods may have a sub-optimal dependence on $\mu$. %KDL: I would make this comment immediately after stating the spectral results, rather than here in isolation. %YH: I make this comment there, I made it here again to introduce the following paragraphs.
+%To gain some intuition as to why the spectral method is sub-optimal in rank-one eigenspace estimation under $\ell_{\infty}$ distance, consider the case 
+%KDL: it might be clearer to state the BBP transition and THEN say something like, taking \vustar = e_1...
+%\begin{equation} \label{eq:simple:standard}
+%    \mY = \lambdastar \ve_1 \ve_1^\top + \mW.
+%\end{equation}
+Since the coherence of $\ve_1$ is $\mu = n$, combining Equations~\eqref{eq:rank-one-spectral-upper} and~\eqref{eq:bbp}, we have
+\begin{equation} \label{eq:dtti-e1}
+    \frac{\sigma^2 n}{(\lambdastar)^2} \lesssim d_\infty(\vu, \ve_1) \lesssim \frac{\sigma\sqrt{\log n} + \sigma\sqrt{n}}{\lambdastar},
+\end{equation}
+indicating that when $|\lambdastar| = \Theta(\sigma \sqrt{n \log n})$, the bound in Equation~\eqref{eq:rank-one-spectral-upper} is tight up to log-factors at least when $\vustar = \ve_1$. Equation~\eqref{eq:dtti-e1} 
+}\fi
+%A recent paper \citep{wang2024analysis} studies singular subspace perturbations under asymmetric Gaussian noise.
+%They obtain a sharper dependence on $\mu$ (see Corollary 12 in \cite{wang2024analysis}), which achieves the lower bound in Equation~\eqref{eq:dtti-e1} in the setting where $\mu = \Theta(n)$.
+%KDL: "in general however" makes it sound like the next sentence is in contrast to the first one. How, exactly, is it in contrast? In general, meaning when mu << n?
+%KDL: for that matter, what does "in general" mean, here? We aren't allowing mu and \lambdastar to be totally arbitrary, so let's be careful to lay out what setting we are considering.
+%KDL: you mentioned that the wang2024 paper is in the asymmetric case, so extending their result to the symmetric setting would itself be a contribution, right? If so, we should highlight that (here or later in the paper)
+%In general however, Equation~\eqref{eq:dtti-e1} indicates that when $\lambdastar = \Theta(\sigma\sqrt{n \log n})$, the bound in Equation~\eqref{eq:rank-one-spectral-upper} is not improvable up to log-factors. 
+%KDL: rewrite the above paragraph to more clearly lay out how Eq (8) relates to the general setting, and carefully explain why and under what setting(s) Eq (8) shows that the spectral rate cannot be improved.
+%KDL: by the end of page 2, we need to have laid out what the point of this paper is. Why is it that the "naive" spectral estimator is not (always) ideal, and what are we going to do to fix it?
+
+In the rank-$r$ case with Gaussian noise, Theorem 4.2 in \cite{chen2021spectral} shows that when $|\lambdastar_r| \gtrsim \sigma \sqrt{n \log n}$,
+\vspace{-0.5mm}
+\begin{equation} \label{eq:rank-r-spectral-upper}
+    \dtti(\mU, \mUstar)
+    %\left\|\mU \mGamma^\star - \mUstar \right\|_{2, \infty} 
+    \lesssim \frac{\sigma  \left(\kappa \sqrt{\mu r}+\sqrt{r \log n}\right)}{|\lambdastar_r|}
+\end{equation}
+with probability at least $1 - O(n^{-8})$,
+where $\kappa = |\lambdastar_1|/|\lambdastar_r|$ is the condition number of $\mMstar$.
+Here again, the estimation error depends on $\mu$, and we conjecture that this dependence is also sub-optimal.
+Algorithm~\ref{alg:rank:r:simple} extends our rank-$1$ estimation algorithm to this more general rank-$r$ case.
+Experiments in Section~\ref{sec:numeric} show that Algorithm~\ref{alg:rank:r:simple} outperforms the na\"{i}ve spectral method in the general rank-$r$ case, with little to no sensitivity to the coherence $\mu$.
+We note in passing that the dependence on $\kappa$ in Equation~\eqref{eq:rank-r-spectral-upper} can likely be removed \cite{agterberg2022entrywise,zhou2023deflated,wang2024analysis}, though we do not pursue this here.
+
+\iffalse
+denote the condition number of $\mMstar$ by $\kappa = |\lambdastar_1|/|\lambdastar_r|$. 
+For the spectral estimator $\mUhat$ obtained from the top $r$ eigenvectors of $\mY$, Theorem 4.2 in \cite{chen2021spectral} shows that when $|\lambdastar_r| \gtrsim \sigma \sqrt{n \log n}$, 
+
+For the general rank-$r$ case, let $\lambdastar_1$ and $\lambdastar_r$ represent, respectively, the largest and smallest (in magnitude) nonzero eigenvalues of $\mMstar$, sorted by absolute value.
+denote the condition number of $\mMstar$ by $\kappa = |\lambdastar_1|/|\lambdastar_r|$. 
+For the spectral estimator $\mUhat$ obtained from the top $r$ eigenvectors of $\mY$, Theorem 4.2 in \cite{chen2021spectral} shows that when $|\lambdastar_r| \gtrsim \sigma \sqrt{n \log n}$, 
+%there exists $\mGamma^\star \in \bbO_r$ such that 
+with probability at least $1 - O(n^{-8})$,
+\begin{equation} \label{eq:rank-r-spectral-upper}
+    \dtti(\mUhat, \mUstar)
+    %\left\|\mUhat \mGamma^\star - \mUstar \right\|_{2, \infty} 
+    \lesssim \frac{\sigma  \left(\kappa \sqrt{\mu r}+\sqrt{r \log n}\right)}{|\lambdastar_r|}.
+\end{equation}
+
+is likely an artifact of the proof technique (see the remark after Theorem 1 in \cite{agterberg2022entrywise}). 
+Some proof strategies manage to eliminate this dependency on $\kappa$, as demonstrated in Corollary 12 of \cite{wang2024analysis}, at the expense of sub-optimal dependence on other parameters. 
+Additionally, there exist methods that directly target the condition number, as proposed by \cite{zhou2023deflated}.
+Importantly, the estimation error of $\mUhat$ also has a significant dependence on $\mu$.
+We conjecture that this dependence is also sub-optimal.
+Following the same ideas as the rank-one case, we develop another estimator to remove the dependence on $\mu$. 
+%KDL: again, the point of saying all this is to set up what we do and why the thing we did is interesting and/or important. So you need to add a few sentences that at least foreshadow what it is that we are going to improve. Even though we don't have theory, the same ideas that we use in the rank-one case appear, empirically (and we conjecture corresponding theory) to not depend on coherence, while naive spectral methods appear to depend on mu both in theory and in practice.
+\fi
+
+\vspace{-0.75mm}
+\subsection{Minimax lower bounds for subspace estimation}
+\label{subsec:lower-bounds}
+\input{lower-bounds}
+
+\subsection{Notation and roadmap}
+
+We use $C$ to denote a constant whose precise values may change from line to line. %KDL: great, but in some of our assumptions C needs a specific value, so we need to be a bit more careful throughout. %YH: In that case, I used specific C1, C2, ... 
+For a positive integer $n$, we write $[n] = \{1,2,\dots,n\}$.
+$|\calA|$ denotes the cardinality of a set $\calA$.
+For real numbers $a$ and $b$, we write $a \vee b=\max \{a, b\}$ and $a \wedge b=\min \{a, b\}$.
+For a vector $\vv=\left(v_1,v_2, \dots, v_n\right)^\top \in \R^n$, we use the norms $\|\vv\|_2=\sqrt{\sum_{i=1}^n v_i^2}$ and $\|\vv\|_{\infty}=\max_i\left|v_i\right|$.
+We let $\ve_i \in \R^{n}, i \in [n]$ denote the standard basis vectors of $\R^{n}$.
+$\bbS^{n-1} = \left\{ \vu \in \R^n: \|\vu\|_2 = 1 \right\}$ denotes the unit sphere.
+For a matrix $\mM \in \R^{n\times n}$, $\mM_{i,\cdot}$ denotes its $i$-th row as a row vector, 
+$\|\mM\|$ denotes its operator norm %KDL: double-check. In some places you write \| M \|_{\op} specifically. Let's make sure we're consistent!
+and $\|\mM\|_{2, \infty} = \max_{i\in[n]}\|\mM_{i,\cdot}\|_2$ indicates the maximum row-wise $\ell_2$ norm. 
+$\mI_{n} \in \R^n$ denotes the $n$-by-$n$ identity matrix.
+$\bbO_r$ denotes the $r$-dimensional orthogonal group.
+We use both standard Landau notation and asymptotic notation: for positive functions $f(n)$ and $g(n)$, we write $f(n) \gg g(n)$, $f(n) = \omega(g(n))$ or $g(n) = o( f(n) )$ if $f(n)/g(n) \rightarrow \infty$ as $n \rightarrow \infty$.
+We write $f(n) \gtrsim g(n)$, $f(n) = \Omega( g(n) )$ or $g(n) = O( f(n) )$ if for some constant $C > 0$, we have $f(n)/g(n) \ge C$ for all sufficiently large $n$.
+We write $f(n) = \Theta( g(n) )$ if both $f(n) = O(g(n))$ and $g(n) = O(f(n))$.
+
+The remainder of the paper is organized as follows.
+In Section~\ref{sec:rank-1}, we study the eigenspace estimation problem for rank-one matrices and propose a new algorithm that achieves the minimax optimal error rate up to logarithmic factors in the growth regime where $|\lambdastar| = \Omega( \sigma \sqrt{n \log n } )$ (Theorem~\ref{thm:positive:rank-one:upper}).
+In Section~\ref{sec:rank-r}, we extend this algorithm to rank-$r$ eigenspace estimation.
+In Section~\ref{sec:metric-entropy}, we present theoretical results for the metric entropy of subspaces under $d_{\infty}$ and $\dtti$ and improve Equation~\eqref{eq:trivial:lower:II} under the growth regime where $|\lambdastar| = O( \sigma \sqrt{n} )$ (Theorem~\ref{thm:minimax}).
+Numerical results are provided in Section \ref{sec:numeric}. We conclude in Section~\ref{sec:discussion} with a discussion of the limitations of our study and directions for future work. Detailed proofs of all lemmas and theorems can be found in the appendix. 

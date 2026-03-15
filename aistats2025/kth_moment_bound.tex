@@ -1,0 +1,46 @@
+Corollary~\ref{cor:sparse-bound} and Theorem~\ref{thm:main} establish a concentration result of $\vx^\top \mH^{k} \vy$ about its mean. 
+In order to control $\vx^\top \mH^{k} \vy$ (and thus control the vectors in THeorem~\ref{thm:neumann}), it remains for us to bound $\E \vx^\top \mH^{k} \vy$.
+Lemma~\ref{lem:xHky-mean} below provides such a bound.
+%Combined with Theorem~\ref{thm:main}, this yields a bound for $\vx^\top \mH^{k} \vy$.
+To establish Lemma~\ref{lem:xHky-mean}, we follow a similar proof strategy as Theorem~\ref{thm:main}.
+We first establish a coars bound, then refine it via the unit vector decomposition discussed after Corollary~\ref{cor:sparse-bound} above.
+Details are provided in the supplementary materials.
+
+\begin{lemma} \label{lem:xHky-mean}
+    Under the same setting as Theorem~\ref{thm:main}, for all $k$ such that $2 \leq k\leq 20\log n$, 
+    \begin{equation} \label{eq:xHky-mean-bound}
+    \begin{aligned}
+        &\left|\E \left[\vx^\top \mH^k \vy\right]\right| \lesssim %(\log n)^2 \left(2\sqrt{k}\right)^{k} \sigma^k n^{k/2-2} \left(\|\vx\|_{0} \|\vy\|_0\right)^{1/2}.
+        %\\
+        %&~~~~(\log n)^2 (2k)^k \max\left\{ \frac{\sigma^2 B^{k-2} S_{xy}}{k} \|\vx\|_{\infty} \|\vy\|_{\infty} , \left(\frac{\sigma^2 n}{k}\right)^{k/2} \frac{(\|\vx\|_0 \|\vy\|_0)^{1/2}}{n^2}\right\}.
+        (\log n)^2 (2k)^k \times \\
+        &~~~~~~~~~~~~~\max \left\{ \frac{\sigma^2 B^{k-2}}{k} , \left(\frac{\sigma^2 n}{k}\right)^{k/2-2}\right\}. %\frac{k-1}{2}
+    \end{aligned}
+    \end{equation}
+\end{lemma}
+
+\begin{remark} \label{rem:xHky-bound}
+    Note that under the bound in Equation~\eqref{eq:B-sigma-bound}, for all $k \geq 2$, Equation~\eqref{eq:xHky-mean-bound} is of smaller order compared to the bound given in Equation~\eqref{eq:main-bound}.
+    We conclude that for all $2 \leq k \leq 20 \log n$,
+    \begin{equation} \label{eq:xHky-bound}
+    \begin{aligned}
+        &\left|\vx^\top \mH^k \vy\right| \lesssim c_2^k (\log n)^2 \times \\
+        %&~~~\max\left\{\!\frac{\left(\sigma^2 n \log^3 \! n\right)^{k / 2}}{\sqrt{n}}, (B\log^3 n)^k \|\vx\|_{\infty} \|\vy\|_{\infty} \!\right\}
+        &~~\max\left\{\! \sqrt{\! \frac{ \left(\sigma^2 n \log^3 \! n\right)^{k}}{n}} , (\!B\!\log^3\! n)^k \|\vx\|_{\infty} \|\vy\|_{\infty} \!\right\}
+    \end{aligned}
+    \end{equation}
+    holds with probability at least $1 - \Otilde(n^{-40})$. 
+    The same bound as in Equation~\eqref{eq:xHky-bound} can be derived by directly applying our proof strategy for Theorems~\ref{thm:IExHky-moment} and~\ref{thm:main} to the term $\vx^\top\mH^k \vy$.
+    We opt to work with $\vx^\top\mH^k \vy - \E \vx^\top \mH^k \vy$ because this approach allows us to extend our result to the case where $\mH$ is a symmetric matrix, as detailed in Theorem~\ref{thm:symm-concentration}.
+\end{remark}
+
+We pause to provide some intuitive explanation as to why the form of Equation~\eqref{eq:xHky-bound} is to be expected.
+The noise parameter $B$ comes into play when there are insufficient noise entries for $\vx^\top \mH^k \vy$ to concentrate around its population mean.
+This happens when the mass of $\vx$ and $\vy$ are concentrated on a few entries (i.e., $\vx$ and $\vy$ are localized). 
+As such, we expect $B$ to appear in conjunction with $\|\vx\|_{\infty}$ and $\|\vy\|_{\infty}$. 
+In contrast, $\sigma$ characterizes the second moment of the noise entries. 
+It represents an average quantity that should not be influenced by any individual element of $\vx$ or $\vy$. 
+As a result, we expect $\sigma$ to appear independently of $\|\vx\|_{\infty}$ or $\|\vy\|_{\infty}$, which is indeed the case in Equation~\eqref{eq:xHky-bound}. 
+
+\input{bernstein}
+

@@ -1,0 +1,206 @@
+In this section, we provide proofs for the theoretical results derived in Section~\ref{sec:applications}.  
+
+\subsection{Proof of Theorem~\ref{thm:linear-form}}
+
+\begin{proof}
+    The proof follows largely from the proof of Theorem 3 in \cite{chen2021asymmetry}.
+    We outline a few key steps here.
+    In view of Lemma~\ref{lem:W-op}, we have 
+    \begin{equation*}
+        \|\mH\| \lesssim \max \left\{B \log n, \sqrt{n \sigma^2 \log n}\right\}
+    \end{equation*}
+    with probability at least $1 - O(n^{-20})$, which together with condition~\eqref{eq:lambdastar:assump} in Theorem~\ref{thm:linear-form}, 
+    and Lemma~\ref{lem:lambda-asymm} in Section~\ref{sec:aux} yields that $\|\mH\| \leq \lambda /3$ and 
+    \begin{equation} \label{eq:lambda-bound}
+        \frac{ 1 }{ 2 } \leq \left| \frac{ \lambda }{ \lambdastar } \right| \leq 2.
+    \end{equation} 
+    Therefore,
+    \begin{equation}\label{eq:high-order-geometric}
+    \begin{aligned}
+        \sum_{k: k \geq 20\log n} \left(\frac{\|\mH\|}{\lambda}\right)^k &\lesssim \frac{\|\mH\|}{|\lambdastar|} \sum_{k: k\geq 20\log n - 1} \left(\frac{\|\mH\|}{\lambda}\right)^k \leq \frac{\|\mH\|}{|\lambdastar|} \sum_{k: k\geq 20\log n - 1} \left(\frac{1}{3}\right)^k\\
+        &\lesssim \left|\lambdastar\right|^{-1} \max \left\{B \log n, \sigma \sqrt{n \log n}\right\} \cdot n^{-10}. 
+    \end{aligned}
+    \end{equation}
+    By Theorem~\ref{thm:neumann}, we have
+    \begin{equation} \label{eq:intermediate}
+        \left|\va^\top \left(\vu - \frac{\vustart \vu}{\lambda/\lambdastar} \vustar\right)\right| = \left|\frac{\vustart \vu}{\lambda/\lambdastar} \sum_{k=1}^{\infty} \frac{\va^\top \mH^k \vustar}{\lambda^k}\right|
+        \lesssim \sum_{k=1}^{20 \log n} \frac{1}{\lambda^k}\left|\va^{\top} \mH^k \vustar\right|+\sum_{k=20 \log n}^{\infty}\left(\frac{\|\mH\|}{\lambda}\right)^k.
+    \end{equation}
+    Combining Theorem~\ref{thm:main} with Lemma~\ref{lem:single-moment-bound}
+    By condition~\eqref{eq:B-sigma-bound}, there exists an integer $k_0 \geq 0$ such that 
+    \begin{equation*}
+        (\sigma^2 n \log^3 n)^{k/2} \geq (B \log^3 n)^k \mu^{1/2} \|\va\|_{\infty},
+    \end{equation*}
+    holds for all $k \geq k_0$, and it suffices to take 
+    \begin{equation*}
+        %\left(\frac{\sigma \sqrt{n}}{B \log^{3/2} n}\right)^k \geq \mu^{1/2} \|\va\|_{\infty} \implies 
+        k_0 = \left\lceil\frac{\log \mu + 2\log \|\va\|_{\infty}}{2\log \left(\sigma/B\right) +  \log n - 3\log \log n}\right\rceil. 
+    \end{equation*}
+    Since $\mu \leq n$ and $\log (\sigma / B) \gg -\log n$, we have 
+    \begin{equation} \label{eq:k0:O1}
+        k_0 = O(1). 
+    \end{equation}
+    Therefore, applying the bound in Equation~\eqref{eq:xHky-bound}, the first right-hand term in Equation~\eqref{eq:intermediate} is with probability at least $1 - \Otilde(n^{-40})$ bounded by 
+    \begin{equation*}
+    \begin{aligned}
+        \sum_{k=1}^{20\log n} & \max \left\{\left(\frac{c_2^2\sigma^2 n \log^3 n}{\lambda^2}\right)^{k / 2} \sqrt{\frac{1}{n}}, \quad \left(\frac{c_2 B \log^3 n}{\lambda}\right)^k \sqrt{\frac{\mu}{n}} \|\va\|_{\infty}\right\}(\log n)^2\\
+        & ~ = \left(\sum_{k\leq k_0} \left(\frac{c_2 B \log^3 n}{\lambda}\right)^k \sqrt{\frac{\mu}{n}} \|\va\|_{\infty} + \sum_{k = k_0+1}^{20\log n} \left(\frac{c_2^2\sigma^2 n \log^3 n}{\lambda^2}\right)^{k / 2} \sqrt{\frac{1}{n}}\right) (\log n)^2\\
+        & ~ \lesssim \frac{c_2 B \log^5 n}{|\lambdastar|}\sqrt{\frac{\mu}{n}} \|\va\|_{\infty} + \left(\frac{c_2\sigma \sqrt{n \log^3 n}}{|\lambdastar|}\right)^{k_0} \frac{\log^2 n}{\sqrt{n}},
+    \end{aligned}
+    \end{equation*}
+    where the first equality follows from the definition of $k_0$ and the last inequality follows from Equation~\eqref{eq:lambda-bound}. 
+    Using the above bound and Equation~\eqref{eq:high-order-geometric}, we continue from Equation~\eqref{eq:intermediate} and obtain
+    \begin{equation*}
+        \left|\va^\top \left(\vu - \frac{\vustart \vu}{\lambda/\lambdastar} \vustar\right)\right| \lesssim
+        \max\Biggl\{\frac{B \log^5 n}{|\lambdastar|} \sqrt{\frac{\mu}{n}} \|\va\|_{\infty} , \left(\frac{\sigma \sqrt{n \log^3 n}}{|\lambdastar|}\right)^{k_0} \frac{\log^2 n}{\sqrt{n}} \Biggr\} + \frac{\max \left\{B \log n, \sigma \sqrt{n \log n}\right\}}{|\lambdastar| n^{10}},
+    \end{equation*}
+    where the inequality follows from the na\"ive bound $a+b \leq 2\max\{a, b\}$ and the fact that $k_0 = O(1)$ in Equation~\eqref{eq:k0:O1}.
+    Noting that the last term in the above display is of smaller order compared to the first term concludes the proof. 
+\end{proof}
+
+\subsection{Proof of Corollary \ref{cor:eigenvalue:one}}
+\begin{proof}
+    Taking $\va = \vustar$ in Theorem~\ref{thm:linear-form}, we have 
+    \begin{equation} \label{eq:a-ustar}
+        \left|\vustart\vu\right| \left|1 - \frac{1}{\lambda/\lambdastar}\right| \lesssim \frac{c_2 B\mu \log^5 n}{n\left|\lambdastar\right|} + \left(\frac{c_2 \sigma \sqrt{n} \log^{3/2} n}{\left|\lambdastar\right|}\right)^{k_0} \frac{\log^2 n}{\sqrt{n}}.
+    \end{equation}
+    From Lemma~\ref{lem:W-op}, and condition~\eqref{eq:lambdastar:assump} in Theorem~\ref{thm:linear-form}, we have
+    \begin{equation*}
+        \frac{ \|\mH\| }{ |\lambdastar| } \leq \frac{ 1 }{ 4 }
+    \end{equation*}
+    holds with probability at least $1 - O(n^{-20})$. 
+    Taking the above bound into Equation~\eqref{eq:inner-prod} in Lemma~\ref{lem:inner-product} stated in Section~\ref{sec:aux}, we obtain $|\vustart\vu| \geq 1/2$. 
+    Combined with Equation~\eqref{eq:lambda-bound}, we have
+    \begin{equation*}
+        |\lambda - \lambdastar| = \frac{|\lambdastar|}{\left|\vustart\vu\right|} \cdot \frac{|\lambda|}{|\lambdastar|} \left( \left|\vustart\vu\right| \left|1 - \frac{1}{\lambda/\lambdastar}\right| \right)
+        \lesssim \frac{c_2 B\mu \log^5 n}{n} + \left(\frac{c_2 \sigma \sqrt{n} \log^{3/2} n}{\left|\lambdastar\right|}\right)^{k_0} \frac{|\lambdastar|\log^2 n}{\sqrt{n}},
+    \end{equation*}
+    where the last inequality follows from Equation~\eqref{eq:a-ustar}. 
+    Applying a na\"ive bound $a+b \leq 2\max\{a, b\}$ and noting that $k_0 = O(1)$ by Equation~\eqref{eq:k0:O1} completes the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:linear-form-rank-r}}
+
+\begin{proof}
+    The proof follows largely from the proof of Theorem 4 in \cite{chen2021asymmetry}.
+    By Lemma~\ref{lem:lambda-asymm} (proved below in Section~\ref{sec:aux}), one has
+    \begin{equation*}
+        |\lambda_l| \geq |\lambdastar_{\min}| - \|\mH\| = \kappa^{-1} |\lambdastar_{\max}| - \|\mH\|.
+    \end{equation*}
+    Combined with Lemma~\ref{lem:W-op}, and condition~\eqref{eq:lambdastar-max} in Theorem~\ref{thm:linear-form-rank-r}, it holds for all $l \in [r]$ with probability at least $1 - O(r n^{-20})$ that
+    \begin{equation*}
+        \frac{ \|\mH\| }{ |\lambda_l| } \leq \frac{ 1 }{ 3 },
+    \end{equation*}
+    and
+    \begin{equation} \label{eq:lambda_l:ratio}
+       \frac{ 1 }{ 2\kappa } \leq \frac{ |\lambda_l| }{ |\lambdastar_{\max}| } \leq 2.
+    \end{equation}
+    By the Neumman trick (Theorem~\ref{thm:neumann}) and Equation (50) in \cite{chen2021asymmetry}, we have
+    \begin{equation}\label{eq:neumman-trick-step}
+    \begin{aligned}
+        \left|\va^\top \vu_l - \sum_{j=1}^r \frac{\lambdastar_j \vustart_j \vu_l}{\lambda_l} \va^\top \vustar\right| &\leq \left(\sum_{j=1}^r \frac{|\lambdastar_j|}{|\lambda_l|} \left|\vustart_j \vu_l\right|\right) \left\{\max_{j \in [r]} \sum_{k=1}^\infty \frac{\left|\va^\top \mH^k \vustar_j\right|}{|\lambda_l|^k}\right\}\\
+        &\leq  \frac{\sqrt{r}|\lambdastar_1|}{|\lambda_l|} \cdot \left\{ \max_{j\in[r]} \sum_{k=1}^\infty \frac{\left|\va^\top \mH^k \vustar_j\right|}{|\lambda_l|^k} \right\}.
+    \end{aligned}
+    \end{equation}
+    Following the same proof as Theorem~\ref{thm:linear-form}, 
+    we have for all $j \in [r]$, 
+    \begin{equation*}
+        \sum_{k=20\log n}^\infty \left(\frac{\|\mH\|}{|\lambda_l|}\right)^k \lesssim \frac{ \kappa }{ |\lambdastar_{\max}| } \max \{B \log n, \sigma \sqrt{n \log n}\} \cdot n^{-10}. 
+    \end{equation*} 
+    and
+    \begin{equation*}
+    \begin{aligned}
+        \sum_{k=1}^{20\log n} \frac{1}{|\lambda_l|^k} \left|\va^\top \mH^k \vustar_j\right| &\lesssim \frac{B \log ^5 n}{|\lambda_l|} \sqrt{\frac{\mu}{n}} \|\va\|_{\infty} + \left(\frac{\sigma \sqrt{n \log ^3 n}}{\left|\lambda_l\right|}\right)^{k_0} \frac{\log^2 n}{\sqrt{n}}\\
+        &\leq \frac{\kappa B \log^5 n}{\lambdastar_{\max}} \sqrt{\frac{\mu}{n}} \|\va\|_{\infty} + \left(\frac{\kappa \sigma \sqrt{n \log ^3 n}}{\lambdastar_{\max}}\right)^{k_0}\frac{\log^2 n}{\sqrt{n}}
+    \end{aligned}
+    \end{equation*}
+    where the last inequality follows from Equation~\eqref{eq:lambda_l:ratio}.
+    Taking the above two displays into Equation~\eqref{eq:neumman-trick-step} and noting that $\lambdastar_{\max} = \kappa \lambdastar_{\min}$ yields the bound in Equation~\eqref{eq:master:rank-r}, 
+    which completes the proof. 
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:eigenvalue:rank-r}}
+
+\begin{proof}
+Our proof follows largely from Section B.1 in \cite{cheng2021tackling}, with some minor differences. 
+In particular, whenever possible, we use our improved bound in Theorem~\ref{thm:main}.
+We only outline the proof here and refer the reader to Section B.1 in \cite{cheng2021tackling} for further details.
+
+The proof leverages results from complex analysis and random matrix theory.
+Define 
+\begin{equation*}
+    f(z) := \operatorname{det}\left(\mI + \mUstart (\mH - z\mI)^{-1} \mUstar \mLambdastar\right),
+\end{equation*}
+\begin{equation*}
+    g(z) := \operatorname{det}\left(\mI + \mUstart (-z)^{-1} \mUstar \mLambdastar\right).
+\end{equation*}
+These two functions are commonly used to locate the eigenvalues of $\mM$ \citep{tao2013outliers, o2023matrices, wang2024analysis}. 
+Indeed, one can see such a relation from Claim~\ref{claim:1}:
+\begin{claim}\label{claim:1}
+    If $\lambdastar_{\max} > 2\kappa \|\mH\|$, then the zeros of $f$ (resp.~$g$) on the region $\calK := \left\{z \in \bbC: |z| > \|\mH\|\right\} \cup \{\infty\}$ are exactly the $r$ leading eigenvalues of $\mM$ (resp.~$\mMstar$). 
+\end{claim}
+As a remark, Claim~\ref{claim:1} is established using the identity $\operatorname{det}(\mI+\mA \mB)=\operatorname{det}(\mI+\mB \mA)$. 
+The details are in Section B.1 in \cite{cheng2021tackling}.
+
+Let $\calD(\gamma)$ be a $\gamma$-neighborhood of $\{\lambdastar_1, \lambdastar_2, \cdots, \lambdastar_r\}$ defined as
+\begin{equation*}
+    \calD(\gamma) := \bigcup_{k=1}^r \calB(\lambdastar_k, \gamma),
+\end{equation*}
+where $\calB(\lambda, \gamma):= \{z\in \bbC: |z-\lambda| \leq \gamma\}$. 
+A key step to locate the eigenvalues of $\mM$ is to show that in each connected component (in the topological sense) of $\calD(\gamma)$, functions $f$ and $g$ have the same number of zeros. 
+This is often established through Rouch\'{e}s theorem. 
+
+\begin{theorem}[Rouch\'{e}'s theorem]\label{thm:Rouche}
+    Let $f$ and $g$ be two complex-valued functions that are holomorphic inside a region $\calR$ with closed contour $\partial \calR$. 
+    If $|f(z) - g(z)| \leq |g(z)|$ for all $z \in \partial \calR$, then $f$ and $g$ have the same number of zeros inside $\calR$. 
+\end{theorem}
+
+By Rouch\'{e}'s theorem, it suffices to show that $|f(z) - g(z)| < |g(z)|$ on $\partial \calD(\gamma)$. 
+In view of Lemma~\ref{lem:W-op}, and condition~\eqref{eq:lambdastar-max} in Theorem~\ref{thm:linear-form-rank-r}, we have 
+\begin{equation} \label{eq:H-op:kappa}
+    \|\mH\| \leq \frac{ \lambdastar_{\max} }{4 \kappa }
+\end{equation}
+with probability at least $1 - O(n^{-20})$. 
+For the moment, we assume that the following bounds hold for $\gamma$:
+\begin{equation} \label{eq:gamma-condition}
+    \gamma <  \frac{ \lambdastar_{\max} }{4 \kappa } \quad \text{and} \quad \gamma < \frac{ \Deltastar_l }{ 2 }.
+\end{equation}
+Under Equations~\eqref{eq:H-op:kappa} and~\eqref{eq:gamma-condition}, it follows that for all $z \in \calD(\gamma)$,
+\begin{equation*}
+    |z| \geq \frac{ \lambdastar_{\max} }{ \kappa } - \gamma > \|\mH\|.
+\end{equation*}
+As a result, we are able to apply the Neumann series $(\mH-z\mI)^{-1} = -\sum_{k=0}^\infty z^{-k-1} \mH^k$ and obtain
+\begin{equation*}
+    f(z) = g(z)\operatorname{det} \Bigg(\mI - {(\mI-\mLambdastar/z)^{-1} \sum_{k=1}^\infty z^{-k-1} \mUstart \mH^k \mUstar \mLambdastar}\Bigg).
+\end{equation*}
+Defining
+\begin{equation*}
+\mDelta = (\mI-\mLambdastar/z)^{-1} \sum_{k=1}^\infty z^{-k-1} \mUstart \mH^k \mUstar \mLambdastar
+\end{equation*}
+for ease of notation, one can verify that showing $|f(z) - g(z)| < |g(z)|$ on $\partial \calD(\gamma)$ is equivalent to showing that 
+\begin{equation*}
+    \left|\operatorname{det}\left(\mI - \mDelta\right) - 1\right| < 1,
+\end{equation*}
+which holds as long as $\|\mDelta\| < 1/(2r)$. 
+As a remark, similar perturbation results on determinants can be found in \cite{ipsen2008perturbation}. 
+By Equation (78) in \cite{cheng2021tackling}, one has
+\begin{equation*}
+    \|\mDelta\| \leq \frac{\lambda_{\max } r}{\gamma} \sum_{k=1}^{\infty} \frac{\max _{1 \leq i, j \leq r}\left|\vu_i^{\star \top} \mH^k \vu_j^{\star}\right|}{\left(\frac{3}{4} \lambda_{\min }\right)^k}.
+\end{equation*}
+Following the same proof as Theorem~\ref{thm:linear-form-rank-r} and applying a union bound over $i,j \in [r]$ to the above display, we have 
+\begin{equation*}
+\begin{aligned}
+    \|\mDelta\| &\lesssim \frac{\lambdastar_{\max } r}{\gamma} \left(\frac{\kappa \mu B \log ^3 n}{n\lambdastar_{\max }} +\left(\frac{c_2 \kappa \sigma \sqrt{n \log ^3 n}}{\lambdastar_{\max }}\right)^{k_0} \sqrt{\frac{1}{n}}\right)\\
+    &\leq \gamma^{-1}\left(\frac{\kappa \mu r B \log ^3 n}{n} +\left(\frac{c_2 \kappa \sigma \sqrt{n \log ^3 n}}{\lambdastar_{\max }}\right)^{k_0} \lambdastar_{\max } r\sqrt{\frac{1}{n}}\right)
+\end{aligned}
+\end{equation*}
+holds with probability at least $1 - O(n^{-20}r^2)$ under condition~\eqref{eq:lambdastar-max}. 
+Taking 
+\begin{equation*}
+    \gamma = c_3 \left(\frac{\kappa \mu r^2 B \log ^3 n}{n} +\left(\frac{c_2 \kappa \sigma \sqrt{n \log ^3 n}}{\lambdastar_{\max }}\right)^{k_0} \lambdastar_{\max } r^2 \sqrt{\frac{1}{n}}\right)
+\end{equation*}
+for some constant $c_3 > 0$ sufficiently large, one can verify that Equation~\eqref{eq:gamma-condition} holds under condition~\eqref{eq:gap-condition} stated in Theorem~\ref{thm:eigenvalue:rank-r}, and condition~\eqref{eq:lambdastar-max} given in Theorem~\ref{thm:linear-form-rank-r}, and we have $\|\mDelta\| \leq 1/(2r)$ as desired.
+
+Thus, we conclude that $f$ and $g$ have the same number of zeros in $\calD(\gamma)$. 
+Following the same arguments after Remark 10 in Section B.1.1 in \cite{cheng2021tackling}, we obtain that $\lambda_l$ is real-valued and $\lambda_l \in \calB(\lambdastar_l, \gamma)$, which finishes the proof. 
+\end{proof}

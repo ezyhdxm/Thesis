@@ -1,0 +1,209 @@
+In this section, we study the model in Equation~\eqref{eq:signal-plus-noise} when $\mMstar$ is rank-one with eigendecomposition $\mMstar \!=\! \lambdastar \vustar {\vustar}^\top$, where $\lambdastar\! \in\! \R$ and $\vustar \in \bbS^{n-1}$.
+As discussed in Section \ref{sec:intro}, spectral methods may have sub-optimal dependence on $\mu$ compared to the lower bound in Equation~\eqref{eq:trivial:lower:II}. 
+We show that a better estimator is possible by working with a carefully selected subset of entries of $\mY$. 
+We start with a key observation in Lemma~\ref{lem:positive}, which states that any unit vector contains a subset of large entries, and this subset has a sufficiently large cardinality.
+This subset is the key to our new estimator.
+
+\iffalse{
+The gap seems to arise specifically from the failure of spectral methods to accurately estimate sparse eigenvectors.
+By way of illustration, suppose that we want to distinguish the matrices
+\begin{equation} \label{eq:two-sparse-models}
+\lambda_0 \ve_1 \ve_1^\top
+~~~\text{ and }~~~
+\lambda_1 \left(c_1\ve_1 + \frac{c_2}{\sqrt{n}}\vone_n\right) \left(c_1\ve_1 + \frac{c_2}{\sqrt{n}}\vone_n\right)^\top,
+\end{equation}
+where $c_1, c_2 = \Theta(1)$ are chosen to ensure that $c_1 \ve_1 + c_2 n^{-1/2} \vone_n$ has unit norm.
+The distinguishing signal is concentrated in the first row and the first column and, therefore, is a row-wise and column-wise sparse signal.
+Standard minimax hypothesis testing results (Proposition 3.9 in \cite{ingster2003nonparametric}) show that the signal is detectable when $\lambda_i \gtrsim \sigma n^{1/4}$ for $i \in \{0,1\}$ in Equation~\eqref{eq:two-sparse-models}.
+However, the BBP phase transition in Equation~\eqref{eq:bbp-innerp} indicates that the top eigenvector $\vu$ of $\mY$ reveals no information about $\vustar$ unless $\lambda_i > \sigma \sqrt{n}$. 
+Moreover, spectral methods also ignore entrywise sparse signals. Suppose that we want to distinguish a sparse matrix $\mMstar = \lambda_0 \ve_1 \ve_1^\top$ from an all zero matrix.
+Under Assumption \ref{assump:W-Gauss}, we have $|W_{11}| = O(\sigma \sqrt{\log n})$ with high probability. Therefore, the distinction is detectable if $\Mstar_{11} \geq C \sigma\sqrt{\log n}$ for $C$ sufficiently large, which only requires
+$\lambda_0 \geq C \sigma \sqrt{\log n}$. This is again, an impossible regime for spectral methods.}\fi 
+
+\begin{lemma}\label{lem:positive} 
+    Let $\calA \subset [0,1]$ be the set \vspace{-0.6mm}
+    \begin{equation}\label{eq:Acal}
+        \calA = \left\{\log^{-\frac{1}{2}} n, \ldots, \log^{-\frac{\lceil L \rceil - 1}{2}} n, \log^{-\frac{L}{2}} n\right\},
+    \end{equation}
+    where $L$ is given by \vspace{-1mm}
+    \begin{equation} \label{eq:L-define}
+        L = \frac{\log(2n)}{\log \log n}.
+    \end{equation}
+    For $n$ sufficiently large, for every $\vv \in \bbS^{n-1}$, there exists $\alpha_0 \in \calA$ such that
+    \begin{equation} \label{eq:u-cardinal-bound}
+        \frac{1}{\alpha_0^2} \geq |\{i : |v_i| \geq \alpha_0\}| > \frac{1}{\alpha_0^2 \log^2 n}. 
+    \end{equation}
+\end{lemma}
+To motivate Algorithm~\ref{alg:rank:one:simple}, suppose $\vustar$ is entrywise positive.
+For $\alpha_0 \in \calA$, denote the set in Equation~\eqref{eq:u-cardinal-bound} by $I_{\alpha_0}$.
+By Equation~\eqref{eq:u-cardinal-bound}, the sum of entries $\Mstar_{ij}$ for $i,j \in I_{\alpha_0}$ grows as $\Omega(|\lambdastar||I_{\alpha_0}| \log^{-2} n)$, while the sum of the corresponding entries of $\mW$ grows as $O(\sigma|I_{\alpha_0}|\sqrt{\log n})$.
+That is, when $|\lambdastar|$ is sufficiently large, the signal contained in the entries $i,j \in I_{\alpha_0}$ dominates the noise. %, improving our estimation of $\vustar$. 
+If we knew $I_{\alpha_0}$, utilizing the entries in $I_{\alpha_0}$ would reduce the estimation error from small entries of $\vustar$. % yielding an improvement over na\"{i}ve spectral methods. 
+%Algorithm~\ref{alg:rank:one:simple} leverages this observation by utilizing the entries in $I_{\alpha_0}$.
+In practice, we do not know $I_{\alpha_0}$ and must estimate such a subset.
+To ensure that this is possible, we impose a technical assumption on $\vustar$.
+We discuss this assumption below in Remark \ref{rem:u:gap}.
+
+\begin{assumption}\label{assump:u:gap}
+    There exists an $\alpha_0 \in \calA$ satisfying Equation~\eqref{eq:u-cardinal-bound} and a constant $0 < \epsilon_0 \leq 1$ such that for all sufficiently large $n$,
+    \vspace{-0.65mm}
+    \begin{equation*}
+        \{ i: |\ustar_i| \in [ (1-\epsilon_0)\alpha_0, (1+\epsilon_0)\alpha_0] \} = \emptyset.
+    \end{equation*} 
+\end{assumption}
+We pause to give two examples satisfying Assumption~\ref{assump:u:gap}.
+First, consider $\vustar = c_1\ve_1 + c_2 n^{-1/2} \vone_n$, with $c_1, c_2 = \Theta(1)$ chosen so that $\|\vustar\|_2 = 1$. 
+Assumption~\ref{assump:u:gap} holds when $\alpha_0 = \log^{-1/2} n$ and $\epsilon_0 = 1/2$. 
+As another example, consider $\vustar = n^{-1/2} \vone_n \in \R^n$.
+One may verify that $\alpha_0 = (\log n)^{-L/2} = 1/\sqrt{2n}$ and $\epsilon_0 = 0.4$ satisfy the conditions in Assumption~\ref{assump:u:gap}. %since then, $|\{i : |u_i| \geq \frac{1}{\sqrt{2n}}\}| = n \geq (2n)/(\log^2 n)$ for $n$ sufficiently large and $\{ i: |\ustar_i| \in [ 0.6/\sqrt{2n}, 1.4/\sqrt{2n}] \} = \emptyset$.
+In contrast, if $\vustar$ is drawn uniformly from $\bbS^{n-1}$, then Assumption~\ref{assump:u:gap} is violated with high probability.
+To see this, note that $\vustar \approx \vg/\sqrt{n}$ where $\vg \sim N(0, \mI_n)$ (see Theorem 3.4.6 in \cite{vershynin2018HDP}).
+Since with high probability $\|\vg\|_{\infty} = O(\sqrt{\log n})$, Equation~\eqref{eq:u-cardinal-bound} holds only when $\alpha_0 \approx 1/\sqrt{n}$.
+Thus, for Assumption~\ref{assump:u:gap} to hold, there must be a gap of $\Theta(1)$ between the entries of $\vg$, which is not true with high probability. 
+%KDL: It might be good, if space allows, to include a remark comparing this assumption with the assumption of particular coherence. In short, we'll want to drive home that this assumption and coherence are essentially orthogonal concerns: one can have high or low coherence while obeying or not obeying assumption 2. Ideally, we would give one example of each of those four possible scenarios, but this is all assuming we have the space to do so, which is looking doubtful.
+
+Our new estimator of $\vustar$ is a refinement based on the leading eigenvector and eigenvalue of $\mY$. For the spectral estimator to provide a useful initialization, we 
+make Assumption \ref{assump:lambdastar} on $\lambdastar$.
+\begin{assumption} \label{assump:lambdastar}
+    The leading eigenvalue $\lambdastar$ of $\mMstar$ satisfies
+    \vspace{-0.6mm}
+    \begin{equation}
+        |\lambdastar| \geq C_1 \sigma \sqrt{n\log n}
+    \end{equation}
+    for a constant $C_1 > 2400/\epsilon_0$, where $\epsilon_0$ is as in Assumption~\ref{assump:u:gap}.
+\end{assumption}
+\begin{remark}\label{rem:lambdastar}
+    The dependence on $\epsilon_0$ in Assumption~\ref{assump:lambdastar} is for technical reasons discussed in Remark~\ref{rem:u:gap}.
+    In our proofs, we do not optimize the dependence on $C_1$ and assume that $C_1 > 2400/\epsilon_0$.
+    As demonstrated in our experiments in Section~\ref{sec:numeric}, $|\lambdastar| \geq \sigma \sqrt{n\log n}$ seems sufficient in practice. When $|\lambdastar| \leq \sigma\sqrt{n}$, the spectral estimator fails to provide any useful initial estimate and it is believed that no polynomial-time algorithm can succeed. We provide more discussion on this matter in Remark~\ref{rem:small-lambda}. 
+\end{remark}
+
+The final ingredient of Algorithm~\ref{alg:rank:one:simple} is a leading eigenvalue estimate $\lambdahat$ satisfying Assumption~\ref{assump:lambdahat}.
+\begin{assumption}\label{assump:lambdahat}
+Under Assumption \ref{assump:lambdastar}, with probability at least $1 - O(n^{-8}\log n)$, $\lambdahat$ satisfies  that
+    \begin{equation*}
+        \left|\lambdahat - \lambdastar \right| \leq C_2 \sigma \log^{5/2} n.
+    \end{equation*}
+\end{assumption}
+Assumption~\ref{assump:lambdahat} seems stringent at first.
+The top eigenvalue $\lambda$ of $\mY$ achieves a $O(\sigma\sqrt{n})$ error rate (see Lemma 2.2 and Equation (3.12) in \cite{chen2021spectral}).
+This is because (see, e.g., \cite{peng2012eigenvalues} or Theorem 2.3 in \cite{capitaine2009largest}; see also \cite{chen2021asymmetry,silverstein1994spectral,bryc2020singular}),~$\lambda = \lambdastar\! +\! n\sigma^2/\lambdastar\! + O(\sigma \sqrt{\log n})$.
+%\begin{equation}\label{eq:ev-bbp}
+%    \lambda = \lambdastar + \frac{n\sigma^2}{\lambdastar} + O(\sigma \sqrt{\log n}).
+%\end{equation}
+A biased-corrected estimate, given by
+\begin{equation} \label{eq:biased-correct}
+    \lambdahat_c = \frac{1}{2} \left(\lambda + \sqrt{\lambda^2 - 4n\sigma^2}\right),
+\end{equation}
+will satisfy Assumption~\ref{assump:lambdahat} \cite{chen2021asymmetry}.
+Another estimator, which falls naturally out of Algorithm~\ref{alg:rank:one:simple}, also satisfies Assumption~\ref{assump:lambdahat}.
+We find that it performs similarly to the debiased estimator $\lambdahat_c$ empirically, and do not explore it here.
+Theoretical results for this estimator are in the appendix.
+
+\iffalse
+\begin{remark}
+    Similar results to Equation~\eqref{eq:biased-correct} hold when $\mW$ is assumed to be an asymmetric noise matrix with i.i.d.~normal entries.
+    For example, Corollary 1 in \cite{chen2021asymmetry} shows that the top eigenvalue $\lambda$ of $\mY$ satisfies an $O(\sigma \sqrt{\mu \log n})$ estimation error with high probability.
+    Other related results in the random matrix theory literature for asymmetric noise matrices can be found in \cite{silverstein1994spectral, bryc2020singular}. 
+\end{remark}
+\fi
+
+With the above assumptions in hand, we propose a new method given in Algorithm~\ref{alg:rank:one:simple}. We note that the bottleneck of Algorithm~\ref{alg:rank:one:simple} is to find the leading eigenvector $\vu$ of $\mY$, and thus, the runtime is essentially the same as for standard spectral methods (see, e.g., \cite{GolubVanLoad2013}).
+
+\begin{algorithm}[H]
+\caption{Coherence-free eigenvector estimation algorithm}\label{alg:rank:one:simple}
+\begin{algorithmic}[1]
+\Require Observed matrix $\mY \in \R^{n\times n}$; leading eigenvalue estimate $\lambdahat$; parameter $\beta > 0$. 
+\Ensure $\vuhat \in \R^n$
+\State \label{step:topeig} %Obtain the largest-magnitude eigenvalue $\lambda$ of $\mY$. 
+If $\lambdahat < 0$, set $\mY = -\mY$.
+Obtain the top eigenvector $\vu \in \bbS^{n-1}$ of $\mY$.
+\State \label{step:pickalpha0}
+Pick any $\alphahat \in \calA$ %(e.g., the largest $\alphahat \in \calA$),
+such that the set $\Ihat = \left\{i : |u_i| \geq \alphahat \right\}$ satisfies
+\begin{equation}\label{eq:alpha0}
+\vspace{-1mm}
+    | \Ihat | \geq \frac{1}{\alphahat^2 \log^2 n},~~~\text{ and }
+\end{equation}
+\begin{equation} \label{eq:gap}
+    \left\{i : (1-\beta)\alphahat < |u_i| < (1+\beta)\alphahat \right\} = \emptyset, 
+\end{equation}
+\State \label{step:setQ} Let $\mQ \in \R^{n\times n}$ be diagonal with $Q_{kk} = \begin{cases} \sgn{u_k} &\mbox{ if } k \in \Ihat \\
+            1 &\mbox{ if } k \in \Ihat^c \end{cases}$~
+            and let $\mYt = \mQ \mY \mQ$.
+%\begin{equation} \label{eq:mYt}
+%    \mYt := \mQ \mY \mQ. 
+%\end{equation}
+\State \label{step:vhat} Set $\Shat = \sqrt{ \sum_{j,k\in\Ihat} \Yt_{jk} }$
+%\begin{equation}\label{eq:S1:define}
+%    \Shat = \left(\sum_{j,k\in\Ihat} \Yt_{jk}\right)^{1/2}
+%\end{equation} 
+and let $\vhat_j  = \left( \sum_{k \in \Ihat} \Yt_{j k} \right) \Big/ \left( \Shat \sqrt{\lambdahat} \right)$ for $j \in [n]$.
+%\begin{equation}\label{eq:est-eq:u}
+%   \vhat_j  = \frac{\sum_{k \in \Ihat} \Yt_{j k}}{\sqrt{\lambdahat}\Shat} \quad \text { for } j \in[n].
+%\end{equation}
+
+\State \label{step:final} For each $j \in [n]$, set
+$\uhat_j = u_j$ if $|u_j| \le \left(\sigma / \lambdahat \right) \log n$, and $\uhat_j = Q_{jj} \vhat_j$ otherwise.
+%\begin{equation} \label{eq:def:rankone:uhat}
+%\uhat_j = \begin{cases}
+%    u_j &\mbox{ if } |u_j| \le \left(\sigma / \lambdahat \right) \log n \\
+%    Q_{jj} \vhat_j &\mbox{ otherwise. }
+%    \end{cases}
+%\end{equation}
+\end{algorithmic}
+\end{algorithm}
+
+%TODO:KDL:YH:HY: we need to mention the runtime-- basically the same as spectral methods!
+
+\begin{remark} \label{rem:u:gap}
+    In our proofs, we set $\beta = \epsilon_0/2$. Equation~\eqref{eq:gap}, Assumption~\ref{assump:u:gap} and the $\epsilon_0$-dependence in Assumption~\ref{assump:lambdastar} are technical requirements to guarantee that with high probability, $\Ihat$ is one of a few deterministic sets.   
+    Without this, the dependence between $\Ihat$ and $\mW$ introduces difficulties. 
+    Empirically,
+    %We find that 
+    Algorithm~\ref{alg:rank:one:simple} works well even without these technical conditions.
+    See Section~\ref{sec:numeric} for further discussion.
+    %Section~\ref{sec:numeric}, we set $\beta = 0$.
+    %Future work will aim to remove these assumptions from our proofs. 
+\end{remark}
+
+In practice, the entrywise variance $\sigma^2$ of $\mW$ is unknown.
+There are some well-established methods for estimating $\sigma$. For example, when $\mW$ is asymmetric, \cite{gavish2014optimal} introduces an estimator based on the median singular value of $\mY$.
+In our case, it suffices to estimate $\sigma^2$ using a simple plug-in estimator 
+\begin{equation}\label{eq:sigma-plug-in}
+    \sighat^2 = \frac{2}{n(n+1)}\sum_{1\leq i\leq j\leq n} \left(Y_{ij} - \Mhat_{ij}\right)^2,
+\end{equation}
+where $\mMhat = \lambda \vu \vu^\top \in \R^{n \times n}$.
+In general, if $\mMstar$ has rank $r$, then we set $\mMhat = \mU \mLambda \mU^\top$,
+where $\mLambda$ is the leading $r$ eigenvalues of $\mY$ (sorted by non-increasing magnitude) and $\mU \in \R^{n\times r}$ contains the corresponding $r$ leading orthonormal eigenvectors as its columns.
+Lemma~\ref{lem:sighat} controls the estimation error of the plug-in estimator $\sighat^2$ for a general rank-$r$ signal matrix. 
+\begin{lemma} \label{lem:sighat}
+    Under the model given in Equation~\eqref{eq:signal-plus-noise}, let $\mMstar = \mUstar \mLambdastar \mUstar^\top$ be a rank-$r$ matrix with $r \geq 1$, where $\mLambdastar = \diag{(\lambdastar_1, \lambdastar_2, \dots, \lambdastar_r)}$ such that $|\lambdastar_1| \geq \dots \ge |\lambdastar_r|$.
+    Suppose that Assumption~\ref{assump:W-Gauss} holds and that $|\lambdastar_r| \geq 20\sigma\sqrt{n}$,
+    then the estimator $\sighat^2$ given in Equation~\eqref{eq:sigma-plug-in} satisfies 
+    \begin{equation}\label{eq:sig-est-err}
+        \left|\sighat^2 - \sigma^2\right| \leq \frac{400\sigma^2 r}{n} + \frac{12 \sigma^2 \sqrt{\log n}}{n}+\frac{200 \sigma^2 r \sqrt{\log n}}{n^{3 / 2}}
+    \end{equation}
+    with probability at least $1 - O(n^{-8})$. 
+\end{lemma}
+\begin{remark}\label{rem:sighat}
+    We use the plug-in estimator $\sighat$ in the debiased estimator $\lambdahat_c$ in Equation~\eqref{eq:biased-correct} and to construct $\vuhat$ in Step~\ref{step:final} of Algorithm~\ref{alg:rank:one:simple}. Lemma~\ref{lem:sighat} shows that this only introduces an extra log-factor to the error bound, which does not affect the estimation error rate of either $\lambdastar$ or $\vustar$. 
+\end{remark}
+
+Our main result, Theorem \ref{thm:positive:rank-one:upper}, controls the estimation error of Algorithm~\ref{alg:rank:one:simple}, as measured under $\ell_\infty$.
+\begin{theorem}\label{thm:positive:rank-one:upper}
+    Under the model in Equation~\eqref{eq:signal-plus-noise}, suppose that 
+    Assumptions~\ref{assump:W-Gauss},~\ref{assump:u:gap},~\ref{assump:lambdastar} and~\ref{assump:lambdahat} hold.
+    Then for $n$ sufficiently large, the estimate $\vuhat \in \R^{n}$ produced by Algorithm~\ref{alg:rank:one:simple} satisfies
+    \begin{equation*}
+        d_{\infty}\left(\vuhat, \vustar\right) \leq \frac{C\sigma (\log n)^{5/2}}{|\lambdastar|}
+    \end{equation*}
+    with probability at least $1 - O(n^{-8}\log n)$, where $C > 0$ is a universal constant.
+\end{theorem}
+
+\begin{remark}\label{rem:thm:uhat}
+    In the regime $|\lambdastar| = \Omega(\sigma\sqrt{n \log n})$, our upper bound is minimax rate-optimal up to log-factors compared to the lower bound in Equation~\eqref{eq:trivial:lower:II}. 
+    In particular, the rate obtained in Theorem~\ref{thm:positive:rank-one:upper} does not depend on the coherence parameter $\mu$. 
+    A more careful analysis might be able to remove some of the log-factors in Theorem~\ref{thm:positive:rank-one:upper}, but we leave this matter for future work.
+\end{remark}
+

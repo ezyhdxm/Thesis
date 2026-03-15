@@ -1,0 +1,68 @@
+
+We thank the reviewer for their praise and for their thoughtful suggestions.
+Specific responses to their concerns and questions are given below.
+
+1) The main theorem is proven only in rank-$1$ setting, and rank-$r$ setting is only empirically tested.
+
+Please see our discussion in the global rebuttal.
+
+2) Gaussianity assumption is restricting. If your results hold under less restrictive assumptions (you mention Assumption 1 in Chen et al. 2021), I would prefer having at least a statement of an analogue of Theorem 1 in the most general setting you can have.
+
+We note that in all cases where we invoke Gaussianity, we do so only to ensure an appropriate tail bound (i.e., concentration inequality).
+As such, our Gaussian assumption can be relaxed to a Gaussian tail decay.
+We will update the theorem statements and proofs accordingly to encompass this more general case.
+
+3) Bounds might be improvable in log terms.
+
+We agree with this conjecture.
+As with many results in the low-rank estimation literature, the logarithmic terms in our bounds are incurred typically due to union bounds and/or the extra factors needed to ensure that bounds hold with probability polynomially small in $n$.
+As the referee is surely aware, removing these terms typically requires a great deal of highly technical work for a gain that is interesting primarily as a technical challenge.
+As such, we would suggest leaving this further analysis for future work in a probability or mathematics journal.
+
+===Questions===
+
+Q1) You consider only symmetric matrices in the paper. Are all results easily transferable to asymmetric case (for example, by symmetrization trick)?
+
+In short, the answer is yes, using standard matrix dilation arguments (i.e., symmetrization).
+We will add a sketch of this argument to the text.
+
+Q2) In rank-$r$ case when you split matrix $Y$ into $\lambda^*_k u_k^* u_k^{* T}$ and [noise terms], how would you mitigate the fact that this new noise [...] is dependent on signal i.e. on $k$-th eigenvector? Is this an issue at all?
+
+Recall that we conjugate $Y$ by a Haar matrix $H$.
+Let $v$ be the leading eigenvector of $H Y H^T$ and let $Q$ be diagonal with entries given by the signs of the entries of $v$.
+Let $\xi$ be the indicator of whether or not the norm of $v$ is at least $|v_{(\lfloor n/2 \rfloor)}|$.
+Consider the case where $r = 2$.
+Our estimate is of $u^*_1$ is given by
+
+$\hat{u}_i = \frac{\lambda_1^* u_1^{* \top} H Q \xi}{\hat{S} \sqrt{\hat{\lambda}_1}} u_1^* + \frac{\lambda_2^* u_2^{* T} H Q \xi}{\hat{S} \sqrt{\hat{\lambda}_1}} u_2^* +\frac{W H Q \xi}{\hat{S} \sqrt{\hat{\lambda}_1}}.$
+
+Compared to the $r=1$ case, the middle term is new.
+Let us sketch why this term does not much matter.
+With high probability, the diagonal of $Q$ is the sign of some entries of $u_1^{* T} H$, which is almost independent of $u_2^{* T} H$ by properties of random vectors uniformly distributed on $\mathbb{S}^{n-1}$.
+Thus, one expects that $u_2^{* T} H Q \xi = O(\sqrt{\log n})$ with high probability, and the error introduced by $u_2^{* T}$ is at most $O(\sqrt{n^{-1} \log n})$ when $|\lambda_2^*| = \Theta(\lambda_1^*)$.
+This implies that when $|\lambda_1^*| = \tilde{\Theta}(\sigma \sqrt{n})$, we would expect an almost coherence free rate.
+Whether we can extend the proof to $|\lambda_1^*| \gg \sigma \sqrt{n})$ remains uncertain, but at least we would expect our method to work in the most interesting regime $|\lambda_1^*| = \tilde{\Theta}(\sigma \sqrt{n})$.
+Alternatively, we can possibly be more careful in selecting $\xi$, so that $u_1^{* T} H Q \xi = \Theta(n)$ while $u_2^{* T} H Q \xi = O(\sqrt{\log n})$ and the coherence-free rate holds in a wider range of $\lambda_1^*$.
+
+Q3) Could you please give some more precise hints why is rank-$r$ case more difficult than rank-$1$ case?
+
+In the rank-$r$ case, when we sum over the large entries of one spike, we need to also consider whether the other spikes affects the estimation.
+We choose to use a random orthogonal transformation to get the spikes into general positions, so that when summing over the large entries of one spike, the effect of other spikes is ignorable.
+As mentioned in the intuition of Alg. 1, our method basically has two steps: selecting a suitable subset, and fitting on this subset.
+In the rank-one case, we make Assumption 2 so that we can perform selection and fitting on the same data.
+The random orthogonal transformation we use for the rank-$r$ case breaks Assumption 2 and introduces some complicated dependence, which we do not yet know how to resolve technically.
+
+Q4) Are there any other entrywise lower bounds in the literature that are not simple corollaries of Frobenius lower bounds?
+
+To the best of our knowledge, this is the first such entrywise result that does not simply fall back on Frobenius lower bounds.
+
+Q5) How does your method compare with other coherence free methods? For example, using leverage scores for sampling more the entries with high coherence (effectively reducing noise on those entries)? I agree that your model is not the same, but if you could comment on high level differences between the two methods.
+
+We are not aware of any other coherence-free methods against which to compare.
+The referee's suggestion to use leverage scores to identify high-coherence entries is a good one, except that this is not easily done without already having a good estimate of the coherence.
+Indeed, at a high level, the intuition behind our Algorithm 1 is precisely that of the referee: we want to focus our efforts on the high-coherence entries, but we must identify them first.
+We will update the manuscript to discuss this point in more detail.
+
+If one must find a method to compare against aside from the ``purely spectral'' method in our experiments, the best we are aware of would be an approximate message passing (AMP) method for eigenvector recovery.
+See our discussion in the global rebuttal.
+

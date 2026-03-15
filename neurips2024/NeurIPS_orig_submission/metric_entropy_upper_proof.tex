@@ -1,0 +1,293 @@
+To provide a complete picture, Lemma~\ref{lem:metric-entropy-upper} establishes an upper bound on the packing $\delta$-entropy of $\bbK_{r,\mu}$ under $\dtti$ that matches the lower bound in Lemma~\ref{lem:packing-lower} up to log-factors when $\delta$ satisfies Equation~\eqref{eq:delta-assumption}. %This upper bound is achieved by explicitly constructing an exterior covering set for $\delta > c\sqrt{r/n}$.
+
+\begin{lemma} \label{lem:metric-entropy-upper}
+%KDL: again, quantifier scoping. Do you mean that for any choices of constants $c,C$ this bound holds? Or do you mean that there exist constands c,C such that for delta obeying these bounds, blah blah blah. Do c and C depend on r or mu in any way (I assume the answer is no, since that wouldn't make much sense, but want to double-check) %YH: specific constants are now in place
+    Assume that $n \geq \mu r$ for $r \in [n]$ and $\mu > 0$. For all $n$ sufficiently large and any $\sqrt{4/(n-1)} < \delta < \sqrt{\mu r / n}$, we have 
+    \begin{equation}\label{eq:metric-upper}
+        \log \calM\left(\bbK_{r, \mu},\dtti, \delta\right)  \lesssim \frac{r^2}{\delta^2} \log n. %\leq \left(\frac{e n \delta^2}{4 r}+e\right)^{\frac{128 r}{\delta^2}+r}\left(\frac{36}{\delta}\right)^{\frac{128 r^2}{\delta^2}+r^2}.
+    \end{equation}
+\end{lemma}
+
+\iffalse
+\begin{remark}
+    Equation~\eqref{eq:metric-upper} matches the lower bound in Equation~\eqref{eq:metric-lower} up to a log-factor when $\delta$ satisfies Equation~\eqref{eq:delta-assumption}. %KDL: provided that r^2/\delta^2 is the maximum in (30), no? Or is that ensured by some other growth condition? You need to be a bit more careful/precise here.
+    %KDL: I think you want to say a bit more, here. Without more context/discussion, it's just one sentence, which doesn't warrant being a remark at all.
+    % Try taking an approach similar to the one at the end of Section 1.2. Lay out the different regimes and explain why this is important/new/interesting in certain of those regimes.
+\end{remark}
+\fi
+
+\begin{proof}[Proof of Lemma \ref{lem:metric-entropy-upper}]
+    We obtain an upper bound of $\calM(\bbK_{r,\mu}, d_{2,\infty}, \delta)$ by finding an upper bound of $\calN(\bbK_{r,\mu}, d_{2,\infty}, \delta)$. 
+    Since for any $\mU_1$ and $\mU_2 \in \R^{n\times r}$,
+    \begin{equation*}
+        d_{2,\infty}\left(\mU_1, \mU_2\right) \leq \|\mU_1 - \mU_2\|_{2,\infty},
+    \end{equation*}
+    we have
+    \begin{equation} \label{eq:dtti-tti-covering}
+        \calN\left(\bbK_{r,\mu}, d_{2,\infty}, \delta\right) \leq \calN\left(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, \delta\right). 
+    \end{equation}
+    Thus, it suffices to obtain an upper bound for $\calN\left(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, \delta\right)$ instead. Let 
+    \begin{equation} \label{eq:def:bbT}
+    \bbT := \left\{ \vu \geq 0: \vu \in \sqrt{r}\bbS^{n-1}, \|\vu\|_{\infty} \leq 1 \right\}.    
+    \end{equation}
+    For any $\mU \in \bbK_{r,\mu}$, noting that $\sqrt{\mu r / n} \leq 1$, we define a mapping $h: \bbK_{r,\mu} \to \bbT$ given by
+\begin{equation*}
+    h(\mU) := (\|\mU_{1,\cdot}\|_2, \|\mU_{2,\cdot}\|_2, \cdots, \|\mU_{n,\cdot}\|_2)^\top.
+\end{equation*}
+Indeed, $h(\mU) \in \bbT$ since by definition, we have $h(\mU) \geq 0$, $\|h(\mU)\|_2 = \sqrt{r}$ and $\|h(\mU)\|_{\infty} \leq 1$. 
+
+We pause to give a roadmap of our proof.
+Recall that for a set $\bbK$, its exterior $\delta$-covering is a $\delta$-covering, except that the exterior $\delta$-covering allows elements not in $\bbK$ to form the covering (see Exercise 4.2.9 in \cite{vershynin2018HDP}).
+To obtain $\calN\left(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, \delta\right)$, we will explicitly construct an exterior $\delta$-covering of $\bbK_{r,\mu}$ under $\|\cdot\|_{2,\infty}$.
+To do so, we proceed in three steps.
+In the first step, we construct an exterior $\delta$-covering $\scrC$ of $\bbT$ under $\|\cdot\|_{\infty}$.
+In the second step, we divide the set $\bbK_{r,\mu}$ into separate subsets $\{\bbU_{\vv}\}_{\vv \in \bbT}$ via the mapping $h: \bbK_{r,\mu} \to \bbT$.
+In this way, each element $\vv$ in $\bbT$ is associated with a subset $\bbU_{\vv} \subseteq \bbK_{r, \mu}$. 
+For every $\vv \in \scrC$ (the exterior $(\delta/2)$-covering set of $\bbT$), we construct an exterior $(\delta/2)$-covering $\scrC_{\vv}$ of $\bbU_{\vv}$ under $\|\cdot\|_{2,\infty}$.
+In the last step, we take the union of $\scrC_{\vv}$ over $\vv \in \scrC$ to form a set $\scrC_{\bbK}$, and show this set is an exterior $\delta$-covering set for $\bbK_{r,\mu}$ under $\|\cdot\|_{2,\infty}$.
+Finally, we control the cardinality of $\scrC_{\bbK}$ to obtain an upper bound of $\calN\left(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, \delta\right)$, which in turn will yield our desired upper bound on $\calM(\bbK_{r,\mu}, d_{2,\infty}, \delta)$. 
+
+\textbf{Step 1. Construct an exterior $(\delta/2)$-covering set of $\bbT$ under $\|\cdot\|_{\infty}$.} 
+
+Recall that $\bbT$ is given in Equation~\eqref{eq:def:bbT}. Let $s = \lceil 4/\delta^2 \rceil$. Under the assumption that $\delta > \sqrt{4/(n-1)}$, we have $s \leq n$.
+We consider the nonnegative integer solutions to the indeterminate equation
+\begin{equation} \label{eq:indeterminate}
+    z_1+z_2+\cdots+z_n= rs, \quad \|\vz\|_{\infty} \leq s+1
+\end{equation}
+and let 
+\begin{equation} \label{eq:scrC-define}
+    \scrC := \left\{\sqrt{\frac{1}{s}}\left( \sqrt{z_1}, \cdots, \sqrt{z_n}\right): \mathbf{z} \text { is a solution of Equation~\eqref{eq:indeterminate} } \right\}.
+\end{equation}
+
+By Lemma \ref{lem:vh-norm-bound}, we have $\scrC$ forms an exterior $\delta/2$-covering set of $\bbT$ under $\|\cdot\|_{\infty}$. 
+Since without the constraint $\|\vz\|_{\infty} \leq s+1$, Equation~\eqref{eq:indeterminate} has $\binom{n + rs - 1}{rs}$ solutions, we have
+\begin{equation} \label{eq:scrC:upper}
+\left|\scrC \right| \leq \binom{n + rs - 1}{rs}
+    \leq \left(\frac{e(n+rs)}{rs}\right)^{rs} = \left(\frac{e(n+r\left\lceil 4 / \delta^2\right\rceil)}{r\left\lceil 4 / \delta^2\right\rceil}\right)^{r\left\lceil 4 / \delta^2\right\rceil}.
+\end{equation}
+
+\textbf{Step 2. Construct an exterior $(\delta/2)$-covering set of $\bbU_{\vv}$ under $\|\cdot\|_{2, \infty}$.} 
+
+For a given $\vv \in \scrC$, consider the subset 
+\begin{equation} \label{eq:bbU:vv:define}
+     \bbU_{\vv} := \left\{\mU \in \bbK_{r, \mu} : h(\mU) = \vv \right\},
+\end{equation}
+our next step is to construct an exterior $(\delta/2)$-covering set under $\|\cdot\|_{2, \infty}$ for $\bbU_{\vv}$. 
+For every $i \in [n]$, consider a $(\delta/2)$-covering set $\scrC_{v_i}$ of $v_i\bbS^{r-1}$ under the $\ell_2$ norm.
+By Corollary 4.2.13 in \cite{vershynin2018HDP},
+\begin{equation}\label{eq:scrC-vi-card}
+    |\scrC_{v_i}| \leq \left(\frac{6v_i}{\delta}\right)^{r} \quad \text{ for all } i \in [n]. 
+\end{equation}
+Consider the set 
+\begin{equation}\label{eq:scrC-vv-define}
+    \scrC_{\vv} := \left\{\mTheta \in \R^{n\times r}: \mTheta = (\vtheta_1, \vtheta_2, \ldots, \vtheta_n)^\top, \vtheta_i \in \scrC_{v_i} \mbox{ for } i \in [n] \right\}.
+\end{equation}
+We claim that $\scrC_{\vv}$ is an exterior $(\delta/2)$-covering set for $\bbU_{\vv}$ under $\|\cdot\|_{2, \infty}$.  
+To see this, note that for any $\mU \in \bbU_{\vv}$ and any $i \in [n]$, since $\mU^\top_{i,\cdot} \in v_i\bbS^{r-1}$ and $\scrC_{v_i}$ is a $(\delta/2)$-covering of $v_i\bbS^{r-1}$ under the $\ell_2$ norm,
+there exists a $\vtheta_i \in \scrC_{v_i}$ such that
+\begin{equation*}
+    \left\|\vtheta_i - \mU^\top_{i,\cdot}\right\|_{2} \leq \frac{\delta}{2}, \quad \text{ for all } i \in [n].
+\end{equation*}
+Let $\mTheta = (\vtheta_1, \vtheta_2, \ldots, \vtheta_n)^\top \in \scrC_{\vv}$.
+It follows that
+\begin{equation*}
+    \|\mTheta - \mU\|_{2,\infty} = \max_{i\in[n]} \leq \left\|\vtheta_i - \mU^\top_{i,\cdot}\right\|_{2} \leq \frac{\delta}{2}.
+\end{equation*}
+Since $\vv \in \scrC$, from Equation~\eqref{eq:indeterminate}, we have
+\begin{equation} \label{eq:vv-l0}
+    \|\vv\|_0 \leq rs
+\end{equation}
+as any solution $\vz$ to Equation~\eqref{eq:indeterminate} has at most $rs$ nonzero entries. By Equations~\eqref{eq:indeterminate} and \eqref{eq:scrC-define}, we also have 
+\begin{equation} \label{eq:vv-linfty}
+    \|\vv\|_{\infty} \leq \frac{\sqrt{s+1}}{\sqrt{s}} \leq 2. 
+\end{equation}
+By Equations~\eqref{eq:scrC-vi-card} and \eqref{eq:scrC-vv-define}, 
+\begin{equation*}
+\begin{aligned}
+    |\scrC_{\vv}|
+    &\leq \prod_{i=1}^n \left(\frac{6v_i}{\delta}\right)^{r}
+    = \prod_{i:v_i > 0} \left(\frac{6v_i}{\delta}\right)^{r}
+    \leq \left(\frac{12}{\delta}\right)^{sr^2}.
+\end{aligned} \end{equation*}
+where the last inequality follows from Equations~\eqref{eq:vv-l0} and~\eqref{eq:vv-linfty}. By the choice of $s = \lceil 4 / \delta^2\rceil$, we have
+\begin{equation}\label{eq:scrCv-upper}
+    |\scrC_{\vv}| \leq \left(\frac{12}{\delta} \right)^{r^2\left\lceil 4 / \delta^2\right\rceil}.
+\end{equation}
+
+\textbf{Step 3. Construct an exterior $\delta$-covering set for $\bbK_{r,\mu}$ under $\|\cdot\|_{2,\infty}$.}
+
+Consider the set 
+\begin{equation} \label{eq:def:srcCbbK}
+    \scrC_{\bbK} := \bigcup_{\vv \in \scrC} \scrC_{\vv},
+\end{equation}
+we claim that this set forms an exterior $\delta$-covering set for $\bbK_{r,\mu}$ under $\|\cdot\|_{2,\infty}$.
+
+For any $\mU \in \bbK_{r,\mu}$, since $\scrC$ is an exterior $(\delta/2)$-covering of $\bbT$ under $\| \cdot \|_{\infty}$, we can find $\vv \in \scrC$ such that $\|h(\mU) - \vv\|_{\infty} \leq \delta/2$.
+Consider a matrix $\widetilde{\mU} \in \R^{n\times r}$ 
+with rows given by 
+\begin{equation*}
+    \widetilde{\mU}_{i, \cdot} = \begin{cases}
+        v_i \mU_{i,\cdot} / h_i(\mU) & \text{ if } h_i(\mU) > 0,\\
+        \vtheta_i^\top & \text{ if } h_i(\mU) = 0,
+    \end{cases}
+\end{equation*}
+for all $i \in [n]$, where $\vtheta_i$ is an arbitrary element of $\scrC_{v_i}$.
+Recall the definition of $\bbU_{\vv}$ from Equation~\eqref{eq:bbU:vv:define}. By construction, $\widetilde{\mU} \in \bbU_{\vv}$, which implies that there exists $\mTheta \in \scrC_{\vv} \subseteq \scrC_{\bbK}$ such that 
+\begin{equation*}
+    \left\|\mTheta - \widetilde{\mU}\right\|_{2,\infty} \leq \frac{\delta}{2},
+\end{equation*}
+where we use the fact that $\scrC_{\vv}$ defined in Equation~\eqref{eq:scrC-vv-define} is an exterior $(\delta/2)$-covering of $\bbU_{\vv}$.
+For $i \in [n]$ such that $h_i(\mU) > 0$, we have
+\begin{equation*}
+    \left\|\widetilde{\mU}_{i, \cdot} - \mU_{i, \cdot}\right\|_{2} = \left|\frac{v_i}{h_i(\mU)} - 1\right| \|\mU_{i, \cdot}\|_2 = \left|v_i - h_i(\mU)\right| \leq \frac{\delta}{2}
+\end{equation*}
+and for $i \in [n]$ such that $h_i(\mU) = 0$, we have 
+\begin{equation*}
+    \left\|\widetilde{\mU}_{i, \cdot} - \mU_{i, \cdot}\right\|_{2} = \left\|\vtheta_i\right\|_2 = v_i = \left|v_i - h_i(\mU)\right| \leq \frac{\delta}{2}.
+\end{equation*}
+Combining the above two displays, it follows that 
+\begin{equation*} 
+    \left\|\widetilde{\mU} - \mU\right\|_{2, \infty}
+    = \max_{i \in [n]} \left\|\widetilde{\mU}_{i, \cdot} - \mU_{i, \cdot}\right\|_{2} \leq \frac{\delta}{2}.
+\end{equation*}
+Thus, we have found $\mTheta \in \scrC_{\bbK}$ such that
+\begin{equation*}
+    \|\mTheta - \mU\|_{2, \infty}
+    \leq \|\mTheta - \widetilde{\mU}\|_{2, \infty} + \|\widetilde{\mU} - \mU\|_{2, \infty} \leq \delta,
+\end{equation*}
+and it follows that $\scrC_{\bbK}$ is an exterior $\delta$-covering set for $\bbK_{r,\mu}$ under $\| \cdot \|_{2,\infty}$.
+
+\textbf{Step 4. An upper bound on $\calM(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, \delta)$. } 
+
+Recalling the definition of $\scrC_{\bbK}$ from Equation~\eqref{eq:def:srcCbbK}, Equations~\eqref{eq:scrC:upper} and~\eqref{eq:scrCv-upper} imply that
+\begin{equation*}
+    |\scrC_{\bbK}| \leq \sum_{\vv \in \scrC} |\scrC_{\vv}| \leq \left(\frac{e\left(n+r\left\lceil 4 / \delta^2\right\rceil\right)}{r\left\lceil 4 / \delta^2\right\rceil}\right)^{r\left\lceil 4 / \delta^2\right\rceil} \cdot \left(\frac{12}{\delta}\right)^{r^2\left\lceil 4 / \delta^2\right\rceil}.
+\end{equation*}
+Using this bound and the fact that $\scrC_{\bbK}$ is an exterior $\delta$-covering set for $\bbK_{r,\mu}$ under $\|\cdot\|_{2,\infty}$, Exercise 4.2.9 in \cite{vershynin2018HDP} implies that
+\begin{equation*} \begin{aligned}
+    \calN(\bbK_{r,\mu}, \|\cdot\|_{2,\infty}, 2\delta)
+    &\leq |\scrC_{\bbK}|\leq \left(\frac{e\left(n+r\left\lceil 4 / \delta^2\right\rceil\right)}{r\left\lceil 4 / \delta^2\right\rceil}\right)^{r\left\lceil 4 / \delta^2\right\rceil}
+        \left(\frac{12}{\delta}\right)^{r^2\left\lceil 4 / \delta^2\right\rceil}\\
+    &\leq \left(\frac{en \delta^2}{4r}+e\right)^{\frac{4r}{\delta^2}+r} \left(\frac{12}{\delta}\right)^{\frac{4r^2}{\delta^2}+r^2}.
+\end{aligned} \end{equation*}
+Combining this with with Equation~\eqref{eq:dtti-tti-covering} and Lemma 4.2.8 in \cite{vershynin2018HDP}, we conclude that 
+\begin{equation}\label{eq:exact-upper}
+    \calM\left(\bbK_{r, \mu},\dtti, \delta\right)
+    \leq \calN\left(\bbK_{r, \mu},\dtti, \delta/2\right)
+    \leq \left(\frac{e n \delta^2}{64 r}+e\right)^{\frac{64 r}{\delta^2}+r}
+        \left(\frac{48}{\delta}\right)^{\frac{64 r^2}{\delta^2} + r^2}. 
+\end{equation}
+Taking the logarithm on both sides of Equation~\eqref{eq:exact-upper}, we have
+\begin{equation*}
+\begin{aligned}
+    \log \calM\left(\bbK_{r, \mu},\dtti, \delta\right) &\leq r\left(\frac{64+\delta^2}{\delta^2}\right) \log\left(\frac{e n \delta^2}{64 r}+e\right) + r^2\left(\frac{64+\delta^2}{\delta^2}\right) \log\left(\frac{48}{\delta}\right) \\
+    &\leq \frac{65 r}{\delta^2} \log\left(\frac{e\mu}{64} + e\right) + \frac{65 r^2}{\delta^2} \log\left(\frac{48}{\delta}\right)
+\end{aligned}
+\end{equation*}
+where the last inequality follows from $\delta < \sqrt{\mu r / n} \leq 1$. Under the assumption that $\delta > \sqrt{4/n}$ and $\mu r \leq n$, the right hand side of the above display can be further written as 
+\begin{equation*}
+\begin{aligned}
+    \log \calM\left(\bbK_{r, \mu},\dtti, \delta\right) &\leq \frac{65 r}{\delta^2} \log \left(\frac{en}{64} + e\right) + \frac{65 r^2}{\delta^2} \log \left(24 \sqrt{n}\right), 
+\end{aligned}
+\end{equation*}
+yields Equation~\eqref{eq:metric-upper} for all $n$ sufficiently large, completing the proof.
+\end{proof}
+
+Recall the definition of $\bbT$ in Equation~\eqref{eq:def:bbT} and $\scrC$ defined in Equation~\eqref{eq:scrC-define}, we have Lemma \ref{lem:vh-norm-bound}.
+\begin{lemma}\label{lem:vh-norm-bound} 
+Let the set $\bbT \subseteq \sqrt{r} \bbS^{n-1}$ be as defined in Equation~\eqref{eq:def:bbT}, and let $\vh$ be an arbitrary element in $\bbT$. Then there exists $\vv \in \scrC$ such that 
+\begin{equation} \label{eq:vh-vv-delta}
+    \|\vh - \vv\|_{\infty} \leq \frac{1}{\sqrt{s}} \leq \frac{\delta}{2},
+\end{equation}
+where $\delta$ is given in Lemma \ref{lem:metric-entropy-upper} and $s = \left\lceil 4 / \delta^2\right\rceil$. 
+\end{lemma}
+\begin{proof} 
+The inequality $1/\sqrt{s} \leq \delta/2$ in Equation~\eqref{eq:vh-vv-delta} follows directly from $s = \left\lceil 4 / \delta^2\right\rceil$. 
+To construct a $\vv \in \scrC$ satisfying Equation~\eqref{eq:vh-vv-delta}, we first construct a $\vzeta \in \R^n$ and then make a slight modification to $\vzeta$ to obtain $\vv$.
+
+To construct $\vzeta$, we set $\zeta^2_1$ to be either $\left\lfloor h_1^2 s\right\rfloor/s$ or $\left\lceil h_1^2 s\right\rceil/s$, and follow the recursive procedure to obtain an entrywise positive $\vzeta \geq 0$:
+\begin{equation}\label{eq:v-construction}
+    \zeta_i^2= \begin{cases}\left\lfloor h_i^2 s\right\rfloor / s & \mbox { if } \sum_{j=1}^{i-1} h_j^2-\sum_{j=1}^{i-1} \zeta_j^2<0, \\
+    \left\lceil h_i^2 s\right\rceil / s & \mbox { if } \sum_{j=1}^{i-1} h_j^2-\sum_{j=1}^{i-1} \zeta_j^2 \geq 0\end{cases}
+\end{equation}
+for $2 \leq i \leq n$.
+The construction given in Equation~\eqref{eq:v-construction} guarantees that
+\begin{equation} \label{eq:hzeta-diff}
+\|\vh - \vzeta\|_{\infty} \leq \max_{i\in [n]} \left\{ h_i - \sqrt{\left\lfloor h_i^2 s\right\rfloor / s},  \sqrt{\left\lceil h_i^2 s\right\rceil / s} - h_i \right\} \leq \frac{1}{\sqrt{s}},
+\end{equation}
+where the last inequality follows from the fact that $\sqrt{a} - \sqrt{b} \leq \sqrt{a - b}$ for any $a \geq b > 0$. 
+Now we show that following the procedure in Equation~\eqref{eq:v-construction}, we have 
+\begin{equation} \label{eq:vh-norm-bound}
+    \left| \sum_{i=1}^k \zeta_i^2 - \sum_{i=1}^k h_i^2 \right| \leq \frac{1}{s},
+\end{equation}
+for all $k \in [n]$.
+We prove the above bound by induction on $k \in [n]$. 
+When $k = 1$, we trivially have 
+\begin{equation*}
+\left|\zeta_1^2-h_1^2\right| \leq \frac{1}{s}.
+\end{equation*}
+For the inductive step, suppose that for $k > 1$, we have
+\begin{equation*}
+    \left|\sum_{i=1}^{k-1} h_i^2-\sum_{i=1}^{k-1} \zeta_i^2\right| \leq \frac{1}{s}.
+\end{equation*}
+By definition in Equation~\eqref{eq:v-construction}, if 
+\begin{equation} \label{eq:vcons:positive}
+    0 \leq \sum_{i=1}^{k-1} h_i^2-\sum_{i=1}^{k-1} \zeta_i^2 \leq \frac{1}{s},
+\end{equation}
+then  
+\begin{equation*}
+    -\frac{1}{s} \leq \sum_{i=1}^{k-1} h_i^2-\sum_{i=1}^{k-1} \zeta_i^2 + h_k^2 - \frac{\left\lceil h_k^2 s\right\rceil}{s} \leq \frac{1}{s}.
+\end{equation*}
+Thus, $\zeta_k^2 = \left\lceil h_k^2 s\right\rceil / s$ satisfies
+\begin{equation*}
+    \left|\sum_{i=1}^{k} h_i^2-\sum_{i=1}^{k} \zeta_i^2\right| \leq \frac{1}{s}.
+\end{equation*}
+If, contrary to Equation~\eqref{eq:vcons:positive}, we have
+\begin{equation*}
+    -\frac{1}{s} \leq \sum_{i=1}^{k-1} h_i^2-\sum_{i=1}^{k-1} \zeta_i^2 < 0,
+\end{equation*}
+then
+\begin{equation*}
+    -\frac{1}{s} \leq \sum_{i=1}^{k-1} h_i^2-\sum_{i=1}^{k-1} \zeta_i^2 + h_k^2 - \frac{\left\lfloor h_k^2 s\right\rfloor}{s} \leq \frac{1}{s},
+\end{equation*}
+and thus $\zeta_k^2 = \left\lfloor h_k^2 s\right\rfloor / s$ again satisfies
+\begin{equation*}
+    \left|\sum_{i=1}^{k} h_i^2-\sum_{i=1}^{k} \zeta_i^2\right| \leq \frac{1}{s}.
+\end{equation*}
+Therefore, Equation~\eqref{eq:vh-norm-bound} holds for all $k \in [n]$. 
+Taking $k=n$ in Equation~\eqref{eq:vh-norm-bound} and by the fact that $\|\vh\|_2 = r$, we obtain that
+\begin{equation} \label{eq:zeta-close-to-r}
+    \left|s\|\vzeta\|_2^2 - sr\right| \leq 1.
+\end{equation}
+Following Equation~\eqref{eq:v-construction}, we also have that $s\zeta_i^2$ is an integer for every $i \in [n]$. Combined with Equation~\eqref{eq:zeta-close-to-r}, we have a stronger statement that
+\begin{equation*}
+    (s\|\vzeta\|_2^2 - sr) \in \{-1, 0, 1\}. 
+\end{equation*}
+If $(s\|\vzeta\|_2^2 - sr) = 0$, setting $\vv = \vzeta$ already guarantees that $\|\vv\|_2^2 = r$ and $\|\vv - \vh\|_{\infty} \leq 1/\sqrt{s}$. 
+Otherwise, if $(s\|\vzeta\|_2^2 - sr) = -1$, then by Equation~\eqref{eq:v-construction}, there must be an $i_0 \in [n]$ such that
+\begin{equation*}
+    s\zeta_{i_0}^2 = \lfloor h_{i_0}^2 s\rfloor <  h_{i_0}^2 s < \lceil h_{i_0}^2 s\rceil = \lfloor h_{i_0}^2 s\rfloor + 1.
+\end{equation*}
+Setting
+\begin{equation*}
+    v_i = \begin{cases}
+        \sqrt{\zeta_{i_0}^2 + 1/s} = \sqrt{\lceil h_{i_0}^2 s\rceil/s}, & \mbox{ if } i = i_0\\
+        \zeta_{i}, & \mbox{ otherwise }
+    \end{cases}
+\end{equation*}
+guarantees that $\|\vv\|_2^2 = r$ and 
+\begin{equation*}
+    \|\vv - \vh\|_{\infty} = \max\left\{\max_{i\neq i_0} |\zeta_i - h_i|, \left|\sqrt{\lceil h_{i_0}^2 s\rceil/s} - h_{i_0}\right| \right\}\leq \frac{1}{\sqrt{s}},
+\end{equation*}
+where the last inequality follows from Equation~\eqref{eq:hzeta-diff}. 
+Similarly, if $(s\|\vzeta\|_2^2 - sr) = 1$, then we can alter one element of $\vzeta$ to obtain $\vv$, such that 
+$\|\vv\|_2^2 = r$ and $\|\vv - \vh\|_{\infty} \leq 1/\sqrt{s}$. 
+
+Since $s {v_i}^2$ are integers for all $i \in [n]$,
+$s \|\vv\|_2^2 = s r$, and the fact that 
+\begin{equation*}
+    s\|\vv\|_{\infty}^2 \leq \max_{i \in [n]} \lceil h_{i}^2 s\rceil \leq s+1,
+\end{equation*}
+where the last inequality follows from $\|\vh\|_{\infty} \leq 1$ for all $\vh \in \bbT$,
+we see that $\vv \in \scrC$.
+\end{proof}

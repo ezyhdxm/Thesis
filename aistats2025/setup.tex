@@ -1,0 +1,107 @@
+
+In this section, we present our model and underlying assumptions. 
+Our primary focus is on the scenario where the signal matrix $\mMstar$ is observed with noise represented by an asymmetric matrix, modeled as
+    \begin{equation}\label{eq:asymm-model}
+        \mM = \mMstar + \mH \in \R^{n\times n}. 
+    \end{equation}
+    %where the noise matrix $\mH \in \R^{n\times n}$ is asymmetric.
+    In Section~\ref{sec:symmetric}, we extend our results to
+    \begin{equation}\label{eq:symm-model}
+        \mM = \mMstar + \mW, 
+    \end{equation}
+    where the noise matrix $\mW \in \R^{n\times n}$ is symmetric. 
+    While the assumption of an asymmetric noise matrix $\mH$ may seem unconventional, it arises naturally in situations where multiple copies of $\mM$ from Equation~\eqref{eq:symm-model} are arranged asymmetrically.  
+    For example, analyzing Equation~\eqref{eq:asymm-model} can lead to improved estimation methods for multilayer network analysis.
+    This field that has recently attracted a lot of research interest \citep{LevAthTanLyzYouPri2017, draves2020bias, macdonald2022latent, lei2023computational, xie2024biascorrected}, and we intend to explore this direction in future work. 
+    Additionally, our analysis offers valuable theoretical insights for general low-rank signal-plus-noise models.  
+
+\subsection{Assumptions}
+
+    We concentrate on the case where $(H_{i j})_{1 \leq i, j \leq n}$ are independently generated, without assuming identical distributions or homoscedasticity. 
+    Instead, we consider the conditions in Assumption~\ref{assump:1}. 
+\begin{assumption}\label{assump:1}
+\hfill
+\begin{enumerate}
+    \item\label{assump:center}\textbf{(Zero mean)} $\E \left[H_{i j}\right]=0$ for all $1 \leq i, j \leq n$;
+    \item\label{assump:var}  \textbf{(Variance)} $\VAR\left(H_{i j}\right)=\E \left[H_{i j}^2\right] = \sigma_{ij}^2 \leq \sigma^2$ for all $1 \leq i, j \leq n$;
+    \item\label{assump:mag}  \textbf{(Magnitude)} Each $H_{i j}\; (1 \leq i, j \leq n)$ satisfies at least one of the following conditions:
+    \begin{enumerate}[label = (\alph*), ref=\theenumi{} (\alph*)]
+        \item \label{item:assump-3a} $\left|H_{i j}\right| \leq B$;
+        \item \label{item:assump-3b} $\Pr\left\{\left|H_{i j}\right|>B\right\} \leq c_b n^{-12}$ for some universal constant $c_b>0$. 
+    \end{enumerate}
+    \item \label{assump:symm} \textbf{(Symmetry)} $H_{ij}$ has a symmetric distribution about $0$ for all $1 \leq i, j \leq n$.
+\end{enumerate}
+\end{assumption}
+Throughout this paper, we assume condition~\ref{item:assump-3a} for technical simplicity. 
+All our results continue to hold under condition~\ref{item:assump-3b} by applying a standard truncation argument to the entries of $\mH$. 
+We remind the reader that $\sigma = \sigma_n$ and $B = B_n$ are allowed to depend on $n$, but we suppress this dependence to simplify notation. 
+
+\begin{remark} \label{rem:symm-about-0}
+    Conditions~\ref{assump:center} through \ref{assump:mag} in Assumption~\ref{assump:1} closely follow Assumption 1 in \cite{chen2021asymmetry}, and are standard assumptions in the literature \citep[see also][]{cheng2021tackling,zhou2023deflated}.  
+    We impose an additional symmetry assumption in Condition~\ref{assump:symm} for technical convenience. 
+    This ensures that the moments of $\mH$ and $\mW$ have a simpler combinatorial structure, a fact we use in the proofs of Theorem~\ref{thm:IExHky-moment} and Lemma~\ref{lem:symm-mean}.
+    We anticipate that similar results will hold without Condition~\ref{assump:symm}, at the cost of a more complicated combinatorial argument than the one we give here.
+    In Section~\ref{sec:numeric}, we provide empirical evidence to support this conjecture, leaving a formal proof for future work.
+\end{remark}
+
+It often suffices to consider the setting where
+\begin{equation} \label{eq:B-sigma-bound}
+    B \ll \sigma \sqrt{\frac{n}{\log^3 n}},
+\end{equation}
+as the following two examples illustrate.
+
+\begin{example}[Low-rank matrix completion] \label{ex:matrix-completion}
+In matrix completion with random sampling, $\mM$ is given by
+\begin{equation*}
+    M_{i j}= \begin{cases}\frac{1}{p} \Mstar_{i j}, & \text { with probability } p \\ 0, & \text { with probability } 1-p.\end{cases}
+\end{equation*}
+That is, each entry of $\mMstar$ is observed with probability $p$ independently. 
+In this setup, we do not distinguish between observed zeros (where the true entry of $\mMstar$ is zero) and missing entries, which are represented as zeros in $\mM$. 
+One can verify that when $\mMstar = \lambdastar \vustar \vustart$ is rank-one, $B = \lambdastar\mu/np$ and $\sigma = \lambdastar\mu / n\sqrt{p}$.
+Under this setting, it is typically required that $p \gtrsim (\mu \log^2 n )/ n$ \citep{chen2014coherent}, making the growth rate assumption in Equation~\eqref{eq:B-sigma-bound} reasonable. 
+The observation probability $p$ depends on the incoherence parameter because a highly coherent $\vustar$ implies that the signal matrix is (approximately) sparse. 
+Recovering sparse entries is impossible unless they are sampled.
+Thus, when $\mu$ is large, $p$ must be larger as well.
+\end{example}
+
+\begin{example}[Low-rank networks] \label{ex:sparse-net}
+    In network analysis, the model in Equation~\eqref{eq:asymm-model} is typically written as 
+\begin{equation*}
+    A_{ij} \sim \operatorname{Bernoulli}(P_{ij}), \quad i,j \in [n]
+\end{equation*}
+for an adjacency matrix $\mA$ and a probability matrix $\mP$. 
+One has $B = 1$ and $\sigma = \sqrt{\rho}$, where $\rho = \max_{i,j} P_{ij}$. 
+It is typically required that $\rho = \omega\left(\log n/n\right)$ for meaningful estimation to be feasible \citep[see, e.g.,][]{abbe2020entrywise, chen2021spectral}, and Equation~\eqref{eq:B-sigma-bound} is reasonable. 
+\end{example}
+
+\subsection{Preliminaries}
+Before presenting our main results, we first establish several important preliminary facts.
+Under Condition~\ref{assump:mag}, the higher-order moments of $H_{ij}$ are bounded by
+\begin{equation} \label{eq:high-moment}
+    \E |H_{ij}|^\ell \leq B^{\ell-2} \E H_{ij}^2 \leq \sigma^2 B^{\ell-2}, \quad \ell \geq 2, 
+\end{equation}
+which satisfies the Bernstein moment condition \citep[see Equation (2.15) in ][]{wainwright2019high}. 
+Another immediate result of Assumption~\ref{assump:1} is the following high-probability spectral norm bound for $\mH$.
+\begin{lemma} \label{lem:W-op}
+    Under Assumption~\ref{assump:1}, there exists a universal constant $c_1$ such that with probability at least $1 - O(n^{-20})$, 
+    \begin{equation*}
+        \|\mH\| \leq c_1 \max\left\{\sigma \sqrt{n \log n}, B \log n \right\}.
+    \end{equation*}
+    The same bound also holds for $\|\mW\|$. 
+\end{lemma}
+Lemma~\ref{lem:W-op} is a standard result, a consequence of the matrix Bernstein inequality.
+See, for example, Theorem 3.4 in \cite{chen2021spectral}. 
+
+Finally, we restate a classic result in Theorem~\ref{thm:neumann}, which is useful in deriving bounds for spectral estimators \citep{eldridge2018unperturbed}.
+See Theorem 2 in \cite{chen2021asymmetry} for a proof. 
+\begin{theorem}[Neumann trick] \label{thm:neumann}
+    Consider the model in Equation~\eqref{eq:asymm-model} and suppose that $\|\mH\| \leq |\lambda_l|$ for some $l \in [n]$. 
+    Then 
+    \begin{equation} \label{eq:neumann:rank-r}
+        \vu_l=\sum_{j=1}^r \frac{\lambda_j^{\star}}{\lambda_l}\left(\vu_j^{\star \top} \vu_l\right)\left\{\sum_{k=0}^{\infty} \frac{1}{\lambda_l^k} \mH^k \vu_j^{\star}\right\}. 
+    \end{equation}
+    In particular, if $\mMstar$ is rank one and $\|\mH\| \leq |\lambda_1|$, then
+    \begin{equation} \label{eq:neumann:rank-1}
+        \vu_1 = \frac{\lambdastar_1}{\lambda_1}\left(\vustart_1 \vu_1\right) \left\{ \sum_{k=0}^\infty \frac{1}{\lambda_1^k} \mH^k \vustar_1\right\}
+    \end{equation}
+\end{theorem}

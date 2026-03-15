@@ -1,0 +1,96 @@
+
+===Changes/additions to make to rebuttals===
+
+=======85jE=======
+
+All set. Submitted (Aug 5, 8pm central time)
+
+=======dN7g=======
+
+All set. Submitted (Aug 6, 10am central time)
+
+=======nQFd=======
+
+All set. Submitted (August 6, 5pm central time)
+
+=======pryd=======
+
+Question about how Algorithm 2 should work and how we avoid the dependence induced by looking at $u^\star_k$. HY
+
+%YH: Add explainations
+
+Recall that we conjugate $\boldsymbol{Y}$ by a Haar matrix $\boldsymbol{H}$ and let $\boldsymbol{v}$ be the leading eigenvector of $\boldsymbol{H} \boldsymbol{Y} \boldsymbol{H}^\top$. Let $\boldsymbol{Q} = \operatorname{diag}(\operatorname{sgn}(\boldsymbol{v}))$ and set $\boldsymbol{\xi} = \mathbbm{1}(|\boldsymbol{v}| \geq |\boldsymbol{v}|_{(\lfloor n/2 \rfloor)})$. Let us consider the case where $r = 2$. Our estimate for $\boldsymbol{u}^\star_1$ is then given by 
+    \begin{equation*}
+        \frac{\lambda_1^{\star}  \boldsymbol{u}_1^{\star \top} \boldsymbol{H} \boldsymbol{Q \xi}}{\widehat{S} \sqrt{\widehat{\lambda}_1}} \boldsymbol{u}_1^{\star} + \frac{\lambda_2^{\star} {\boldsymbol{u}_2^{\star}}^{\top} \boldsymbol{H} \boldsymbol{Q \xi}}{\widehat{S} \sqrt{\widehat{\lambda}_1}} \boldsymbol{u}_2^{\star} +\frac{\boldsymbol{W} \boldsymbol{H} \boldsymbol{Q \xi}}{\widehat{S} \sqrt{\widehat{\lambda}_1}}. 
+    \end{equation*}
+    Compared to the rank-one case, the middle term is an extra term. We show that why the present of $\boldsymbol{u}^{\star}_2$ does not matter too much. Since with high probability, the diagonal of $\boldsymbol{Q}$ is the sign of some entries of $\boldsymbol{u}_1^{\star \top} \boldsymbol{H}$, which is almost independent of $\boldsymbol{u}_2^{\star \top} \boldsymbol{H}$ by properties of random vectors uniformly distributed on $\bbS^{n-1}$, one would expect that $\boldsymbol{u}_2^{\star \top} \boldsymbol{H Q \xi} = O(\sqrt{\log n})$ to hold with high probability. Thus, the error introduced by $\boldsymbol{u}_2^{\star \top}$ is at most $O(\sqrt{n^{-1} \log n})$ when $|\lambda^\star_2| = \Theta(\lambda^\star_1)$. It implies that when $|\lambda^\star_1| = \widetilde{\Theta}(\sigma \sqrt{n})$, we would expect an almost coherence free rate. Whether we can extend the proof to $|\lambda^\star_1| \gg \sigma \sqrt{n})$ remains uncertain, but at least we would expect our method to work in the most interesting regime $|\lambda^\star_1| = \widetilde{\Theta}(\sigma \sqrt{n})$. Alternatively, we can possibly be more careful in selecting $\boldsymbol{\xi}$, so that $\boldsymbol{u}_1^{\star \top} \boldsymbol{H} \boldsymbol{Q \xi} = \Theta(n)$ while ${\boldsymbol{u}_2^{\star}}^{\top} \boldsymbol{H} \boldsymbol{Q \xi} \ll O(\sqrt{\log n})$ and the coherence-free rate holds in a wider range of $\lambda_1^\star$. 
+
+Could you please give some more precise hints why is rank-$r$ case more difficult than rank-$1$ case? HY
+
+%YH: Hints below
+
+
+
+Refine response about comparing to other coherence-free methods. DONE.
+
+=======qfDx=======
+
+All set. Submitted (Aug 5, 8pm central time)
+
+=================
+
+
+
+
+
+
+==========Promised edits to paper==========
+
+TODO: update the paper to use subgaussianity instead with common variance (i.e., homogeneous variance so that we can estimate $\sigma^2$), but all other moments are just bounded with the subgaussian condition.
+
+
+
+
+
+
+DONE: We will update the manuscript to discuss this point (about other coherence-free methods? Just compare with AMP?) in more detail. DONE. Oct 29, 11:45
+
+DONE: We are committed to adding a more detailed discussion of what technical difficulties currently prevent us from removing Assumption 2. DONE Oct 28 19:30
+
+DONE: A sketch of why the rank-$r$ case should follow similarly to our rank-$1$ case is provided just before Algorithm 2.
+We are committed to adding further detail to this sketch. DONE. Oct 28, 19:00
+
+DONE: We perhaps did not adequately highlight the fact that the two main theorems of the paper concern different growth regimes for $|\lambda^*|$. 
+We will update the manuscript to make this distinction more clear. DONE Oct 28, 13:30
+
+DONE: edit the first paragraph of Section 4 to really hit the reader over the head with the fact that we are now in a different regime from Sections 2 and 3.. DONE Oct 28, 10:45
+
+DONE: Clarify discussion around Lemma 1 so that readers don't get confused about [8] the way that our 3/10 reviewer did. DONE. Oct 27, 19:30
+
+DONE: Brief explanation for intuition of Alg 1. DONE. Oct 27, 18:45
+
+DONE: A complete account of which entrywise distributions do and do not violate Assumption 2 would be interesting, but perhaps beside the point, given that we strongly believe Assumption 2 to be removable.
+We will lengthen our examples after Assumption 2 to more thoroughly elucidate this point, however. DONE. Oct 26, 14:05
+
+DONE: Add a brief remark about condition number after Theorem 2 DONE Oct 26, 00:15
+
+DONE: Clarify discussion before Eq (14) so it's clear that some citations are for background and one is for specifically our setting. DONE. Oct 26, 13:10
+
+DONE: Add citations/discussion of  \cite{Florent2011eigenvalues}, Section 1 in \cite{Florent2011eigenvalues} and Section 3 in \cite{feng2022unifying} for a brief review on this type of phase transition phenomenon. DONE. Oct 25, 23:45
+
+DONE: Brief discussion of asymmetric case and dilation argument.
+As for whether or not the result can be extended to the asymmetric case (i.e., the signal matrix is now $\lambda^* v^* v^{* T}$), this should be feasible via standard matrix dilation arguments.
+We will add a brief discussion of this point to the paper. DONE. Oct 26, 13:30
+
+Typos:
+
+Line 449: A $\sum_i$ is missing
+
+Line 673: It should be $\mathcal{E}^c_{S,\alpha}$ and the complement outside of the bracket should not be there.
+
+Line 954: an extra $\le$ appears
+
+Line: 1046: it should be $\mathbb{K}_{r,\mu}$
+
+TODO: address the typos.
+

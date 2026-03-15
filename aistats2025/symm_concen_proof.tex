@@ -1,0 +1,18 @@
+\begin{proof}[Proof of Theorem~\ref{thm:symm-concentration}]
+    Following the proof of Lemma 6.5 in \cite{erdos2013spectral}, we decompose $\mW$ as 
+    \begin{equation*}
+        \mW = \mH_1 + \mH_2,
+    \end{equation*}
+    where $\mH_1$ is the lower triangular part of $\mW$ (including the diagonal), $\mH_2$ is the upper triangular part of $\mW$ (excluding the diagonal). 
+    As a result, we have 
+    \begin{equation*}
+        \left|\vx^\top \mW^k \vy - \E \vx^\top \mW^k \vy\right| \leq \sum_{d \in \{1,2\}^{k}} \left|\vx^\top \left(\prod_{i=1}^k \mH_{d_i}\right) \vy - \E \vx^\top \left(\prod_{i=1}^k \mH_{d_i}\right) \vy\right|. 
+    \end{equation*}
+    By Lemma 6.5 in \cite{erdos2013spectral}, all the $2^k$ terms can be handled in exactly the same manner.
+    Thus, applying a union bound over all $2^k$ terms, we need only consider 
+    \begin{equation*}
+        \left|\vx^\top \mH_{1}^k \vy - \E \vx^\top \mH_{1}^k \vy\right|.
+    \end{equation*}
+    This is handled by Theorem~\ref{thm:main} and Lemma~\ref{lem:xHy-bound}.
+    Taking a union bound over all $2^k \leq n^{20}$ terms, we obtain that Equation~\eqref{eq:symm-high-prob-bound} holds for all $2\leq k\leq 20\log n$ with probability at least $1 - O(n^{-20}\log^6 n)$. 
+\end{proof}

@@ -1,0 +1,59 @@
+Our result in Theorem~\ref{thm:main} can be directly extended to the case where the noise matrix is symmetric.
+Theorem~\ref{thm:symm-concentration} and Lemma~\ref{lem:symm-mean} provide analogues of our previous results, specialized to the symmetric noise case.
+Recalling from Equation~\eqref{eq:symm-model} that we use $\mW$ to denote a symmetric noise matrix, Theorem~\ref{thm:symm-concentration} establishes concentration results for $\vx^\top \mW^k \vy$ around $\E \vx^\top \mW^k \vy$, while Lemma~\ref{lem:symm-mean} controls $\E \vx^\top \mW^k \vy$.
+
+\begin{theorem} \label{thm:symm-concentration}
+    Consider a symmetric noise matrix $\mW \in \R^{n\times n}$ with independent entries $(W_{ij})_{1\leq i \leq j\leq n}$ satisfying Assumption~\ref{assump:1} and the assumption in Equation~\eqref{eq:B-sigma-bound}. 
+    For any fixed unit vectors $\vx, \vy \in \R^{n}$ and all integers $1 \leq k \leq 20\log n$, we have 
+    \begin{equation} \label{eq:symm-high-prob-bound}
+    \begin{aligned}
+        &\left|\vx^\top \mW^k \vy - \E \vx^\top \mW^k \vy\right| \lesssim (2c_2)^k(\log n)^2 \times \\
+        &\max \!\left\{ \!\sqrt{ \frac{ \left(\sigma^2 n \log^3 n\right)^{k} }{ n } }, (B \log^3 n)^k\|\vx\|_{\infty}\|\vy\|_{\infty}\right\}
+    \end{aligned}
+    \end{equation}
+    holds with probability at least $1 - \Otilde(n^{-20})$, where $c_2$ is the same universal constant as in Theorem~\ref{thm:main}.
+\end{theorem}
+
+\begin{lemma} \label{lem:symm-mean}
+    Suppose that $\mW \in \R^{n\times n}$ is a symmetric matrix with independent entries $(W_{ij})_{1\leq i\leq j\leq n}$ satisfying Assumption~\ref{assump:1}. 
+    Let $\Poff{\mA}$ denote the operator that sets the diagonal entries of $\mA$ to $0$.
+    Then for any fixed unit vectors $\vx, \vy \in \R^n$, 
+    \begin{equation}\label{eq:Poff-k}
+        \E \vx^\top \Poff{\mW^k} \vy = 0.
+    \end{equation}
+    Further, if $k$ is odd,
+    \begin{equation}\label{eq:on-diag:odd}
+        \E \vx^\top \mW^k \vy = 0, 
+    \end{equation}
+    and if $k$ is even,
+    \begin{equation}\label{eq:on-diag}
+        \left|\E \vx^\top \mW^k \vy\right|  \lesssim C_{k/2} \left(\sigma^2 n\right)^{k/2},
+    \end{equation}
+    where
+    \begin{equation*}
+        C_{k / 2} =\frac{k!}{(k / 2+1)!(k / 2)!}
+    \end{equation*}
+    is the $(k/2)$-th Catalan number. 
+    In addition, if $\mW$ has i.i.d.~on-diagonal and i.i.d.~off-diagonal entries, then
+    \begin{equation} \label{eq:iid-k-moment}
+        \E \vx^\top \mW^k \vy = \frac{\vx^\top\vy}{n}  \E \tr\left(\mW^k\right). 
+    \end{equation}
+\end{lemma}
+
+\begin{remark} \label{rem:symm}
+    Combining Equation~\eqref{eq:symm-high-prob-bound} with Equation~\eqref{eq:on-diag}, one sees that the dependence of $\vx^\top \mW^k \vy$ on $\|\vx\|_{\infty}$ and $\|\vy\|_{\infty}$ is ignorable when $B/\sigma$ is not too large. 
+    Thus, we would expect various coherence-free results also to hold under a symmetric noise setting.
+    One can find some direct applications of Theorem~\ref{thm:symm-concentration} in \cite{fan2022asymptotic, xie2024higherorderentrywise}.
+    Nevertheless, noting that $\E\vx^\top \mW^k \vy$ in Equation~\eqref{eq:on-diag} dominates the variation $\vx^\top \mW^k \vy - \E\vx^\top \mW^k \vy$ in Equation~\eqref{eq:symm-high-prob-bound}, it is evident that the challenge under symmetric noise lies mostly in reducing the bias of $\E\vx^\top \mW^k \vy$, which has minimal dependence on coherence.
+    It is worth mentioning that the bias of $\vx^\top \mW^k \vy$ comes mainly from the diagonal of $\mW^k$ given in Equation~\eqref{eq:Poff-k}.
+    Thus, reducing the large bias in the symmetric noise case might be possible through some higher-order diagonal deletion algorithm, which is commonly employed for $k = 2$ \citep{zhang2022heteroskedastic, zhou2023deflated, xie2024biascorrected}. 
+    Under stronger assumptions, such as $\mW$ having i.i.d.\! entries, the bias can also be estimated and subsequently removed.
+\end{remark}
+
+\begin{remark} \label{rem:limit-law}
+    Thanks to the study of the semicircle law \citep{tao2012topics, bai2010spectral}, there are numerous classical results concerning the moments of $\mW$, as moment methods are commonly used to establish these results. 
+    The results in Lemma~\ref{lem:symm-mean} are obtained straightforwardly from these classical results.
+    In contrast, fewer results on the moments of $\mH$ exist \cite[though see][for one such recent result in this direction]{byun2024spectral}.
+    This is likely because the limiting spectral distribution of $\mH$, which also follows the circular law \citep{bai1997circular}, cannot be derived using the moment method. 
+    For more details, see Section 2.8 of \cite{tao2012topics}.
+\end{remark}

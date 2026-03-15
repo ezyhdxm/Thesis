@@ -1,0 +1,128 @@
+
+In this section, we use the Yang-Barron method \cite{yang1999information} along with a Fano lower bound (see Proposition 15.12 and Lemma 15.21 in \cite{wainwright2019high}) to prove the minimax lower bound for eigenspace estimation stated in Theorem~\ref{thm:minimax}.
+We follow the notation used in \cite{wainwright2019high}.
+Given a class of distributions $\calP$, we let $\theta$ denote a functional on the space $\calP$, that is, a mapping from a distribution $\bbP$ to a parameter $\theta(\bbP)$ taking values in some space $\Omega$.
+We let $\rho: \Omega \times \Omega \rightarrow[0, \infty)$ be a semi-metric.
+Proposition \ref{prop:fano} states the Fano lower bound (Proposition 15.12 in \cite{wainwright2019high}).
+
+\begin{proposition}[Fano lower bound]\label{prop:fano}
+    Let $\left\{\theta_1, \theta_2, \dots, \theta_M\right\} \subseteq \Omega$ be a $2 \delta$-separated set under the $\rho$ semi-metric, and suppose that $J$ is uniformly distributed over the index set $[M]$, and $(Z \mid J=j) \sim \bbP_{\theta_j}$. Then for any increasing function $\Phi:[0, \infty) \rightarrow[0, \infty)$, the minimax risk is lower bounded as
+\begin{equation*}
+\inf _{\thetahat} \sup _{\bbP \in \calP} \E_{\bbP}~\Phi\!\left( \rho\left(\thetahat, \theta(\bbP) \right) \right) \geq \Phi(\delta)\left(1-\frac{I(Z ; J)+\log 2}{\log M}\right),
+\end{equation*}
+where the infimum is over all estimators $\thetahat$ and $I(Z ; J)$ is the mutual information between $Z$ and $J$.
+\end{proposition}
+
+The Yang-Barron method gives an upper bound for the mutual information $I(Z; J)$.
+\begin{lemma}[Yang-Barron method \cite{yang1999information}]\label{lem:yang-barron}
+     Let $\calN_{\KL}(\varepsilon ; \calP)$ denote the $\varepsilon$-covering number of $\calP$ in the square-root KL-divergence.
+     Then the mutual information is upper bounded as
+    \begin{equation*}
+    I(Z ; J) \leq \inf _{\varepsilon>0} \log \calN_{\KL}(\varepsilon ; \calP) + \varepsilon^2.
+    \end{equation*}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem \ref{thm:minimax}]
+To each $(\mLambdastar,\mUstar) \in \Omega( \lambdastar, \mu, r)$, we associate a probability distribution $\Pr_{\mLambdastar, \mUstar}$ on $\R^{n \times n}$ with density given by
+\begin{equation*}
+f_{\mLambdastar, \mUstar}( \mW )
+=
+\prod_{1\leq i\leq j\leq n} 
+g\left( \frac{ (\mW - \mUstar \mLambdastar \mUstar^\top)_{ij} }{ \sigma } \right), 
+\end{equation*}
+where $g(\cdot)$ denotes the density of a standard normal.
+We define the class of distributions
+\begin{equation*}
+    \calP = \left\{ \Pr_{\mLambdastar, \mUstar} : (\mLambdastar, \mUstar) \in \Omega(\lambdastar, \mu, r) \right\}.
+\end{equation*}
+
+%\subsubsection{Covering number for $\sqrt{\operatorname{KL}}$}
+For $\vmu_1, \vmu_2 \in \R^n$ and a pair of normal distributions $N(\vmu_1, \sigma^2 \mI_n)$ and $N(\vmu_2, \sigma^2 \mI_n)$, their KL-divergence is given by (see Example 15.13 in \cite{wainwright2019high})
+\begin{equation*} \begin{aligned}
+    \KL\!\Big( N(\vmu_1, \sigma^2 \mI_n) \Big\| N(\vmu_2, \sigma^2 \mI_n)\Big) = \frac{1}{2\sigma^2} \|\vmu_2 - \vmu_1\|_2^2.
+\end{aligned} \end{equation*}
+It follows that for any $\Pr_{\mLambdastar, \mU^\star_1}\Pr_{\mLambdastar, \mU^\star_2} \in \calP$, 
+\begin{equation*}
+    \KL\Big(\Pr_{\mLambdastar, {\mU}^\star_1} \Big\| \Pr_{\mLambdastar, {\mU}^\star_2} \Big)
+    \leq \frac{ {\lambdastar}^2 }{2\sigma^2} \left\|{\mU}^\star_1\mU^{\star \top}_1 - \mU^\star_2\mU^{\star \top}_2\right\|_F^2
+\end{equation*}
+and thus, taking square roots,
+\begin{equation}\label{eq:sqrt-KL-bound}
+    \sqrt{\KL(\Pr_{\mLambdastar, \mU^\star_1} \| \Pr_{\mLambdastar, \mU^\star_1})} \leq \frac{\sqrt{2}\lambdastar}{2\sigma} \left\|\mU^\star_1\mU^{\star\top}_1 - \mU^\star_2\mU^{\star \top}_2\right\|_F \leq \frac{\lambdastar}{\sigma} ~\dF\left(\mU^\star_1, \mU^\star_2\right), 
+\end{equation}
+where the second inequality holds from Lemma 2.6 in \cite{chen2021spectral}.
+
+To apply the Yang-Barron method, we follow a two-step procedure (see Chapter 15 of \cite{wainwright2019high}):
+\begin{enumerate}
+    \item Pick the smallest $\varepsilon$ such that $\varepsilon^2 \geq \log \calN_{\KL}(\calP, \varepsilon)$.
+    \item Choose the largest $\delta$ that we can find a $\delta$-packing that satisfies the lower bound
+    \begin{equation*}
+        \log \calM(\bbK_{r, \mu}, \dtti, \delta) \geq 4 \varepsilon^2 + 2\log 2.
+    \end{equation*}
+\end{enumerate}
+Then it follows from Lemma \ref{lem:yang-barron} and Proposition \ref{prop:fano} that the minimax risk is lower bounded by $\delta / 2$.
+
+For the first step, noting that by Equation~\eqref{eq:sqrt-KL-bound}, a $(\sigma\varepsilon / \lambdastar)$-covering set for $\bbV_{n,r}$ under $\dF$ yields an $\varepsilon$-covering set for the $\sqrt{\KL}$- divergence, we have 
+\begin{equation*}
+    \calN_{\KL}(\calP, \varepsilon) \leq \calN(\bbV_{n,r}, \dF, \varepsilon / \lambdastar) \leq \left(\frac{C_0 \lambdastar \sqrt{2 r}}{\sigma\varepsilon}\right)^{r(n-r)},
+\end{equation*}
+where the last inequality follows from Lemma \ref{lem:stiefel-covering}. 
+%Noting that when $\varepsilon/\lambda \geq c_1/\sqrt{2}$, then  $\calN_{\KL}(P, \varepsilon) = 1$. 
+Thus, in order to have $\varepsilon^2 \ge \log \calN_{\KL}(\calP, \varepsilon)$, it suffices to have 
+%if $\varepsilon/\lambda > \sqrt{2}$, then any $\varepsilon$ would satisfy $\varepsilon^2 \geq \log\mathcal{N}_{\mathrm{KL}}(P, \varepsilon)$, otherwise, 
+\begin{equation*} 
+    \varepsilon^2 \geq r(n-r) \log \left(\frac{C_0 \lambdastar \sqrt{2 r}}{ \sigma\varepsilon}\right) %\implies r(n-r) \log C \leq  \varepsilon^2 + r(n-r) \log\left(\frac{\varepsilon}{\lambda}\right)
+\end{equation*}
+which holds if we set $\varepsilon = C_0\lambdastar\sqrt{2r}/\sigma$.
+With this choice of $\varepsilon$, we then follow the second step of the Yang-Barron method and pick a $\delta$ to satisfy
+\begin{equation} \label{eq:target-lower}
+    \log \calM\left(\bbK_{\mu, r}, \dtti, \delta\right) \geq \frac{8C_0r {\lambdastar}^2}{\sigma^2} +2 \log 2.
+\end{equation}
+By Equation~\eqref{eq:packing-lower-exact} in the proof of Lemma \ref{lem:packing-lower}, we have
+\begin{equation} \label{eq:current-lower}
+    \log \calM\left(\bbK_{r, \mu}, d_{2, \infty}, \delta\right) \geq \frac{c_0^2 r^2}{32e^2 \delta^2} - \log 2
+\end{equation}
+for $\delta$ satisfying Eqaution~\eqref{eq:delta-assumption}. 
+Combining Equations~\eqref{eq:target-lower} and \eqref{eq:current-lower}, our goal is to find a $\delta$, such that 
+\begin{equation}\label{eq:goal-delta}
+    \frac{c_0^2 r^2}{32e^2 \delta^2} \geq \frac{8C_0r {\lambdastar}^2}{\sigma^2} +3 \log 2.
+\end{equation}
+We pick $\delta$ to be
+\begin{equation} \label{eq:delta-choice}
+    \delta = \frac{c_0 \sigma\sqrt{r}}{12e\lambdastar\sqrt{2C_0}} \wedge \frac{c_0}{4e} \sqrt{\frac{ \mu r}{6n\log (12 n / \mu)}}.
+\end{equation}
+One can verify that $\delta$ satisfies Equation~\eqref{eq:delta-assumption} under the assumption $\lambdastar \leq (6\sqrt{C_0})^{-1} \sigma \sqrt{n}$. To see that the $\delta$ given by Equation~\eqref{eq:delta-choice} satisfies Equation~\eqref{eq:goal-delta}, we separate our discussion into two cases, one for large $\lambdastar$, and the other for small $\lambdastar$. When 
+\begin{equation} \label{eq:lambdastar-large-case}
+\lambdastar \geq \sigma \sqrt{\frac{n \log (12n/\mu)}{3C_0 \mu}}   
+\end{equation}
+by Equation~\eqref{eq:delta-choice} we have
+\begin{equation} \label{eq:delta-choice-large}
+    \delta = \frac{c_0 \sigma\sqrt{r}}{12e\lambdastar\sqrt{2C_0}}
+\end{equation} 
+and therefore, Equation~\eqref{eq:goal-delta} follows from
+\begin{equation*}
+    \frac{c_0^2 r^2}{32e^2 \delta^2} = \frac{9C_0 r {\lambdastar}^2}{\sigma^2} \geq \frac{8C_0 r {\lambdastar}^2}{\sigma^2} + 3\log 2,
+\end{equation*}
+where the first equality holds from Equation~\eqref{eq:delta-choice-large} and the last inequality follows from Equation~\eqref{eq:lambdastar-large-case} for all $n$ sufficiently large. 
+
+On the other hand, when 
+\begin{equation}\label{eq:lambdastar-small-case}
+    \lambdastar < \sigma \sqrt{\frac{n \log (12n/\mu)}{3C_0 \mu}},  
+\end{equation}
+by Equation~\eqref{eq:delta-choice} we have
+\begin{equation} \label{eq:delta-choice-small}
+    \delta = \frac{c_0}{4e} \sqrt{\frac{ \mu r}{6n\log (12 n / \mu)}},
+\end{equation} 
+and therefore, Equation~\eqref{eq:goal-delta} follows from
+\begin{equation*}
+    \frac{c_0^2 r^2}{32e^2 \delta^2} = \frac{3rn\log(12n/\mu)}{\mu} \geq \frac{8rn\log(12n/\mu)}{\mu} + 3\log 2 \geq \frac{8C_0 r {\lambdastar}^2}{\sigma^2} + 3\log 2,
+\end{equation*}
+where the first equality follows from Equation~\eqref{eq:delta-choice-small}, the next inequality holds for all $n$ sufficiently large, and the last inequality holds from Equation~\eqref{eq:lambdastar-small-case}. 
+Thus, we conclude that the choice of $\delta$ given in Equation~\eqref{eq:delta-choice} satisfies Equation~\eqref{eq:goal-delta}, completing the second step of the Yang-Barron method.
+
+Finally, combining Proposition~\ref{prop:fano} and Lemma~\ref{lem:yang-barron}, we conclude that for a universal constant $c > 0$,
+\begin{equation*}
+    \inf_{\mUhat} \sup_{(\mLambdastar, \mUstar) \in \Omega(\lambdastar, \mu, r)} \E_{\mLambdastar, \mUstar} ~\dtti\left(\mUhat, \mUstar\right) \geq \frac{\delta}{2} \geq c \left(\frac{\sigma\sqrt{r}}{\lambdastar} \wedge \sqrt{\frac{ \mu r}{n\log ( n / \mu)}}\right),
+\end{equation*}
+completing the proof.
+\end{proof}

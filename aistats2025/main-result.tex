@@ -1,0 +1,17 @@
+As discussed in Section~\ref{sec:intro}, another critical element in establishing our improved bounds is a novel decomposition technique for unit vectors.  
+For any fixed unit vector $\vx$, we can decompose it into a sum of $m = O(\log n)$ vectors $\{\vx^{(i)}\}_{i=1}^{m}$, where each $\vx^{(i)}$ satisfies $\|\vx^{(i)}\|_{\infty} \sqrt{\|\vx^{(i)}\|_{0}} = O(1)$.
+Using this decomposition, our main moment bound follows immediately from Corollary~\ref{cor:sparse-bound}.
+Proof details, including the unit vector decomposition, are in the supplementary materials.
+
+\begin{theorem}\label{thm:main}
+%Consider an asymmetric matrix $\mH \in \R^{n\times n}$ with independent entries satisfying Assumption~\ref{assump:1} and the assumption in Equation~\eqref{eq:B-sigma-bound}. %there exists a universal constant $C_1 \leq 4$ such that
+    %For any fixed vector $\vx, \vy \in \R^{n}$ %satisfying $\|\vx\|_{0} \leq N_x$, $\|\vy\|_{0} \leq N_y$ and $\|\vx\|_{\infty} \leq e N_x^{-1/2}$, $\|\vy\|_{\infty} \leq e N_y^{-1/2}$, 
+Under the same setting as Theorem~\ref{thm:IExHky-moment}, for any fixed unit vectors $\vx$ and $\vy \in \R^n$, it holds with probability at least $1 - \Otilde(n^{-40})$ that for all integers $k$ satisfying $2 \leq k \leq 20\log n$,
+\begin{equation} \label{eq:main-bound}
+\begin{aligned}
+    &\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim c_2^k (\log n)^{2} \times\\
+    %&\max\Biggl\{\! (\sigma^2 n\log^3 \! n)^{k/2} \sqrt{\frac{1}{n}},  (B\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\}
+    &\max\Biggl\{\! \sqrt{ \frac{ (\sigma^2 n\log^3 \! n)^{k} }{n}},  (B\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\} .
+\end{aligned} \end{equation}
+\end{theorem}
+

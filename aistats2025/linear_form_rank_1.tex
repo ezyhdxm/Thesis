@@ -1,0 +1,55 @@
+Our new concentration result in Theorem~\ref{thm:main} directly improves upon Theorem 3 in \cite{chen2021asymmetry}.
+\begin{theorem}\label{thm:linear-form}
+    Consider a rank-one symmetric matrix $\mMstar = \lambdastar \vustar \vustart \in \R^{n\times n}$ with incoherence parameter $\mu$. 
+    Suppose the noise matrix $\mH$ obeys Assumption~\ref{assump:1}, and let $C_1 > 0$ be a constant obeying
+    \begin{equation} \label{eq:lambdastar:assump}
+        |\lambdastar| \geq C_1 \max \left\{\sigma \sqrt{n \log^3 n}, B \log^3 n\right\}.
+    \end{equation}
+    Let 
+    \begin{equation} \label{eq:k0-define}
+        k_0 = \left\lceil\frac{\log \mu + 2\log \|\va\|_{\infty}}{2\log \left(\sigma/B\right) +  \log n - 3\log \log n}\right\rceil.
+    \end{equation}
+    Then for any fixed vector $\va \in \R^n$ with $\|\va\|_2 = 1$, with probability at least $1 - O(n^{-20})$ one has
+    \begin{equation} \label{eq:master:rank-one}
+    \begin{aligned}
+        &\left|\va^\top \left(\vu - \frac{\vustart \vu}{\lambda / \lambdastar} \vustar\right)\right| \lesssim \frac{\log^2 n}{\sqrt{n}}\times\\
+        &\max\left\{\! \frac{B \|\va\|_{\infty} \mu^{1/2} \log^3\! n}{\left|\lambdastar\right|}, \left(\frac{\sigma \sqrt{n} \log^{3/2} n}{\left|\lambdastar\right|}\right)^{\!k_0} \right\}. 
+    \end{aligned}
+    \end{equation}
+\end{theorem}
+
+\begin{remark} \label{rem:coherence-free}
+A similar bound appears as Equation (15) in \cite{chen2021asymmetry}, which serves as a master bound for deriving bounds for eigenvalues and linear forms of eigenvectors.
+The most important difference between Equation~\eqref{eq:master:rank-one} and their result is that we remove the dependence on $\mu$ for the term involving $\sigma$. 
+An immediate result is that if $B = \Otilde(\sigma)$, then we have
+\begin{equation} \label{eq:coherence-free-master-rank-one}
+    \left|\va^\top \left(\vu - \frac{\vustart \vu}{\lambda / \lambdastar} \vustar\right)\right| \lesssim \frac{\sigma \log^{5} n}{\left|\lambdastar\right|}. 
+\end{equation}
+The condition $B = \Otilde(\sigma)$ is satisfied by a wide range of distributions such as the Gaussian distribution and any distribution whose standard deviation is comparable to its Orlicz $1$-norm. 
+Notably, this coherence-free result has not been proven previously. 
+More generally, the bound in Equation~\eqref{eq:coherence-free-master-rank-one} also holds if one has $B \|\va\|_{\infty} \lesssim \sigma \sqrt{n/\mu}$. 
+While our removal of the dependence on $\mu$ introduces additional logarithmic factors, we conjecture that these can be eliminated through a more refined analysis.
+As a final remark, since the results in \cite{chen2021asymmetry} also hold under our setting, one can take the minimum of the two bounds to further reduce some logarithmic factors when the coherence $\mu$ is small. 
+For clarity of presentation, we omit these refinements in our stated results.
+\end{remark}
+
+\subsubsection{Eigenvalue perturbation: Rank-one}
+Theorem~\ref{thm:linear-form} yields an improved perturbation bound regarding the leading eigenvalue $\lambda$ of $\mM$.
+\begin{corollary}\label{cor:eigenvalue:one}
+    Under the assumptions of Theorem~\ref{thm:linear-form}, with probability at least $1 - O(n^{-20})$ we have
+    \begin{equation} \label{eq:eigenvalue:one}
+    \begin{aligned}
+        &\left|\lambda - \lambdastar\right| \lesssim \\
+        &\max\!\left\{\! \frac{B\mu \log^5\! n}{n}, \! \left(\frac{\sigma \sqrt{n} \log^{3/2}\! n}{\left|\lambdastar\right|}\right)^{\!k_0} \! \frac{|\lambdastar|\log^2 \! n}{\sqrt{n}}\! \right\}.
+    \end{aligned}
+    \end{equation}
+\end{corollary}
+
+\begin{remark}
+    Under the setting where $B = \Otilde(\sigma)$, Equation~\eqref{eq:eigenvalue:one} becomes
+    \begin{equation} \label{eq:coherence-free-eigenvalue}
+        \left|\lambda - \lambdastar\right| \lesssim \sigma \log^{5} n,
+    \end{equation}
+    which matches the minimax lower bound in Lemma 4 of \cite{chen2021asymmetry} up to logarithmic factors when $\mH$ has entrywise i.i.d.~standard Gaussian distribution.
+    More generally, Equation~\eqref{eq:coherence-free-eigenvalue} still holds under $B \lesssim \sigma n/\mu$, which implies that for a wide range of noise distributions satisfying condition~\eqref{eq:B-sigma-bound}, the leading eigenvalue of $\mMstar$ can be estimated accurately in the asymmetric case when $\mu = O(\sqrt{n})$.
+\end{remark}

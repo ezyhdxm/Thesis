@@ -1,0 +1,110 @@
+
+Here we collect additional experiments to complement our simulations in Section~\ref{sec:numeric}.
+
+\subsection{Additional numerical results on rank-one eigenvector estimation}
+We provide additional details for the experiments previously discussed in Section \ref{subsec:rank-one-sim}. Recall that we observe
+\begin{equation*}
+    \mY = \mMstar + \mW = \lambdastar \vustar {\vustar}^\top + \mW,
+\end{equation*}
+and wish to recover $\vustar \in \bbS^{n-1}$. We refer the reader to Section \ref{subsec:rank-one-sim} for the details of how $\lambdastar$, $\vustar$ and $\mW$ are generated and how we run Algorithm \ref{alg:rank:one:simple}.
+
+In Section \ref{subsec:rank-one-sim}  we mentioned that under Laplacian noise, as shown in the third column of Figure \ref{fig:rank-one:eigvec}, the estimator $\vuhat$ given by Algorithm \ref{alg:rank:one:simple} seems to have a slight dependence on the coherence parameter $\mu$.  
+We give a close examination of the estimation error of the largest entry of $\vustar$ in Figure~\ref{fig:rank-one-eigvec-lap}, with shaded bands indicating $95\%$ bootstrap confidence intervals. Figure~\ref{fig:rank-one-eigvec-lap} shows that the estimation error of the largest entry of $\vustar$ for $\vuhat$ is seen to be much smaller than $10^{-2}$, while in the third column of Figures~\ref{fig:rank-one:eigvec}, the estimation error $d_{\infty}(\vuhat, \vustar)$ is well above $10^{-2}$.
+This indicates that the dependence on $\mu$ observed in the right-hand subplot of Figure~\ref{fig:rank-one:eigvec} comes not from estimating the largest entry of $\vustar$, but rather from estimating the other entries.
+In our experiment, the other entries are all nearly incoherent (that is, they have a magnitude at most $O(\sqrt{\log n / n})$), whence their estimation errors are expected to have no dependence on $\mu$ asymptotically.
+Thus, the slight dependence on $\mu$ exhibited Figure~\ref{fig:rank-one:eigvec} is most likely to be a small order dependence compared to the error rate stated in Theorem~\ref{thm:positive:rank-one:upper}, and should not affect the asymptotic error rate. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figs/combined_lap_ece.png}
+    \caption{Numerical error in recovering the largest entry of $\vustar$ as a function of matrix dimension $n$, by the leading eigenvector (blue line) or the estimator given in Algorithm~\ref{alg:rank:one:simple} (orange line)
+    for three different choices of $\|\vustar\|_{\infty}$: $0.8$ (dotted lines), $0.55$ (dashed lines) and $0.3$ (solid lines).
+    The plot on the left corresponds to $\vustar$ generated via the Bernoulli scheme, while the plot on the right corresponds to the Haar scheme.
+    %The entries of the noise matrix $\mW$ are drawn from a Laplace distribution.
+    %The results are averaged over 20 independent trails.
+    }
+    \label{fig:rank-one-eigvec-lap}
+\end{figure}
+
+\subsection{Additional numerical results on rank-$r$ eigenvector estimation}
+We provide additional details for the experiments previously discussed in Section \ref{subsec:rank-r-sim}. Recall that we observe
+\begin{equation*}
+    \mY = \mMstar + \mW = \mUstar \mLambdastar {\mUstar}^\top + \mW,
+\end{equation*}
+and wish to recover $\mUstar \in \R^{n\times r}$.
+In addition to the rank-$2$ setting discussed in Section \ref{subsec:rank-r-sim}, we include experimental results for the case when $\mMstar$ has rank $3$.
+We also provide estimation error under $\dtti$ for our estimate $\mUhat$ in Algorithm~\ref{alg:rank:r:simple} and the spectral estimate $\mU$, to complement our results under $d_\infty$ reported in Section~\ref{subsec:rank-r-sim}.
+The experiments follow the same setup outlined Section ~\ref{subsec:rank-r-sim}, and we refer the readers there for details regarding running Algorithm \ref{alg:rank:r:simple} the generation of $\mLambdastar$, $\mUstar$ and $\mW$. 
+
+We first provide more details as to how we obtain the estimation error under $\dtti$.
+Normally, since 
+\begin{equation*}
+    \dtti(\mUhat, \mUstar) = \min_{\mGamma \in \bbO_r} \left\|\mUhat \mGamma - \mUstar\right\|_{2,\infty},
+\end{equation*}
+obtaining the $\dtti$ estimation error requires finding an orthogonal matrix that minimizes a nonsmooth function, which is hard to achieve.
+In our simulation, however, since we have sufficiently large eigengaps between the eigenvalues, we know how each column of $\mUhat$ corresponds to the columns of $\mUstar$.
+Thus, we merely need to resolve the ambiguity in the sign of each column of $\mUhat$, rather than searching over all $\mGamma \in \bbO_r$.
+By assigning each column of $\mUhat$ the sign of the corresponding column in $\mUstar$, we resolve this ambiguity and can obtain the $\dtti$ estimation error.
+
+Figure~\ref{fig:rank-r-dtti} compares the empirical accuracy, measured by $\dtti$, of estimating $\mUstar$ via the $r$ leading eigenvectors $\mU$ of $\mY$ (blue lines) and via $\mUhat$ produced by Algorithm~\ref{alg:rank:r:simple} (orange lines). Shaded bands are generated from point-wise $95\%$ confidence intervals using bootstrap approximation.
+Similar to the rank-one setting, Algorithm \ref{alg:rank:r:simple} recovers $\mUstar$ with a much smaller estimation error under $\dtti$ compared to the na\"{i}ve spectral estimate, especially when the coherence $\mu$ is large.
+The figure also shows that Algorithm~\ref{alg:rank:r:simple} performs well under different noise distributions. 
+
+Figure~\ref{fig:rank-3:eigvec} corresponds to $\mMstar$ having rank-$3$.
+It compares the empirical accuracy, measured under $d_\infty$,  of estimating each $\vustar_k$, for $k=1,2,3$ via the leading eigenvectors $\vu_k$ of $\mY$ (blue/purple lines) and via $\vuhat_k$ given by Algorithm~\ref{alg:rank:r:simple} (orange/red lines). Shaded bands are generated from point-wise $95\%$ confidence intervals using bootstrap approximation.
+As in the first plot of Figure~\ref{fig:rank-2:eigvec}, under Gaussian noise, the estimation error of $\vuhat_k$ shows little to no visible dependence on $\mu$, and is much smaller compared to the leading eigenvectors of $\mY$. Under Rademacher noise, as in the second plot of Figure \ref{fig:rank-2:eigvec}, the dependence on $\mu$ again appears slightly reversed from that of the spectral estimator. For Laplacian noise, as in the third plot of Figure \ref{fig:rank-2:eigvec}, there again seems to be a slight dependence on $\mu$.
+For the same reason discussed in Sections~\ref{subsec:rank-one-sim} and~\ref{subsec:rank-r-sim}, we expect such dependence to be of smaller order than the rate in Theorem \ref{thm:positive:rank-one:upper} and should not affect the asymptotic error rate. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figs/combined_ec_r.png}
+    \caption{Error as measured in $d_{2,\infty}$ as a function of matrix dimension $n$, by spectral estimate (blue) and the estimator in Algorithm~\ref{alg:rank:r:simple} (orange) for three different choices of $\|\mUstar\|_{\infty}$: $0.8$ (dotted lines), $0.55$ (dashed lines) and $0.3$ (solid lines).
+    Columns correspond to $\mW$ being Gaussian (left), Rademacher (center) and Laplacian (right).
+    The rows correspond to the signal matrix having rank-$2$ (top) and rank-$3$ (bottom).
+    % The results are averaged over 20 independent trails.
+    }
+    \label{fig:rank-r-dtti}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figs/rank_3_combined_ec.png}
+    \caption{Error measured in $d_{\infty}$ as a function of matrix dimension $n$, for the three leading signal eigenvectors $\vustar_k, k=1,2,3$ (line width) by the spectral estimate (blue/purple) or the estimator given in Algorithm \ref{alg:rank:r:simple} (orange/red)
+    for three different choices of $\|\vustar\|_{\infty}$: $0.8$ (dotted lines), $0.55$ (dashed lines) and $0.3$ (solid lines).
+    The plots correspond to $\mW$ being Gaussian (left), Rademacher (center) and Laplacian (right).% The results are averaged over 20 independent trails.
+    }
+    \label{fig:rank-3:eigvec}
+\end{figure}
+
+\subsection{Comparison with AMP-based eigenvector estimation}
+
+As mentioned in the main text, to the best of our knowledge, we are the first paper to consider the problem of non-spectral entrywise eigenvector estimation.
+The nearest obvious method to serve as a comparison point, if we were to insist upon one, would likely be one based on approximate message passing (AMP; see \cite{feng2022unifying}for an overview).
+AMP methods make no explicit coherence assumptions, but the underlying mechanism essentially requires incoherence: inherent to AMP-based eigenvector recovery methods is that the eigenvector is modeled as having its entries drawn i.i.d.~according to a common distribution.
+Specifically, AMP methods typically make a mean field assumption whereby the empirical distribution of the entries of $\vustar$ converges in $\ell_2$ to some distribution $\pi$.
+Since AMP-based methods are tailored to $\ell_2$-recovery, they are suboptimal for entrywise recovery problems: small $\ell_2$ error does not necessary imply small entrywise error.
+
+The unsuitability of typical AMP methods notwithstanding, we include here a comparison against our Algorithm~\ref{alg:rank:one:simple} for the sake of completeness.
+The experimental setup mirrors that of Figure~\ref{fig:rank-one:eigvec}, but now includes estimation error for an AMP-based method, as well.
+We generate $\vustar$ according to the following procedure: set a random entry of $\vustar$ to be $a \in \{3n^{1/3}/\sqrt{n}, 3n^{1/4}/\sqrt{n}, 3n^{1/5}/\sqrt{n}\}$, then generate the remaining entries by drawing uniformly from $\{\pm 1\}^{n-1}$ and normalizing these to have $\ell_2$ norm $\sqrt{1-a^2}$.
+This way, $\|\vustar\|_{\infty} = a$ and the coherence is $\mu = a^2 n$.
+We choose this setting to ensure that the limiting prior distribution satisfies the assumptions required by AMP, and thus we can apply the update procedures using Equations (22) (34) and the example after Equation (35) in \cite{feng2022unifying}.
+
+Having generated $\mY = \mMstar + \mW$, we estimate $\vustar$ using the spectral estimate $\vu$, the AMP method and our method as described in Section~\ref{sec:numeric} and measure the estimation error under $d_\infty$.
+We report the mean of 30 independent trials for each combination of conditions (i.e., each combination of problem size $n$ and magnitude $a$).
+We vary the matrix size $n$ from $3000$ to $22000$ in increments of $1000$.
+
+Figure~\ref{fig:rank-1:amp} compares the entrywise estimation error of the AMP method (green), the leading eigenvector of $\mY$ (blue) and our Algorithm~\ref{alg:rank:one:simple} (orange). 
+Across settings, Algorithm~\ref{alg:rank:one:simple} recovers $\vustar$ with a much smaller error under $d_\infty$ compared to the other two estimates, and shows an error rate with no visible dependence on the coherence.
+Both the spectral method and the AMP-based method exhibit different estimation error rates as the coherence increases.
+In particular, the AMP method performs much worse due to the fact that it is a mean field approximation method and not well-suited for our setting.
+Adapting AMP-based methods to target entrywise recovery rather than $\ell_2$ recovery, in hopes of rectifying the poor performance exhibited in Figure~\ref{fig:rank-1:amp}, is a promising direction for future work.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/amp_ec.png}
+    \caption{ Estimation error under $d_{\infty}$ as a function of size $n$, by approximate message passing (AMP; green), the leading eigenvector (blue) and Algorithm 1 (orange) for $\sqrt{n}\|\vustar\|_{\infty}$ equal to $3n^{1/3}$ (solid lines), $3n^{1/4}$ (dashed lines) or $3n^{1/5}$ (dotted lines) under Gaussian noise.
+    Each data point is the mean of 30 independent trials.
+    }
+    \label{fig:rank-1:amp}
+\end{figure}

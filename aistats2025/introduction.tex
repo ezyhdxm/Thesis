@@ -1,0 +1,95 @@
+
+Spectral methods are widely employed in modern data science and engineering \cite{chen2021spectral}. 
+A common framework where these methods excel involves recovering a low-rank signal matrix $\mMstar \in \R^{n\times n}$ from a noisy observation
+\begin{equation}\label{eq:model}
+    \mM = \mMstar + \mH, 
+\end{equation}
+where $\mH \in \R^{n\times n}$ represents additive noise, typically assumed independent of $\mMstar$.
+The key principle behind spectral methods is that the eigenspace and eigenvalues (or the singular subspace and singular values) of the observed matrix $\mM$ capture essential structural information about the signal matrix $\mMstar$.
+By accurately estimating the structure of $\mMstar$, valuable insights about the underlying data can be uncovered.
+Indeed, Equation~\eqref{eq:model} encompasses a range of tasks, including low-rank matrix denoising \citep{donoho2014minimax, bao2021singular}, factor analysis \citep{cai2013sparse, fan2021robust, zhang2022heteroskedastic}, %agterberg2022entrywise, bao2022statistical, zhou2023deflated}, 
+community detection \citep{rohe2011spectral, sussman2013consistent, emmanuel2018community}
+%,lei2022bias, rubin2022statistical}%, pairwise ranking \citep{negahban2012iterative, chen2022partial} 
+and matrix completion \citep{sourav2015matrix, athey2021matrix}. 
+The widespread use of spectral methods has driven extensive research into how eigenspaces and eigenvalues (resp.~singular spaces and singular values) change under matrix perturbation \citep[see, for example,][]{bao2022statistical, fan2022asymptotic, xia2021normal, yu2014useful, cai2018rate-optimal, cape2019two-to-infinity, o2023matrices}. 
+%as well as perturbation bounds 
+%\cite{yu2014useful, cai2018rate-optimal, cape2019two-to-infinity, o2023matrices, agterberg2022entrywise-singular}. %for eigenspaces and singular subspaces of random matrices.
+For a comprehensive review of spectral methods, see \cite{chen2021spectral}. 
+
+Roughly speaking, the coherence of a vector with respect to the standard basis characterizes how its magnitude is distributed across their components (see Equation~\eqref{eq:mu-define} for a formal definition).
+In perturbation analysis of eigenvectors and eigenvalues, as well as in tasks such as matrix completion, the coherence of the signal eigenvectors plays a key role \citep{bhardwaj2024matrix, chen2021asymmetry, cheng2021tackling}. 
+Indeed, it has been conjectured that certain perturbation bounds, such as entrywise eigenvector bounds, depend inherently on the coherence \citep{bhardwaj2024matrix}.
+Recent work by \cite{YanLev2024} disproves this conjecture under the model in Equation~\eqref{eq:model} when $\mMstar$ and $\mH$ are symmetric, the signal matrix $\mMstar$ has suitably large eigenvalues and the entries of the noise matrix $\mH$ are homoscedastic.
+The present paper aims to improve our understanding of the effect of coherence by deriving non-asymptotic eigenvalue and eigenvector perturbation bounds under Equation~\eqref{eq:model} in the asymmetric case, with improved dependence on coherence, while relaxing the homoscedasticity assumptions of previous work.
+%In particular, we demonstrate that in some instances, coherence-free bounds can be achieved, offering new insights into the role of coherence in matrix perturbation analysis.
+
+\subsection{Background and notation}
+
+Throughout this paper, we assume that $\mMstar$ is a rank-$r$ symmetric matrix with spectral decomposition $\mMstar = \mUstar \mLambdastar \mUstart$, where $\mUstar \in \R^{n\times r}$ has orthonormal columns, and $\mLambdastar = \diag\left(\lambdastar_1, \dots, \lambdastar_r\right)$ is a diagonal matrix. 
+Without loss of generality, we assume that $\lambdastar_{\max} = |\lambdastar_1| \geq \cdots \geq |\lambdastar_r| = \lambdastar_{\min}$. 
+Additionally, we let the top $r$ eigenvalues of $\mM$ be $\lambda_1, \dots, \lambda_r$, indexed so that $|\lambda_1| \geq \cdots \geq |\lambda_r|$, and their corresponding normalized eigenvectors be $\vu_1, \dots, \vu_r$. 
+When $r = 1$, we let $\mMstar = \lambdastar \vustar \vustart$ and denote the leading eigenvalue and eigenvector of $\mM$ as $\lambda$ and $\vu$, respectively.
+
+The incoherence parameter of a rank-$r$ symmetric matrix $\mMstar = \mUstar \mLambdastar \mUstart$ is defined as
+\begin{equation} \label{eq:mu-define} 
+\mu = n\left\|\mUstar\right\|_{\infty}^2 \in [1, n],
+\end{equation}
+where $\|\cdot\|_{\infty}$ denotes the entrywise $\ell_{\infty}$ norm.
+Broadly speaking, $\mu$ quantifies how the mass is distributed within the eigenspace of $\mMstar$. 
+A common intuition holds that larger values of $\mu$ make estimating $\mMstar$ more challenging, as $\mUstar$ aligns more closely with the standard basis vectors, rendering $\mMstar$ nearly sparse and thus more susceptible to noise-induced perturbation. 
+\begin{remark} \label{rem:coh:def}
+    We remind the reader of an alternative definition for the incoherence parameter \citep{candes2012exact},
+\begin{equation*}
+    \mu_0 = \frac{n}{r} \|\mUstar\|_{2,\infty}^2 \in [1, n/r],
+\end{equation*}
+where $\|\cdot\|_{2, \infty}$ denotes the maximum row-wise $\ell_2$ norm.
+These two definitions agree in the rank-one case, with $\mu_0 \leq \mu \leq \mu_0 r$ in general. 
+Since our primary focus is eigenvector recovery rather than eigenspace recovery, we adopt the definition given in Equation~\eqref{eq:mu-define}.
+\end{remark}
+Many eigenvector and eigenvalue perturbation bounds rely on the incoherence parameter $\mu$. %\citep{bhardwaj2024matrix, chen2021asymmetry, cheng2021tackling}. 
+For instance, when $\mMstar$ is rank-one, under Assumption~\ref{assump:1}, Corollary 1 in \cite{chen2021asymmetry} shows that
+\begin{equation} \label{eq:ev-bound-suboptimal}
+    |\lambda - \lambdastar| \lesssim \max \left\{\sigma \sqrt{n \log n}, B \log n\right\} \sqrt{\frac{\mu}{n}},
+\end{equation}
+where $\sigma^2$ represents an upper bound on the variance of the additive noise $\mH$, while $B$ controls its tail behavior (precise definitions are give in Assumption~\ref{assump:1}). 
+In a variety of settings, $\mu$ may be large.
+Such settings include stochastic block models with unequal cluster sizes \citep{mukherjee2023recovering}, sparse PCA \citep{agterberg2022entrywise} and matrix completion~\citep{chen2014coherent, yan2024entrywiseinferencemissingpanel}.
+When $\mu$ is large, the bound in Equation~\eqref{eq:ev-bound-suboptimal} seems improvable.
+Indeed, due to the presence of $\mu$ in the eigenvalue and eigenvector estimation error bounds, many papers adopt the incoherence assumption $\mu = O(1)$ \citep{xie2024higherorderentrywise, agterberg2024estimating, mao2021estimatingmixed, lei2016goodness, rubin2022statistical}, making it unclear whether similar results hold for large $\mu$.
+
+We note in passing that the problem of recovering the eigenvalues and eigenvectors of $\mMstar$ under the model in Equation~\eqref{eq:model} bears some resemblance to the problem setting considered in the noisy power method literature \citep[see, e.g.,][]{HarPri2014}.
+That line of work typically assumes that we access only a subsample of the entries of a large (typically Hermitian) matrix, subject to noise.
+This is in contrast to the setting considered here, in which we assume that we observe the matrix $\mM$ in its entirety. 
+
+As outlined above, we aim to improve the dependence on $\mu$ for a range of eigenvalue and eigenvector estimation bounds. 
+This, in turn, would provide a clearer understanding of how the estimation error depends on the eigenspace structure and the tail behavior of the noise distribution.
+In Corollary~\ref{cor:eigenvalue:one} and Equation~\eqref{eq:eigenvalue:one} below, we demonstrate that a coherence-free version of Equation~\eqref{eq:ev-bound-suboptimal} is attainable for a wide range of noise distributions.
+This is accomplished via two key tools, described in Section~\ref{sec:main}:
+(i) a refined combinatorial argument utilizing graphical tools to obtain non-asymptotic bounds on high-order moments of the noise matrix $\mH$; 
+(ii) a novel decomposition which breaks any unit vector $\vx$ into a sum of vectors with similar $\ell_{\infty}$-norms. 
+
+The remainder of the paper is organized as follows. 
+In Section~\ref{sec:setup}, we introduce the assumptions and preliminaries for our problem.
+In Section~\ref{sec:main}, we establish our new concentration results for both asymmetric and symmetric noise matrices. 
+In Section~\ref{sec:applications}, we apply our new results to provide new bounds for various eigenvalue and eigenvector estimation problems. 
+Numerical experiments are provided in Section~\ref{sec:numeric}. 
+We conclude in Section~\ref{sec:discussions} with a discussion of the limitations of our study and directions for future work. 
+Detailed proofs of all results can be found in the supplementary materials.
+
+\paragraph{Notation} %COPIED FROM NEURIPS
+
+Before proceeding, we pause to establish notation.
+We use $c$ and $C$ to denote positive constants whose precise values may change from line to line.
+For a positive integer $n$, we write $[n] = \{1,2,\dots,n\}$.
+$|\calA|$ denotes the cardinality of a set $\calA$. 
+For a vector $\vv=\left(v_1,v_2, \dots, v_n\right)^\top \in \R^n$, we denote the norms $\|\vv\|_2=\sqrt{\sum_{i=1}^n v_i^2}$ and $\|\vv\|_{\infty}=\max_i\left|v_i\right|$.
+We denote the standard basis vectors of $\R^n$ by $\ve_i \in \R^{n}$ for $i \in [n]$ and write $\bbS^{n-1} = \left\{ \vu \in \R^n: \|\vu\|_2 = 1 \right\}$ for the unit sphere.
+For a matrix $\mM \in \R^{n\times n}$, %$\mM_{i,\cdot}$ denotes its $i$-th row as a row vector, 
+$\|\mM\|$ denotes its operator norm. 
+%and $\|\mM\|_{2, \infty} = \max_{i\in[n]}\|\mM_{i,\cdot}\|_2$ indicates the maximum row-wise $\ell_2$ norm. 
+$\mI_{n} \in \R^{n\times n}$ denotes the $n$-by-$n$ identity matrix.
+%$\bbO_r$ denotes the $r$-dimensional orthogonal group.
+We use both standard Landau notation and asymptotic notation: for positive functions $f(n)$ and $g(n)$, we write $f(n) \gg g(n)$, $f(n) = \omega(g(n))$ or $g(n) = o( f(n) )$ if $f(n)/g(n) \rightarrow \infty$ as $n \rightarrow \infty$.
+We write $f(n) \gtrsim g(n)$, $f(n) = \Omega( g(n) )$ or $g(n) = O( f(n) )$ if for some constant $C > 0$, we have $f(n)/g(n) \ge C$ for all sufficiently large $n$.
+We write $f(n) = \Theta( g(n) )$ if both $f(n) = O(g(n))$ and $g(n) = O(f(n))$. 
+We write $f(n) = \Otilde\left(g(n)\right)$ if there exists a constant $\alpha$ such that $f(n) = O(g(n)\log^\alpha n)$.  

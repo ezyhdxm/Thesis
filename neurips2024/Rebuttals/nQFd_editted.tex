@@ -1,0 +1,75 @@
+
+We thank the referee for their careful reading.
+We must politely disagree with their correctness concerns, which mostly relate to citations in the literature review.
+These provide context and background to our paper and are unrelated to our proofs.
+We have clarified these points below and will edit the manuscript accordingly.
+We trust this will assuage the referee's concerns.
+
+1) [...] performance should be compared with other non-spectral methods [...].
+
+The most obvious competing method is approximate message passing (AMP; see the global rebuttal).
+AMP methods typically require a limiting prior distribution $\pi$ for the entries of $\sqrt{n} u^*$, which limits performance when $u^*$ is coherent.
+To see this, let $\nu_n$ be the empirical distribution of the entries of $\sqrt{n} u^*$.
+$\pi$ must be the limit of $\nu_n$ and obey the conditions of Prop. 3.4 in Feng, et al (see also "Information-theoretically optimal sparse PCA" by Deshpande and Montanari, Section 2.1).
+If one "hides" a few moderate entries in $u^*$, increasing coherence without changing the limiting distribution, entrywise estimation fails.
+On the other hand, one can show that a highly coherent $u^*$ violates the conditions needed by AMP.
+
+Setting this aside, the global rebuttal PDF shows an experiment comparing AMP against our Alg. 1, where our method consistently outperforms AMP.
+We will add a detailed description of this experiment and why $\ell_2$ methods are unsuitable for entrywise estimation.
+
+2) Assumption 2 is strange and cannot hold in many important cases. [...] if [$u^*$] contains many entries of the size $n^{-\alpha}$, then Assumption 2 may not hold [...].
+
+We agree Assumption 2 is strange. See our discussion in the global rebuttal.
+
+The referee is incorrect in their counter-example.
+If their $\alpha$ is not $1/2$, then absent a very careful choice of spacing, there will be a gap between the larger and smaller entries of $u^*$ and Assumption 2 will hold.
+The important condition is the existence of *some* $\alpha \in \mathcal{A}$.
+Choosing one "bad" $\alpha$ as the referee seems to suggest need not violate Assumption 2.
+
+3) [...] [6] assumes all entries of the spike are $O(1/\sqrt{n})$.
+
+We cite [6] illustrate a widespread belief that when $\lambda^*$ is too small, estimation is difficult or impossible (see, e.g., the discussion after Lemma 1 in [6]).
+The citation is not toward a proof.
+
+4) [...] the original BBP transition in [8] is not [in this paper's setting]
+
+Yes, [8] is for Gaussian covariance.
+Similar results for many other models are well known to researchers in this community.
+For the model in our paper, see "The eigenvalues and eigenvectors of finite, low rank perturbations of large random matrices" by Benaych-Georges and Nadakuditi, or Section 3 of the AMP survey above.
+We will add these to the manuscript.
+
+5) [...] the case $\lambda^* \gg\sqrt{n}$ is not considered in [8] and thus it is unclear whether [...] Lemma 1 [applies]. When $|\lambda^*| = \Theta( \sqrt{n \log n} )$, Lemma 1 only says that $\lim\inf_n d_\infty(u,u^* )\ge 0$, not about the asymptotic bound for $d_\infty(u,u^* )$.
+
+The setting $\lambda^* \gg \sqrt{n}$ is indeed not in [8], but our aim is not to apply [8] in relation to Lemma 1 (or vice versa).
+Lemma 1 suggests that the upper bound in Eq. (4) is not generally improvable, so the error in the leading sample eigenvector must depend on coherence.
+Our paper removes this dependence by considering methods that are not based on the leading eigenstructure alone.
+In other words, Lemma 1 supports the idea that to remove dependence on coherence, we need a method that is not purely spectral.
+Lemma 1 indeed does not directly apply to $|\lambda^*| = \Theta( \sqrt{n \log n} )$, but it suggests a similar lower bound on the entrywise error of the spectral estimator, since there is no phase transition in this regime.
+A finite-sample version of Lemma 1 in this regime is also possible.
+
+6) [...] [22] is under the assumption that $|\lambda^*| = \Theta( \sqrt{n} )$ and [...] [45] is under the assumption that [$W$] is GOE. [$W$ is not GOE due to the diagonal.]
+
+As stated at the bottom of page 4, Alg. 1 yields a new estimator for $\lambda^*$, investigated in Appendix E.
+The Equation (14) estimator is a known quantity to most researchers in this subfield.
+We use it in our experiments instead of our new estimator so we can investigate Alg. 1 and 2 without accounting for using a new eigenvalue estimator at the same time.
+We omit lengthy discussion of the estimator in Equation (14), as these details have been established elsewhere.
+
+The citations disputed by the referee point out other works that have studied this estimator, providing context to our use of it.
+Citations [22,25,49,16] all show versions of the decomposition $\lambda=\lambda^* +n\sigma^2 /\lambda^* +O(\sigma\sqrt{\log n})$.
+These are to highlight papers where similar ideas have been used, not because they all hold in our setting.
+The necessary proof ideas for our paper are found in [25].
+We will edit the text to make this more clear.
+
+The referee is correct that $W$ is not precisely GOE.
+The diagonal entries influence important quantities in random matrix theory (e.g., the leading eigenvalue).
+In our problem, though the $n$ on-diagonal entries are swamped by the $O(n^2)$ off-diagonal entries.
+Our proofs account for this.
+One could also use Weyl's inequality after uniformly bounding the diagonal entries as $O(\sqrt{\log n})$.
+This factor is swamped by the $\sqrt{n}$ factors elsewhere in the relevant bounds.
+See also Theorem 1.3 in "The largest eigenvalue of rank one deformation of large Wigner matrices" by Feral and Peche.
+We cite [45] to show where this estimator has been studied before, not necessarily under the exact same setting as us.
+We will clarify this in the text.
+
+7) [The probability $n^{-7}$ bound below line 491 has the wrong exponent] 
+
+We have increased the constant on the union bound and corrected Lemma 3 accordingly.

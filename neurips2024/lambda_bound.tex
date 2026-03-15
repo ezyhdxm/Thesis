@@ -1,0 +1,317 @@
+Consider $\mYt$ and $\Shat$ as constructed in Steps~\ref{step:setQ} and~\ref{step:vhat}, respectively, of Algorithm~\ref{alg:rank:one:simple}.
+We can estimate $\lambdastar$ by
+\begin{equation} \label{eq:est-eq:lambda}
+\lambdahat=\frac{\sum_{j=1}^n \left(\sum_{k\in \Ihat} \Yt_{jk}\right)^2 - |\Ihat| n \sigma^2}{\Shat^2}.
+\end{equation}
+
+Proposition~\ref{prop:lambda-bound} controls the estimation error of $\lambdahat$ given in Equation~\eqref{eq:est-eq:lambda}.
+\begin{proposition}\label{prop:lambda-bound}
+Under the model in Equation~\eqref{eq:signal-plus-noise}, suppose that Assumptions \ref{assump:W-Gauss},~\ref{assump:u:gap} and~\ref{assump:lambdastar} hold and consider the eigenvalue estimate $\lambdahat$ as defined in Equation~\eqref{eq:est-eq:lambda}.
+For $n$ sufficiently large, we have
+\begin{equation*} 
+    \left| \lambdahat - \lambda^\star \right|
+    %\lesssim \sigma \log ^{5 / 2} n
+    \lesssim \sqrt{\nuW} \log ^{5 / 2} n
+\end{equation*}
+with probability at least $1 - O(n^{-8}\log n)$.
+\end{proposition} 
+
+\subsection{Technical lemmas for Proposition \ref{prop:lambda-bound}}
+
+Our proof of Proposition~\ref{prop:lambda-bound}, which appears in Section~\ref{subsec:proof:lambda-bound} below, makes use of two technical lemmas, which we establish first. 
+
+\begin{lemma} \label{lem:quad-W-bound}
+Let $\mW \in \R^{n \times n}$ be a random matrix satisfying Assumption~\ref{assump:W-Gauss}.
+For a fixed $\vs \in\{ \pm 1\}^n$, for any $\alpha \in \calA_0$, with probability at least $1 - O(n^{-8})$,
+    \begin{equation} \label{eq:quad-W-bound}
+        \left|\sum_{j=1}^n\left(\sum_{k \in I_\alpha} s_k W_{j k}\right)^2 - n|I_\alpha|\sigma^2\right|
+        %\leq C\sigma^2 |I_\alpha| \sqrt{n} \log n .
+        \leq C\nuW |I_\alpha| \sqrt{n} \log n .
+    \end{equation}
+\end{lemma}
+\begin{proof}
+    Since $\vs \in\{ \pm 1\}^n$ is fixed and the entries of $\mW$ are symmetric about zero,
+    without loss of generality, we assume that $\vs$ is a vector of all $1$'s.
+Reindexing if necessary, we assume without loss of generality that $I_\alpha = [K]$, where $K = |I_\alpha| > 0$. We have $K > 0$ since $\alpha \in \calA_0$ and by the definition of $\calA_0$ in Equation~\eqref{eq:calA0-define}, $|I_\alpha| \geq \left(\alpha^2 \log ^2 n\right)^{-1} > 0$ . It follows that 
+\begin{equation} \label{eq:step3-ii}
+\begin{aligned}
+\sum_{j=1}^n\left(\sum_{k \in I_\alpha} W_{jk}\right)^2 - n|I_\alpha|\sigma^2 
+&= \sum_{j=1}^n \sum_{k=1}^{K} W_{jk}^2 -nK\sigma^2+ 2\sum_{j=1}^n \sum_{1\leq k<\ell \leq K} W_{jk} W_{j\ell}\\
+    &= \gamma_1 + \gamma_2 + \gamma_3,
+\end{aligned}
+\end{equation}
+where
+\begin{equation*} \begin{aligned}
+\gamma_1 &:= \sum_{j=K+1}^n \sum_{k=1}^K W_{jk}^2 + \sum_{k=1}^K W_{kk}^2 + 2\sum_{1\leq j< k \leq K} W_{jk}^2 - nK\sigma^2,\\
+\gamma_2 &:= 2\sum_{j=K+1}^n \sum_{1\leq k<\ell \leq K} W_{jk} W_{j\ell}~\text{ and }~\\
+\gamma_3 &:= %2\sum_{j=1}^K \sum_{1\leq k < \ell \leq K} W_{jk} W_{j\ell} = 
+\sum_{j=1}^K \sum_{1\leq k \neq \ell \leq K} W_{jk} W_{j\ell}.
+\end{aligned} \end{equation*}
+We will bound these three quantities separately.
+
+We begin by bounding $\gamma_1$ in Equation~\eqref{eq:step3-ii}.
+For ease of notation, define $N = K(n-K/2+1/2)$.
+$\gamma_1$ is a sum of $N$ independent sub-exponential random variables. By Equation (2.18) in \cite{wainwright2019high}, for any $t \in (0,2)$,
+\begin{equation*} \begin{aligned}
+    \Pr\left(\frac{\left|\gamma_1 \right|}{N} \geq \nuW t\right) \leq 2 e^{-N t^2 / 32}. 
+\end{aligned} \end{equation*}
+Taking $t = 16\sqrt{N^{-1} \log n}$ yields that for all suitably large $n$, with probability at least $1 - O(n^{-8})$,
+\begin{equation} \label{eq:gamma1-bound}
+    \left|\gamma_1 \right|
+    %\leq 16\sigma^2 \sqrt{N \log n} \leq 16 \sigma^2 \sqrt{K n \log n},
+    \leq 16\nuW \sqrt{N \log n} \leq 16 \nuW \sqrt{K n \log n},
+\end{equation}
+where the second inequality follows from the trivial bound $N \le Kn$. 
+
+Turning to $\gamma_2$ in Equation~\eqref{eq:step3-ii}, define
+\begin{equation*}
+    \mA = \vone_K \vone_K^\top - \mI_K \in \R^{K \times K},
+\end{equation*}
+where $\vone_K \in \R^{K}$ is a vector of all $1$'s and $\mI_K$ is the $K\times K$ identity matrix.
+It follows that 
+\begin{equation*}
+  \gamma_2
+  = \sum_{j=K+1}^n \sum_{1\leq k\neq \ell \leq K} W_{jk} W_{j\ell}
+  = \sum_{j=K+1}^n \sum_{1\leq k,\ell \leq K} W_{jk} A_{k\ell} W_{j\ell}.
+\end{equation*}
+By the Hanson-Wright inequality (see Theorem 6.2.1 in \cite{vershynin2018HDP}), for $t \geq 0$, we have
+\begin{equation*} \begin{aligned}
+    \Pr & \left(\left|\sum_{j=K+1}^n \sum_{1\leq k, \ell \leq K} W_{jk} A_{k\ell} W_{j\ell}\right| \geq t\right) \\
+    &~~~~~~\le 2\exp\left\{ -c \min\left(\frac{t^2}{(n-K)\nuW^2\|\mA\|_{\frobnorm}^2}, \frac{t}{\sqrt{n - K}\nuW \|\mA\|_{\frobnorm}}\right) \right \},
+\end{aligned} \end{equation*}
+where $c > 0$ is a universal constant.
+We note that $\|\mA\|_{\frobnorm}\leq K^2$ by construction.
+Taking $t = (8\nuW/c)K\sqrt{n-K} \log n$, with probability at least $1 - O(n^{-8})$ we have
+\begin{equation}\label{eq:hanson1}
+    |\gamma_2| = \left|\sum_{j=K+1}^n \sum_{1\leq k, \ell \leq K} W_{jk} A_{k\ell} W_{j\ell}\right| \leq \frac{8\nuW}{c}K\sqrt{n-K} \log n.
+\end{equation}
+
+Finally, to bound $\gamma_3$ in Equation~\eqref{eq:step3-ii}, we define
+\begin{equation*}
+    \vw = \vech([W_{ij}]_{1\leq i, j \leq K}) \in \R^{K(K+1)/2},
+\end{equation*}
+where $\vech(\cdot)$ is the half-vectorization operator that vectorizes the upper triangular part (including the diagonal) of a given matrix.
+
+We identify the elements of $\vw$ with the elements of
+\begin{equation*}
+  \calJ_K = \left\{ (i_1,i_2) : 1 \le i_1 \le i_2 \le K \right\},
+\end{equation*}
+that is, pairs $(i_1,i_2)$ satisfying $1 \leq i_1 \leq i_2 \leq K$.
+We note that $\gamma_3$ is a sum of products of the form $w_{(i_1,i_2)} w_{(j_1,j_2)}$ such that $(i_1,i_2),(j_1,j_2) \in \calJ_K$ and one element of $(i_1,i_2)$ agrees with one element of $(j_1,j_2)$, while the others disagree. 
+For $(i_1,i_2) \in \calJ_K$ with $i_1 < i_2$, there are $2(K-1)$ other pairs $(j_1,j_2) \in \calJ_K$ satisfying this requirement, while for $(i_1,i_2) \in \calJ_K$ with $i_1 = i_2$, there are $(K-1)$ other elements of $\calJ_K$ satisfying the requirement.
+In total, there are $K^2(K-1)$ such pairs, which agrees with the number of terms in $\gamma_3$. 
+We define matrix $\mB \in \R^{K(K+1)/2 \times K(K+1)/2}$ by identifying its rows and columns with elements of $\calJ_K$ and setting
+\begin{equation*} 
+B_{(i_1,i_2),(j_1,j_2)}
+= \max\left\{\delta_{i_1 j_1}(1-\delta_{i_2 j_2}), \delta_{i_1 j_2}(1-\delta_{i_2 j_1}), \delta_{i_2 j_1}(1-\delta_{i_1 j_2}), \delta_{i_2 j_2}(1-\delta_{i_1 j_2})\right\}
+\end{equation*}
+for $(i_1,i_2), (j_1,j_2) \in \calJ_K$, where 
+\begin{equation*}
+    \delta_{ij} = \begin{cases}
+        1 & \mbox{ if } i = j,\\
+        0 & \mbox{ otherwise. }
+    \end{cases}
+\end{equation*}
+There are $K^2(K-1)$ entries in $\mB$ that are equal to 1, while all others are equal to zero.
+Thus, we have $\|\mB\|_{\mathrm{F}} = K\sqrt{K-1} \leq K^{3/2}$.
+By construction, one can verify that
+\begin{equation*}
+    \vw^\top \mB \vw
+    = \sum_{(i_1,i_2) \in \calJ} \sum_{(j_1,j_2) \in \calJ}
+    %\sum_{1\leq i_1 \leq i_2 \leq K} \sum_{1\leq j_1 \leq j_2 \leq K}
+    w_{(i_1,i_2)} B_{(i_1,i_2),(j_1,j_2)} w_{(j_1,j_2)}
+    = \sum_{j=1}^K \sum_{1\leq k\neq \ell \leq K} W_{jk} W_{j\ell}
+    = \gamma_3. 
+\end{equation*}
+
+Again, by the Hanson-Wright inequality, for every $t \geq 0$, we have
+\begin{equation*}
+    \Pr \left(\left|\vw^\top \mB \vw\right| \geq t\right)
+    \leq 2\exp\left\{ -c \min\left(\frac{t^2}{\nuW^2 \|\mB\|_{\frobnorm}^2}, \frac{t}{\nuW \|\mB\|_{\frobnorm}}\right) \right\},
+\end{equation*}
+where $c > 0$ is a universal constant.
+Taking $t = (8\nuW/c)\|\mB\|_{\frobnorm} \log n$ yields that with probability at least $1 - O(n^{-8})$,
+\begin{equation} \label{eq:hanson2}
+    |\gamma_3| = \left|\vw^\top \mB \vw\right| \leq \frac{8\nuW}{c}\|\mB\|_{\frobnorm} \log n \leq \frac{8\nuW}{c}K^{3/2}\log n,
+\end{equation}
+where the second inequality follows from our bound on $\| \mB \|_{\frobnorm}$.
+
+Finally, plugging the bounds in Equations~\eqref{eq:gamma1-bound} ~\eqref{eq:hanson1} and~\eqref{eq:hanson2} into Equation~\eqref{eq:step3-ii}, we have that with probability at least $1 - O(n^{-8})$, Equation~\eqref{eq:quad-W-bound} holds, as we set out to show.
+\end{proof}
+
+\begin{lemma}\label{lem:W:linear:bound}
+Under Assumption~\ref{assump:W-Gauss}, for any fixed $\vs \in\{ \pm 1\}^n$ and any fixed $\vustar \in \bbS^{n-1}$, for any $\alpha \in \calA$, it holds with probability at least $1 - O(n^{-8})$ that
+    \begin{equation*} %\label{eq:W:linear:bound}
+        \left|\sum_{k \in I_\alpha} \sum_{j=1}^n \ustar_j s_k W_{j k}\right|
+        %\leq 4\sigma \sqrt{2|I_\alpha|\log n} .
+        \leq 4 \sqrt{2\nuW |I_\alpha|\log n} .
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    Since $\vs \in\{ \pm 1\}^n$ is fixed and the entries of $\mW$ are symmetric about zero,
+    without loss of generality, we assume that $\vs$ is a vector of all $1$'s. 
+    Reindexing if necessary, we again assume that $I_\alpha = [K]$  without loss of generality, where $K = |I_\alpha|$. 
+    Rearranging sums, we have
+\begin{equation*} \begin{aligned}
+    \sum_{k=1}^K \sum_{j=1}^n \ustar_j s_k W_{j k}
+    &= \sum_{k=1}^K \sum_{j=1}^n \ustar_j W_{j k} \\
+    &=\sum_{j=1}^K \sum_{k=j+1}^K (\ustar_j + \ustar_k)W_{j k} + \sum_{j=1}^K \ustar_j W_{j j} + \sum_{k=1}^K \sum_{j=K+1}^n  \ustar_j W_{j k}.
+\end{aligned} \end{equation*}
+By standard subgaussian concentration inequalities \cite{vershynin2018HDP,wainwright2019high}, using the fact that $\vustar$ is unit-norm,
+\begin{equation*}
+\Pr\left(
+    \left|
+    \sum_{k=1}^K \sum_{j=1}^n \ustar_j s_k W_{j k}
+    \right| \ge 4 \sqrt{\nuW 2K\log n} \right)
+\le O(n^{-8}),
+\end{equation*}
+completing the proof.
+\end{proof}
+
+\subsection{Proof of Proposition \ref{prop:lambda-bound}}
+\label{subsec:proof:lambda-bound}
+\begin{proof}
+Similar to the proof of Theorem~\ref{thm:positive:rank-one:upper}, we assume that $\lambdastar > 0$ without loss of generality. Recalling the quantity $\Shat$ as defined in Step~\ref{step:vhat} of Algorithm~\ref{alg:rank:one:simple} and the fact that $\Shat > 0$ from Equation~\eqref{eq:S2-well-defined}, we define 
+\begin{equation}\label{eq:RIhat-define}
+    R_{\Ihat} = \frac{\sqrt{\lambdastar}\left(\sum_{k \in \Ihat}Q_{kk} \ustar_k \right)}{\Shat},
+\end{equation}
+where we recall that $\Ihat$ is the set given in Step \ref{step:pickalpha0} of Algorithm \ref{alg:rank:one:simple} and $\mQ \in \R^{n\times n}$ is a diagonal matrix given in Step \ref{step:setQ} of Algorithm \ref{alg:rank:one:simple}.
+
+Plugging in $\mYt = \mQ \mY \mQ$ and expanding the right hand side of Equation~\eqref{eq:est-eq:lambda}, we have
+\begin{equation*}
+\begin{aligned}
+    \lambdahat
+    &= \frac{1}{\Shat^2} \left( \sum_{j=1}^n \left(\lambdastar Q_{j j} \ustar_j \sum_{k \in \Ihat} Q_{k k} \ustar_k + \sum_{k \in \Ihat} Q_{j j} Q_{k k} W_{j k}\right)^2 \right) - \frac{n |\Ihat| \sigma^2}{\Shat^2} \\
+    &= \frac{1}{\Shat^2}  \sum_{j=1}^n (\lambdastar \ustar_j)^2  \left(\sum_{k \in \Ihat} Q_{k k} \ustar_k \right)^2
+    + \frac{1}{\Shat^2}
+    \sum_{j=1}^n\left(\sum_{k \in \Ihat} Q_{k k} W_{j k}\right)^2  \\
+    &~~~~~~~~~~~~~~~+ \frac{2\lambdastar}{\Shat^2} \sum_{j=1}^n\left( \ustar_j \sum_{k\in \Ihat} Q_{kk} \ustar_k \sum_{\ell \in \Ihat} Q_{\ell \ell} W_{j \ell} \right) - \frac{n|\Ihat| \sigma^2}{\Shat^2}.
+    \end{aligned}      \end{equation*}
+Applying the definition of $R_{\Ihat}$ in Equation~\eqref{eq:RIhat-define} and rearranging terms,
+    \begin{equation} \label{eq:lambdahat}
+    \lambdahat = \lambdastar R_{\Ihat}^2 + R_{\Ihat}^2 \frac{\sum_{j=1}^n\left(\sum_{k \in \Ihat} Q_{kk} W_{jk}\right)^2 - n|\Ihat| \sigma^2}{\left(\sqrt{\lambdastar} \sum_{k \in \Ihat} Q_{kk}\ustar_k\right)^2} + 2 R_{\Ihat}^2 \sum_{j=1}^n \ustar_j \frac{\sum_{k \in \Ihat} Q_{kk} W_{jk}}{\sum_{k \in \Ihat} Q_{kk}\ustar_k}.
+\end{equation}
+
+To control the term $R_{\Ihat}$ in Equation~\eqref{eq:lambdahat}, we proceed to bound a related term $R_\alpha$ for all $\alpha \in \calA_0$, defined as  
+\begin{equation*}
+    R_\alpha = \frac{\sqrt{\lambdastar}\left(\sum_{k  \in I_\alpha}\left|\ustar_k \right|\right)}{\Shat}.
+\end{equation*}
+ %recall some notations and useful results obtained in the proof of Theorem~\ref{thm:positive:rank-one:upper} and refer the reader to Section \ref{subsec:thm1:proof} for details. 
+ 
+We recall the events $\calE_{2, \alpha}$, $\calE_{3, \alpha}$ and $\calE_{4, \alpha}$ for all $\alpha \in \calA_0$ as defined in Equations~\eqref{eq:calE2:define},~\eqref{eq:calE3:define} and~\eqref{eq:calE4:define} in the proof of Theorem~\ref{thm:positive:rank-one:upper}. 
+For any $\alpha \in \calA_0$, to control the term $R_\alpha$, we divide $\Shat$ on both sides of Equation \eqref{eq:S1-bound} stated in the proof of Theorem~\ref{thm:positive:rank-one:upper}.
+It follows from Equation \eqref{eq:S1-bound} that
+\begin{equation*}
+\begin{aligned}
+    \left|R_\alpha - 1\right| &= \left|\frac{\sqrt{\lambdastar} \sum_{k  \in I_\alpha}\left|\ustar_k\right|}{\Shat} - 1\right| 
+    \leq \frac{C\sqrt{\nuW \log n}}{\alpha \sqrt{\lambdastar} \Shat}
+\end{aligned}\end{equation*}
+holds on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha}$.
+Following the previous bound, on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha}$, we have that
+\begin{equation*}
+\begin{aligned}
+    \left|R_\alpha - 1\right| &\leq \frac{C \sqrt{\nuW \log n}}{\alpha \sqrt{\lambdastar} \Shat}
+    \leq \frac{C\sqrt{\nuW \log n}}{\alpha \lambdastar \left(\sum_{k \in I_\alpha}\left|\ustar_k \right|\right) - \alpha \sqrt{\lambdastar} \left|\Shat - \sqrt{\lambdastar}\sum_{k \in I_\alpha}\left|\ustar_k\right|\right|}\\
+    &\leq \frac{C\sqrt{\nuW \log n}}{\lambdastar |I_\alpha|\alpha^2 - C \sqrt{\nuW \log n}}
+    \leq \frac{C \sqrt{\nuW} \log^{5/2} n}{\lambdastar - C\sqrt{\nuW} \log^{5/2} n},
+\end{aligned}\end{equation*}
+where the second inequality holds by the triangle inequality, the third inequality follows from Equations~\eqref{eq:v-sum-u-sum} and~\eqref{eq:Ialpha-define}, the last inequality holds by Equation~\eqref{eq:calA0-define}.
+We remind the reader that we allow constant $C$ to change its precise value from line to line in the proof.
+Under Assumption~\ref{assump:lambdastar}, it follows from the previous bound that for $n$ sufficiently large, we have on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha}$ that
+\begin{equation} \label{eq:ustar-SIhat:ratio:close-to-1}
+    \left|R_\alpha - 1\right|  \leq \frac{C \sqrt{\nuW} \log^{5/2} n}{\lambdastar}.
+\end{equation}
+
+By Equation~\eqref{eq:ustar-SIhat:ratio:close-to-1} and Assumption \ref{assump:lambdastar}, for $n$ sufficiently large, we have 
+\begin{equation} \label{eq:R-alpha-bound}
+    1/2 \leq R_\alpha \leq 2
+\end{equation}
+on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha}$. 
+
+Recall $\vs \in \{\pm 1\}^n$ as defined in Equation~\eqref{eq:s-define}. On the event $\mathcal{E}_{2, \alpha} \cap \mathcal{E}_{3, \alpha} \cap \mathcal{E}_{4, \alpha}$,
+we find that, using  Equation~\eqref{eq:lambdahat} to substitute for $\lambdahat$ and applying the triangle inequality,
+\begin{equation*}
+\begin{aligned}
+    \left|\lambdahat - \lambdastar\right|
+    &\leq \lambdastar \left|R_{\alpha}^2 - 1\right| + R_{\alpha}^2 \frac{\left|\sum_{j=1}^n\left(\sum_{k \in I_\alpha} s_k W_{jk}\right)^2 - n|I_\alpha| \sigma^2\right|}{\left(\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|\right)^2} \\
+    &~~~~~~~~~~~~+ 2 R_{\alpha}^2 \left|\sum_{j=1}^n \ustar_j \frac{\sum_{k \in I_\alpha} s_k W_{jk}}{\sum_{k \in I_\alpha} |\ustar_k|}\right|,
+\end{aligned}
+\end{equation*}
+where we substitute $R_{\Ihat}$ by $R_{\alpha}$ using the fact that on $\calE_{2,\alpha}$, we have $\Ihat = I_{\alpha}$. Continuing from the previous bound, it follows from Equation~\eqref{eq:ustar-SIhat:ratio:close-to-1} that
+\begin{equation*}
+\begin{aligned}
+    \left|\lambdahat - \lambdastar\right| 
+    &\leq \lambdastar \cdot \frac{C \sqrt{\nuW} \log^{5 / 2} n}{\lambdastar} \cdot |R_\alpha + 1| + R_{\alpha}^2 \frac{\left|\sum_{j=1}^n\left(\sum_{k \in I_\alpha} s_k W_{jk}\right)^2 - n|I_\alpha| \sigma^2\right|}{\left(\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|\right)^2} \\
+    &~~~~~~~~~~~~+ 2 R_{\alpha}^2 \left|\sum_{j=1}^n \ustar_j \frac{\sum_{k \in I_\alpha} s_k W_{jk}}{\sum_{k \in I_\alpha} |\ustar_k|}\right|.
+\end{aligned}
+\end{equation*}
+Applying Equation~\eqref{eq:R-alpha-bound} to $R_\alpha$ in the above display, we have
+\begin{equation} \label{eq:lambdahat-ii}
+\begin{aligned}
+    \left|\lambdahat - \lambdastar\right| 
+    &\leq C\sqrt{\nuW} \log^{5/2} n + \frac{C\left|\sum_{j=1}^n\left(\sum_{k \in I_\alpha} s_k W_{jk}\right)^2 - n|I_\alpha| \sigma^2\right|}{\left(\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|\right)^2} \\
+    &~~~~~~~~~~~~+  C \left|\frac{\sum_{k \in I_\alpha} \sum_{j=1}^n \ustar_j s_k W_{jk}}{\sum_{k \in I_\alpha} |\ustar_k|}\right|.
+\end{aligned}
+\end{equation}
+For all $\alpha \in \calA_0$, define the events
+\begin{equation} \label{eq:calG-define} \begin{aligned}
+    \calG_{1, \alpha} &= \left\{\left|\sum_{j=1}^n\left(\sum_{k \in I_\alpha} s_k W_{j k}\right)^2-n|I_\alpha|\sigma^2\right| \leq C \nuW \left|I_\alpha\right| \sqrt{n} \log n\right\} ~~~\text{ and } \\
+    \calG_{2,\alpha} &= \left\{\left|\sum_{k \in I_\alpha} \sum_{j=1}^n u^\star_j s_k W_{jk}\right| \leq 4\sqrt{2\nuW \left|I_\alpha\right| \log n}\right\}.
+\end{aligned} \end{equation}
+On the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha}$, we can further bound Equation~\eqref{eq:lambdahat-ii} according to
+\begin{equation*} %\label{eq:step3:iii}
+\begin{aligned}
+     \left|\lambdahat - \lambdastar\right|
+     %&\leq C\sigma \log^{5/2} n + \frac{C \sigma^2 |I_\alpha| \sqrt{n} \log n}{\left(\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|\right)^2} + \frac{C\sigma \sqrt{|I_\alpha| \log n}}{\sum_{k \in I_\alpha} |\ustar_k|},
+     &\leq C\sqrt{\nuW} \log^{5/2} n + \frac{C \nuW |I_\alpha| \sqrt{n} \log n}{\left(\sqrt{\lambdastar} \sum_{k \in I_\alpha} |\ustar_k|\right)^2} + \frac{C \sqrt{\nuW |I_\alpha| \log n}}{\sum_{k \in I_\alpha} |\ustar_k|},
+\end{aligned}
+\end{equation*}
+following the definition of $\calG_{1, \alpha}$ and $\calG_{2, \alpha}$ in Equation~\eqref{eq:calG-define}. By the definition of $I_{\alpha}$ in Equation~\eqref{eq:Ialpha-define}, it follows that 
+\begin{equation*} %\label{eq:step3:iii}
+\begin{aligned}
+    \left|\lambdahat - \lambdastar\right| &\leq C\sqrt{\nuW} \log^{5/2} n + \frac{C \nuW |I_\alpha| \sqrt{n} \log n}{\lambdastar|I_\alpha|^2 \alpha^2} + \frac{C\sqrt{\nuW |I_\alpha| \log n}}{|I_\alpha|\alpha}\\
+\end{aligned}
+\end{equation*}
+holds on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha}$.
+Applying Equation~\eqref{eq:calA0-define} to lower bound $|I_\alpha|$, we have
+\begin{equation} \label{eq:step3:iii}
+\begin{aligned}
+    \left|\lambdahat - \lambdastar\right| &\leq C\sqrt{\nuW} \log^{5/2} n + \frac{C \nuW \sqrt{n} \log^3 n}{\lambdastar} + C\sqrt{\nuW} \log^{3/2} n
+    \leq C\sqrt{\nuW} \log^{5/2} n,
+\end{aligned}
+\end{equation}
+holds on the event $\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha}$,
+where the last inequality holds under Assumption~\ref{assump:lambdastar} when $n$ is sufficiently large. 
+
+Consider the event 
+\begin{equation*}
+    \calG %:= \left\{ \left|\lambdahat - \lambdastar\right| \leq C\sigma \log^{5/2} n \right\}.
+    = \left\{ \left|\lambdahat - \lambdastar\right| \leq C\sqrt{\nuW} \log^{5/2} n \right\}.
+\end{equation*}
+By the proof leading to Equation~\eqref{eq:step3:iii}, we have for all $\alpha \in \calA_0$,
+\begin{equation*}
+    \calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha} \subseteq \calG.
+\end{equation*}
+It follows that 
+\begin{equation*}
+\begin{aligned}
+    \Pr(\calG) &\geq \Pr\left(\bigcup_{\alpha \in \calA_0}\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha}\right)\\
+    &= \sum_{\alpha \in \calA_0} \Pr\left(\calE_{2, \alpha} \cap \calE_{3, \alpha} \cap \calE_{4, \alpha} \cap \calG_{1, \alpha} \cap \calG_{2, \alpha}\right),
+\end{aligned}
+\end{equation*}
+where the first inequality follows from set inclusion and the last equality follows from the fact that $\{\calE_{2,\alpha}\}_{\alpha\in\calA_0}$ are disjoint events according to Equation~\eqref{eq:calE2:define}.  By basic set inclusions, it follows that 
+\begin{equation*}
+\begin{aligned}
+    \Pr(\calG) &\geq \sum_{\alpha \in \calA_0} \left(\Pr(\calE_{2, \alpha}) - \Pr(\calE_{2, \alpha}\cap \calE_{3, \alpha}^c) - \Pr(\calE_{4,\alpha}^c) - \sum_{j=1}^2\Pr(\calG_{j, \alpha}^c) \right).
+\end{aligned}
+\end{equation*}
+Applying Lemma \ref{lem:W:I:alpha}, Equations~\eqref{eq:calE3c}, Lemma \ref{lem:quad-W-bound} and Lemma \ref{lem:W:linear:bound} to the above display yields that 
+\begin{equation*}
+    \Pr(\calG) \geq \sum_{\alpha \in \calA_0} \Pr(\calE_{2, \alpha}) - O(|\calA_0|n^{-8}) = 1 - \Pr\left(\bigcap_{\alpha \in \calA_0}\left\{\Ihat \neq I_\alpha\right\}\right)- O(|\calA_0|n^{-8}).
+\end{equation*}
+Applying Lemma \ref{lem:Ihat} and using the fact that $|\calA_0| \leq |\calA|$ and $|\calA| = O(\log n)$ by its definition in Equation~\eqref{eq:Acal}, we have
+\begin{equation*}
+    \Pr(\calG) \geq 1 - O(n^{-8}) - O(|\calA_0|n^{-8}) \geq 1 - O(n^{-8}\log n),
+\end{equation*}
+completing the proof. 
+\end{proof}

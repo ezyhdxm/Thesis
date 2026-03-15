@@ -1,0 +1,107 @@
+
+Theorem~\ref{thm:positive:rank-one:upper} demonstrates that for a rank-one signal, dependence of the estimation rate on $\mu$ can be removed when $|\lambdastar| = \Omega( \sigma \sqrt{n \log n})$.
+In this regime, our result matches the lower bound in Equation~\eqref{eq:trivial:lower:II} up to log-factors, making this the minimax lower bound under Assumption~\ref{assump:u:gap}.
+As discussed in Remark~\ref{rem:u:gap}, we expect Assumption~\ref{assump:u:gap} can be removed via a more careful analysis, rendering the lower bound in Equation~\eqref{eq:trivial:lower:II} optimal under $|\lambdastar| = \Omega( \sigma \sqrt{n \log n})$.
+%\iffalse{
+%This may seem surprising at first.
+%A recent paper conjectures that the entrywise errors should be proportional to the magnitude of the coordinates of $\vustar$ (see Question 4 in \cite{bhardwaj2024matrix}).
+%Indeed, when $|\lambdastar|$ is very small, it is hard to accurately estimate each entry of $\vustar$.
+%In the event of a catastrophically bad estimate of the largest row of $\vustar$, the resulting error could be as high as $O(\|\vustar\|_{\infty})$, which depends on $\mu$. 
+%}\fi
+On the other hand, as discussed in Section~\ref{subsec:lower-bounds}, the lower bound in Equation~\eqref{eq:trivial:lower:II} is sub-optimal in the regime where $|\lambdastar| = O( \sigma \sqrt{n})$.
+In what follows, we aim to improve upon Equation~\eqref{eq:trivial:lower:II} by deriving metric entropy bounds \cite{vershynin2018HDP} for rank-$r$ singular subspaces under the $\ell_{2,\infty}$ distance when $|\lambdastar|=O(\sigma\sqrt{n})$.
+%Typically, the accuracy of parameter estimation depends on the complexity of the parameter set, and
+%Metric entropy quantifies the complexity \citep{vershynin2018HDP} of a parameter set.
+
+Recall that for a semi-metric $\rho$ defined on a set $\bbK$, we may define the $\delta$-packing number $\calM(\bbK, \rho, \delta)$ of $\bbK$ under $\rho$ (see Chapter 15 in \cite{wainwright2019high}).
+The packing $\delta$-entropy, $\log \calM(\bbK, \rho, \delta)$, captures the complexity of the space $\bbK$, and a lower bound on the $\delta$-entropy can be translated into a lower bound on the minimax estimation error rate.
+For a given $r \in [n]$ and $1 \leq \mu \leq n / r$, we consider the parameter set
+\begin{equation} \label{eq:bbK}
+\bbK(n, r, \sqrt{\mu r / n}) =\left\{\mU \in \R^{n\times r}: \mU^\top \mU = \mI_r, \; \|\mU\|_{2, \infty} \leq \sqrt{\frac{r \mu}{n}}\right\}.
+\end{equation}
+Below, we %suppress the dependence on $n$ and
+write $\bbK_{r,\mu}$ for $\bbK(n, r, \sqrt{\mu r / n})$. 
+Lemma~\ref{lem:packing-lower} lower bounds
+%the packing $\delta$-entropy
+$\log \calM(\bbK_{r,\mu}, \dtti, \delta)$.
+We focus on the range $r/n \lesssim \delta^2 \lesssim \mu r/n$, as 
+the lower bound in Equation~\eqref{eq:trivial:lower:II} shows that $\delta^2 \ll r/n$ is not achievable when $|\lambdastar| = O(\sigma\sqrt{n})$
+and $\delta^2 \gg \mu r/n$ is achieved by the trivial all-zeros estimate.
+
+\iffalse{
+We focus on $\sqrt{r/n} \lesssim \delta \lesssim \sqrt{\mu r/n}$.
+In addition to the lower bound on $\log \calM(\bbK_{r,\mu}, \dtti, \delta)$, we derive an upper bound with matching rate on $\log \calM(\bbK_{r,\mu}, \dtti, \delta)$ in the appendix, which shows that our lower bound on $\log \calM(\bbK_{r,\mu}, \dtti, \delta)$ is optimal for $\sqrt{r/n} \lesssim \delta \lesssim \sqrt{\mu r/n}$. Using the lower bound on $\log \calM(\bbK_{r,\mu}, \dtti, \delta)$, we derive a new lower bound for eigenspace estimation, which improves upon Equation~\eqref{eq:trivial:lower:II} and establishes a growth rate condition on $|\lambdastar|$ under which the estimation error depends on $\mu$.
+
+%Since both Theorem~\ref{thm:positive:rank-one:upper} and the lower bound in Equation~\eqref{eq:trivial:lower:II} suggest that an error as large as $O(\sqrt{\mu r/n})$ is unlikely when $|\lambdastar| = \Omega(\sigma \sqrt{n \log n})$, we focus 
+Finally, we point out that we  In the regime $|\lambdastar| = O(\sigma \sqrt{n})$, the eigenspace estimation error under $\dtti$ is $\Omega(\sqrt{r/n})$ according to Equation~\eqref{eq:trivial:lower:II}. Conversely, an estimation error of $\omega(\sqrt{\mu r/n})$ would never happen with the optimal estimator, as we could estimate $\mUstar$ using an all-zero matrix. Therefore, we concentrate on the regime .}
+\fi
+
+\begin{lemma} \label{lem:packing-lower}
+Suppose that $n/ \mu \geq  \max\{4, r\}$ and $\mu \geq 12 \log(12 n)$, and let $\delta > 0$ be such that
+\begin{equation}\label{eq:delta-assumption}
+    \frac{c_0^2 r}{8 e^2 n} \leq \delta^2 \leq \frac{c_0^2 \mu r}{96 e^2 n \log \left(12n / \mu\right)},
+\end{equation}
+where $c_0>0$ is a universal constant. Then when $n$ is sufficiently large,
+\begin{equation}  \label{eq:metric-lower}
+    \log \calM\left(\bbK_{r,\mu}, \dtti, \delta\right) \gtrsim \frac{ r^2}{\delta^2}%\max \left\{\frac{nr}{\mu} \log \left(\frac{n}{\mu}\right), \right\}. %\geq \frac{1}{2} \max\left\{\exp{\left(\frac{6 n r}{\mu} \log \left(\frac{12 n}{\mu}\right)\right)}, \exp\left(\frac{c_0^2 r^2}{8e^2\delta^2}\right)\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{remark}
+    Lemma~\ref{lem:packing-lower} applies when $\log n \lesssim \mu \lesssim n/r$.
+    A more careful analysis might relax the lower bound, but when $\mu \lesssim \log n$, any $\mU \in \bbK_{r,\mu}$ is nearly incoherent and Equation~\eqref{eq:trivial:lower:II} is nearly optimal.
+    An upper bound matching Lemma~\ref{lem:packing-lower} up to log-factors can be found in the appendix.
+\end{remark}
+
+\iffalse
+We provide a proof sketch of Lemma \ref{lem:packing-lower}. For a suitable $s \in [n]$, we pick a row-sparse subset of $\bbK_{r,\mu}$ 
+\begin{equation*}
+    \bbK_s(n, r, \sqrt{\mu r / n}) = \left\{ \mU \in \bbK_{r,\mu}: \mU_{i, \cdot} = 0, \text{ for } s+1 \leq i \leq n \right\}
+    \subseteq \bbK_{r,\mu}.
+\end{equation*}
+On $\bbK_s(n, r, \sqrt{\mu r / n})$, we get a tighter lower bound compared to the na\"{i}ve bound in Equation~\eqref{eq:trivial:lower}
+\begin{equation*}
+    d_{2, \infty}\left(\widehat{\boldsymbol{U}}, \boldsymbol{U}^{\star}\right) \geq \frac{1}{\sqrt{s}} \min _{\boldsymbol{\Gamma} \in \mathbb{O}_r}\left\|\widehat{\boldsymbol{U}} \boldsymbol{\Gamma}-\boldsymbol{U}^{\star}\right\|_{\mathrm{F}}.
+\end{equation*}
+We then control the $\delta$-packing number of $\bbK_s(n, r, \sqrt{\mu r / n})$ under the Frobenius distance, which yields a lower bound for the packing number of $\bbK_{r,\mu}$ under $\dtti$ and completes the proof.
+\fi
+
+Lemma~\ref{lem:packing-lower} implies an improved lower bound compared to Equation~\eqref{eq:trivial:lower:II}.
+Consider the parameter space
+\begin{equation*}
+    \Omega(\lambdastar,\mu, r) = \left\{ (\mLambdastar, \mUstar) : \mLambdastar = \lambdastar \mI_r, \mUstar \in \bbK_{r, \mu} \right\}.
+\end{equation*}
+Using the Yang-Barron method \cite{yang1999information}, we obtain a lower bound for eigenspace estimation in the rank-$r$ signal-plus-noise model for $|\lambdastar| = O(\sigma \sqrt{n})$.
+A detailed proof can be found in the appendix.
+
+\begin{theorem}\label{thm:minimax}
+    Under Assumption~\ref{assump:W-Gauss} and the conditions of Lemma~\ref{lem:packing-lower}, 
+    for any $0 < \lambdastar \leq (6 \sqrt{C_0})^{-1} \sigma\sqrt{n}$, where $C_0>0$ is a universal constant related to covering numbers of Grassmann manifolds,
+    there is a universal constant $c > 0$ such that for all sufficiently large $n$,
+    \vspace{-2mm}
+    \begin{equation*}
+        \inf_{\mUhat \in \R^{n\times r}} \sup_{(\mLambdastar, \mUstar) \in \Omega(\lambdastar, \mu, r)} \E_{\mLambdastar, \mUstar}\dtti\left(\mUhat, \mUstar\right)
+        \geq c \left(\frac{\sigma\sqrt{r}}{\lambdastar} \wedge \sqrt{\frac{ \mu r}{n\log (n / \mu)}}\right).
+    \end{equation*}
+\end{theorem}
+
+\begin{remark} \label{rem:small-lambda}
+    %Compared to Equation~\eqref{eq:trivial:lower:II}, 
+    Theorem~\ref{thm:minimax} removes the upper limit $\sqrt{r/n}$ from Equation~\eqref{eq:trivial:lower:II}, suggesting that $\mu$ only comes to bear when $\lambdastar \leq \sigma\sqrt{n}$.
+    This regime is not well studied, as the BBP transition~\cite{baik2005bbp} implies that spectral methods fail, but other algorithms might achieve our lower bound. %in Theorem~\ref{thm:minimax} when $\lambdastar \leq \sigma \sqrt{n}$. 
+    For example, signal detection is possible if structure is present \cite{ahmed2020fundamental}. 
+    %Nevertheless, other methods might provide useful estimation even when $\lambdastar \leq \sigma\sqrt{n}$.
+    Unfortunately, any such algorithm is likely to be computationally expensive, given the general belief that no polynomial-time algorithm can succeed when $\lambdastar \leq \sigma\sqrt{n}$ \cite{krzakala2016mutual, banks2018information}.
+    %For example, when $\vustar$ possesses certain structure, % (e.g., the elements of $\vustar$ come from a sparse Rademacher),
+    %it is possible to detect the presence of a rank-one signal even when $\lambdastar \leq \sigma \sqrt{n}$ \cite{ahmed2020fundamental}.
+    %Indeed, as discussed in Section~\ref{sec:rank-1} and shown in Theorem~\ref{thm:positive:rank-one:upper}, spectral methods may be suboptimal under $\ell_\infty$ or $\ell_{2,\infty}$ distance.
+    %Nevertheless, the failure of spectral methods does not mean that nothing can be done when $\lambdastar \leq \sigma\sqrt{n}$. 
+    We leave further exploration of this small-$\lambdastar$ regime to future work. 
+\end{remark}
+
+\begin{remark} \label{rem:condnumber}
+The parameter space $\Omega(\lambdastar, \mu, r)$ considered in Theorem~\ref{thm:minimax} contains only signal matrices with condition number $\kappa = 1$.
+%A natural question concerns the role of the condition number in eigenvector estimation and the possible interplay between condition number and coherence.
+In recent work, the authors have established lower bounds akin to Theorem~\ref{thm:minimax} that show the role of condition number.
+A full accounting of the interplay between condition number and coherence is a promising area for future work.
+\end{remark}
