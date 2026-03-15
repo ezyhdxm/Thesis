@@ -1,0 +1,33 @@
+
+%TODO: setup/recap
+%In Section~\ref{sec:}... %TODO: point back to the common structure section, where we are talking about minimax linear form estimation.
+
+In Appendix~\ref{apx:subsec:common:linform}, Theorem~\ref{thm:improved:linear-form-bound} provides an upper bound on the error of estimating linear forms of eigenvectors of a low-rank matrix from multiple noisy observations.
+To establish the tightness of Theorem~\ref{thm:improved:linear-form-bound}, we have the following minimax result adapted from Theorem 3 in \cite{cheng2021tackling}.
+\begin{theorem}\label{thm:multiple:linear-form:minimax}
+Suppose that we observe $N \ge 1$ independent copies of symmetric matrices
+$
+\{\mM^{(l)}: l \in [N]\},%, \quad \text{where } \mM^{(l)} = \mMstar + \mW^{(l)}.
+$
+where $\mM^{(l)} = \mMstar + \mW^{(l)}$.
+Suppose that $\{\mW^{(l)}: l \in [N]\}$ has independent Gaussian entries on and above diagonal, with 
+$
+    W_{ij}^{(l)} \sim \calN\left(0, \left(\sigma_{ij}^{(l)}\right)^2\right)
+$
+and $\sigma_{\min} \leq \sigma_{ij}^{(l)} \leq \sigma$ for all $i,j \in [n]$ and $l \in [N]$. 
+Let 
+\begin{equation*}
+    \calM_0(\mMstar) := \left\{\mA \in \bbS^n \mid \operatorname{rank}(\mA) = r, \lambda_i(\mA) = \lambdastar_i \;(i \in [r]), \left\|\mA - \mMstar\right\|_{\F} \leq \frac{\sigma_{\min}}{2}\right\}.
+\end{equation*}
+Assume that $|\lambdastar_l| \geq 4\sigma_{\min} \sqrt{n / N}$ and $\deltastar_l \geq \sigma_{\min} / \sqrt{N}$.
+Then there exists a constant $c>0$ such that
+\begin{equation*}
+    \inf_{\uhat_{\va, l}} \sup_{\mA \in \calM_0(\mMstar)} \E \left[ \min \left|\uhat_{\va,l} \pm \va^\top \vu_l(\mA) \right|\right] \geq 
+    c \left\{\left|\va^{\top} \vu_l^{\star}\right| \frac{\sigma_{\min }^2}{N\left(\deltastar_l\right)^{2}}
+    + \frac{\sigma_{\min}}{\sqrt{N}} \max _{k: k \neq l} \frac{\left|\va^{\top} \vu_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} .
+\end{equation*}
+\end{theorem}
+The proof largely follows that of Theorem 3 in \cite{cheng2021tackling}, which uses Le Cam's two-point method.
+The main difference is that we have $N$ independent observed matrices, resulting in a factor of $N$ in the upper bound of the KL-divergence between the two hypotheses, which in turn leads to a factor of $1/\sqrt{N}$ in the lower bound.
+We omit the proof for the sake of brevity.
+Comparing Equation~\eqref{eq:improved:linear-form-bound} with the rate in Theorem~\ref{thm:multiple:linear-form:minimax}, we see that the estimator in Equation~\eqref{eq:linear-form:est} is optimal up to a logarithmic factor under Gaussian noise.

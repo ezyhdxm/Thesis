@@ -1,0 +1,81 @@
+\subsection{Proof of Theorem \ref{thm:symmetric:minimax}}
+\begin{proof}
+Define the asymmetric parameter space $\mathcal{B}(b, n, m)$ as 
+\begin{equation} \label{eq:B-asymmetric-space}
+    \mathcal{B}(b, n, m) := \left\{ 
+    \mB \in \R^{n\times n}:
+    \begin{array}{cc}
+         \exists |I| \leq m, \|\mB_{i, \cdot}\|_2 =b, \|\mB_{i,\cdot}\|_0 \geq m+1, & \forall i \in I \\
+         \mB_{i, \cdot} = 0,  & \forall i \in I^c
+    \end{array}  \right\}.
+\end{equation}
+Define the set 
+\begin{equation*}
+    \Tilde{\mathcal{B}}_S(b, n, m) = \left\{\mB \in \mathcal{B}_S(b, 2n, m): \mB = \begin{pmatrix}
+        \vo_{n\times n} & \tilde{\mB} \\
+        \tilde{\mB}^T & \vo_{n \times n}
+    \end{pmatrix}, \tilde{\mB} \in \mathcal{B}(b, n, m)\right\}, 
+\end{equation*}
+we have $\Tilde{\mathcal{B}}_S(b, n, m) \subset \mathcal{B}_S(b, 2n, m)$ by definition. For every $\mB \in \Tilde{\mathcal{B}}(b, n, m)$, $I(\mB)$ is uniquely defined, and so is $\veta$. For every $\tilde{\mB} \in \mathcal{B}(b, n, m)$, we can also define $\tilde\veta \in [0,1]^n$ such that
+\begin{equation*}
+    \tilde{\eta}_i = \mathbbm{1}(\|\mB_{i,\cdot}\|_2 > 0), i \in [n].  
+\end{equation*}
+It follows that 
+\begin{equation*}
+    \inf_{\hat{\veta} \in [0,1]^{2n}} \sup_{\mB \in \mathcal{B}(b, 2n, m)} \E_\mB\|\veta - \hat{\veta}\|_H \geq \inf_{\hat{\veta} \in [0,1]^{2n}} \sup_{\mB \in \Tilde{\mathcal{B}}(b, n, m)} \E_\mB\|\veta - \hat{\veta}\|_H.
+\end{equation*}
+For a given $\mB$, we observe a sample $\mY = \mB + \mW$, where . We write $\mY$ as a block matrix 
+\begin{equation*}
+    \mY = \begin{pmatrix}
+        \mY_{a} & \tilde{\mY} \\
+        \tilde{\mY}^T & \mY_{b} 
+    \end{pmatrix}.
+\end{equation*}
+Noting that $(\mY_a, \mY_b)$ is independent of $\tilde{\mY}$.
+For any $\hat{\veta} \in [0,1]^{2n}$ that is a function of $\mY$, let $\hat{\veta}_0 \in [0,1]^n$ be the first $n$ elements of $\hat{\veta}$.
+For any $\mB \in \Tilde{\mathcal{B}}(b, n, m)$, the last $n$ entries of $\veta$ are $0$, and we can write $\veta^T = (\tilde{\veta}^T, \vo_n^T)$. 
+It follows that 
+\begin{equation*}
+\begin{aligned}
+\E_\mB\|\veta - \hat{\veta}\|_H &= 
+    \sum_{i=1}^{n} \E_\mB|\eta_i - \hat{\eta}_i| + \sum_{i=n+1}^{2n} \E_\mB|0 - \hat{\eta}_i| \\
+    &\geq \sum_{i=1}^{n} \E_{\mB}|\eta_i - \hat{\eta}_{i}| = \E_{\mB}\|\tilde{\veta} - \hat{\veta}_{0}\|_H.
+\end{aligned}
+\end{equation*}
+Therefore, we only need to consider $\hat{\veta}_0 \in [0,1]^n$. 
+
+For any probability measure over $\Tilde{\mathcal{B}}(b, n, m)$, which is determined by a probability measure over $\mathcal{B}(b, n, m)$, we have 
+\begin{equation*}
+\begin{aligned}
+    \inf_{\hat{\veta} \in [0,1]^{2n}} \sup_{\mB \in \Tilde{\mathcal{B}}(b, n, m)} \E_\mB\|\veta - \hat{\veta}\|_H &= \inf_{\hat{\veta}_0 \in [0,1]^{n}} \sup_{\mB \in \Tilde{\mathcal{B}}(b, n, m)} \E_\mB\|\tilde{\veta} - \hat{\veta}_0\|_H\\
+    &\geq \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \E\left[\|\tilde{\veta} - \hat{\veta}_0\|_H | \mB \right]\\
+    &= \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \E\left[\|\tilde{\veta} - \hat{\veta}_0(\tilde{\mY}, \mY_a, \mY_b)\|_H | \mY_a, \mY_b, \tilde{\mB} \right] \\
+    &\geq \E \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \left[ \E\left[\|\tilde{\veta} - \hat{\veta}_0(\tilde{\mY}, \mY_a, \mY_b)\|_H | \mY_a, \mY_b, \tilde{\mB} \right] | \mY_a, \mY_b \right].
+\end{aligned}
+\end{equation*}
+Since $(\tilde{\mY}, \tilde{\mB})$ and $(\mY_a, \mY_b)$ are independent, we have
+\begin{equation*}
+    \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \left[ \E\left[\|\tilde{\veta} - \hat{\veta}_0(\tilde{\mY}, \mY_a, \mY_b)\|_H | \mY_a, \mY_b, \tilde{\mB} \right] | \mY_a, \mY_b \right] = \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \E\left[\|\tilde{\veta} - \hat{\veta}_0(\tilde{\mY})\|_H | \tilde{\mB} \right].
+\end{equation*}
+Hence, it follows that 
+\begin{equation*}
+\begin{aligned}
+    \inf_{\hat{\veta} \in [0,1]^{2n}} \sup_{\mB \in \Tilde{\mathcal{B}}_S(b, n, m)} \E_\mB\|\veta - \hat{\veta}\|_H \geq \inf_{\hat{\veta}_0 \in [0,1]^{n}} \E \E\left[\|\tilde{\veta} - \hat{\veta}_0(\tilde{\mY})\|_H | \tilde{\mB} \right]
+\end{aligned}
+\end{equation*}
+and we only need to focus on the asymmetric case. It then follows from Lemma \ref{lem:asymmetric-minimax} that
+\begin{equation} \label{eq:minimax:lower-bound}
+    \inf_{\hat{\veta} \in [0,1]^{2n}} \sup_{\mB \in \Tilde{\mathcal{B}}_S(b, n, m)} \E_\mB\|\veta - \hat{\veta}\|_H \geq 1 / 2-\frac{1}{4 n} \exp \left(\frac{C b^4}{n \sigma^4}\right)-\frac{3}{4 n}.
+\end{equation}
+In order to allow the minimax risk to tend to $0$ when $n \to \infty$, we need the right hand side of Equation~\eqref{eq:minimax:lower-bound} to be no greater than $0$ when $n \to \infty$, which
+    requires that for $n$ sufficiently large and $n > 3$,
+    \begin{equation*}
+    \begin{aligned}
+        &\frac{1}{4n} \exp\left( \frac{b^4 C^2}{n\sigma^4}\right) + \frac{3}{4n} \geq 1 / 2
+        %\implies & \exp\left(\frac{b^4 C^2}{n\sigma^4}\right) \geq \frac{2n}{m} - 3 \\
+        %\implies & \frac{b^4 C^2}{n \sigma^4} \geq \log \left(\frac{2n}{m} - 3 \right)\\
+        \implies b \gtrsim \sigma n^{1/4} \log^{1/4} n.
+    \end{aligned}
+    \end{equation*}
+    
+\end{proof}

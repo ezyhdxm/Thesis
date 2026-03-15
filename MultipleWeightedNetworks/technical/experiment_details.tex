@@ -1,0 +1,22 @@
+We briefly discuss the details of solving the SDP in Equation~\eqref{eq:prime:sdp}.
+%As noted in Section~\ref{subsec:glasso}, 
+The original SDP suffers from scalability issues: na\"{i}ve implementations are inefficient for large-scale problems due to the presence of $\Theta(n^2)$ constraints.
+This renders the computation of the Schur complement, which is central to  interior-point methods, prohibitively expensive in both time and space \citep{vandenberghe1996semidefinite}. 
+
+From a theoretical perspective, it is known that if an SDP has $q$ affine constraints and a compact search space, then it admits a global optimum of rank at most $p_0$ with $p_0(p_0+1)/2 \leq q$ \citep{barvinok1995problems, pataki1998rank}. 
+This motivates a simplification of the original SDP by eliminating the inequality constraints and considering the relaxed problem
+\begin{equation} \label{eq:prime:sdp:equal}
+\begin{aligned}
+\widehat{\mZ}_{\SDP}=\underset{\mZ\in \R^{n \times n}}{\arg \min } & \langle \mC, \mZ\rangle  \\
+\text { s.t. } & \mZ \succeq 0, \; \langle\mathbf{I}, \mZ\rangle=K, \; \langle\mathbf{J}, \mZ\rangle=K^2,
+\end{aligned}
+\end{equation}
+which reduces the number of constraints from $\Theta(n^2)$ to just two.
+This simplification significantly improves computational efficiency and enables the use of off-the-shelf SDP solvers on moderately large problems. 
+In our experiments, we are able to handle problem sizes up to $n=7500$ using commodity hardware.
+Computations were carried out on the UW–Madison Center for High Throughput Computing (CHTC) infrastructure \citep{chtc2006}.
+
+Among the available techniques, one popular approach is the Burer-Monteiro factorization~\citep{burer2003nonlinear}, which reparametrizes the matrix variable as $\mZ=\mX\mX^\top$, where $\mX \in \R^{n \times p}$ is a matrix with $p \ll n$.
+This yields a non-convex optimization problem over $\mX$, but under mild regularity assumptions (which are satisfied by the SDP in Equation~\eqref{eq:prime:sdp:equal}), it has been shown that all second-order critical points of the reparametrized problem are globally optimal~\citep[Theorem 2]{boumal2016non}.
+The resulting non-convex problem can be solved using Riemannian optimization methods, which are efficient and scalable.
+In our experiments, we solve Equation~\eqref{eq:prime:sdp:equal} using the commercial solver \texttt{MOSEK}~\citep{mosek}, which efficiently handles SDPs of this form.

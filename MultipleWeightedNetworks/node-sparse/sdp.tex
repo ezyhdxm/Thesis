@@ -1,0 +1,402 @@
+
+%Motivated by the optimality of the LSE, we now formulate a tractable Semidefinite Programming (SDP) relaxation,
+%For the ease of presentation, we assume that $\calU^c = \emptyset$ without loss of generality, so $\ntil = n$. 
+%continuing to focus on the case where $|\calG_1| = 1$. 
+Recall from Equation~\eqref{eq:Ytil:define} that $\mYtil$ denotes the residual matrix after subtracting off the initial estimate produced by procedure $\calA_0$. %for simplicity, we omit the subscript $\ell$. 
+Let $\mDeltatil$ denote the restriction of the estimation error matrix $\mDelta \in \R^{\calU \times \calU}$ to rows and columns indexed by $\calU$, i.e.,
+\begin{equation}
+\label{eq:mDeltatil:define}
+    \Deltatil_{ij} := \Delta_{ij} \quad \text{for } i, j \in \calU.
+\end{equation}
+Similarly, let $\mWtilo$ denote the restriction of the noise matrix $\mWo$ to the same index set. 
+As mentioned above, we assume without loss of generality that $\calU^\star = [n]$, so that $\calU = [n]$ with high probability.
+Under this setup, the residual matrix admits the decomposition
+\begin{equation*}
+\mYtil = \mBstar + \mWtilo + \mDeltatil.
+\end{equation*}
+We define the coherence parameter for the remaining rows of $\mUstar$ as
+\begin{equation*}
+\mut := \max_{i \in \calU} \frac{n}{r} \left\|\mU^\star_{i,\cdot}\right\|^2_2 \lesssim n^{1/2},
+\end{equation*}
+where the inequality follows from Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}.
+Letting $\mC = \mYtil \circ \mYtil$ be the entrywise square of $\mYtil$,
+%and writing $K = n-m$,
+we consider the following convex relaxation of Equation~\eqref{eq:least-square-B}: 
+\begin{equation} \label{eq:prime:sdp}
+\begin{aligned}
+\mZhatSDP
+=&\underset{\mZ\in \R^{n \times n}}{\arg \min } \langle \mC, \mZ\rangle  \\
+\text { s.t. } & \mZ \succeq 0 ;\; Z_{i i} \leq 1,
+\; Z_{i j} \geq 0 ~~\forall i, j \in[n]; 
+\; \langle \mI, \mZ\rangle=n-m ; \; \langle \mJ, \mZ\rangle=(n-m)^2 .
+\end{aligned}
+\end{equation}
+This SDP formulation is closely related to the one proposed in \cite{hajek2016achieving} for community detection under the SBM with two clusters. 
+Similar SDP-based relaxations have been extensively studied in the community detection literature \citep[see][]{li2021convex-relax}.
+
+To formalize support recovery, define the indicator vector $\veta^\star \in \{0,1\}^n$ by
+\begin{equation}\label{eq:selector:star}
+    \eta^\star_i = \indic\{i \in \Istar\} \quad \text{for } i \in [n]
+\end{equation}
+and the corresponding rank-one matrix
+\begin{equation} \label{eq:def:mZstar}
+\vnu_\star := \vone_n - \veta^\star
+	\quad \text{and} \quad
+\mZstar := \vnu_\star \vnu_\star^\top.
+\end{equation}
+Our goal is to establish conditions under which \eqref{eq:prime:sdp} recovers $\mZ^\star$, after which we estimate $\mBstar$ via $\mBhat_{\SDP} := \mZhat_{\SDP} \circ \mYtil$.
+%We will first look at a simpler $\mBstar$, where 
+%\begin{equation} \label{eq:simple-B}
+%    |B^\star_{ij}| = \begin{cases}
+%        0, & \text{if} \quad i, j \in I_\star^c \\
+%        \beta, & \text{otherwise}. 
+%    \end{cases}
+%\end{equation}
+
+%\begin{theorem} \label{thm:simple-b-sdp}
+%    Assuming that $n > 2m$. If the following assumptions holds:
+%\begin{itemize}
+%    \item[(i)] \begin{equation} \label{eq:beta-min}
+%    \beta = C\sigma \left(\frac{\log n}{n}\right)^{1/4},
+%    \end{equation}
+%    for some constant $C > 0$ sufficiently large,
+%    \item[(ii)] %for some $0 < \varepsilon_n < 1$,
+%    \begin{equation} \label{eq:sdp-simple-technical}
+%    r = o(\sqrt{n \log n}) \quad \text{or} \quad \kappa^4 m \mu r = o(n \log^{1/2} n)
+    %\min_{i, j \in \Istar} {B_{ij}^\star}^2 \geq \frac{1-\varepsilon_n}{K} \min _{i \in I_{\star}} \sum_{j \in I_{\star}^c} B_{i j}^{\star 2} -C \sigma^2\left(\sqrt{\frac{\log n}{K}}+\frac{\kappa^4 \mu r \log n}{\varepsilon_n K}\right),%- C \sigma^2 \sqrt{\frac{\log n}{K}} + \frac{1}{K}\min_{i \in \Istar} \left(\sum_{j \in I_\star^c}   {B^\star_{ij}}^2 - C \sigma \sqrt{ \log n  \sum_{j \in I_\star^c} {B^\star_{ij}}^2 } \right)
+%\end{equation}
+%where $C > 0$ is a universal constant,
+%    \item[(iii)] \begin{equation} \label{eq:sdp-technical-ii}
+    %\min _{i \in I_{\star}} \sum_{j \in I_{\star}^c} B_{i j}^{\star 2} \gtrsim \sigma^2 \sqrt{K \log n}+o\left(\sigma^2 \sqrt{n \log n}\right),
+%    \kappa^4 \mu r = o(\sqrt{n/\log n}),
+%\end{equation}
+%\item[(iv)] and for some $0 < \varepsilon_n < 1$,
+%\begin{equation*}
+%        \kappa^4 \mu r \sqrt{\log n} / \varepsilon_n = o(\sqrt{n}),
+%    \end{equation*}
+%\end{itemize}
+%then with probability at least $1 - O(n^{-5})$, $\mZ^\star$ would be the unique solution to the SDP in \eqref{eq:prime:sdp} with $\mBstar$ satisfying Equation~\eqref{eq:simple-B}.
+%\end{theorem}
+
+%Before stating the main theorem, we first give a useful lemma. 
+%To extend Theorem \ref{thm:simple-b-sdp} to a more general setting, we will use Lemma \ref{lem:sdp:monotone}.
+%\begin{lemma}\label{lem:sdp:monotone}
+%    Consider two symmetric matrices $\mB^{(1)}$ and $\mB^{(2)} \in \R^{n\times n}$ that have the same support $\Istar$ and satisfy 
+%    \begin{equation} \label{eq:B-monotone}
+%        B^{(2)}_{ij} \begin{cases}
+%            \geq B^{(1)}_{ij}, & \text{if} \quad B^{(1)}_{ij} \geq 0 \\
+%            \leq B^{(1)}_{ij}, & \text{if} \quad B^{(1)}_{ij} < 0 
+%        \end{cases}
+%    \end{equation}
+%    for all $i \in \Istar$ and $j \in [n]$. We further assume that 
+%    \begin{equation}
+%        \label{eq:B-lower-bound}
+%        \left|B^{(1)}_{ij}\right| \geq a_0 \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{n}}
+%    \end{equation}
+%    for all $i \in \Istar$ and $j \in [n]$ and a constant $a_0 > 0$ sufficiently large.
+%    Let $\widehat{\mZ}(\mC^{(i)})$ denote all the solutions to the SDP in Equation~\eqref{eq:prime:sdp} with $\mC^{(i)} = \mY^{(i)} \circ \mY^{(i)}$ and $\mY^{(i)} = \mB^{(i)} + \mW^{(i)} + \mDelta$ for $i = 1,2$. Then 
+%    \begin{equation*}
+%        \Pr\left(\widehat{\mZ}(\mC^{(2)}) = \{\mZ^\star\}\right) \geq \Pr\left(\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\}\right) - O(n^{-5}).
+%    \end{equation*}
+%\end{lemma}
+
+%Combining Theorem \ref{thm:simple-b-sdp} with Lemma \ref{lem:sdp:monotone}, we obtain Theorem \ref{thm:sdp-result}.
+
+%\begin{theorem} \label{thm:sdp-result}
+%Assume that $n > 2m$, the conditions in Equations~\eqref{eq:beta-min} and \eqref{eq:sdp-simple-technical} hold, and 
+%\begin{equation}\label{eq:sdp-technical-iii}
+%    \kappa^2 \mu r = o\left(n^{1/4}\log^{-1/4} n\right).
+%\end{equation}
+%For any symmetric matrix $\mBstar \in \R^{n \times n}$ satisfying  
+%\begin{equation} \label{eq:general-B}
+%    |B^\star_{ij}| \begin{cases}
+%        = 0, & \text{if} \quad i, j \in I_\star^c \\
+%        \geq \beta, & \text{otherwise}. 
+%    \end{cases}
+%\end{equation}
+%then with probability at least $1 - O(n^{-5})$, $\mZ^\star$ would be the unique solution to the SDP in \eqref{eq:prime:sdp} with $\mY = \mBstar + \mDelta + \mW$.
+%\end{theorem}
+
+%\begin{remark}
+%    Compared to the minimax requirement in Equation~\eqref{eq:minimax-necessary}, Equation~\eqref{eq:general-B} not only requires that every entry of $\mBstar$ is bounded below by some $\beta$, it also requires 
+%    \begin{equation}\label{eq:strong-assortative}
+%        |B_{ij}^\star| \geq \beta \quad \text{for } i, j \in \Istar
+%    \end{equation}
+%    to hold in addition.
+    
+%    The requirement in Equation~\eqref{eq:strong-assortative} can be understood as some sort of strong assortative condition. Given the similarity between our formulation of SDP in Equation~\eqref{eq:prime:sdp} with SDPs formulated for the SBM community detection problem \citep{hajek2016achieving, amini2018sdp-block}, it is not surprising to see this kind of condition to show up. 
+%\end{remark}
+%
+%Without the condition in Equation~\eqref{eq:strong-assortative}, the SDP formulation might fail. For example, when $\mB^\star_{ii} = 0$ for some $i \in \Istar$, it is possible for $\widehat{\mZ}$ to assign a nonzero value to $\widehat{Z}_{ii}$. However, it is unlikely that there is a large deviation between $\mZhat$ and $\mZstar$. One might expect that by further processing $\mZhat$, it is still possible to exactly recover $\mZstar$ without the condition in Equation~\eqref{eq:strong-assortative}. 
+To characterize the theoretical performance of the SDP estimator in
+Equation~\eqref{eq:prime:sdp}, we consider a class of structured difference
+matrices $\mB^\star$ that exhibit a clear separation between supported and
+unsupported entries.
+Within this class, we analyze two regimes corresponding to homogeneous and
+heterogeneous signal strengths.
+The latter requires an additional regularity condition on the noise
+distribution, which allows probability bounds obtained in the homogeneous case
+to be extended to the heterogeneous setting.
+
+%To understand the theoretical performance of the SDP estimator in
+%Equation~\eqref{eq:prime:sdp}, we begin by analyzing a setting in which the
+%difference matrix $\mB^\star$ has a simple and highly structured form.
+%Specifically, we first consider the case where the signal strength is homogeneous
+%across all cross-support entries.
+We first specify a homogeneous signal model in which all cross-support entries
+have equal magnitude.
+That is, we assume that $\mBstar$ satisfies
+\begin{equation}
+\label{eq:B-more-general}
+\left|B_{ij}^\star\right| = \beta,  \text{ if } (i,j) \in \Istar^c \times \Istar \text{ or } (i,j) \in \Istar \times \Istar^c,
+%\begin{cases}
+%0, & \text{if } i,j \in \Istar^c, \\
+%0, & \text{if } i,j \in \Istar, \\
+%\beta, & \text{otherwise}.
+%\end{cases}
+\end{equation}
+and zero otherwise.
+This block-constant structure provides a starting point for
+analyzing the SDP estimator and facilitates support recovery guarantees for the
+index set $\Istar$.
+
+We also consider a more general heterogeneous signal model in which the
+magnitudes of supported entries may vary, provided there remains a uniform
+separation of order $\beta$ between supported and unsupported entries.
+Formally, we assume that
+\begin{equation}
+\label{eq:B-more-and-more-general}
+\left| B_{ij}^\star \right|
+\ge
+\beta \, \mathbbm{1}\{(i,j) \in \Istar^c\times \Istar\},
+\qquad
+B_{ij}^\star = 0 \ \text{if } i,j \in \Istar^c .
+\end{equation}
+%\begin{equation}
+%\label{eq:B-more-and-more-general}
+%\left|B_{ij}^\star\right|
+%=
+%\begin{cases}
+%0, & \text{if } i,j \in \Istar^c, \\
+%\geq 0, & \text{if } i,j \in \Istar, \\
+%\geq \beta, & \text{otherwise}.
+%\end{cases}
+%\end{equation}
+
+To allow for heterogeneity in signal strengths, we impose an additional regularity condition on the noise that enables a stochastic dominance argument.
+Combined with the symmetry condition in Assumption~\ref{assump:noise}, this ensures that increasing the magnitude of a signal entry does not
+reduce the probability of correct sign recovery.
+%, allowing the analysis to be extended beyond the homogeneous setting.
+\begin{assumption}[Monotone noise density]
+\label{assump:mono}
+For any $1 \leq i \leq j \leq n$, $W_{ij}$ is a continuous random variable with
+density function $f_{ij}$ satisfying $f_{ij}(x) \geq f_{ij}(y)$ for all $0 \le x \le y$.
+%\[ f_{ij}(x) \geq f_{ij}(y), \quad \text{for all } 0 \leq x \leq y.  \]
+\end{assumption}
+
+Theorem~\ref{thm:sdp:L1-bound} unifies both settings and shows that the SDP estimator
+achieves the same exponential $\ell_1$-error bound under either structural
+assumption on $\mB^\star$. 
+Proofs for the homogeneous and heterogeneous cases are given in Appendices~\ref{subsec:thm:sdp:L1-bound} and~\ref{subsec:proof:cor:sdp-more-general}, respectively.
+\begin{theorem}[SDP $\ell_1$-error bound under structured $\mB^\star$]
+\label{thm:sdp:L1-bound}
+Suppose the noise matrix $\mWtilo$ satisfies Assumptions~\ref{assump:noise}
+and~\ref{assump:homoscedastic}, as well as Equation~\eqref{eq:L-sigma}.
+Under the conditions of Theorem~\ref{thm:delta_row},
+suppose $n > 3m$,
+and that $\mut r^{3/2} \leq c n \beta^2 / \sigma^2$
+for some sufficiently small constant $c > 0$.
+Further assume that either $\beta = \Omega(\sigma^{1/2} L^{1/2} n^{-1/4})$ or
+$m = o(n)$.
+If $\mB^\star$ is such that either
+\begin{enumerate}[(i)]
+    \item (\emph{Homogeneous})
+    $\mB^\star$ has the block-constant structure in
+    Equation~\eqref{eq:B-more-general}, and $\beta \leq L$, or
+    \item (\emph{Heterogeneous})
+    $\mB^\star$ satisfies Equation~\eqref{eq:B-more-and-more-general}, and
+    Assumption~\ref{assump:mono} holds.
+\end{enumerate}
+Then with probability at least $1 - O(n^{-6})$, any solution $\mZhat$ to Equation~\eqref{eq:prime:sdp} satisfies
+\begin{equation}
+\label{eq:tau-bound}
+\|\mZhat - \mZstar\|_1
+\leq
+n^2 \exp\left\{ -\frac{C n\beta^4}{\sigma^2 L^2} \right\}. 
+\end{equation}
+\end{theorem}
+
+%\begin{remark}
+%Theorem~\ref{thm:sdp:L1-bound-unified} shows that allowing heterogeneous signal
+%strengths within the support of $\mB^\star$ does not degrade the statistical rate
+%of the SDP estimator.
+%In the heterogeneous setting, Assumption~\ref{assump:mono} replaces the upper
+%bound constraint on the signal magnitude required in the homogeneous case.
+%\end{remark}
+
+
+%To understand the theoretical performance of the SDP estimator in Equation~\eqref{eq:prime:sdp}, 
+%we begin by considering the case where $\mBstar$ has a simple structure,
+%\begin{equation}\label{eq:B-more-general}
+%\left|B_{i j}^{\star}\right|= \begin{cases}0, & \text { if } i, j \in {\Istar}^c \\ 
+%0, & \text { if } i, j \in \Istar \\ 
+%\beta, & \text { otherwise. }\end{cases}
+%\end{equation}
+
+%TODO: do we need this?
+%The following result quantifies the estimation error between $\mZhat$ and $\mZstar$ using the $\ell_1$ norm, which facilitates the analysis of support recovery guarantees for $\Istar$. 
+%A proof of the theorem is given in Appendix~\ref{subsec:thm:sdp:L1-bound}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+% Main Theorem for SDP %
+%%%%%%%%%%%%%%%%%%%%%%%%
+%\begin{theorem}\label{thm:sdp:L1-bound}
+%Suppose the noise matrix $\mWtilo$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, as well as Equation~\eqref{eq:L-sigma}. 
+%Assume the conditions of Theorem~\ref{thm:delta_row} hold, that $n > 3m$, $\beta \leq L$, and either $\beta = \Omega(\sigma^{1/2} L^{1/2} n^{-1/4})$ or $m = o(n)$. 
+%If $\mut r^{3/2} \leq c n \beta^2 / \sigma^2$ for some sufficiently small constant $c > 0$, 
+%%and $|\lambdastar_r| \geq C \sigma \kappa \sqrt{n \log n}$,
+%then any solution to the SDP in Equation~\eqref{eq:prime:sdp} with $\mBstar$ given by Equation~\eqref{eq:B-more-general} satisfies
+%\begin{equation} \label{eq:tau-bound}
+%\|\mZhat - \mZstar\|_1 
+%\leq
+%n^2 \exp\left\{ -\frac{C n\beta^4}{\sigma^2 L^2} \right\}
+%\end{equation}
+%with probability at least $1 - O(n^{-6})$. 
+%\end{theorem}
+
+%Of course, the structure in Equation~\eqref{eq:B-more-general} is quite stylized.
+%Thus, we consider the following more general setting for $\mBstar$:
+%\begin{equation}\label{eq:B-more-and-more-general}
+%\left|B_{i j}^{\star}\right| \begin{cases} = 0, & \text { if } i, j \in \Istarcomp \\ 
+%\geq 0, & \text { if } i, j \in \Istar \\ 
+%\geq \beta, & \text { otherwise. }\end{cases}
+%\end{equation}
+%This permits heterogeneous signal strengths within the support of $\mBstar$, at the cost of requiring the following stronger condition on the noise distribution:
+%\begin{assumption}\label{assump:mono}
+%For any $1 \leq i \leq j\leq n$, $W_{ij}$ is a continuous random variable. 
+%The density function $f_{ij}$ of $W_{ij}$ is such that $f_{ij}(x) \geq f_{ij}(y)$ for any $0 \leq x \leq y$. 
+%\end{assumption}
+
+%TODO: try and merge the Theorem and Corollary into one single statement, with two different sets of possible assumptions. Should save you about half a page.
+
+%Combined with the symmetric-about-zero conditon in Assumption~\ref{assump:noise}, this monotonicity assumption allows us to use stochastic dominance arguments to extend Theorem~\ref{thm:sdp:L1-bound} to the more general setting of Equation~\eqref{eq:B-more-and-more-general}.
+%TODO: where is the proof?
+
+%\begin{corollary} \label{cor:sdp-more-general} %TODO: compare conditions with the above theorem; condense if possible with a "Under the conditions of Theorem~\ref{thm:sdp:L1-bound}, ..."
+%Suppose $\mWtilo$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, as well as Equation~\eqref{eq:L-sigma}. 
+%Under the conditions of Theorem~\ref{thm:delta_row},
+%if $n > 3m$, %suppose that $|\lambdastar_r| \geq C \sigma \kappa \sqrt{n \log n}$.
+%$\mut r^{3/2} \leq c n \beta^2 / \sigma^2$ for some sufficiently small constant $c > 0$ and either $\beta = \Omega(\sigma^{1/2} L^{1/2} n^{-1/4})$ or $m = o(n)$,
+%then under Assumption~\ref{assump:mono}, 
+
+%Under the setting of Theorem~\ref{thm:sdp:L1-bound}, suppose that $\mBstar$ is as in Equation~\eqref{eq:B-more-and-more-general} and instead of $\beta \le L$, Assumption~\ref{assump:mono} holds. %TODO: is it correct that this result doesn't need the beta UB but the first theorem does?
+%Then any solution to the SDP in Equation~\eqref{eq:prime:sdp} satisfies
+%%with $\mBstar$ from Equation~\eqref{eq:B-more-and-more-general} satisfies 
+%\begin{equation*} 
+%\|\mZhat - \mZstar\|_1
+%\leq n^2 \exp\left\{ -\frac{C n\beta^4}{\sigma^2 L^2} \right\}
+%\end{equation*}
+%with probability at least $1 - O(n^{-6})$. 
+%\end{corollary}
+
+When $L/\sigma \!=\! \Theta(1)$ and $\beta \!=\! C\sigma n^{-1/4}\log^{1/4} n$,
+%for $C$ sufficiently large, 
+%then any solution $\mZhat$ to the SDP in Equation~\eqref{eq:prime:sdp} %with $\mBstar$ from Equation~\eqref{eq:B-more-general} 
+%obeys, with high probability,
+%Equation \eqref{eq:tau-bound} implies that 
+Theorem~\ref{thm:sdp:L1-bound} implies that 
+%\begin{equation*}
+$\|\mZhat \!-\! \mZstar\|_1 \!\leq\! c n$
+with high probability.
+%\end{equation*}
+%with high probability, where $c>0$ is a small constant.
+%In this case, we can recover the exact support $\Istar$ by selecting the indices corresponding to the $m$ smallest row sums of $\mZhat$.
+Exact recovery of $\Istar$ is achieved by selecting the $m$ indices with smallest row sums in $\mZhat$.
+If $\beta \!=\! C\sigma n^{-1/4} \log^{1/4}n/m$, then
+%\begin{equation*}
+$\|\mZhat \!-\! \mZstar\|_1 \!\leq\! c m n$,
+%\end{equation*}
+and at most $2cm$ indices in $\Istar$ have row sums exceeding $n/2$, while at most $2cm$ indices in $\Istarcomp$ have row sums below $n/2$.
+Consequently,
+%Similarly, at most $2cm$ elements of $\Istarcomp$ have row sums less than $n/2$.
+%Therefore, 
+$|\Istarcomp \!\cap\! \Ihat| \!+\! |\Istar \!\cap\! \Ihat^c| \!\leq \!4cm$, yielding partial recovery of $\Istar$ for small $c$.
+%When $c$ is sufficiently small, this yields partial recovery of $\Istar$.  %TODO: need to make sure "partial recovery" is defined before this point, if we move the minimax section to appendix.
+
+Unlike the LSE estimator, whose guarantees depend on \eqref{eq:def:b}, the SDP analysis requires a uniform lower bound on the signal entries of $\mBstar$.
+Accordingly, define the restricted class
+%Compare to the LSE estimator whose performance depends on Equation~\eqref{eq:def:b},
+%Compared to our minimax lower bounds established in Appendix~\ref{apx:support:minimax}, %in Corollary~\ref{cor:minimax-recoverable},
+%SDP-related results impose an additional structural requirement, namely, a lower bound on the signal entries of $\mBstar$.
+%While it may be possible to derive guarantees for SDP under weaker conditions, we instead focus on a restricted parameter space where this additional assumption holds.
+%Toward this end, define the restricted class
+\begin{equation*}
+    \calB'_S(\beta, n, m) := \left\{\mB \in \Sym(n):
+    |I_{\mB}| \leq m,~
+    \begin{array}{cc}
+    |B_{ij}| \geq \beta, & \forall i \in I_{\mB}, j\in I_{\mB}^c \\
+        B_{i j}=0, & \forall i, j \in I_{\mB}^c
+    \end{array}\right\}.
+\end{equation*}
+%which enforces a uniform lower bound $\beta$ on the magnitude of the signal between active and inactive nodes.
+On $\calB'_S(\beta,n,m)$ and under Gaussian noise, the SDP estimator achieves the minimax optimal support recovery rate.
+%Over the restricted class $\calB'_S(\beta, n, m)$, SDP achieves the minimax optimal support recovery rate under Gaussian noise.
+%TODO: find and fix ref.
+%TODO: put this in an appendix and replace with a few sentences summarizing the result (something like "In Appendix~\ref{apx:blah}, we show that this rate is essentially minimax...")
+%\begin{theorem}\label{thm:sdp-minimax}
+%Suppose we observe $N \geq 1$ independent samples of the form
+%\begin{equation*}
+%    \mYtil_{\ell} = \mBstar + \mW_{\ell}, ~~~\ell=1,2,\dots,N,
+%\end{equation*}
+%where $\mW_{\ell}$ are independent symmetric noise matrices with i.i.d. entries $W_{\ell, ij}$ drawn from $\calN(0,\sigma^2)$.
+%Then there exists a universal constant $C>0$ such that for sufficiently large $n$ and any $m^{\prime} \in[1, m]$ with $m<n / 3$, if
+%\begin{equation*}
+%\beta
+%< C \sigma n^{-1 / 4} \log^{1 / 4} \frac{ n }{ 3 m^{\prime} } ,
+%\end{equation*}
+%then
+%\begin{equation*}
+%    \inf _{\hat{\boldsymbol{\eta}} \in[0,1]^n} \sup _{\mBstar \in \calB'_S(\beta, n, m)} \mathbb{E}_{\mBstar}\|\boldsymbol{\eta}-\hat{\boldsymbol{\eta}}\|_\rmH \geq 4 m^{\prime}\left[\frac{1}{8}-\exp \left(-\frac{\left(m-m^{\prime}\right)^2}{2 m}\right)\right].
+%\end{equation*}
+%\end{theorem}
+%\begin{remark}
+%Following Remark~\ref{rem:mle-snr}, define %% This rem:mle-snr is in the appendix, now.
+Specifically, define %the signal strength parameter
+$\SNR_{\beta}
+%:= \frac{\min_{i\in \Istar, j\in I_\star^c} |B_{ij}^\star|}{\sigma / \sqrt{N}}.
+= \sqrt{N} \min_{i\in \Istar, j\in I_\star^c} |B_{ij}^\star|/\sigma.$
+%Theorem~\ref{thm:sdp-minimax} 
+%We show that no method can achieve exact recovery  
+%over $\calB_S'(\beta, m, n)$ when 
+In Appendix~\ref{apx:thm:sdp-minimax},
+we show that no method achieves exact recovery over $\calB'_S(\beta,n,m)$ when
+$\SNR_{\beta} < c n^{-1/4}\log^{1/4}n$, for $c>0$ sufficiently small.
+Similarly, partial recovery is impossible if
+$\SNR_{\beta} < c n^{-1/4}\log^{1/4}n/m$.
+%\begin{equation*}
+%    \SNR_\beta < c n^{-1 / 4} \log ^{1 / 4} n,
+%\end{equation*}
+%and no method can achieve partial recovery over $\calB_S'(\beta, m, n)$ when
+%\begin{equation*}
+%    \SNR_\beta < c n^{-1 / 4} \log ^{1 / 4} (n/m)
+%\end{equation*}
+%for sufficiently small constant $c>0$.
+%The details are given in Appendix~\ref{apx:thm:sdp-minimax}. 
+These quantities define the exact and partial recovery thresholds over $\calB'_S(\beta,n,m)$.
+By Theorem~\ref{thm:sdp:L1-bound}, the SDP estimator achieves both thresholds.
+
+If $L\gg\sigma$, the noise in \eqref{eq:model:calG1} may be heavy-tailed, degrading the performance of both SDP and LSE estimators due to the sensitivity of $\ell_2$-based objectives.
+In Appendix~\ref{apx:truncated-sdp}, we introduce a Truncated SDP estimator based on element-wise truncation of $\mYz$ prior to solving \eqref{eq:prime:sdp}, which achieves the same recovery thresholds under suitable regularity conditions.
+%We call $n^{-1 / 4} \log ^{1 / 4} n$ the {\em exact recovery threshold} over $\calB_S'(\beta, m, n)$, and $n^{-1 / 4} \log ^{1 / 4} (n/m)$ the {\em partial recovery threshold} over $\calB_S'(\beta, m, n)$. 
+%As shown in Theorem~\ref{thm:sdp:L1-bound}, the SDP estimator achieves both the exact and partial recovery thresholds over $\calB_S'(\beta, m, n)$.
+%\end{remark}
+
+%Roughly speaking, Theorem~\ref{thm:sdp:L1-bound} demonstrates that the SDP estimator in Equation~\eqref{eq:prime:sdp} achieves the minimax rate under (approximately) isotropic noise with $L \asymp \sigma$.
+%If instead $L \gg \sigma$, the entries of the noise matrix in Equation~\eqref{eq:model:calG1} may exhibit heavy-tailed behavior, causing problems for both our SDP approach and the LSE approach, %TODO: equation numbers?
+%in light of the sensitivity of the $\ell_2$-norm to outliers.
+%In Appendix~\ref{apx:truncated-sdp}, we develop a Truncated SDP estimator, in which we apply an element-wise truncation to the observed matrix $\mYz$ before solving the SDP as in Equation~\eqref{eq:prime:sdp}.
+%We show that under suitably homoscedasticity conditions on the noise matrix and suitable regularity conditions on the noise distribution, the exact and partial recovery thresholds established above can still be achieved.
+
+%TODO: find a home for this aside? Or delete.
+%We defer analysis of the heteroscedastic case to Section~\ref{sec:multiple-sdp}.
+

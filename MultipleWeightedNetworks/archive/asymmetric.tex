@@ -1,0 +1,167 @@
+\section{The asymmetric case}
+We assume that $\mTheta^*\in \R^{n\times n}$ is a rank-$r$ matrix and $\mB^*_i \in \R^{n\times n}$ is a row-sparse matrix with $m$ nonzero rows for $i \in \{2, \ldots, N\}$. To get an idea of what result we should expect, we first study the asymmetric case in Equation~\eqref{eq:asymmetric}.
+\begin{equation}\label{eq:asymmetric}
+\begin{aligned}
+    &\min_{\mTheta, \mB_i \in \R^{n\times n}} \frac{1}{2}\|\mTheta - \mY_1\|_F^2 + \frac{1}{2}\sum_{i=2}^N\|\mTheta + \mB_i - \mY_i\|_F^2 + \lambda_n\left(\|\mTheta\|_* + \alpha\sum_{i=2}^N \|\mB_i\|_{2,1}\right)
+\end{aligned}
+\end{equation}
+where $\mY_i = \mTheta^* + \mB_i^* + \mW_i$ and $w_{ijk} \stackrel{i.i.d.}{\sim}\mathcal{N}(0, \sigma^2)$ for $i\in [N]$ and $j, k\in [n]$.
+
+We use $\tB$ to denote the $(N-1)\times n\times n$ tensor. Let the penalty function $\Phi:\R^{n\times n}\times \R^{(N-1)\times n\times n} \to \R$ to be 
+\begin{equation*}
+    \Phi(\mTheta, \tB) := \|\mTheta\|_* + \alpha\sum_{i=2}^N \|\mB_i\|_{2,1},
+\end{equation*}
+we rewrite Equation~\eqref{eq:asymmetric} as 
+\begin{equation*}
+    \min_{\mTheta, \mB_i \in \R^{n\times n}} \mathcal{L}_{n}(\mTheta, \tB) + \lambda_n\Phi(\mTheta, \tB).
+\end{equation*}
+We have 
+\begin{equation*}
+    \nabla_{\mTheta} \mathcal{L}_n(\mTheta, \tB) = N\mTheta + \sum_{i=2}^N \mB_i - \sum_{i=1}^N \mY_1
+\end{equation*}
+and 
+\begin{equation*}
+    \nabla_{\mB_i} \mathcal{L}_n(\mTheta, \tB) = \mTheta + \mB_i - \mY_i.  
+\end{equation*}
+For any $\mTheta$ and $\tilde\mTheta$, we have
+\begin{equation*}
+    \begin{aligned}
+        \mathcal{L}_n(\tilde\mTheta, \tB) -\mathcal{L}_n(\mTheta, \tB) - \langle \nabla_{\mTheta} \mathcal{L}_n(\mTheta, \tB), \tilde\mTheta - \mTheta \rangle
+        &= \frac{N}{2}\|\tilde\mTheta\|_2^2 - \frac{N}{2}\|\mTheta\|_2^2 - N \langle \mTheta, \tilde\mTheta -  \mTheta \rangle\\
+        &= \frac{N}{2} \|\mTheta - \tilde\mTheta\|_F^2.
+    \end{aligned}
+\end{equation*}
+For any $\tB$ and $\tilde\tB$, we have 
+\begin{equation*}
+    \begin{aligned}
+        \mathcal{L}_n(\mTheta, \tilde\tB) -\mathcal{L}_n(\mTheta, \tB) - \sum_{i=2}^N\langle \nabla_{\mB_i} \mathcal{L}_n(\mTheta, \tB), \tilde\mB_i - \mB_i \rangle
+        &= \frac{1}{2}\sum_{i=2}^N \|\tilde \mB_i - \mB_i\|_F^2. 
+    \end{aligned}
+\end{equation*}
+We also have that for any $\mTheta$, 
+\begin{equation*}
+    |\inner{\nabla_{\mTheta} \mathcal{L}_n(\mTheta^*, \tB) - \nabla_{\mTheta} \mathcal{L}_n(\mTheta^*, \tB^*), \mTheta}| = \left|\inner{\sum_{i=2}^N (\mB_i - \mB_i^*), \mTheta}\right| \leq  \left\|\sum_{i=2}^N(\mB_i - \mB_i^*)\right\|_F \|\mTheta\|_F,
+\end{equation*}
+and
+\begin{equation*}
+    |\inner{\nabla_{\mTheta} \mathcal{L}_n(\mTheta, \tB^*) - \nabla_{\mTheta} \mathcal{L}_n(\mTheta^*, \tB^*), \tB}| = \left|\inner{\sum_{i=2}^N \mB_i, \mTheta - \mTheta^*}\right| \leq  \left\|\sum_{i=2}^N\mB_i\right\|_F \|\mTheta - \mTheta^*\|_F.
+\end{equation*}
+
+We restate the definition of a decomposable regularizer in Definition~\ref{def:decomposable}. 
+\begin{definition}\label{def:decomposable}
+    Given a pair of subspaces $\bM \subseteq \bar{\bM}$, a norm-based regularizer $\Phi$ is decomposable with respect to $(\bM, \bar{\bM}^\perp)$ if 
+    \begin{equation*}
+        \Phi(\alpha+\beta)=\Phi(\alpha)+\Phi(\beta) \quad \text { for all } \alpha \in \bM \text { and } \beta \in \bar{\bM}^{\perp}.
+    \end{equation*}
+\end{definition}
+We define 
+\begin{equation*}
+    \bM = \{(\mTheta, \tB): \mTheta\in\bM(\bU, \bV), \mB_i \in \bM(S_{\cG_i})~\text{for}~i=2, \ldots, N\}
+\end{equation*}
+and
+\begin{equation*}
+    \bar{\bM}^{\perp} = \{(\mTheta, \tB): \mTheta\in\bar{\bM}^{\perp}(\bU, \bV), \mB_i \in \bM^{\perp}(S_{\cG_i})~\text{for}~i=2, \ldots, N\},
+\end{equation*}
+where $\mathbb{U}$ and $\mathbb{V}$ denote $r$-dimensional subspaces of vectors and 
+\begin{equation*}
+\begin{aligned}
+\mathbb{M}(\mathbb{U}, \mathbb{V})&:=\left\{\boldsymbol{\Theta} \in \mathbb{R}^{n \times n} \mid \operatorname{rowspan}(\boldsymbol{\Theta}) \subseteq \mathbb{V}, \operatorname{colspan}(\boldsymbol{\Theta}) \subseteq \mathbb{U}\right\},\\
+\bar{\bM}^{\perp}(\mathbb{U}, \mathbb{V})&:=\left\{\boldsymbol{\Theta} \in \mathbb{R}^{n \times n} \mid \operatorname{rowspan}(\boldsymbol{\Theta}) \subseteq \mathbb{V}^{\perp}, \operatorname{colspan}(\boldsymbol{\Theta}) \subseteq \bU^{\perp}\right\},
+\end{aligned}
+\end{equation*}
+and 
+\begin{equation*}
+\mathbb{M}\left(S_\cG\right)=\left\{\mB \in \mathbb{R}^{n\times n} \mid \mB_{\gsup^c}=0\right\},~~\mathbb{M}^{\perp}\left(S_\cG\right)=\left\{\mB \in \mathbb{R}^{n\times n} \mid \mB_{\gsup}=0\right\}.    
+\end{equation*}
+It is straightforward to verify that $\Phi(\mTheta, \tB)$ is decomposable with respect to $(\bM, \bar{\bM}^{\perp} )$. 
+
+The dual norm of $\Phi$ is given by
+\begin{equation*}
+\begin{aligned}
+    \Phi^*(\mTheta, \tB) &:= \sup_{\Phi(\tilde\mTheta, \tilde\tB) \leq 1} \left(\langle \mTheta, \tilde\mTheta\rangle + \sum_{i=2}^N\langle \mB_i, \tilde\mB_i\rangle\right)\\
+    &= \sup_{\tilde{\mTheta}, \tilde{\tB}} \left(\langle \mTheta, \tilde\mTheta\rangle + \sum_{i=2}^N\langle \mB_i, \tilde\mB_i\rangle\right)~~~~~~~~~\text{s.t.}~\|\tilde\mTheta\|_{*} + \alpha\sum_{i=2}^N \|\tilde{\mB}_i\|_{2,1}\leq 1\\
+    &= \sup_{\tilde{\mTheta}, \tilde{\tB}, \veta\in \R^{N}_+} \left(\langle \mTheta, \tilde\mTheta\rangle + \sum_{i=2}^N\langle \mB_i, \tilde\mB_i\rangle\right)~~~\text{s.t.}~\|\tilde\mTheta\|_{*} \leq \eta_1, \alpha\|\tilde{\mB}_i\|_{2,1}\leq \eta_i, \sum_{i=1}^N \eta_i \leq 1\\
+    &= \sup_{\veta \in \R^{N}_+} \eta_1 \|\mTheta\| + \frac{1}{\alpha}\sum_{i=2}^N \eta_i \|\mB_i\|_{2,\infty}~~~~~~~~\text{s.t.}~\sum_{i=1}^N \eta_i \leq 1\\
+    &= \max \left\{\|\mTheta\|, \alpha^{-1}\max_{i=2, \ldots, N} \|\mB_i\|_{2, \infty}\right\}.
+\end{aligned}
+\end{equation*}
+
+We define the good event to be 
+\begin{equation*}
+\begin{aligned}
+    \mathbb{G}\left(\lambda_n\right)&:=\left\{\Phi^*\left(\nabla \mathcal{L}_n\left(\mTheta^*, \tB^*\right)\right) \leq \frac{\lambda_n}{2}\right\}\\
+    &= \left\{\left\|\sum_{i=1}^N \mW_i\right\| \leq \lambda_n/2, 
+ \|\mB_i\|_{2, \infty} \leq \alpha\lambda_n/2\right\}.
+\end{aligned}
+\end{equation*}
+
+
+
+
+\subsection{Initialization} 
+
+Assuming that we know the rank of $\mTheta^*$ is $r$, we can set the initializer to be 
+\begin{equation*}
+    \hat{\mTheta}^{(0)} = \left[ \frac{1}{N} \sum_{k=1}^N \mY_k \right]_r.
+\end{equation*}
+Notice that setting the $\hat{\mTheta}^{(0)}$ to be $[\mY_1]_r$ already gives us an initializer satisfying $\|\hat{\mTheta}^{(0)} - \mTheta^*\|_F \leq C\sigma \sqrt{nr}$. We would like to see under what condition we have $\|\hat{\mTheta}^{(0)} - \mTheta^*\|_F = o(\sigma \sqrt{n r})$. Assuming that $\mTheta^* = \mU_* \mSig_* {\mV_*}^T$ and $\mB_i = \mU_i \mSig_i \mV_i^T$, we require that 
+\begin{equation*}
+    \sigma_r^* \geq c n^{\tau}
+\end{equation*}
+for $\tau \in (1/2, 1]$. Noting that if $\mTheta^*$ is also row sparse, then we have no hope to distinguish $\mB_i$ from $\mTheta^*$ in general. Hence, we need to impose some sort of incoherence condition on $\mTheta^*$. It is natural to require that $\mTheta^*$ does not concentrate on any given $m$ rows, otherwise, there is no hope to gain more efficiency in estimating $\mTheta^*$ with more samples. For any subset $\mathcal{A} \subset [n]$ such that $|\mathcal{A}| = m$, we require that 
+\begin{equation*}
+    \max_{\mathcal{A} \subset [n]}\left\|\frac{1}{\sqrt{m}}\onevec_{\mathcal{A}}^T\mU_*\right\|_2 \leq \sqrt{\frac{r \mu_0}{n}},
+\end{equation*}
+for a given $1 \leq \mu_0 \leq n/r$. We also require that 
+\begin{equation*}
+    \max_{j \in [n]}\left\|\ve_j^T\mV_*\right\|_2 \leq \sqrt{\frac{r \mu_1}{n}},
+\end{equation*}
+since we are not assuming $\mTheta^*$ to be column sparse. 
+We further require that each nonzero row of $\mB_i$ has sufficient nonzero entries. If there are only a few nonzero entries for a given row of $\mB_i$, then we should instead assume $\mB_i$ to be sparse, which is not under our consideration. Therefore, we require that 
+\begin{equation*}
+    \max_{j\in[n]} \left\|\ve_j^T \mV_i\right\|_2 \leq \sqrt{\frac{m\mu_2}{n}}. 
+\end{equation*}
+Let $\hat{\mTheta}^{(0)} = \hat{\mU}_0 \hat{\mSig}_0 {\hat{\mV}_0}^T$. 
+
+We have 
+\begin{equation*}
+\begin{aligned}
+    \hat{\mTheta}^{(0)} - \mTheta^* &= \hat{\mU}_0\hat{\mU}_0^T \left(\frac{1}{N} \sum_{k=1}^N \mY_k \right)\hat{\mV}_0\hat{\mV}_0^T - \mU_*\mU_*^T \left(\frac{1}{N} \sum_{k=1}^N \mY_k \right) \mV_*\mV_*^T + \\
+    &\mU_*\mU_*^T \left(\frac{1}{N} \sum_{i=2}^N \mB_i + \frac{1}{N} \sum_{i=1}^N \mW_i\right)\mV_*\mV_*^T\\
+    &= \left(\hat{\mU}_0\hat{\mU}_0^T - \mU_*\mU_*^T\right) \left(\frac{1}{N} \sum_{k=1}^N \mY_k \right)\hat{\mV}_0\hat{\mV}_0^T + \\
+    &\mU_*\mU_*^T \left(\frac{1}{N} \sum_{k=1}^N \mY_k \right)\left(\hat{\mV}_0\hat{\mV}_0^T - \mV_*\mV_*^T\right) + \\
+    &\mU_*\mU_*^T \left(\frac{1}{N} \sum_{i=2}^N \mB_i + \frac{1}{N} \sum_{i=1}^N \mW_i\right)\mV_*\mV_*^T\\
+\end{aligned}
+\end{equation*}
+
+We need bounds on $\left\| \hat{\mU}_0\hat{\mU}_0^T - \mU_*\mU_*^T \right\|$ and $\left\| \hat{\mV}_0\hat{\mV}_0^T - \mV_*\mV_*^T \right\|$. 
+Let $\mE = \frac{1}{N} \sum_{i=2}^N \mB_i + \frac{1}{N} \sum_{i=1}^N \mW_i$. We have 
+\begin{equation*}
+    \begin{aligned}
+        \|\mE^T \mU_*\| &\leq \left\|\frac{1}{N} \sum_{i=2}^N \mB_i^T \mU_*\right\| + \left\|\frac{1}{N} \sum_{i=1}^N \mW_i\right\|\\
+        &\leq \left\|\frac{1}{N} \sum_{i=2}^N \mV_i \mSig_i \mU_i^T\mU_*\right\| + \left\|\frac{1}{N} \sum_{i=1}^N \mW_i\right\|
+    \end{aligned}
+\end{equation*}
+
+For sub-Gaussian noise $\mW_i$, we have 
+\begin{equation*}
+    \left\|\frac{1}{N} \sum_{i=1}^N \mW_i\right\| \leq C\sigma\sqrt{\frac{n}{N}} 
+\end{equation*}
+If similarly, we have 
+\begin{equation*}
+    \left\|\frac{1}{N} \sum_{i=2}^N \mV_i \mSig_i \mU_i^T\mU_*\right\| \leq C\sigma\sqrt{\frac{n}{N}},
+\end{equation*}
+and
+\begin{equation*}
+    \|\mE\| \leq \frac{1}{2} \sigma_r^*
+\end{equation*}
+then by Wedin's $\sin \mTheta$ theorem, we have 
+\begin{equation*}
+    \left\|\hat{\mU}_0\hat{\mU}_0^T - \mU_*\mU_*^T\right\| \leq \frac{\|\mE^T\mU_*\|}{\sigma_r^* - \|\mE\|} \leq \frac{C\sigma}{\sigma_r^*} \sqrt{\frac{n}{N}}. 
+\end{equation*}
+
+\input{GCMRR}
+
+\input{truncation}
+
+\input{one-step}

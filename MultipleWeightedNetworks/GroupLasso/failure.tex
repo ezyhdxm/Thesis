@@ -1,0 +1,168 @@
+
+
+\begin{proof}
+    %Assuming that group Lasso has correctly select the first $m-1$ groups, now we are trying to select the $m$th group. By the KKT condition, we require that 
+    %\begin{equation*}
+    %    \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{m k}^2+\sum_{k \in [m-1]^c} y_{m k}^2 = \lambda^2
+    %\end{equation*}
+    %and for $j \in [m]^c$, 
+    %\begin{equation*}
+    %    \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{j k}^2+\sum_{k \in [m-1]^c} y_{j k}^2 < \lambda^2.
+    %\end{equation*}
+    %We denote this event as $G_m$. We also define event $G_k$ to be the event that the group Lasso has correctly selected $k-1$ groups from $[m-1]$ and then select the $m$th group, where $k \in [m-1]$. For $G_m$ to be true, for any $j \in [m]^c$, we at least require that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    &\sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{m k}^2+\sum_{k \in [m-1]^c} y_{m k}^2 > \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{j k}^2+\sum_{k \in [m-1]^c} y_{jk}^2 \\
+    %    \implies &  \sum_{k \in [m-1]^c} (y_{m k}^2 - y_{jk}^2) > \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 (y_{j k}^2 - y_{m k}^2).\\
+    %\end{aligned}
+    %\end{equation*}
+Suppose that without loss of generality, $\Istar = [m]$. 
+Since both group Lasso and hard thresholding are selection-based procedures, it suffices to show that with high probability, the $(m+1)$-th group, a non-signal group, has the largest row norm, and thus gets selected before any group in $\Istar$. 
+We first bound the squared row norms of the signal and non-signal groups using Lemma~\ref{lem:portmanteau}.
+Applying Equation~\eqref{eq:all-y-lower} shows that for the $(m+1)$th row,
+\begin{equation*}
+    \|\vy_{m+1}\|_2^2 \geq m\beta_1^2 + n\sigma^2 - C\sigma^2 \sqrt{n \log n} - C\beta_1 \sigma \sqrt{m \log n},
+\end{equation*}
+with high probability.
+Applying Equation~\eqref{eq:all-y-upper}, for any $\ell \in [m+1]^c$ (i.e., a non-signal row beyond $m+1$):
+\begin{equation*}
+    \max_{\ell \in [m+1]^c}\|\vy_{\ell}\|_2^2 \leq m\beta_2^2 + n\sigma^2 + C\sigma^2 \sqrt{n \log n} + C\beta_2 \sigma \sqrt{m \log n},
+\end{equation*}
+and for any $i \in [m]$ (true signal row):
+\begin{equation*}
+    \max_{i \in [m]}\|\vy_{i}\|_2^2 \leq n\beta_2^2 + n\sigma^2 + C\sigma^2 \sqrt{n \log n} + C\beta_2 \sigma \sqrt{n \log n} + \beta_1^2 + C\sigma \beta_1 \sqrt{\log n}
+\end{equation*}
+both with high probability.
+
+Substituting $\beta_2 = C \sigma n^{-1/4} \log^{1/4} n$,
+the signal contribution to $\vy_i$ is $O(n^{1/2} \log^{1/2} n)$,
+while the contribution from $\beta_1$ in $\vy_{m+1}$ is $m \beta_1^2$.
+%Setting $\beta_2 = C \sigma n^{-1/4}\log^{1/4} n$ for some constant $C$ sufficiently large. 
+%One can then verify that as long as 
+If $\beta_1 \geq C \sigma (n \log n)^{1/4} / \sqrt{m}$ for large enough $C$, we have
+\begin{equation*}
+    m \beta_1^2 \gg \sigma^2 \sqrt{n \log n},
+\end{equation*}
+and thus $\|\vy_{m+1}\|_2^2 > \|\vy_i\|_2^2$ and $\|\vy_{m+1}\|_2^2 > \|\vy_\ell\|_2^2$ for all $i \in [m]$ and $\ell \in [m+1]^c$ with high probability.
+Therefore, both group Lasso and hard thresholding will incorrectly prioritize the $(m+1)$-th group, leading to failure in exact support recovery.
+    %\begin{equation*}
+    %    \beta_1 \geq C\sigma \frac{(n\log n)^{1/4}}{\sqrt{m}}
+    %\end{equation*}
+    %for some constant $C$ sufficiently large, 
+    %the $(m+1)$th group will have the largest norm and group Lasso will select it first with high probability. Same failure will occur when we use the top-$m$ hard-thresholding method. 
+    %It follows from Lemma \ref{lem:chi-sq-concen} that with high probability
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k \in [m-1]^c} (W_{mk}^2 - W_{jk}^2) \leq C \sigma^2 \sqrt{n \log n}.
+    %\end{aligned}
+    %\end{equation*}
+    %By a basic property of Gaussian random variables, we have
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k \in [m-1]^c} bW_{mk} \leq Cb\sigma\sqrt{n\log n} = o(\sigma\sqrt{n \log n}),
+    %\end{aligned}  
+    %\end{equation*}
+    %and
+    %\begin{equation*}
+    %    \sum_{k\in[m-1]} a W_{jk} - bW_{mk} \geq -C \sigma \sqrt{(a^2+b^2)m \log n} \geq - o(\sigma^2 \sqrt{n \log n}).
+    %\end{equation*}
+    %When $m = \omega(\log n)$, it also follows from Lemma \ref{lem:chi-sq-concen} that
+    %\begin{equation*}
+    %    \sum_{k\in[m-1]} (W_{jk}^2 - W_{mk}^2) \geq -C \sigma^2 \sqrt{m \log n} \geq - o(\sigma^2 \sqrt{n \log n})
+    %\end{equation*}
+    %Hence, after some manipulation, we need 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    (n-m+1) b^2  > \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 (a^2 - b^2) - C \sigma^2 \sqrt{n \log n}
+    %\end{aligned}
+    %\end{equation*}
+    %or 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    n b^2  &> a^2 \sum_{k \in [m-1]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 - C \sigma^2 \sqrt{n \log n}\\
+    %    &\geq (m-1) a^2 \frac{\lambda^2}{\lambdastar^2} - C\sigma^2 \sqrt{n \log n}
+    %\end{aligned}
+    %\end{equation*}
+    %in order to guarantee selecting the $m$-th group with high probability, where $\lambdastar$ is the largest $\lambda$ that a group is selected and the last inequality follows from Equation~\eqref{eq:alpha_j-upper}. Let $\lambda_m$ be the largest $\lambda$ that the $m$th group is selected.  Following the proof of Theorem \ref{thm:glaso-sufficient-crude}, under the assumption that $m = o(n)$ and $\|\mB^\star\|_{2, \infty} = o(\sigma \sqrt{n})$, we have that $\lambda^2 / \lambda^2_{\star} = \Omega(1)$ and thus, a necessary condition for the group Lasso to recover the $m$th group is that
+    %\begin{equation*}
+    %    \|\mB_{m, \cdot}^\star\|_2^2 = nb^2 \geq \Omega(ma^2) - \sigma^2 \sqrt{n \log n}. 
+    %\end{equation*}
+    %Notice that in this setting, $m \eta^2 \gamma^2 \sim m a^2 / n b^2$. Hence, when $ma^2 \gg \sigma^2 \sqrt{n \log n}$ and $m \eta^2 \gamma^2= \Omega(1)$, with high probability the event $G_m$ fails to hold. Similar analysis shows that $\cup_{k\in[m-1]} G_k$ might not be true with high probability. Here we provide a crude analysis. Since
+    %\begin{equation*}
+    %    \sum_{k=1}^n y_{mk}^2 < n b^2 + n\sigma^2 + C\sigma^2 \sqrt{n\log n} 
+    %\end{equation*}
+    %and
+    %\begin{equation*}
+    %    \min_{j\in[m-1]} \sum_{k\in[m]^c} y_{jk}^2 \geq (n-m) a^2 + (n-m)\sigma^2 - C\sigma^2 \sqrt{n\log n}
+    %\end{equation*}
+    %holds with high probability, if $(n-m)a^2 \gg m\sigma^2$, then when $n$ is sufficiently large,
+    %\begin{equation*}
+    %    (n-m)a^2 \geq nb^2 + C\sigma^2 \sqrt{n \log n} + m\sigma^2
+    %\end{equation*}
+    %and $\cup_{k\in[m-1]} G_k$ is not true. Hence, in the heterogeneous regime, the group Lasso might also fail. 
+\end{proof}
+
+
+\subsection{Experiments for Failure Case for Group Lasso} 
+
+We now demonstrate a failure mode for group Lasso by constructing a signal matrix $\mBstar$ that satisfies the sparsity assumption %TODO: which sparsity assumption? Ref a specific equation or assumption environment?
+but induces misleading group-level structure.
+Our construction is similar to Equation~\eqref{eq:Bstar:gl:fail} in Theorem~\ref{thm:failure}.
+
+We set the number of signal nodes to $m = \lfloor 2\sqrt{n} \rfloor$ and define an augmented support set $\Istar\cup J$ of size $m + k$, where $k = \max\{5, \lfloor 0.2 m \rfloor\}$.
+We randomly select $m + k$ nodes without replacement and let $\Istar$ denote the first $m$ indices (true signal nodes) and $J$ the remaining $k$ indices (perturbation nodes). 
+The signal matrix $\mBstar$ is constructed as follows:
+\begin{enumerate}
+    \item For each $(i,j) \in \Istar\times J$ (and symmetrically $(j,i)$), set $B^\star_{ij} = \beta_1$, where 
+    $$
+        \beta_1 = \frac{2.5(n \log n)^{1/4}}{\sqrt{m}}.
+    $$
+    \item For each $i \in \Istar$ and $j \notin \Istar\cup J$, set $B^\star_{ij} = \beta_2$, where $\beta_2 = 2 n^{-1/4} \log^{1/4} n$.
+    \item All other entries of $\mBstar$ are set to zero. 
+\end{enumerate}
+
+This construction creates two types of signal entries in $\mB$: 
+a few relatively large entries, corresponding to entries indexed by an element of $\Istar$ and an element of $J$, and many weaker entries corresponding to entries indexed by an index in $\Istar$ and the rest of the nodes.
+Under this setting, although nodes in $\Istar$ have signal strength above the exact recovery threshold given in Remark~\ref{rem:mle-snr}, the group Lasso struggles to separate $J$ and $\Istar$ due to its greedy selection mechanism.
+
+We apply both SDP and group Lasso to the observed matrix $\mY = \mBstar + \mW$ to recover the support $\Istar$.  
+As shown in Table~\ref{tab:exp2}, the SDP method consistently achieves exact support recovery across all sample sizes considered, since the signal in $\mBstar$ is well above the exact recovery threshold.
+In contrast, group Lasso exhibits persistent recovery failure, with its false negative rate stabilizing around $0.2$.
+This value aligns with the fraction $k / (m + k)$ of perturbation nodes, suggesting that group Lasso tends to select the larger-magnitude but spurious connections to $J$ rather than the true support. 
+These empirical observations corroborate the theoretical limitations of group Lasso established in Theorem~\ref{thm:failure}.
+
+
+%Next, we demonstrate the failure of group Lasso. 
+%Set $m = \lfloor 2\sqrt{n} \rfloor$, we generate $\mBstar$ following Equation~\eqref{eq:Bstar:gl:fail}, where we choose 
+%$$
+%    \beta_1 = \frac{3 (n \log n)^{1/4}}{\sqrt{m}}, \quad \beta_2 = 2 n^{-1/4} \log^{1/4} n.
+%$$
+%We randomly select $k = \max \{5, 0.2 m\}$ nodes and set the corresponding entries of $\mBstar$ to be $\beta_1$. 
+%The observed matrix is given by $\mY = \mBstar + \mW$. 
+%We run SDP and group Lasso on $\mY$, and the result is presented in Figure~\ref{fig:exp2}.
+
+%We see that while SDP consistently recovers $\mBstar$, group Lasso fails to do so.
+%And as $n$  grows, the error rate of group Lasso approaches $0.2$, which is the proportion of nodes in $\Istar$ altered to have value $\beta_1$. 
+
+\begin{table}[ht]
+\centering
+\caption{False negative rate (FNR) in recovering $\Istar$ of SDP and group Lasso across various sample sizes. 
+Each value is reported as the mean (standard deviation) over $50$ independent trials.}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Sample Size ($n$)} & \textbf{SDP FNR} & \textbf{Group Lasso FNR} \\
+\midrule
+200  & 0.000 (0.000) & 0.152 (0.026) \\
+1200 & 0.000 (0.000) & 0.168 (0.016) \\
+2200 & 0.000 (0.000) & 0.180 (0.012) \\
+3200 & 0.000 (0.000) & 0.181 (0.009) \\
+4200 & 0.000 (0.000) & 0.184 (0.007) \\
+5200 & 0.000 (0.000) & 0.184 (0.007) \\
+6200 & 0.000 (0.000) & 0.189 (0.006) \\
+7200 & 0.000 (0.000) & 0.190 (0.005) \\
+\bottomrule
+\end{tabular}
+\label{tab:exp2}
+\end{table}

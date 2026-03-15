@@ -1,0 +1,51 @@
+An important practical consideration is the selection of the parameter $m$, which we now discuss.
+Under a homoscedastic Gaussian model, the entries of $\mYtil$ outside the support of $\mBstar$ follow a noncentral chi-squared distribution, specifically $\chi^2_1(\Delta^2_{ij})$, where $\mDelta$ is the residual matrix defined in Equation~\eqref{eq:mDelta:define}. 
+Assume without loss of generality that the set $\calU$ in Step~\ref{alg:general:step:select} is $[n]$. %TODO: we should be able to ref to elsewhere in the paper where we establish that this is actually wlog.
+For all $i \in \Istarcomp$, it follows from Theorem~\ref{thm:delta_row} and $\chi^2$-concentration inequalities that with high probability,
+\begin{equation*}
+\left|\sum_{j\in I_\star^c} \Ytil^2_{ij} - \sigma^2 (n-m)\right|
+\leq C \sigma^2 \sqrt{(n-m)\log n} + C \sigma^2 \kappa^4 \mut r + C \sigma^2 r \log n .
+\end{equation*}
+When $\kappa^4 \mut r = o(\sqrt{n \log n})$ and $r = o(\sqrt{n /\log n})$, we will thus have that 
+\begin{equation*}
+-C \sigma^2 \sqrt{(n-m) \log n}
+\leq \max_{i \in I_\star^c} \sum_{j\in I_\star^c} \Ytil^2_{ij} - \sigma^2 (n-m)
+\leq C \sigma^2 \sqrt{(n-m) \log n}.
+\end{equation*}
+This suggests using a heuristic threshold of $C \sigma^2 \sqrt{(n - m) \log n}$ to guide the choice of $m$.
+A practical selection strategy is as follows.
+\begin{algorithm}[H]
+\caption{Heuristic Selection of $m$ for SDP}
+\begin{algorithmic}[1]
+\Require Observed matrix $\mYtil$, noise variance estimate $\widehat{\sigma}^2$, initial guess $m_0$
+\State Set $m \gets m_0$
+\Repeat
+    \State Solve the SDP in Equation~\eqref{eq:prime:sdp} with cardinality parameter $m$; obtain solution $\mZhat$
+    \State Let $\Ihat$ be the set of indices corresponding to the $m$ smallest row sums of $\mZhat$
+    \State Compute the maximum row sum in $\Ihat^c$: $s_{\max} \gets \max_{i \in \Ihat^c} \sum_{j\in \Ihat^c} \Ytil^2_{ij}$
+    \State Compute heuristic threshold $t \gets c \widehat{\sigma}^2 \sqrt{(n-m)\log n}$ for some constant $c > 0$
+    \If{$|s_{\max} - \widehat{\sigma}^2(n-m)| > t$}
+        \State $m \gets m + 1$ % Increase m
+    \Else
+        \State $m \gets m - 1$ %Decrease m
+    \EndIf
+\Until{ $s_{\max} > t$ and the maximum row sum drops below $t$ if $m$ is decreased by one}
+\State \Return $m$
+\end{algorithmic}
+\end{algorithm}
+
+%start by solving the SDP in Equation~\eqref{eq:prime:sdp} with an initial guess for $m$.
+%Compute the maximum row sum of the solution matrix restricted to rows in $\Ihat^c$, 
+%and compare it to the heuristic threshold. 
+%If the maximum row sum exceeds the threshold, increase $m$ and re-solve the SDP; otherwise, decrease $m$. 
+%Continue this process until identifying the largest $m$ such that the row sum still exceeds the threshold when $m$ is decreased by one.
+The above procedure combines an SDP with a hard-thresholding step.
+While hard-thresholding alone is generally insufficient for recovering the support of $\mBstar$, it remains a useful diagnostic tool for detecting signal components that may be excluded from the estimated support set $\Ihat$.
+In particular, evaluating the maximum row sum over $\Ihat^c$ can help identify whether the current choice of $m$ is too small.
+To implement the thresholding rule, one may estimate the noise variance $\widehat{\sigma}^2$ using the same approach employed in constructing the truncation threshold for the SDP in Appendix~\ref{apx:truncated-sdp}.
+In this work, we assume that either $m$ is known a priori or there is a preferred choice based on domain knowledge.
+More thorough investigation of a data-driven selection procedure is an interesting direction for future research, but we do not pursue it here.
+
+%In Appendix~\ref{apx:glasso-hardthresh}, we further explore how hard-thresholding and LASSO-based approaches may reduce the computational burden of SDP.
+%We show that the improvement in computational speed comes at the cost of breadth of applicability.
+%These alterantive estimation procedures are fundamentally constrained by their greedy selection procedures, and succeed under a much more restricted range of signal-to-noise ratios and problem structures.

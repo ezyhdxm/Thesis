@@ -1,0 +1,38 @@
+
+We now extend the above results to $|\calG_1| > 1$.
+Without additional assumptions on $\mBstar_j$ for $j \in \calG_1$, we may treat each $j$ as its own singleton group $\calG_{1,j}$, and apply the methods from Section~\ref{sec:single-sdp} to recover the support $\Istar_j$ separately for each $j \in \calG_1$.
+In particular, our above results remain applicable and ensure accurate recovery under the same conditions as Theorem~\ref{thm:sdp:L1-bound}.
+However, when multiple observations share the same underlying difference matrix, i.e., $\mBstar_j = \mBstar$ for more than one $j \in \calG_1$, we can refine both the estimation procedure and the accompanying analysis.
+In Remark~\ref{rem:nece:assump2}, %TODO: correct broken ref
+we demonstrated that Assumption~\ref{assump:homoscedastic} is essential to attain the minimax lower bound %in Theorem~\ref{thm:symmetric:minimax} 
+when $|\calG_1| =1$.
+Remarkably, this assumption can be relaxed in the presence of multiple independent observations sharing the same $\mBstar$.
+Suppose we are given two independent copies $\mYo_1$ and $\mYo_2$ following Equation~\eqref{eq:model:calG1} with $\mBstar_1 = \mBstar_2 = \mBstar$.
+Constructing $\mYtil_1$ and $\mYtil_2$ from Equation~\eqref{eq:Ytil:define} in Algorithm~\ref{alg:general},
+we set $\mCtil = \mYtil_1 \circ \mYtil_2$ and run the SDP in Equation~\eqref{eq:prime:sdp} on $\mCtil$ in place of $\mC$. 
+Owing to the independence of $\mYtil_1$ and $\mYtil_2$, we have $\E \mCtil = \mBstar \circ \mBstar$.
+This construction effectively removes the bias introduced by heteroscedastic noise, enabling accurate estimation under weaker assumptions.
+
+\begin{theorem}\label{thm:sdp:multiple}
+Under the conditions of Theorem~\ref{thm:delta_row} and with $\mBstar$ as in Equation~\eqref{eq:B-more-and-more-general}, if $\tilde{\mu} r^{3/2} \leqslant c n \beta^2 / \sigma^2$, any solution $\mZhat$ to the SDP in Equation~\eqref{eq:prime:sdp} with $\mCtil$ in place of $\mC$ satisfies
+\begin{equation*}
+\left\|\mZhat - \mZstar\right\|_1 
+\lesssim
+n^2 \max\left\{ \exp\left(-\frac{C n \beta^2}{L^2}\right),
+		\exp\left(-\frac{C n \beta^4}{\sigma^4}\right) \right\}
+\end{equation*}
+with probability at least $1 - O(n^{-6})$. 
+\end{theorem}
+
+Theorem~\ref{thm:sdp:multiple} holds under significantly weaker assumptions than Theorem~\ref{thm:sdp:L1-bound}: %and Corollary~\ref{cor:sdp-more-general}. 
+it does not require the near-isotropic noise condition in Assumption~\ref{assump:homoscedastic}, nor does it rely on Assumption~\ref{assump:mono}. % regarding the noise density. 
+Moreover, the bound is valid for any $\mBstar$ satisfying Equation~\eqref{eq:B-more-and-more-general}. 
+When the noise parameters are such that $L \asymp \sigma$, the SDP based on multiple observations also achieves the exact and partial recovery thresholds (see Appendix~\ref{apx:thm:sdp-minimax}).
+This approach naturally extends to $N$ independent observations via sample splitting and averaging: divide the $N$ observations into two groups of size $N/2$, compute averages within each group to obtain $\mYtil_1$ and $\mYtil_2$, and apply the same procedure using the elementwise product $\mCtil = \mYtil_1 \circ \mYtil_2$.
+%Moreover, the method can be naturally extended to $N$ independent observations via sample splitting and averaging: simply split the $N$ observations into two groups of size $N/2$, averaging each group to obtain $\mYtil_1$ and $\mYtil_2$ and repeat the above procedure. 
+As discussed at the end of Section~\ref{sec:single-sdp}, when $L \gg \sigma$, the SDP may be suboptimal due to heavy-tailed noise.
+In Appendix~\ref{apx:truncated-sdp}, we present a truncation-based approach, which could be a pplied to such a setting, but we leave a thorough investigation of this regime to future work.
+%We anticipate that a truncation-based approach similar to that presented in Appendix~\ref{apx:truncated-sdp} can be applied in the present setting, but we leave a thorough investigation of this regime to future work.
+A similar phenomenon, in which access to multiple networks leads to a nontrivial improvement, has also been observed in the two-sample graph testing setting of \cite{ghoshdastidar2020two}.
+The common intuition is that with only a single observation, $\mBstar$ behaves similarly to a noise matrix, necessitating stronger assumptions for recovery to be feasible.
+

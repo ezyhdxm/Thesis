@@ -1,0 +1,38 @@
+A potential extension to \cite{zhang2023generalized} is to include vertex level effects. We first write the model in \cite{zhang2023generalized} in a simple setting, where for each subject we only assume a single binary covariate $D$ indicating whether the subject is healthy or not:
+\begin{equation}
+\label{eq:glm-network}
+    \mP_{s, ij} = g(\Theta_0 + \Theta_{1}D_s).
+\end{equation}
+In Equation~\eqref{eq:glm-network}, $g: \R^{n\times n}\to [0,1]^{n\times n}$ is some known link function, $\Theta_0$ is assumed to be a low-rank matrix, $\Theta_1$ is assumed to be sparse. This model is capable of capturing edge level effects associated with $D$, but when our focus is on whether $D$ is associated with changes of connection patterns of some nodes, the model is not sufficient. 
+
+Assume that the probability matrix is given by $\mP_0$ when $D = 0$ and $\mP_1$ when $D=1$. One way of thinking about the effect of $D$ on the $i$th vertex, is to assume that the difference between
+$$
+(\mP_{0,i,1}, \mP_{0,i,2}, \ldots, \mP_{0,i,n}, \mP_{0, 1, i}, \mP_{0, 2, i}, \ldots, \mP_{0, n, i})
+$$
+and 
+$$
+(\mP_{1,i,1}, \mP_{1,i,2}, \ldots, \mP_{1,i,n}, \mP_{1, 1, i}, \mP_{1, 2, i}, \ldots, \mP_{1, n, i})
+$$
+is nonzero. To due with high-dimensionality, we may assume that the number of vertices with nonzero difference is small. We encode this constraint into another matrix $\Theta_2$, where it satisfies 
+\begin{equation}
+\label{eq:sparse-vertex}
+    |\{i: \|\Theta_{2, i, :}\|_2 + \|\Theta_{2, :, i}\|_2 > 0\}| \leq s
+\end{equation}
+for some $s>0$. Following this setting, we have a new model
+\begin{equation}
+\label{eq:glm-sparse-vertex}
+    \mP_{s, ij} = g(\Theta_0 + (\Theta_{1}+\Theta_{2})D_s).
+\end{equation}
+To handle the constraint in Equation~\eqref{eq:sparse-vertex}, we can use a overlapping group Lasso penalty. Consider the vectorized $\Theta_2$, for an element $\Theta_{2, i, j}$, we assign it to the $i$th group and $j$th group that each consists of 
+$$
+g_i := \{k: \operatorname{vec}(\Theta_2)_k \in \{\Theta_{2, i, l}, \Theta_{2, l, i}, l\in [n]\}\}
+$$
+and 
+$$
+g_j := \{k: \operatorname{vec}(\Theta_2)_k \in \{\Theta_{2, j, l}, \Theta_{2, l, j}, l\in [n]\}\}.
+$$
+A penalty for Equation~\eqref{eq:sparse-vertex} is 
+$$
+\Phi(\Theta_2) := \inf_{\operatorname{vec}(\Theta_2)= \sum_{k=1}^n w_{g_k}}\sum_{k=1}^n \|w_{g_k}\|_2,
+$$
+where $w_g \in \R^{n^2}$ denotes a vector with components equal to $w$ on indices within $g$. 

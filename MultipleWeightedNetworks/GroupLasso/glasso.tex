@@ -1,0 +1,568 @@
+
+Let $\mY \in \Sym(n)$ denote an observed symmetric matrix.
+In this section, our goal is to analyze the theoretical properties of applying the overlapping group Lasso estimator to $\mY$, with a particular focus on its solution path. 
+We defer the analysis of support recovery properties to Section~\ref{sec:glasso-support}.
+%simplified model:
+%\begin{equation}\label{eq:glasso-model}
+%    \mY = \mBstar + \mW \in \Sym(n),
+%\end{equation}
+%where $\mBstar$ is a node-sparse symmetric matrix and $\mW$ is a symmetric noise matrix. %In this section, we will use lower case letters to denote entries of a matrix.
+%We consider the case where $\mB$ satisfies the sparsity pattern given in Equation~\eqref{eq:group-sparsity}. 
+Specifically, we analyze the solution path of the overlapping group Lasso optimization problem
+\begin{equation*} \begin{aligned}
+\min_{\mB \in \Sym(n)} & \frac{1}{2} \sum_{1\leq i \leq j\leq n} 
+	(y_{ij} - B_{ij})^2 + \lambda \Omega(\mB)\\
+&= \min_{\mV \in \R^{n\times n}}\frac{1}{2} \sum_{1\leq i \leq j\leq n}
+	(y_{ij} - v_{ij} - v_{ji})^2 
+	+ \lambda \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{ij}^2},
+\end{aligned} \end{equation*} 
+where $\mY = [y_{ij}]_{1\leq i,j \leq n}$ denotes the observed matrix, 
+and the penalty term $\Omega(\mB)$ enforces node-level group sparsity via the overlapping group Lasso, where $\mB = \mV + \mV^\top$: 
+\begin{equation*}
+    \Omega(\mB) := \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{ij}^2}
+\end{equation*}
+To efficiently solve this optimization problem, we employ the Alternating Direction Method of Multipliers \citep[ADMM; see][for an overview]{boyd2011distributed}. 
+The corresponding iterative procedure is detailed in Algorithm~\ref{alg:admm-glasso}.
+The operator $\scrT_2$ denotes the row-wise soft-thresholding operator, defined for each row $i \in [n]$ by
+\begin{equation*} 
+\scrT_2(\mA, q)_{i,\cdot} =  
+\left(1 - \frac{q}{\left\|\mA_{i,\cdot}\right\|_2}\right)_{+} 
+\left(\mA_{i,\cdot}\right)
+\end{equation*} 
+where $( x )_+ = \min\{ x, 0 \}$ and $q$ is a positive scalar parameter. 
+
+\begin{algorithm}[ht]
+\caption{ADMM for Group Lasso}\label{alg:admm-glasso}
+\begin{algorithmic}[1]
+    \Require: $\mY \in \R^{n\times n}$, $\lambda > 0$, $\rho > 0$, $T > 0$; 
+	Initialize $\mV^{(0)}$, $\mZ^{(0)}$, $\mU^{(0)}$ randomly. 
+    \Ensure: $\mV^{(T)}$.
+    \For{$t=0, \cdots, T-1$}
+        \State $\mV$\textbf{-step}: $\mV^{(t+1)} \gets \frac{1}{\rho+2} \left(\mY - (\mZ^{(t)} - \mU^{(t)})^\top\right) 
+        + \frac{\rho+1}{\rho+2} (\mZ^{(t)} - \mU^{(t)})$
+    
+        \State $\mZ$\textbf{-step}: $\mZ^{(t+1)} \gets \scrT_2\left(\mV^{(t+1)} + \mU^{(t)}, \frac{\lambda}{\rho}\right)$, 
+    
+        \State $\mU$\textbf{-step}: $\mU^{(t+1)} \gets \mU^{(t)} + \mV^{(t+1)} - \mZ^{(t+1)}$
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{KKT Condition and Reformulation}
+
+Let $\vv_i = (v_{i1}, v_{i2}, \ldots, v_{in})^\top$ denote the $i$-th row of $\mV$. 
+Suppose that, for a given index set $I \subset [n]$, we obtain a solution with the property that $\vv_i \neq \vo$ for every $i \in I$, while $\vv_{j} = \vo$ for all $j \notin I$. 
+For such a solution to be optimal for the overlapping group Lasso problem, 
+it must satisfy the Karush-Kuhn-Tucker (KKT) conditions. 
+Specifically, these conditions can be stated as follows:
+\begin{equation} \label{eq:node-glasso-KKT}
+    \begin{aligned}
+        v_{ij} + v_{ji} + \lambda \frac{v_{ij}}{\|\vv_i\|_2} &=  y_{ij},~~~~~~\text{ if } i,j \in I, i\neq j;\\
+        v_{ij} + \lambda \frac{v_{ij}}{\|\vv_i\|_2} &= y_{ij},~~~~~~\text{ if } i \in I, j \in I^c \text{ or } i = j;\\
+        \sum_{i\in I} (y_{\ell i} - v_{i\ell})^2 + \sum_{i\in I^c} y_{\ell i}^2 &\leq \lambda^2,~~~~~~~\text{if } j \in I^c. 
+    \end{aligned}
+\end{equation}
+We remind the reader that $\lambda$ is a nonnegative regularization parameter.
+The KKT reformulation offers valuable structural insight into the solution of the overlapping group Lasso problem. 
+Let us denote 
+\begin{equation}\label{eq:alpha_i:define}
+    \alpha_i = \|\vv_i\|_2 \quad \text{ for } i \in [n],
+\end{equation}
+and by the property of $\vv_i$ and $I$, we have $\alpha_i > 0$ for $i \in I$ and $\alpha_i = 0$ for $i \in I^c$. 
+Let $\valpha = (\alpha_1, \alpha_2, \dots, \alpha_n)^\top$.
+    
+From the first equality in Equation~\eqref{eq:node-glasso-KKT} and the symmetry of the observation matrix $\mY$, we have 
+\begin{equation*} 
+\frac{v_{ij}}{\alpha_i} = \frac{v_{ji}}{\alpha_j} \quad \text{for } i, j \in I. 
+\end{equation*} 
+Using this identity, we can express the KKT conditions more explicitly in terms of $\valpha$ and the observed data:
+\begin{equation} \label{eq:node-glasso-kkt2-eq}
+\begin{aligned}
+    v_{ij} &=  \frac{\alpha_i}{\alpha_i + \alpha_j + \lambda}~y_{ij} &\text{ if } i,j \in I, i\neq j;\\
+    v_{ij} &= \frac{\alpha_i}{\alpha_i + \lambda} ~y_{ij} & \text{ if } i \in I, j \in I^c, \text{ or } i = j;\\
+\end{aligned}
+\end{equation}
+and
+\begin{equation} \label{eq:node-glasso-kkt2-ineq}
+    \sum_{k \in I} \left(\frac{\lambda}{\alpha_k + \lambda}\right)^2 y_{kj}^2 + \sum_{k \in I^c} y_{kj}^2 \leq \lambda^2,~~~~~~~~~~~~~~~~~\text{ if } j \in I^c. 
+\end{equation}
+Combining the equalities in Equation~\eqref{eq:node-glasso-kkt2-eq} with the definition $\alpha_i = \|\vv_i\|_2$ yields that
+\begin{equation} \label{eq:node-glasso-eql}
+    \frac{y_{ii}^2 + \sum_{j \in I^c} y_{ij}^2}{(\alpha_i + \lambda)^2} + \sum_{j \in I, j\neq i} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} = 1, ~~~~~~~\text{ for } i\in I. 
+\end{equation}
+%Equation~\eqref{eq:node-glasso-eql} would serve as an entry point for us to understand the solution path of the optimization problem in Equation~\eqref{eq:node-glasso}, where we study how $\alpha_i$ evolves as a function of $\lambda$. 
+This non-linear system characterizes the $\valpha$ values as implicit functions of $\lambda$ and the data $\mY$.
+Importantly, the set of equations~\eqref{eq:node-glasso-eql} and inequalities~\eqref{eq:node-glasso-kkt2-ineq} always has at least one solution, 
+due to the continuity and coercivity of the objective function in Equation~\eqref{eq:node-glasso}.
+This ensures the existence of a valid minimizer for the group Lasso problem. 
+%and Equation~\eqref{eq:node-glasso-eql} serves as a natural entry point for understanding the evolution of selected groups as a function of $\lambda$—i.e., 
+%the solution path.
+%Noting that Equations~\eqref{eq:node-glasso-kkt2-ineq} and~\eqref{eq:node-glasso-eql} always have at least one solution, 
+%since the objective function in Equation~\eqref{eq:node-glasso} is coercive. 
+
+\subsection{Local Analysis of the Solution Path}
+
+To further understand how the solution evolves with $\lambda$, 
+for any fixed $\lambda \geq 0$, we may partition the index set $[n]$ into three disjoint subsets $E_1(\lambda), E_2(\lambda), J(\lambda)$ such that:
+\begin{itemize}
+    \item $\alpha_i > 0$ for $i \in E_1(\lambda)$;
+    \item $\alpha_i = 0$ but the KKT equality holds for $i \in E_2(\lambda)$;
+    \item the KKT inequality is strict for $i \in J(\lambda)$.
+\end{itemize}
+More precisely, this partition gives rise to a set of equations and inequalities:
+\begin{equation} \label{eq:node-glasso-partition}
+\begin{aligned}
+\sum_{j \in E_1(\lambda), i\neq j} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} + \frac{y_{ii}^2 + \sum_{j\in E_1(\lambda)^c} y_{ij}^2}{(\alpha_i + \lambda)^2}&= 1, ~~~~~~~\text{ if } i\in E_1(\lambda);\\ 
+\sum_{i \in E_1(\lambda)} \frac{y_{ij}^2}{(\alpha_i + \lambda)^2} + \frac{ \sum_{i\in E_1(\lambda)^c} y_{ij}^2}{\lambda^2} &= 1,~~~~~~~~\text{ if } i \in E_2(\lambda);\\
+\sum_{j \in E_1(\lambda)} \frac{y_{\ell j}^2}{(\alpha_\ell + \lambda)^2}  + \frac{\sum_{j \in E_1(\lambda)^c} y_{\ell j}^2}{\lambda^2} &< 1,~~~~~~~~\text{ if } \ell \in J(\lambda).
+\end{aligned}
+\end{equation}
+For indices $i \in E(\lambda) = E_1(\lambda) \cup E_2(\lambda)$, we can compactly express the conditions as:
+\begin{equation} \label{eq:partition-eq}
+    \sum_{j \in E(\lambda), j\neq i} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} + \frac{y_{ii}^2 + \sum_{j\in E(\lambda)^c} y_{ij}^2}{(\alpha_j + \lambda)^2} = 1, ~~~~~~~\text{ if } i\in E(\lambda).
+\end{equation}
+We next show that under mild conditions, each $\alpha_i(\lambda)$ evolves smoothly and monotonically in $\lambda$. 
+
+\begin{lemma}\label{lem:decreasing}
+Suppose that for some $\lambda_0 > 0$, Equation~\eqref{eq:partition-eq} has a solution $\valpha_0$ with $m_0 := |E(\lambda_0)| < n$. 
+%Suppose that for $\lambda = \lambda_0 > 0$, Equation~\eqref{eq:partition-eq} has a solution $\valpha_0$. 
+%If $m_0 = |E(\lambda_0)| < n$, then almost surely there exists $\delta > 0$, 
+%such that for any $\lambda \in (\lambda_0 - \delta, \lambda_0 + \delta)$, 
+Suppose that the observed matrix $y_{ij} > 0$ holds for all $1 \leq i \neq j \leq n$. 
+Then there exists a neighborhood $(\lambda_0 - \delta, \lambda_0 + \delta)$ for some $\delta > 0$, such that:
+\begin{enumerate}
+    \item A unique solution $\valpha(\lambda)$ exists in this neighborhood and continuously extends $\valpha_0$;
+    \item For every $i \in E(\lambda_0)$, the function $\alpha_i(\lambda)$ is continuous and strictly decreasing in $\lambda$.
+\end{enumerate}
+        %the solution to Equation~\eqref{eq:partition-eq} that agrees with $\valpha_0$ at $\lambda = \lambda_0$ is unique. 
+        %Denote the solution $\valpha(\lambda)$ as a function of $\lambda \in (\lambda_0 - \delta, \lambda_0 + \delta)$, 
+        %then for all $i \in E(\lambda_0)$, $\alpha_i(\lambda)$ is continuous and strictly decreasing in $\lambda$. 
+\end{lemma} 
+\begin{proof}
+Without loss of generality, assume $E(\lambda_0) = [m_0]$.
+We denote by 
+$$
+\valpha_E = (\alpha_1, \alpha_2, \dots, \alpha_{m_0})^\top
+$$ 
+the vector of active group norms, but we will drop the subscript $E$ for simplicity in the remainder of the proof.
+For each $i \in [m_0]$, define the function
+\begin{equation}\label{eq:Fi}
+F_i(\valpha, \lambda) = \sum_{j=1, j\neq i}^{m_0} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} + \frac{y_{ii}^2 + \sum_{j=m_0+1}^n y_{ij}^2}{(\alpha_i + \lambda)^2} - 1.
+\end{equation}
+Let $F(\valpha, \lambda) = (F_1, F_2, \dots, F_{m_0})^\top$. 
+We compute the Jacobian matrix $\partial F / \partial \valpha$ according to
+\begin{equation*}
+\begin{aligned}
+&\frac{\partial F_i}{\partial \alpha_j} (\valpha, \lambda) = \\
+&~~\begin{cases}
+    -\frac{2y_{ij}^2}{(\alpha_i+\alpha_j+\lambda)^3} = -2 a_{ij} & \text{ if } j\neq i; \\
+    -\sum_{\ell=1, \ell \neq i}^{m_0}\frac{2y_{i\ell}^2}{(\alpha_i+\alpha_\ell+\lambda)^3} - 
+    \frac{2y_{ii}^2 + 2\sum_{\ell=m_0+1}^{n} y_{i\ell}^2}{(\alpha_i + \lambda)^3} = -2 \sum_{\ell=1, \ell\neq i}^{m_0} a_{i\ell} - 2 a_{ii}, & \text{ if } j = i, 
+\end{cases}
+\end{aligned}
+\end{equation*}
+where we have set, for $i \neq j$,
+\begin{equation*}
+a_{ij} = \frac{y_{ij}^2}{(\alpha_i+\alpha_j+\lambda)^3}
+~\text{ and }~
+a_{ii} = \frac{y_{ii}^2 + \sum_{\ell=m_0+1}^{n} y_{i\ell}^2}{(\alpha_i + \lambda)^3}.
+\end{equation*}
+Therefore, the Jacobian matrix has the form
+\begin{equation} \label{eq:partF-partA}
+    \frac{\partial F}{\partial \boldsymbol{\alpha}}\left(\boldsymbol{\alpha}, \lambda\right)=-2\left(
+    \begin{array}{cccc}
+    \sum_{j=1}^{m_0} a_{1 j} & a_{12} & \ldots & a_{1 m_0} \\
+    a_{21} & \sum_{j=1}^{m_0} a_{2 j} & \ldots & a_{2 m_0} \\
+    & \ldots & & \\
+    a_{m_0 1} & a_{m_0 2} & \ldots & \sum_{j=1}^{m_0} a_{2 j}
+    \end{array}
+    \right).
+\end{equation} 
+Since the observed matrix satisfies $y_{ij} > 0$ for all $1 \leq i \neq j \leq n$ and $m_0 < n$, we have $a_{ii} > 0$ holds almost surely for all $i \in [m_0]$.
+It follows that the Jacobian matrix is strictly diagonally dominant, and thus $\partial F/\partial\valpha$ is almost surely invertible at all $(\valpha, \lambda)$ such that $\lambda > 0$ and $\alpha_j \geq 0$ for $j \in [m_0]$.
+By the Implicit Function Theorem, since $F(\valpha_0, \lambda_0) = 0$ and the Jacobian is nonsingular at $(\valpha_0, \lambda_0)$, there exists $\delta > 0$ and a unique continuously differentiable function $\valpha(\lambda)$ on the interval $(\lambda_0 - \delta, \lambda_0 + \delta)$ such that $F(\valpha(\lambda), \lambda) = 0$ and $\valpha(\lambda_0) = \valpha_0$.
+    
+%We remind the reader that the value of $a_{jk}$ depends on $\valpha$ and $\lambda$. 
+%One useful observation is that $a_{ij} \geq 0$ for all $i, j \in [m_0]$. 
+%Let $F = (F_i)_{i\in [m_0]}$, then the Jacobian matrix of $F$ at $(\valpha, \lambda)$ with respect to $\valpha$ is given by
+
+%Noting that for any $\lambda > 0$ and $\alpha_i \geq 0$ for $i \in [m_0]$, $\partial F/\partial\valpha$ 
+%In particular, $\partial F/\partial\valpha$ is almost surely invertible at $(\valpha_0, \lambda_0)$. 
+%By the implicit function theorem, 
+%there exists an open neighborhood $(\lambda_0 - \delta, \lambda_0 + \delta)$ and an open neighborhood $V \subseteq \R^{m_0}$ of $\valpha(\lambda_0)$, 
+%such that there exists a unique continuously differentiable function $\valpha(\lambda) : (\lambda_0 - \delta, \lambda_0 + \delta) \to V$, 
+%$\valpha(\lambda_0) = \valpha_0$ and $\valpha(\lambda)$ is the solution to Equation~\eqref{eq:partition-eq} for $\lambda \in (\lambda_0 - \delta, \lambda_0 + \delta)$. 
+
+%The derivative of $\valpha$ with respect to $\lambda \in (\lambda_0 - \delta, \lambda_0 + \delta)$ is given by
+To establish the monotonicity of $\valpha(\lambda)$, compute
+\begin{equation} \label{eq:partalpha-partlambda}
+\frac{d\valpha}{d\lambda} = -\left(\frac{\partial F}{\partial \boldsymbol{\alpha}}\left(\boldsymbol{\alpha}(\lambda), \lambda\right)\right)^{-1} \frac{\partial F}{\partial \lambda} \left( \valpha(\lambda), \lambda \right).
+\end{equation}
+Recalling the definition of $F_i$ from Equation~\eqref{eq:Fi}, taking the partial derivative with respect to $\lambda$, we have
+\begin{equation} \label{eq:partF-partlambda}
+\frac{\partial F_i}{\partial \lambda} 
+= \frac{\partial F_i}{\partial \alpha_i} 
+= -2 \sum_{\ell=1}^{m_0} a_{i\ell} ,\quad \text{for } i \in [m_0]. 
+\end{equation}
+Let $\mD = \diag\left(\sum_{j=1}^{m_0} a_{1 j}, \sum_{j=1}^{m_0} a_{2 j}, \ldots, \sum_{j=1}^{m_0} a_{2 j}\right)$ and define the matrix $\mS$ with entries 
+\begin{equation*}
+S_{ij} = \begin{cases}
+        \frac{a_{ij}}{\sum_{k=1}^{m_0} a_{ik}} & \text{ if } i\neq j;\\
+        0 & \text{ if } i = j.
+    \end{cases}
+\end{equation*}
+%\begin{equation*}
+%\mS = \begin{bmatrix}
+%    0 & \frac{a_{12}}{\sum_{j=1}^{m_0} a_{1j}} &  \ldots & \frac{a_{1m_0}}{\sum_{j=1}^{m_0} a_{1j}} \\
+%    \frac{a_{21}}{\sum_{j=1}^{m_0} a_{2j}} & 0 & \ldots & \frac{a_{2m_0}}{\sum_{j=1}^{m_0} a_{2j}} \\
+%    & \ddots & & \\
+%    \frac{a_{m_0,1}}{\sum_{j=1}^{m_0} a_{m_0,j}} & \frac{a_{m_0,2}}{\sum_{j=1}^{m_0} a_{m_0,j}} & \ldots & 0
+%\end{bmatrix}.
+%\end{equation*}
+Then, by Equation~\eqref{eq:partF-partA} we have 
+\begin{equation*}
+    \frac{\partial F}{\partial \boldsymbol{\alpha}} = -2 \mD \left(\mI_{m_0} + \mS\right).
+\end{equation*}
+Combining this with Equations~\eqref{eq:partalpha-partlambda} and~\eqref{eq:partF-partlambda}, we have
+\begin{equation*}
+    \frac{d \valpha}{d \lambda} =\frac{1}{2}(\mI_{m_0}+\mS)^{-1} \mD^{-1} \frac{\partial F}{\partial \lambda}(\valpha(\lambda), \lambda)
+    = - (\mI_{m_0} + \mS)^{-1} \mathbf{1}_{m_0}
+\end{equation*}
+%where $\mS \in \R^{m_0 \times m_0}$ is given by
+
+Because $\mS \geq 0$ elementwise and has row sums less than $1$, its spectral radius is strictly less than $1$ by Gershgorin circle theorem.
+%the absolute values of all eigenvalues of $\mS$ are strictly less than $1$, and it follows that $\lim_{k\to \infty} \mS^{k} = 0$. 
+Thus, the matrix $\mI + \mS$ is invertible and
+\begin{equation} \label{eq:dalpha-dlambda}
+    \begin{aligned}
+    \frac{d \valpha}{d \lambda} %& =\frac{1}{2}(\mI_{m_0}+\mS)^{-1} \mD^{-1} \frac{\partial F}{\partial \lambda}(\valpha(\lambda), \lambda)\\
+    %&= - (\mI_{m_0} + \mS)^{-1} \mathbf{1}_{m_0}
+    =-\sum_{k=0}^{\infty} \mathbf{S}^{2k}(\mI_{m_0}-\mathbf{S}) \mathbf{1}_{m_0} < 0 ,
+    \end{aligned}
+\end{equation}
+where the last inequality holds elementwise.
+%where the last inequality follows from the observation that $\sum_{j=1}^{m_0} \mathbf{S}_{i j}<1$ for all $i \in[m_0]$ and $\mS^{2k} \geq 0$ holds elementwise.
+%By Gershgorin circle theorem, all eigenvalues of $\mI+\mS$ are bounded below by 
+%\begin{equation*}
+%\begin{aligned}
+%    \min_{i \in [m_0]} \frac{a_{ii}}{\sum_{j=1}^{m_0} a_{ij}} &= \min_{i\in[m_0]} \frac{\sum_{k=m_0+1}^n y_{i k}^2}{\left(\alpha_i+\lambda\right)^3} / \sum_{j=1}^{m_0} \frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda\right)^3} \\
+%    &\geq \min_{i\in[m_0]} \frac{\sum_{k=m_0+1}^n y_{i k}^2}{\sum_{j=1}^{m_0} y_{ij}^2}. 
+%\end{aligned}
+%\end{equation*}
+%and above by 2. 
+This shows that each $\alpha_i(\lambda)$ is strictly decreasing in $\lambda$ for $i \in E(\lambda_0)$, completing the proof.
+\end{proof}
+    
+The preceding lemma establishes that the group norm $\alpha_i(\lambda)$ evolves continuously and strictly decreases as the regularization strength $\lambda$ increases. 
+ %Remarkably, we can provide a bound on how fast $d\valpha/d\lambda$ decreases. 
+The following lemma quantifies the rate at which $\alpha_i(\lambda)$ decreases with $\lambda$, providing both upper and lower bounds on the derivative $d\alpha_i/d\lambda$.
+
+\begin{lemma} \label{lem:grad-bound}
+Let $\valpha(\lambda)$ be a solution to Equation~\eqref{eq:partition-eq} and let $m_0 = |E(\lambda)|$ as defined in Equation~\eqref{eq:partition-eq}.
+Under the same assumptions as in Lemma~\ref{lem:decreasing}, for all $i \in E(\lambda)$, the derivative of $\alpha_i$ with respect to $\lambda$ satisfies
+\begin{equation}\label{eq:grad-bound}
+     \frac{\sum_{\ell \in E(\lambda)^c} y_{i \ell}^2 }{\sum_{\ell=1}^{n}  y_{i \ell}^2} \leq \left| \frac{d\alpha_i}{d\lambda} \right| \leq 1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Without loss of generality, assume that $E(\lambda) = [m_0]$ and denote $\valpha_E = (\alpha_i)_{i \in [m_0]}$. 
+For notational convenience, we omit the subscript and simply write $\valpha = \valpha_E$ throughout this proof. 
+From the expression derived in Equation~\eqref{eq:dalpha-dlambda}, we have
+\begin{equation*}
+\begin{aligned}
+    \left|\frac{d\valpha}{d\lambda}\right| &= \sum_{k=0}^{\infty} \mS^{2k}(\mI_{m_0}-\mS) \mathbf{1}_{m_0} 
+    = \mathbf{1}_{m_0} - \sum_{k=0}^{\infty} \mS^{2k+1} (\mI_{m_0} - \mS) \mathbf{1}_{m_0}.
+    %\leq \mathbf{1}_{m_0},
+\end{aligned}
+\end{equation*}
+Since $\mS \geq 0$ elementwise and has row sums strictly less than $1$, 
+the term subtracted on the right-hand side is nonnegative. 
+This immediately yields the upper bound:
+\begin{equation*}
+    \left|\frac{d\alpha_i}{d\lambda}\right| \leq 1 \quad \text{for all } i \in [m_0].
+\end{equation*}
+%where the last inequality holds elementwise. 
+To obtain the lower bound, observe that 
+\begin{equation*}
+\begin{aligned}
+    \left|\frac{d\valpha}{d\lambda}\right| &= \mathbf{1}_{m_0} - \mS \mathbf{1}_{m_0} + \sum_{k=0}^{\infty} \mS^{2k+2} (\mI_{m_0} - \mS) \mathbf{1}_{m_0}
+    \geq \mathbf{1}_{m_0} - \mS \mathbf{1}_{m_0},
+\end{aligned}
+\end{equation*}
+again holding elementwise. 
+For each $i \in [m_0]$,
+\begin{equation*} \begin{aligned}
+(\mS \mathbf{1}_{m_0})_i 
+&= \sum_{\ell=1, \ell \neq i}^{m_0} \frac{a_{i\ell}}{\sum_{j=1}^{m_0} a_{i j}} =  \frac{\sum_{\ell=1, \ell \neq i}^{m_0} a_{i\ell}}{a_{ii} + \sum_{j=1, j \neq i}^{m_0} a_{i j}} 
+= 1 - \frac{a_{ii}}{\sum_{j=1}^{m_0} a_{i j}} ,
+\end{aligned} \end{equation*}
+which implies 
+\begin{equation} \label{eq:dalpha-dlambda:ratio}
+\left|\frac{d \alpha_i}{d \lambda}\right| 
+\geq \frac{a_{i i}}{\sum_{j=1}^{m_0} a_{i j}}. 
+\end{equation}
+Plugging in the definition of $a$ into the right-hand of Equation~\eqref{eq:dalpha-dlambda:ratio}, where 
+\begin{equation*}
+a_{i i}=\frac{y_{i i}^2+\sum_{\ell=m_0+1}^n y_{i \ell}^2}{\left(\alpha_i+\lambda\right)^3}, 
+\quad a_{i \ell}=\frac{y_{i \ell}^2}{\left(\alpha_i+\alpha_{\ell}+\lambda\right)^3},
+\end{equation*}
+we obtain
+    \begin{equation*}
+    \begin{aligned}
+        \left|\frac{d\alpha_i}{d\lambda}\right| &\geq %\frac{a_{ii}}{\sum_{j=1}^{m_0} a_{i j}} =
+        \frac{\left(y_{ii}^2 + \sum_{\ell=m_0+1}^n y_{i \ell}^2\right) / \left(\alpha_i+\lambda\right)^3}{\sum_{\ell=1, \ell\neq i}^{m_0} y_{i \ell}^2/\left(\alpha_i+\alpha_{\ell}+\lambda\right)^3 + (y_{ii}^2+\sum_{\ell=m_0+1}^n y_{i \ell}^2)/\left(\alpha_i+\lambda\right)^3} \\
+        &=  \frac{y_{ii}^2 + \sum_{\ell=m_0+1}^n y_{i \ell}^2 }{\sum_{\ell=1, \ell\neq i}^{m_0}  \frac{\left(\alpha_i+\lambda\right)^3}{\left(\alpha_i+\alpha_{\ell}+\lambda\right)^3} y_{i \ell}^2 + y_{ii}^2 + \sum_{\ell=m_0+1}^n y_{ii \ell}^2} .
+\end{aligned} \end{equation*}
+Observing that all coefficients multiplying $y_{i\ell}^2$ in the denominator are bounded by $1$, it follows that
+\begin{equation*} \begin{aligned}
+    \left|\frac{d\alpha_i}{d\lambda}\right| &\geq %\frac{a_{ii}}{\sum_{j=1}^{m_0} a_{i j}} =
+    &\geq \frac{y_{ii}^2 + \sum_{\ell=m_0+1}^n y_{i \ell}^2 }{\sum_{\ell=1}^{n}  y_{i \ell}^2},
+\end{aligned} \end{equation*}
+which yields our desired lower bound.
+\end{proof}
+
+With Lemmas~\ref{lem:decreasing} and~\ref{lem:grad-bound}, we have shown that when the active set $E(\lambda)$ contains fewer than $n$ indices, the group norm vector $\valpha(\lambda)$ evolves smoothly ad strictly decreases with respect to the regularization parameter $\lambda$.
+A natural next step is to examine what happens when the active set saturates the entire index set, i.e., when $E(\lambda) = [n]$.
+The following lemma establishes that the monotonicity of $\valpha(\lambda)$ persists in this regime as well, and even admits a closed-form derivative when the diagonal entries of $\mY$ vanish. 
+
+\begin{lemma}\label{lem:keep-decreasing}
+Assume that $y_{ij} \neq 0$ for $i, j \in [n], i\neq j$. 
+Let $\valpha(\lambda_J)$ be a solution to Equation~\eqref{eq:node-glasso-partition} such that $J(\lambda_J) = \emptyset$.
+Then there exists a unique solution path $\valpha(\lambda) \in \R^n$, continuous on the interval $[0, \lambda_J]$, such that 
+\begin{equation*}
+    \frac{d\alpha_i(\lambda)}{d\lambda} < 0, \quad \text{ for all } i \in [n]. 
+\end{equation*}
+Moreover, if $y_{ii} = 0$ for all $i \in [n]$, then this derivative is constant and satisfies
+\begin{equation*}
+    \frac{d\alpha_i(\lambda)}{d\lambda} = -\frac{1}{2}
+	\quad \text{ for all } i \in [n]. 
+\end{equation*}
+\end{lemma}
+\begin{proof}
+We follow the setup of Lemmas~\ref{lem:decreasing} and~\ref{lem:grad-bound}. 
+Define the matrix $\mS \in \R^{n \times n}$ by
+%\begin{equation*}
+%    \mS= 
+%    \begin{bmatrix}
+%        0 & \frac{a_{12}}{\sum_{j=1}^{n} a_{1 j}} & \cdots & \frac{a_{1 n}}{\sum_{j=1}^{n} a_{1 j}} \\
+%        \frac{a_{21}}{\sum_{j=1}^{n} a_{2 j}} & 0 & \cdots & \frac{a_{22}}{\sum_{j=1}^{n} a_{2 j}} \\
+%        & \ddots & & \\
+%        \frac{a_{n 1}}{\sum_{j=1}^{n} a_{n j}} & \frac{a_{n 2}}{\sum_{j=1}^{n} a_{n j}} & \cdots & 0
+%    \end{bmatrix},
+%\end{equation*}
+\begin{equation*}
+S_{i j}
+= \begin{cases}\frac{a_{i j}}{\sum_{k=1}^n a_{i k}}, &\mbox{ if } i \neq j, \\
+		0, &\mbox{ if } i=j\end{cases}\\
+\end{equation*}
+where 
+\begin{equation*}
+a_{i j}=\frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda_J\right)^3}, \quad \text { for } i \neq j, \quad a_{i i}=\frac{y_{i i}^2}{\left(\alpha_i+\lambda_J\right)^3}
+\end{equation*}
+%where for $i,j \in [n], i\neq j$,  
+%\begin{equation*}
+%    a_{i j} = \frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda_J\right)^3} \quad \text{and} \quad a_{ii} = \frac{y_{ii}^2}{\left(\alpha_i+\lambda_J\right)^3}.
+%\end{equation*}
+Under the assumption that $y_{ij} \neq 0$ for all $i \neq j$, we have $S_{ij} > 0$ for all off-diagonal entries.
+If not all $y_{ii} = 0$ for $i \in [n]$, then there exists at least one row (say, the first) such that 
+\begin{equation*}
+    \sum_{j=1}^n S_{1j} < 1.
+\end{equation*}
+It follows that for any $k \in [n]$,
+\begin{equation*}
+    (\mS^2 \mathbf{1}_n)_k = \sum_{j=1}^n \sum_{i=1}^n S_{kj} S_{ji} = S_{k1}\sum_{i=1}^n S_{1i} + \sum_{j\neq 1} S_{kj} \sum_{i=1}^n S_{ji} < S_{k1} + \sum_{j\neq 1} S_{kj} \leq 1,
+\end{equation*}
+%and 
+%\begin{equation*}
+%    (\mS^2 \mathbf{1}_n)_1 = \sum_{j=1}^n S_{1j}\sum_{i=1}^n  S_{ji} \leq \sum_{j = 1}^n S_{1j} < 1,
+%\end{equation*}
+which indicates that the row sums of $\mS^2$ are all strictly less than 1. 
+Hence, by Gershgorin circle theorem, all eigenvalues of $\mS^2$ lie strictly within the unit circle.
+Consequently, $\lim _{k \rightarrow \infty} \mS^k=0$, and the Neumann series expansion of $(\mI + \mS)^{-1}$ is valid.
+By the same argument as in Lemma~\ref{lem:decreasing}, this implies that for some $\delta > 0$, the solution path $\valpha(\lambda)$ is well-defined and differentiable on the interval $(\lambda_J - \delta, \lambda_J]$, and satisfies
+\begin{equation*}
+    -1 \leq \frac{d\alpha_i(\lambda)}{d\lambda} < 0, \quad \text{ for all } i \in [n]. 
+\end{equation*}
+Because $\valpha(\lambda)$ is continuous and its derivative is uniformly bounded, we may take the right-handed limit 
+\begin{equation*}
+\valpha(\lambda_J - \delta)
+= \lim_{\lambda \to (\lambda_J-\delta)^+} \valpha(\lambda),
+\end{equation*} 
+which exists and satisfies Equation~\eqref{eq:partition-eq} by continuity.
+Therefore, $\valpha(\lambda_J - \delta)$ is also a solution to Equation~\eqref{eq:partition-eq} with $\lambda = \lambda_J - \delta$.
+Moreover, $\valpha(\lambda_J - \delta)$ is the unique extension of $\valpha(\lambda_J)$ to the interval $[\lambda_J - \delta, \lambda_J]$ by the implicit function theorem.
+By repeating this argument, we can uniquely extend $\valpha(\lambda)$ to the entire interval $[0, \lambda_J]$.
+
+For the special case where $y_{ii} = 0$ for all $i$, the diagonal entries $a_{ii} = 0$, and $\mS$ becomes row-stochastic with strictly positive off-diagonal entries. 
+Therefore, $\mS^2 > 0$ and $\mI_n + \mS$ is invertible by Lemma~\ref{lem:IS-invertible}. 
+Applying Lemma~\ref{lem:eigenvalue-IS} yields
+\begin{equation*}
+\frac{d \valpha}{d\lambda} = -(\mI_n + \mS)^{-1} \mathbf{1}_n 
+= -\frac{1}{2} \mathbf{1}_n,
+\end{equation*}
+completing the proof.
+\end{proof}
+
+\subsection{Global Extension of the Solution Path}
+
+Building on the local continuity and monotonicity results obtained in Lemmas~\ref{lem:decreasing} through~\ref{lem:keep-decreasing}, we now turn to the global behavior of the group Lasso solution path. 
+The preceding lemmas guarantee that for any set of active indices $E(\lambda_0) \subseteq [n]$, the corresponding solution vector $\valpha_{E(\lambda_0)}(\lambda)$ evolves continuously and strictly decreases as $\lambda$ decreases, at least within a neighborhood of any given $\lambda_0$.
+Moreover, Lemma~\ref{lem:keep-decreasing} ensures that this solution path remains well-defined even when all indices are active.
+
+We now show that starting from any valid solution $\valpha(\lambda_0)$, this local behavior can be extended inductively to yield a continuous and elementwise decreasing solution path $\valpha(\lambda)$ for all $\lambda \geq 0$.
+This result provides a global structural characterization of the overlapping group Lasso estimator and underlies its interpretation as a greedy algorithm.
+\begin{lemma} \label{lem:unique}
+Assume that $y_{ij} \neq 0$ for $i, j \in [n], i\neq j$. 
+Given a solution $\valpha(\lambda_0)$ to the group Lasso at $\lambda = \lambda_0 > 0$, 
+there exists a continuous, 
+elementwise decreasing function $\valpha(\lambda)$ defined for all $\lambda \geq 0$, 
+such that $\valpha(\lambda)$ solves the group Lasso problem for each $\lambda$.
+%we can define a continuously function $\valpha(\lambda)$ for all $\lambda \geq 0$ that decreases elementwise and solves group Lasso with the corresponding $\lambda$.
+\end{lemma}
+\begin{proof}
+First, observe that for any $j \in [n]$, 
+the left-hand side of the KKT inequality condition in Equation~\eqref{eq:node-glasso-kkt2-ineq} is upper bounded by $\|\vy_j\|_2^2$.
+Thus, for $\lambda > \lambda_{\max} := \max_{j \in [n]} \|\vy_j\|_2$, the inequality cannot be satisfied with $\alpha_j > 0$, 
+and hence the only solution is the all-zero vector $\valpha(\lambda) = 0$. 
+    %we immediately obtain that when $\lambda > \lambda_{\max} := \max_{i\in[n]} \|\vy_i\|_2$, $\alpha_i = \|\vv_i\|_2$ has to be zero for every $i \in [n]$. 
+    %Thus, we only need to consider the compact set $[0, \lambda_{\max}]$. 
+Therefore, we only need to construct a valid solution path over the compact interval $\lambda \in [0, \lambda_{\max}]$.
+
+Fix $\lambda_0 \in (0, \lambda_{\max}]$ and assume we are given a solution $\valpha(\lambda_0)$. 
+We aim to extend this solution path continuously and monotonically to the left over the interval $[0, \lambda_0]$.
+Recall that we partition $[n]$ into $E_1(\lambda)$, $E_2(\lambda)$ and $J(\lambda)$ according to Equation~\eqref{eq:node-glasso-partition}. 
+We call the indices $E(\lambda_0) = E_1(\lambda_0) \cup E_2(\lambda_0)$ the set of \emph{active groups} at $\lambda_0$. 
+We let $J(\lambda_0)$ be the complement of $E(\lambda_0)$.
+We distinguish two cases based on whether $J(\lambda_0)$ is empty.
+    %Therefore, the partition of $[n]$ is uniquely specified by $J(\lambda) = [n]$, $E_1(\lambda) = \emptyset$ and $E_2(\lambda) = \emptyset$ and the solution to Equation~\eqref{eq:partition-eq} is unique. Noting that in this regime, Equation~\eqref{eq:node-glasso-partition} is given by
+    %\begin{equation*}
+    %    \sum_{k=1}^n y_{kj}^2 < \lambda^2,~~~~~~\text{ for } j \in [n],
+    %\end{equation*}
+    %and thus, both sides of the constraints in Equation~\eqref{eq:node-glasso-partition} are smooth in $\lambda$. 
+    
+    %We introduce the notation $\valpha_{S}(\lambda)$, that is, the solution to Equation~\eqref{eq:partition-eq} on the index set $S \subseteq [n]$. 
+    %Our argument then follows the following steps:
+
+If $J(\lambda_0) = \emptyset$, then all groups are already active, and the entire index set participates in the solution. 
+In this case, we invoke Lemma~\ref{lem:keep-decreasing} to construct the full solution path on $[0, \lambda_0]$. 
+Otherwise, as we decrease $\lambda$ from $\lambda_0$, eventually some inequality constraints in Equation~\eqref{eq:node-glasso-kkt2-ineq} become active, and new group of coordinates may enter the support.
+Let $\lambda_1 < \lambda_0$ be the first such value where this occurs.
+We refer to $\lambda_1$ as a \emph{breaking point}. 
+    %If $J(\lambda_1) = \emptyset$, we jump to the last step. Otherwise, we proceed to the next step.
+
+We now proceed to extend the solution from $\lambda_0$ to $\lambda_1$ so that the solution path is continuous over the interval $[\lambda_1,\lambda_0]$.
+    %If $J(\lambda_1) \neq \emptyset$, then by Lemma~\ref{lem:decreasing}, there exists a $\delta>0$ such that for $\lambda \in (\lambda_1 - \delta, \lambda_1]$, every solution $\alpha_i(\lambda)$ to Equation~\eqref{eq:partition-eq} are continuous and strictly decreasing in $\lambda$ for all $i \in E_1(\lambda_1) \cup E_2(\lambda_1)$.
+    %Hence, the left hand side of Equation~\eqref{eq:node-glasso-partition} with indexes $j \in J(\lambda)$ are continuous in $\lambda$. As $\lambda$ decreases from $\lambda_1$ within a small neighborhood, the constraints remain to be strict inequalities. %and the index set $[n]$ can be partitioned into $E_1(\lambda) = E_2(\lambda_1)$, $E_2(\lambda) = \emptyset$ and $J(\lambda) = J(\lambda_1)$ on this neighborhood. We denote the largest such neighborhood as $(\lambda_2, \lambda_1]$. 
+    %If the solution $\valpha_{E(\lambda)}(\lambda)$ to Equation~\eqref{eq:partition-eq} at $\lambda = \lambda_1$ is unique, then the decomposition $E_1(\lambda) \cup E_2(\lambda) \cup J(\lambda)$ is unique for $\lambda \in (\lambda_2, \lambda_1]$. Noting that when $\lambda_1 = \lambda_{\text{max}}$, the solution to Equation~\eqref{eq:partition-eq} is indeed unique for all $\lambda \in (\lambda_1 - \delta, \lambda_1]$. This guarantees that the decomposition of $[n]$ on $(\lambda_2, \lambda_1]$ to be unique when taking $\lambda_1 = \lambda_{\text{max}}$. 
+ We consider the solution $\valpha_{E(\lambda_0)}(\lambda)$ defined on the active set $E(\lambda_0)$.
+By Lemma~\ref{lem:decreasing}, there exists a neighborhood of $\lambda_0$ over which $\valpha_{E(\lambda_0)}(\lambda)$ is unique, continuous, and strictly decreasing. 
+% We claim that for every $\lambda \in [\lambda_1, \lambda_0]$, Equation~\eqref{eq:partition-eq} always has a solution on $E(\lambda_0) = E_1(\lambda_0) \cup E_2(\lambda_0)$.
+% For $\lambda_0$, we apply Lemma~\ref{lem:decreasing} to the set of indexes $E(\lambda_0)$ and show that there is an open neighborhood $(\lambda_0-\delta, \lambda_0+\delta)$ of $\lambda$ in which a continuous and elementwise decreasing solution $\valpha_{E(\lambda_0)}(\lambda)$ exists. 
+Moreover, Lemma~\ref{lem:grad-bound} ensures that this solution path has bounded derivatives, so the limit
+%Since the gradient of $\valpha_{E(\lambda_0)}(\lambda)$ is bounded according to Lemma \ref{lem:grad-bound}, the limit 
+\begin{equation*}
+    \valpha_{E(\lambda_0)}(\lambda_0-\delta) := \lim_{\lambda \to (\lambda_0-\delta)^+} \valpha_{E(\lambda_0)}(\lambda)
+\end{equation*}
+exists and satisfies the partition KKT conditions at $\lambda = \lambda_0 - \delta$.
+%Therefore, at $\lambda_0 - \delta$, 
+%by continuity of $\valpha_{E(\lambda_0)}(\lambda)$ and Equation~\eqref{eq:partition-eq}, 
+%we have that $\valpha_{E(\lambda_0)}(\lambda_0-\delta)$ is a solution to Equation~\eqref{eq:partition-eq} with $\lambda = \lambda_0 - \delta$. 
+Thus, the solution can be further extended.
+% Thus, we can again apply Lemma~\ref{lem:decreasing} and extend the solution continuously. 
+By repeating this argument, we can continue to extend $\valpha_{E(\lambda_0)}(\lambda)$ leftward until reaching $\lambda_1$, the first point at which a new group of coordinates is activated. 
+%Assume that $\lambda_L \in [\lambda_1, \lambda_0]$ is the smallest $\lambda$ we can extend the solution to. 
+%By continuity of $\valpha_{E(\lambda_0)}(\lambda)$ and Equation~\eqref{eq:partition-eq}, we must have $\lambda_L = \lambda_1$. 
+By setting $\valpha_{E(\lambda_0)^c}(\lambda) = 0$ for $\lambda \in [\lambda_1, \lambda_0]$, we obtain a complete solution $\valpha(\lambda)$ over $[\lambda_1, \lambda_0]$ that is continuous and decreasing in each coordinate.
+    %we manage to obtain a continuous and elementwise decreasing solution $\valpha(\lambda)$ over $[\lambda_1, \lambda_0]$, such that $\valpha(\lambda) = \valpha(\lambda_0)$. 
+    %since the optimization problem
+    %\begin{equation*}
+    %    \min_{(\vv_i)_{i\in E(\lambda_0)}} \sum_{i, j \in E(\lambda_0)} (y_{ij} - v_{ij} - v_{ji})^2 + \sum_{i \in E(\lambda_0), k \in E(\lambda_0)^c} (y_{ik} - v_{ik})^2 + \lambda \sum_{i \in E(\lambda_0)} \|\vv_i\|_2
+    %\end{equation*}
+    %in Equation~\eqref{eq:node-glasso} 
+    %always has a solution and the solution needs to satisfy the KKT conditions in Equations~\eqref{eq:node-glasso-kkt2-eq} and~\eqref{eq:node-glasso-kkt2-ineq}.
+    %For every $\lambda \in [\lambda_1, \lambda_0]$, we apply Lemma~\ref{lem:decreasing} to the set of indexes $E_1(\lambda) = E(\lambda_0)$ and show that there is an open neighborhood $(\lambda-\delta_\lambda, \lambda+\delta_\lambda)$ of $\lambda$ in which a unique and continuous solution $\valpha_{E(\lambda_0)}(\lambda)$ exists, where $\delta_\lambda > 0$ is a value that may depend on $\lambda$.
+    %Since $[\lambda_1, \lambda_0]$ is compact and $\cup_{\lambda \in [\lambda_1, \lambda_0]}(\lambda-\delta_\lambda, \lambda+\delta_\lambda)$ is an open cover for the closed interval, there is a finite subcover for $[\lambda_1, \lambda_0]$. 
+    %We write the finite subcover as $\cup_{i=1}^K(\tilde\lambda_i - \delta_i, \tilde\lambda_i + \delta_i) = \cup_{i=1}^K U_i$ and assume that $\tilde \lambda_K < \tilde \lambda_{K-1} < \cdots < \tilde \lambda_1$. 
+    %Since $\lambda_0 \in [\lambda_1, \lambda_0]$, we must have $\lambda_0 \in U_1$ and thus, the solution for any $\lambda \in U_1$ is a continuous extension of $\valpha_{E(\lambda_0)}(\lambda_0)$. Since $U_2 \cap U_1 \neq \emptyset$, we can further continuously extend $\valpha_{E(\lambda_0)}(\lambda_0)$ for any $\lambda \in U_2$. Repeating this argument and we obtain that the solution $\valpha_{E(\lambda_0)}(\lambda)$ for any $\lambda \in [\lambda_1, \lambda_0]$ is continuous and decreasing in $\lambda$.
+    %Suppose that $E_2(\lambda_2) = \emptyset$, then we can keep extending the solution to $\lambda < \lambda_2$, which contradicts the fact that $(\lambda_2, \lambda_1]$ gives the largest neighborhood stated in Step 2. Hence, $E_2(\lambda_2)$ is nonempty and $\lambda_2$ is a breaking point. 
+    %If $J(\lambda_2) = \emptyset$, we have already finished our proof.
+    %Thus, for $\lambda = \lambda_2$, we can uniquely partition $[n]$ into $E_1(\lambda_2) = E_2(\lambda_1)$, $E_2(\lambda_2)$ and $J(\lambda_2)$. The reason that  $E_1(\lambda_2)$ remains to be $E_2(\lambda_1)$ is that $\valpha_{E_2(\lambda_1)}(\lambda)$ is strictly increasing on $[\lambda_2, \lambda_1]$.
+    
+Now, we aim to iterate this process to continue the solution path to values smaller than $\lambda_1$.
+    %For $\lambda = \lambda_1$, some inequality constraints become active and $E_2(\lambda_1) \neq \emptyset$. %Recall $E(\lambda_1) = E_1(\lambda_1)\cup E_2(\lambda_1)$, %we apply Lemma~\ref{lem:decreasing} to $E(\lambda_1)$ and show that there exists a neighborhood $(\lambda_1 - \delta, \lambda_1 + \delta)$ of $\lambda$, such that the solution $\valpha_{E(\lambda_1)}(\lambda)$ to Equation~\eqref{eq:partition-eq} is continuous and strictly increasing in $\lambda$. Noting that by setting $(\alpha_i(\lambda_1))_{i\in E_2(\lambda_1)} = 0$, we see that we again obtain a continuous extension. %can extend $\valpha_{E_2(\lambda_1)}(\lambda_2)$ to a solution at $\lambda = \lambda_2$. By uniqueness of the solution, we must have $\valpha_{E_2(\lambda_1)}(\lambda_2)$ and $\valpha_{E(\lambda_2)}(\lambda_2)$ agree on $(\alpha_i(\lambda_2))_{i\in E_2(\lambda_1)}$. Therefore, for $i \in E_2(\lambda_1)$, $\alpha_i(\lambda)$ is still a continuous and strictly decreasing function for $\lambda \in (\lambda_2 - \delta, \lambda_2]$. 
+    %We set the $\lambda_0$ in \textbf{Step 1} to $\lambda_1$, and reduce ourselves back to that step.
+At $\lambda = \lambda_1$, new group become active, corresponding to $E_2(\lambda_1) \neq \emptyset$.
+We now recursively apply the argument just given above with $\lambda_1$ in place of $\lambda_0$.
+Each such application of this argument adds new group into the active set, and we continue until eventually $J(\lambda) = \emptyset$.
+    
+Once $J(\lambda) = \emptyset$, the entire index set participates in the solution.
+In this regime, Lemma~\ref{lem:keep-decreasing} guarantees the existence of a globally defined, strictly decreasing solution path $\valpha(\lambda)$ over $[0, \lambda]$. 
+This completes the extension over the entire interval $[0, \lambda_0]$.
+\end{proof}
+ 
+%Recall that $\lambda_{\max} := \max_{i\in[n]} \|\vy_i\|_2$. 
+%We consider the solution $\valpha(\lambda_{\max})$ to Equation~\eqref{eq:partition-eq} with $\lambda = \lambda_{\max}$.
+%As a result of Lemma \ref{lem:unique}, 
+%there exists a solution path $\valpha(\lambda)$ which is a continuous and elementwise decreasing function in $\lambda$ and is an continuous extension of $\valpha(\lambda_{\max})$. 
+%When $\lambda$ is too small, 
+%the solution to group lasso may not be unique, 
+%and the solution we obtained depends on how we solve group lasso. 
+%For theoretical purpose, we will only consider the solution path provided by $\valpha(\lambda_{\max})$ and view group lasso as a selection method, 
+%that is, if a group is selected by group lasso for $\lambda = \bar{\lambda}$, 
+%then we consider it as being selected for any $\lambda < \bar{\lambda}$.  
+%We are now ready to establish some results for supprt recovery with group lasso.
+
+To summarize, we have shown that for the overlapping group Lasso estimator, the solution path $\valpha(\lambda)$ is continuous and strictly decreasing in $\lambda$, starting from the maximal regularization level $\lambda_{\max} := \max_{i \in [n]} \|\vy_i\|_2$. 
+At this level, the unique solution is $\valpha(\lambda_{\max}) = \mathbf{0}$, and Lemma~\ref{lem:unique} guarantees that this solution can be extended to all $\lambda \geq 0$ as a continuous and elementwise decreasing function.
+    
+For theoretical purposes, we focus on this canonical solution path initialized at $\lambda_{\max}$ and interpret group Lasso as a selection procedure: once a group becomes active at some $\lambda = \bar{\lambda}$, it remains active for all smaller values of $\lambda$. 
+This viewpoint allows us to formalize support recovery guarantees based on the structure of $\valpha(\lambda)$.
+
+\subsection{Empirical Results of the Solution Path}
+
+To validate the theoretical results developed in Section~\ref{sec:glasso}, we conduct a simple simulation study illustrating the behavior of the group Lasso solution path as a function of the regularization parameter $\lambda$.
+We fix $n=500$ and generate a symmetric matrix $\mY \in \Sym(n)$ according to the additive model $\mY = \mBstar + \mW$, where $\mW$ is a symmetric noise matrix with i.i.d.~entries from $\calN(0,1)$ on and above the diagonal.
+The signal matrix $\mBstar$ is constructed as $\mB_0 + \mB_0^\top$, where $\mB_0$ contains $m=5$ randomly selected nonzero rows, each with entries independently drawn from $\calN(0, \sigma_B^2)$ and $\sigma_B = 1.9 \, n^{-1/4} \log^{1/4} n$. 
+Let $\Istar$ denote the indices of the nonzero rows of $\mB_0$. 
+By construction, $\mBstar$ is a node-sparse symmetric matrix, and with high probability, the row norms corresponding to indices in $\Istar$ are of order $n^{1/4} \log^{1/4} n$, matching the minimax signal strength threshold (see Remark~\ref{rem:mle-snr}). 
+
+We compute the group Lasso estimator over a grid of $T = 60$ regularization parameters $\lambda$ spanning the interval
+\begin{equation*}
+    \lambda_{\min} := 0.85 \cdot \min_{i \in [n]} \|\vy_{i}\|_2, \quad \text{and} \quad \lambda_{\max} := \max_{i \in [n]} \|\vy_{i}\|_2,
+\end{equation*}
+where $\vy_i$ denotes the $i$-th row of $\mY$.
+For each value of $\lambda$, we solve the optimization problem in Equation~\eqref{eq:node-glasso} using the ADMM algorithm described in Algorithm~\ref{alg:admm-glasso}. 
+We then compute $\alpha_i(\lambda)$ for each $i \in [n]$, where $\alpha_i$ is defined as the $\ell_2$ norm of the $i$-th row of the estimated matrix $\mV(\lambda)$ (see Equation~\eqref{eq:alpha_i:define}). 
+This yields the full solution path $\valpha(\lambda)$, which characterizes how the magnitude and support of the estimated rows evolve with the penalty parameter $\lambda$.
+
+Figure~\ref{fig:glasso-path} displays the resulting solution paths. 
+Each curve represents $\alpha_i(\lambda)$ for a fixed row $i \in [n]$. 
+Orange curves correspond to signal nodes ($i \in I^\star$), while blue curves correspond to non-signal nodes ($i \notin I^\star$). 
+For visual reference, we include two guide lines: a dashed red line with slope $-1$ and a dotted red line with slope $-\frac{1}{2}$. 
+The $x$-axis represents the regularization parameter $\lambda$, while the $y$-axis represents the $\ell_2$ norm $\alpha_i(\lambda)$ of the estimated rows $\vv_i$.
+The empirical findings are in strong agreement with our theoretical analysis:
+\begin{enumerate}
+    \item The solution paths are continuous and strictly decreasing in $\lambda$, as evidenced by the monotonic decay of all curves. 
+    This behavior reflects the selection mechanism of the group Lasso estimator: once a group becomes active at some threshold $\lambda = \bar{\lambda}$, it remains active for all smaller values of $\lambda$ along a solution path.
+    This observation is consistent with the global monotonicity result established in Lemma~\ref{lem:unique}.
+    \item For small values of $\lambda$, the solution paths tend to follow a slope of $-\frac{1}{2}$, closely tracking the dotted reference line in Figure~\ref{fig:glasso-path}. 
+    This matches the theoretical prediction in Lemma~\ref{lem:keep-decreasing}, which shows that when all groups are active and the diagonal entries vanish, the group norms decay linearly with slope $-\frac{1}{2}$.
+    For large values of $\lambda$, the paths approximately follow a slope of $-1$, as indicated by the dashed line, which agrees with Lemma~\ref{lem:grad-bound}. 
+    This is expected since, with high probability, the left-hand side of Equation~\eqref{eq:grad-bound} concentrates near one.
+    \item Finally, we observe that the curves corresponding to rows in the true support set $\Istar$ are the first to become active as $\lambda$ decreases.
+    This supports the conclusion that, when the signal strength is sufficiently large, the group Lasso estimator can correctly recover the ground truth node support $\Istar$.
+    In particular, the empirical behavior suggests that recovery is achievable at the minimax signal strength threshold, in line with the sufficient conditions established in Theorem~\ref{thm:glaso-sufficient-crude}.
+    We provide a detailed analysis of support recovery guarantees in Section~\ref{sec:glasso-support}.
+\end{enumerate}
+
+In summary, these findings provide compelling empirical support for the theoretical results derived in Section~\ref{sec:glasso}, and set the stage for our subsequent investigation into the theoretical guarantees for support recovery in Section~\ref{sec:glasso-support}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figs/lasso_path.png}
+    \caption{Solution path of the overlapping group Lasso estimator. Each curve corresponds to a group of coordinates. 
+    The $y$-axis shows the value of each $\alpha_i$ while the $x$-axis shows the value of the regularization parameter $\lambda$.
+     Orange curves correspond to signal nodes ($i \in I^\star$), while blue curves correspond to non-signal nodes ($i \notin I^\star$). 
+     The dashed red line has a slope of $-1$ and the dotted red line has a slope of $-\frac{1}{2}$. }
+    \label{fig:glasso-path}
+\end{figure}

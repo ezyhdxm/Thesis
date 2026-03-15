@@ -1,0 +1,120 @@
+
+In this section, we analyze Steps~\ref{alg:general:step:residual} and~\ref{alg:general:step:A1} of Algorithm~\ref{alg:general}, which aim to recover the node support of $\mBstar$ based on the residual matrix $\mYtil$ in Equation~\eqref{eq:Ytil:define}.
+We begin by analyzing the case where $|\calG_1| = 1$.
+For notational simplicity, we drop the subscripts and superscripts associated with the group $\calG_1$.
+Specifically, we write $\mYtil$, $\mBstar$, and $\mW$ to denote $\mYtil_1$, $\mBstar_1$, and $\mW^{(1)}_1$, respectively.
+The more general case where $|\calG_1| > 1$ is addressed in Section~\ref{sec:multiple-sdp}. %TODO update after reorg
+
+A natural approach to estimating $\mBstar$ and recovering its node support $\Istar$ is to solve the following constrained least squares problem:
+\begin{equation} \label{eq:least-square-B} \begin{aligned}
+   \arg \min_{\mB, I} & \sum_{1\leq i\leq j \leq n} (\Ytil_{ij} - B_{ij})^2, \\
+   \text{s.t. } & B_{ij} = 0 \text{ for any } i, j \in I^c, |I| \leq m
+\end{aligned} \end{equation}
+where $m$ is an upper bound on $|\Istar|$.
+For our analysis, we assume that the true support size $m = |\Istar|$ is known.
+Methods for choosing $m$ are discussed in Appendix~\ref{sec:m-selection}.
+Equation~\eqref{eq:least-square-B} is equivalent to selecting $I \subseteq [n]$ that minimizes the squared residuals outside the support, i.e.,
+\begin{equation*} %\label{eq:sparsest-m}
+    \Ihat = \arg\min_{I \subseteq [n], |I|=m} \sum_{i,j \in I^c, i \leq j} \Ytil_{ij}^2 .
+\end{equation*}
+The resulting estimator satisfies $\Bhat_{ij} = \Ytil_{ij}$ if $i \in \Ihat$ or $j \in \Ihat$, and $\Bhat_{ij} = 0$ otherwise.
+%We remind the reader that the definition of the subscript notation $\mYtil_{\Ihat}$ is provided in Equation~\eqref{eq:matrix-B-I}.
+%This problem is equivalent to the $(n-m)$-Lightest Subgraph problem, which is known to be NP-hard in general \citep{watrigant2012ksparse}. 
+%This NP-hardness in the symmetric setting stands in sharp contrast to the asymmetric version of the problem, where $\mBstar$ is assumed to be row-sparse (or column-sparse), support recovery becomes significantly easier.
+%In that setting, one can simply rank the row norms of $\mBstar$ and greedily select the top-$m$ rows, making the problem computationally trivial. 
+%This contrast highlights the added difficulty posed by the symmetric node-sparse structure considered here.
+This estimator serves as an oracle benchmark.
+Under the simplified model
+\begin{equation}\label{eq:mYtil:benchmark}
+\mYtil = \mB^\star + \mW,
+\end{equation}
+the least-squares estimator (LSE) recovers the node support $\Istar$ once the signal strength of $\mBstar$ exceeds a threshold.
+To quantify signal strength, define
+\begin{equation}\label{eq:def:b}
+b
+=
+\min_{i \in \mathcal I^\star}
+\left\|
+\left(B^\star_{ij}\right)_{j \in ([n]\setminus \mathcal I^\star)\cup\{i\}}
+\right\|_2.
+\end{equation}
+We consider two forms of recovery.
+\emph{Exact recovery} refers to identifying the full support set
+$\Istar$, while \emph{partial recovery} refers to identifying a
+nonvanishing fraction of $\Istar$. 
+Sharp information-theoretic lower bounds under Gaussian noise show that exact
+recovery is impossible when
+\begin{equation} \label{eq:b:exact:thresh}
+    b < c \sigma n^{1/4} \log^{1/4} n ,
+\end{equation}
+and that partial recovery is impossible when
+$
+b < c \sigma n^{1/4} \log^{1/4} n/m 
+$
+for a sufficiently small constant $c > 0$, regardless of the estimator used.
+Conversely, the LSE %attains both thresholds up to constant factors,
+achieves exact recovery above the first threshold and nontrivial partial recovery above the second.
+A precise statement of sufficient conditions and recovery guarantees is given in Appendix~\ref{sec:mle:proof}, while the corresponding minimax lower bounds are
+established in Appendix~\ref{apx:support:minimax}.
+
+Unfortunately, the estimator in \eqref{eq:least-square-B} is computationally intractable, as the associated support selection problem is equivalent to the $(n-m)$-Lightest Subgraph problem, which is NP-hard in general \citep{watrigant2012ksparse}.
+This motivates the use of convex relaxations; in the remainder of this section, we develop semidefinite programming estimators that are computationally tractable and enjoy strong recovery guarantees.
+
+
+%As a first step towards understanding the behavior of our proposed method, we consider a simplified benchmark model
+%\begin{equation}\label{eq:mYtil:benchmark}
+%    \mYtil = \mBstar + \mW,
+%\end{equation}
+%in which we ignore the estimation error introduced by $\mM^{(0)}$. 
+%As a remark, when the noise entries $(W_{ij})_{1\leq i \leq j\leq n}$ are drawn i.i.d.~from $N(0,\sigma^2)$, the least square estimator defined in Equation~\eqref{eq:least-square-B} coincides with the maximum likelihood estimator.
+%To formalize the minimal signal strength required for recovery, we define
+%\begin{equation} \label{eq:def:b}
+%b
+%= \min_{i \in \Istar}
+%\left\|
+%	\left(B_{i j}^{\star}\right)_{j \in
+%			\left([n] \backslash \Istar \right) \cup\{i\}}
+%\right\|_2.
+%\end{equation}
+%We will discuss the definition of $b$ in more detail below in Section~\ref{sec:minimax-support}. %TODO: update after reorg.
+%For now, we simply note that it is the key quantity in determining sufficient conditions for recovering the node support of $\mBstar$, as the following theorem demonstrates.
+%A proof is provided in Appendix~\ref{sec:mle:proof}.
+
+%TODO: let's move this to the appendix. Replace this with a two or three-sentence summary of the idea ("MLE, if we could compute it, does a good job").
+
+%\begin{theorem} \label{thm:mle-result}
+%Let $\mYtil$ be as in Equation~\eqref{eq:mYtil:benchmark}, where $\mW$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, and $\mBstar$ satisfies Assumption~\ref{assump:B-identifiable}. %$\mBstar$ is given by Equation~\eqref{eq:simple-B}. 
+%Suppose that $n \geq 3m$ and that
+%\begin{equation}\label{eq:max-bstar}
+%\left\|\mBstar\right\|_{\infty} 
+%= o\left(\sqrt{\frac{\sigma^2 n}{\log n}}\right).
+%\end{equation}
+%Further, with $b$ as defined in Equation~\eqref{eq:def:b},
+%for some constant $0 < c_0 < 1$, $2(1-c_0)n > 3m$ and 
+%suppose that for some $k \in [m]$, we have
+%\begin{equation} \label{eq:b-MLE-partial-sufficient}
+%b
+%\geq c_0 (\sigma L)^{1/2} \left(n \log \frac{n}{k} \right)^{1/4}
+%\end{equation}
+%for a sufficiently large universal constant $c_0$.
+%Then with probability at least $1 - O(n^{-6})$, 
+%the the maximum-likelihood estimator $\Ihat$ %TODO: are max lik and least squares equivalent in this setting?
+%satisfies $|\Ihat \cap \Istar| \geq m - k$.
+%If instead we have the stronger
+%\begin{equation} \label{eq:b-MLE-sufficient}
+%    b \geq c_0 (\sigma L)^{1/2} \left(n \log n\right)^{1 / 4},
+%\end{equation}
+%then it holds with probability at least $1-O(n^{-6})$ that the maximum-likelihood estimator recovers $\Istar$ exactly (i.e., $\Ihat = \Istar$).
+%\end{theorem}
+
+%We note that Equation~\eqref{eq:max-bstar} is a technical condition to simplify our analysis. 
+%In practice, this is a very mild condition, as violating it would imply that some entries of $\mBstar$ are very large, making the support recovery problem trivial.
+
+%TODO: discuss that this is minimax optimal, point reader to Appendix~\ref{apx:support:minimax}.
+
+\subsection{Semidefinite Programming: Single Observation} \label{sec:single-sdp}
+\input{node-sparse/sdp}
+
+\subsection{SDP: Multiple Observations} \label{sec:multiple-sdp}
+\input{node-sparse/multiple-sdp}
+

@@ -1,0 +1,523 @@
+
+With the solution path results established in Section~\ref{sec:glasso}, we now turn to establishing conditions under which the group Lasso correctly recovers the support of the underlying signal.
+Throughout this section, we retain the notation introduced earlier in Section~\ref{sec:glasso} and, 
+without loss of generality, assume the true support is given by $\Istar = [m]$.
+We consider the case of applying the group Lasso estimator to a single observed matrix
+\begin{equation} \label{eq:single-observed}
+    \mYtil = \mB^\star + \mDeltatil + \mWtilo,
+\end{equation}
+where $\mYtil$ is the output from Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}. 
+We will write $\mYtil = (y_{ij})_{1\leq i, j \leq n}$, where $y_{ij}$ is the $(i,j)$-th entry of $\mYtil$, to keep the notation simple and consistent with Section~\ref{sec:glasso}.
+As before, we assume without loss of generality that the selected index set is $\calU = [n]$ as discussed at the beginning of Section~\ref{sec:one-step-recovery} for a discussion on this. 
+
+Our goal is to prove the existence of a regularization parameter $\lambda \geq 0$ such that the corresponding group Lasso solution $\valpha(\lambda)$ satisfies the following:
+\begin{itemize}
+    \item {\bf Exact support recovery.}  $\alpha_i > 0$ for all $i\in [m]$
+    \item {\bf KKT equalities for active groups.} For all $i \in [m]$,
+    \begin{equation}\label{eq:KKT-equal-active-m}
+        \sum_{k \in [m], k\neq i}\left(\frac{\lambda}{\alpha_k+\alpha_i+\lambda}\right)^2 y_{i k }^2+\left(\frac{\lambda}{\alpha_i+\lambda}\right)^2 \left(y_{ii}^2 + \sum_{k \in [m]^c} y_{ik }^2\right) = \lambda^2 .
+    \end{equation}
+    \item {\bf KKT strict inequalities for inactive groups.}
+	For all $\ell \in [m]^c$,
+    \begin{equation}\label{eq:KKT-ineq-inactive}
+        \sum_{k \in [m]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{\ell k}^2+\sum_{k \in [m]^c} y_{\ell k}^2 < \lambda^2 .
+    \end{equation}
+\end{itemize}
+Establishing these conditions will allow us to guarantee that the support recovered by the group Lasso estimator exactly matches the true support of the underlying signal. 
+    %\begin{remark}
+    %    When $\|\mBstar_{j,\cdot}\|_2^2 = \Omega(n\sigma^2)$, if $\sqrt{m}\|\mBstar_{j,\cdot}\|_{\infty} = o(\|\mBstar_{j,\cdot}\|_2)$, then from Equation~\eqref{eq:beta_j-lower}, we would also have 
+    %$\beta_j \geq 1 - o(1)$. The signals in this case are very strong compared to the noise, which is not necessarily an interesting regime. If both $\|\mB_{j,\cdot}^\star\|_2^2 = \Omega(n\sigma^2)$ and $\sqrt{m}\|\mBstar_{j,\cdot}\|_{\infty} = \Omega(\|\mBstar_{j,\cdot}\|_2)$, this suggests that there is a sparse component of $\mBstar$. This is not our focus for this paper. Under the assumptions of Lemma~\ref{lem:beta_j}, it implies that all $\alpha_j$ are almost a linear function in $\lambda$ with a slope of $-1$ for all $j \in [m]$ when $n$ is sufficiently large. 
+    %\end{remark}
+
+We start with a useful upper bound on $\alpha_i(\lambda)$. 
+By Lemma \ref{lem:grad-bound}, the group norm satisfies the derivative bound
+\begin{equation*}
+    \frac{ d\alpha_i }{ d\lambda } \geq -1,
+\end{equation*}
+For $i\in[n]$, let $\lambdabar_i$ denote the largest value of $\lambda$ such that the $i$-th group is active, i.e., 
+\begin{equation*}
+\alpha_i(\lambda) > 0 \; \text{ for all } \lambda < \lambdabar_i,
+\quad \text{and} \quad
+\alpha_i(\lambdabar_i) = 0, \; \text{ for all } \lambda \geq \lambdabar_i.
+\end{equation*}
+Then, for any $0 \leq \lambda < \lambdabar_i$, we have
+\begin{equation} \label{eq:alpha_j-upper}
+    \alpha_i(\lambda) = -\int_{\lambda}^{\lambdabar_{i}} \frac{d\alpha_i(u)}{d\lambda} du \leq \lambdabar_{i} - \lambda .
+\end{equation}
+    %and
+    %\begin{equation} \label{eq:alpha_j-lower}
+    %    \alpha_j(\lambda) = -\int_{\lambda}^{\lambda_{j}} \frac{d\alpha_j(u)}{d\lambda} du \geq \beta_j(\lambda_{j} - \lambda),
+    %\end{equation}
+    %where $\lambda_{i}$ denotes the largest value of $\lambda$ such that the $i$th group is selected. In other words, for any $0 \leq \lambda < \lambda_{i}$, we have $\alpha_i(\lambda) > 0$ and $\alpha_i(\lambda) = 0$ for $\lambda \geq \lambda_{i}$.
+
+%To show there exists a set of $(\alpha_i)_{i\in [m]}$ satisfying the KKT conditions, instead of solving the optimization problem in Equation~\eqref{eq:node-glasso} with $\mY$, we will consider an alternative group lasso with $\mY_{\Istar}$.
+%Lemma \ref{lem:alter-lasso} provides a sufficient condition for the existence of a $\lambda$ that selects and only selects the first $m$ groups with $\mY_{\Istar}$.
+To establish the existence of $(\alpha_i)_{i\in [n]}$ satisfying the KKT conditions for support recovery, we analyze a simplified setting.
+Instead of directly solving the group Lasso problem on the full matrix $\mYtil$ as given in Equation~\eqref{eq:single-observed}, we consider an auxiliary problem with group Lasso applied to $\mYtil_{\Istar} \in \R^{n \times n}$, where
+\begin{equation*}
+\Ytil_{\Istar, ij} = \begin{cases}
+    \Ytil_{ij}, & \text{ if } i \in \Istar, j \in [n] \text{ or } i \in [n], j \in \Istar, \\
+    0, & \text{ otherwise.}
+\end{cases}
+\end{equation*}
+The following lemma provides a sufficient condition under which the group Lasso solution applied to $\mYtil_{\Istar}$ selects all and only selects the first $m$ groups.
+The proof is provided in Section~\ref{sec:proof-lem-alter-lasso}.
+\begin{lemma}\label{lem:alter-lasso}
+Suppose that $n > 3m$ and $\kappa^2 \sqrt{\mut r} = O(n^{1/4} \log^{1/4} n)$ and assume without loss of generality that $\Istar = [m]$. 
+If 
+\begin{equation} \label{eq:easy-glasso-recovery-cond}
+\min_{i \in [m]} \sum_{k=m+1}^n B_{ik}^{\star 2} + \frac{1}{6} n\sigma^2 
+\geq \frac{n^{1/4}+1}{n^{1/4} - 1}
+	\max_{\ell \in [m]} \sum_{k=1}^m B_{\ell k}^{\star 2},
+\end{equation}
+then for sufficiently large $n$, 
+there exists $\lambda > 0$ such that the group Lasso applied to $\mYtil_{\Istar}$ selects exactly the first $m$ groups with probability at least $1 - O(n^{-6})$.
+That is, there exists a solution $(\alpha_1(\lambda), \alpha_2(\lambda), \ldots, \alpha_n(\lambda))$ such that satisfies the KKT equalities in Equation~\eqref{eq:KKT-equal-active-m} for all $i \in [m]$ and the KKT inequalities in Equation~\eqref{eq:KKT-ineq-inactive} for all $\ell \in [m]^c$ when applied to $\mYtil_{\Istar}$.
+\end{lemma}
+Let $\lambdabar_{\pi(m)}$ denote the largest regularization parameter for which all of the first $m$ groups are selected by the group Lasso applied to $\mYtil_{\Istar}$. 
+In other words, $\lambdabar_{\pi(m)}$ is the largest value of $\lambda$ such that equation~\eqref{eq:partition-eq} holds and $[m] \subseteq E(\lambda)$ when applied to $\mYtil_{\Istar}$. 
+More generally, for each $k \in [m]$, we define $\lambdabar_{\pi(k)}$ as the largest value of $\lambda$ such that at least $k$ groups from the true support $[m]$ are selected, and the newly selected group is $\pi(k)$.
+%For any $k \in [m]$, we also introduce the notation $\lambda_{\pi(k)}$ to denote the largest $\lambda$ such that there are $k$ groups from $[m]$ being selected. 
+%One can understand $\pi(k)$ as a mapping from $[m]$ to $[m]$, recording which group is newly selected when $\lambda = \lambda_{\pi(k)}$. 
+Here, the index function $\pi: [m] \to [m]$ records the order in which the true support groups enter the active set along the solution path: 
+$\pi(k)$ identifies the group that is selected when $\lambda$ decreases to $\lambdabar_{\pi(k)}$.
+To better understand this entry sequence, we next establish that the largest and smallest regularization levels at which groups are selected, $\lambdabar_{\pi(1)}$ and $\lambdabar_{\pi(m)}$, are close to one another. 
+
+\begin{lemma}\label{lem:alpha-lower}
+Suppose $\kappa^2 \sqrt{\mut r}  = o(n^{1/4} \log ^{-1/4}n)$ and $m = \Omega(\log n)$.
+Further, assume that
+\begin{equation} \label{eq:growth-condition-on-Bstar}
+\min_{i\in [m]}\|\mB^\star_{i, \cdot}\|^2_2
+\asymp \max_{i \in [m]} \|\mB^\star_{i, \cdot}\|^2_2 
+= \Theta(\sigma^2 \sqrt{n \log n}).
+\end{equation}
+Then with probability at least $1 - O(n^{-6})$, we have
+\begin{equation*}
+    \left(\frac{\lambdabar_{\pi(m)}}{\lambdabar_{\pi(1)}}\right)^2 \geq 1 - C\sqrt{\frac{\log n}{n}}. 
+\end{equation*}
+\end{lemma}
+The proof is provided in Section~\ref{sec:proof-lem-alpha-lower}.
+%%%%%%%%%%%%%%
+% Main Proof %
+%%%%%%%%%%%%%%
+%We keep the solution $\alpha_1(\lambda_{\pi(m)}), \ldots, \alpha_m(\lambda_{\pi(m)})$ to Equation~\eqref{eq:node-gLasso-eql} solved with $\mY_I$. 
+
+\subsection{Proof of Theorem \ref{thm:glaso-sufficient-crude}}
+\label{sec:proof-thm-glaso-sufficient-crude}
+ 
+By Lemma~\ref{lem:alter-lasso}, we have constructed a candidate solution 
+$$
+(\alpha_1(\lambdabar_{\pi(m)}), \alpha_2(\lambdabar_{\pi(m)}),\dots, \alpha_m(\lambdabar_{\pi(m)}))
+$$
+that satisfies the KKT equalities in Equation~\eqref{eq:KKT-equal-active-m} for the group Lasso applied to the restricted matrix $\mYtil_{\Istar}$, we now seek to verify that this solution also satisfies the KKT inequality conditions in Equation~\eqref{eq:KKT-ineq-inactive} when extended to the full matrix $\mYtil$.
+%Now we go back to consider $\mY$ and we will show that the set of $\valpha$ satisfies Equation~\eqref{eq:KKT-ineq-inactive}, 
+%hence by the KKT condition, group Lasso succeeds in achieving exact recovery. 
+%Our final goal is to transition back to the full observation matrix $\mYtil$ and verify that this candidate solution also satisfies the KKT inequality conditions in Equation~\eqref{eq:KKT-ineq-inactive}. 
+%If so, exact support recovery is guaranteed by the KKT conditions.
+%This is established in Theorem \ref{thm:glaso-sufficient-crude}, and the proof is provided below.
+Our approach mirrors the primal-dual witness (PDW) framework, a widely used technique for establishing exact support recovery in structured sparsity problems.
+For example, see Chapter 7 of \cite{wainwright2019high} for details of the PDW framework in the context of sparse linear regression.
+In short, we show that if the KKT inequalities are satisfied, then the group Lasso solution on $\mYtil$ correctly recovers the support $\Istar$.
+We formalize this result in Theorem~\ref{thm:glaso-sufficient-crude}, whose proof follows below.
+
+\begin{proof}[Proof of Theorem~\ref{thm:glaso-sufficient-crude}]
+Without loss of generality, assume that the true support is $\Istar = [m]$.
+    %By the assumptions in Theorem \ref{thm:glaso-sufficient-crude}, the condition given in Equation~\eqref{eq:easy-gLasso-recovery-cond} holds. 
+Under the conditions of Theorem~\ref{thm:glaso-sufficient-crude}, one can verify that the sufficient condition in Equation~\eqref{eq:easy-glasso-recovery-cond} holds. 
+    %Recall that we let $\lambdabar_{\pi(m)}$ be the largest $\lambda$ that group Lasso selects the first $m$ groups with $\mYtil_{\Istar}$. 
+Let $\lambdabar_{\pi(m)}$ denote the largest regularization parameter such that the group Lasso applied to the restricted matrix $\mYtil_{\Istar}$ selects all $m$ groups as defined above. 
+    %By Lemma \ref{lem:alter-lasso}, group lasso with $\lambda = \lambdabar_{\pi(m)}$ will only select the first $m$ groups with high probability.
+By Lemma~\ref{lem:alter-lasso}, with probability at least $1 - O(n^{-6})$, the solution at $\lambda = \lambdabar_{\pi(m)}$ selects only the groups in $[m]$ when applied to $\mYtil_{\Istar}$.
+Define the event
+\begin{equation*}
+\calE_1 := \left\{ \text{Group Lasso with } \lambda = \lambdabar_{\pi(m)} \text{ selects exactly the first } m \text{ groups} \right\}.
+\end{equation*}
+Since $\lambdabar_{\pi(m)}$ is the largest value of $\lambda$ for which all $m$ groups are selected, the KKT condition in Equation~\eqref{eq:KKT-equal-active-m} implies that for all $i \in [m]$,
+\begin{equation*}
+\sum_{k \in[m]}
+\left( \frac{\lambdabar_{\pi(m)}}
+	{\alpha_k(\lambdabar_{\pi(m)})+\lambdabar_{\pi(m)}}\right)^2 y_{i k}^2
++\sum_{k \in[m]^c} y_{i k}^2 
+\geq \lambdabar_{\pi(m)}^2.
+\end{equation*}
+%and for some $i_0 \in [m]$, 
+%\begin{equation*}
+%    \sum_{k \in[m]}\left(\frac{\lambda_m}{\alpha_k(\lambda_m)+\lambda_m}\right)^2 y_{i_0 k}^2+\sum_{k \in[m]^c} y_{i_0 k}^2 = \lambda_m^2.
+%\end{equation*}
+%In other words, $i_0$ is the last group selected by group Lasso. 
+In particular, by definition of $\lambdabar_{\pi(m)}$, equality holds for $i = \pi(m) \in [m]$.  
+Thus, to ensure exact support recovery for $\mYtil$, it suffices to show that for all $\ell \in [m]^c$ and $i \in [m]$,
+\begin{equation} \label{eq:pdw-success}
+\begin{aligned} 
+\sum_{k \in [m]^c} (y_{ik}^2 - y_{\ell k}^2) 
+&> \sum_{k \in [m]}
+\left(\frac{\lambdabar_{\pi(m)}}
+	{\alpha_k(\lambdabar_{\pi(m)}) + \lambdabar_{\pi(m)}}\right)^2 
+	\left( y^2_{\ell k} - y^2_{ik} \right),
+    %&= \sum_{k=1}^{m-1} \left(\frac{\lambda_m}{\alpha_k(\lambda_m) + \lambda_m}\right)^2 (W^2_{\ell k} - W^2_{mk})  \\
+    %&~~~ + 2\sum_{k=1}^{m-1} \left(\frac{\lambda_m}{\alpha_k(\lambda_m) + \lambda_m}\right)^2 \left[ (B^{\star }_{\ell k}+\Delta_{\ell k}) W_{\ell k} - (B^{\star }_{m k}+\Delta_{m k}) W_{m k}\right]\\
+    %&~~~ + \sum_{k=1}^{m-1} \left(\frac{\lambda_m}{\alpha_k(\lambda_m) + \lambda_m}\right)^2 \left[(B^{\star }_{\ell k}+\Delta_{\ell k})^2 - (B^{\star}_{mk} + \Delta_{m k})^2\right].
+\end{aligned} \end{equation}
+so that the KKT conditions in Equations~\eqref{eq:KKT-equal-active-m} and~\eqref{eq:KKT-ineq-inactive} still hold for the group Lasso applied to the full matrix $\mYtil$.
+
+By Equation~\eqref{eq:alpha_j-upper}, we know for all $k \in [m]$,
+\begin{equation*}
+\left(\frac{\lambdabar_{\pi(m)}}{\alpha_k(\lambdabar_{\pi(m)}) 
+	+ \lambdabar_{\pi(m)}}\right)^2 
+\geq \left(\frac{\lambdabar_{\pi(m)}}{\lambdabar_{\pi(1)}}\right)^2.
+\end{equation*}
+Lemma~\ref{lem:alpha-lower} ensures that with high probability,
+\begin{equation*}
+    \left(\frac{\lambdabar_{\pi(m)}}{\lambdabar_{\pi(1)}}\right)^2 \geq 1 - Cn^{-1/2} \log^{1/2} n.
+\end{equation*}
+    %The right hand side is further lower bounded by $1 - Cn^{-1/2}\log^{1/2} n$ with high probability by Lemma \ref{lem:alpha-lower}, while the left hand side is trivially upper bounded by 1. 
+Define the event
+\begin{equation*}
+\calE_2
+:=\left\{ \left(\frac{\lambdabar_{\pi(m)}}{\lambdabar_{\pi(1)}}\right)^2 
+\geq 1 - Cn^{-1/2} \log^{1/2} n \right\} .
+\end{equation*}
+Fix $a = Cn^{-1/2} \log^{1/2} n$ and define $a_k \in [1 - 2a, 1]$ for $k \in [m]$.
+%For $k \in [m]$, we consider $a_k \in [1-2a, 1]$ for $a = Cn^{-1/2}\log^{1/2} n$ and we proceed to bound
+To upper bound the right-hand side of Equation~\eqref{eq:pdw-success}, we consider the term
+\begin{equation} \label{eq:to-bound}
+\begin{aligned}
+    &\sup_{a_k \in [1-2a, 1], k \in [m]} \sum_{k=1}^{m} a_k (y^2_{\ell k} - y^2_{ik}) \\
+\end{aligned}
+\end{equation}
+and upper bound it by decomposition into contributions from noise, signal-noise interaction, and signal as
+\begin{equation} \label{eq:bound-to-bound}
+\begin{aligned} 
+&\sup_{a_k \in [1-2a, 1], k \in [m]} \sum_{k=1}^{m} a_k (\left(\Wtilo_{\ell k}\right)^2 - \left(\Wtilo_{i k}\right)^2) \\
+&~~~~~~+\sup_{a_k \in [1-2a, 1], k \in [m]} 2\sum_{k=1}^{m} a_k \left[ (B^{\star }_{\ell k}+\Deltatil_{\ell k}) \Wtilo_{\ell k} - (B^{\star }_{i k}+\Deltatil_{i k}) \Wtilo_{i k}\right]\\
+&~~~~~~+\sup_{a_k \in [2-2a, 1], k \in [m]} \sum_{k=1}^{m-1} a_k \left[(B^{\star }_{\ell k}+\Deltatil_{\ell k})^2 - (B^{\star}_{i k} + \Deltatil_{i k})^2\right] \\
+&=: \gamma_1 + \gamma_2 + \gamma_3.
+\end{aligned} 
+\end{equation}
+By Lemma~\ref{lem:ak-Xk-bound}, each of these three terms can be controlled with high probability.
+Specifically, with probability at least $1 - O(n^{-6})$, for all $i \in [m]$ and $\ell \in [m]^c$, we have
+\begin{equation} \label{eq:g1-bound}
+\begin{aligned}
+    \gamma_1 &= \sup_{a_k \in [1-2a, 1], k \in [m]} \sum_{k=1}^{m} a_k \left(\left(\Wtilo_{\ell k}\right)^2 - \left(\Wtilo_{i k}\right)^2\right) \\
+    &\leq C \sigma^2 m n^{-1/2} \log^{1/2} n  + C\sigma^2 \sqrt{m \log n} 
+    \leq C\sigma^2 \sqrt{m \log n}.
+\end{aligned}
+\end{equation}
+and
+\begin{equation} \label{eq:g2-bound}
+\begin{aligned}
+    \gamma_2 &= \sup_{a_k \in [1-2a, 1], k \in [m]} \sum_{k=1}^{m} a_k \left[ (\Bstar_{\ell k}+\Deltatil_{\ell k}) \Wtilo_{\ell k} - (\Bstar_{i k}+\Deltatil_{i k}) \Wtilo_{i k}\right] \\
+    %\leq & C \sigma \left(n^{-1/2}m^{1/2}\sqrt{\log n}  + \sqrt{\log n}\right) \left(\sum_{k=1}^{m}(B^{\star }_{\ell k}+\Delta_{\ell k})^2 + \sum_{k=1}^{m}(B^{\star }_{i k}+\Delta_{i k})^2\right)^{1/2}\\
+    &\leq C \sigma \sqrt{\log n} \left[\left(\sum_{k=1}^{m} B^{\star 2}_{\ell k}\right)^{1/2}  + 
+    \left(\sum_{k=1}^{m}B^{\star 2}_{i k}\right)^{1/2} + \|\mDeltatil\|_{2, \infty}\right].
+\end{aligned}
+\end{equation}
+For $\gamma_3$, expanding the squares yields that 
+\begin{equation} \label{eq:g3-bound}\begin{aligned} 
+\gamma_3 &= \sum_{k=1}^{m} a_k \left[\left(\Bstar_{\ell k}+\Deltatil_{\ell k}\right)^2-\left(\Bstar_{i k}+\Deltatil_{i k}\right)^2\right] \\
+&\leq \sum_{k=1}^{m} B_{\ell k}^{\star 2} - (1-2a)\sum_{k=1}^{m} B_{i k}^{\star 2} + \sum_{k=1}^{m} \Deltatil_{\ell k}^2 \\
+&\quad +
+    2\|\mDeltatil\|_{2, \infty} \left[\left(\sum_{k=1}^{m} B^{\star 2}_{\ell k}\right)^{1/2}  + \left(\sum_{k=1}^{m}B^{\star 2}_{i k}\right)^{1/2}\right].
+\end{aligned} \end{equation}
+Applying Theorem~\ref{thm:delta_row} to Equation~\eqref{eq:g3-bound} and combining the upper bounds in Equations~\eqref{eq:g1-bound} \eqref{eq:g2-bound} and~\eqref{eq:g3-bound} with Equation~\eqref{eq:bound-to-bound}, we conclude that the total expression in Equation~\eqref{eq:to-bound} is upper bounded by 
+\begin{equation} \label{eq:bound-label-i} \begin{aligned}
+    \sup_{a_k \in [1-2a, 1], k \in [m]} \sum_{k=1}^{m} a_k (y^2_{\ell k} - y^2_{ik}) &\leq
+    C \sigma  n^{1/4} \log^{1/4} n \left[\left(\sum_{k=1}^{m} B^{\star 2}_{\ell k}\right)^{1/2}  \!+\! \left(\sum_{k=1}^{m}B^{\star 2}_{i k}\right)^{1/2}\right] \\
+    &~+ \sum_{k=1}^{m} \left(B_{\ell k}^{\star 2} - (1-2a) B_{i k}^{\star 2}\right) + C \sigma^2 \sqrt{n \log n}
+\end{aligned} \end{equation}
+with probability at least $1 - O(n^{-6})$.
+
+Meanwhile, for the left-hand side of Equation~\eqref{eq:pdw-success}, Lemma~\ref{lem:portmanteau} ensures that with probability at least $1 - O(n^{-6})$, it holds for all $\ell \in [m]^c$ and all $i \in [m]$ that
+\begin{equation} \label{eq:bound-label-ii} \begin{aligned}
+    &\sum_{k \in [m]^c} (y_{i k}^2-y_{\ell k}^2)
+    %\geq & \sum_{k=m}^n \left(B_{m k}^{\star}+\Delta_{m k}\right)^2 - C \sigma \sqrt{\log n}\left(\sum_{k=m}^n \left(B_{m k}^{\star}+\Delta_{m k}\right)^2 \right)^{1/2} - C\sigma^2 \sqrt{n \log n}\\
+    \geq  \sum_{k \in [m]^c} B_{i k}^{\star 2} - C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k \in [m]^c} B_{i k}^{\star 2}\right)^{1/2} - C\sigma^2 \sqrt{n \log n} .
+\end{aligned} \end{equation}
+    
+Define the event
+\begin{equation*}
+    \calE_{3} := \left\{\forall i \in [m], \forall \ell \in [m]^c : \sum_{k \in [m]^c} (y_{i k}^2- y_{\ell k}^2) \geq \sup _{a_k \in[1-2 a, 1], k \in[m]} \sum_{k=1}^{m} a_k\left(y_{\ell k}^2-y_{i k}^2\right)\right\}.
+\end{equation*}
+When there exists a sufficiently large $C$ such that
+%\begin{equation*}
+%\begin{aligned}
+%    &\sum_{k=1}^n B_{m k}^{\star 2} - C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k=m}^n B_{m k}^{\star 2}\right)^{1/2} - C n^{-1/2} \log^{1/2} n \sum_{k=1}^{m-1} B_{m k}^{\star 2}\\
+%    &\geq C \sigma n^{1/4} \log^{1/4} n \left[\left(\sum_{k=1}^{m-1} B^{\star 2}_{\ell k}\right)^{1/2}  + \left(\sum_{k=1}^{m-1}B^{\star 2}_{m k}\right)^{1/2}\right]
+%   + \sum_{k=1}^{m-1} B_{\ell k}^{\star 2} +C \sigma^2 \sqrt{n \log n},
+%\end{aligned}
+%\end{equation*}
+%which is satisfied when we have
+\begin{equation} \label{eq:sufficient-glass-condition}
+\begin{aligned}
+    &\min_{i \in [m]} \left(\sum_{k=1}^n B_{i k}^{\star 2} - C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k=1}^n B_{i k}^{\star 2}\right)^{1/2}\right) \\
+    &\geq \max_{\ell \in [m]^c} \left(\sum_{k=1}^{m} B_{\ell k}^{\star 2} + C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k=1}^{m} B^{\star 2}_{\ell k}\right)^{1/2}\right)
+    + C \sigma^2 \sqrt{n \log n},
+\end{aligned}
+\end{equation}
+we have that 
+\begin{equation*}
+    \Pr(\calE_3) \geq 1 - O(n^{-6})
+\end{equation*}
+by Equations~\eqref{eq:bound-label-i} and~\eqref{eq:bound-label-ii}.
+Under the assumptions of Theorem~\ref{thm:glaso-sufficient-crude} in Equation~\eqref{eq:growth-condition-Bstar}, one can verify that condition~\eqref{eq:sufficient-glass-condition} is satisfied for large enough $C$. 
+    Therefore, combining with events $\calE_1$ and $\calE_2$, we conclude that 
+    \begin{equation*}
+        \Pr\left(\calE_1^c \cup \calE_2^c \cup \calE_3^c\right) \leq 
+        \Pr(\calE_1^c) + \Pr(\calE_2^c) + \Pr(\calE_3^c) \leq O(n^{-6}),
+    \end{equation*}
+    which establishes that with high probability, the group Lasso estimator recovers the correct support, completing the proof. 
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%
+% Technical Lemmas %
+%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Technical Lemmas for Group Lasso Support Recovery}
+
+Recall the following definition of the sub-exponential norm (see Definition 2.8.4 in \cite{vershynin2018HDP}). 
+\begin{definition}[Sub-exponential Orlicz norm]
+For a real-valued random variable $X$, the Orlicz $\psi_1$ norm is defined as 
+\begin{equation*}
+    \|X\|_{\psi_1}:=\inf \left\{t>0: \mathbb{E}\left[\exp \left(\frac{|X|}{t}\right)\right] \leq 2\right\}
+\end{equation*}
+\end{definition}
+This norm quantifies the tail decay of $X$. 
+A finite $\psi_1$-norm implies that $X$ is sub-exponential, i.e., it satisfies the tail bound:
+\begin{equation*}
+    \Pr\left[ |X|>t \right]
+\leq 2 \exp \left\{ -c \frac{t}{\|X\|_{\psi_1}}\right\}
+\quad \text { for all } t>0
+\end{equation*}
+where $c>0$ is an absolute constant.
+We will use this definition in the following lemma, which provides a bound on the sum of independent sub-exponential random variables.
+
+\begin{lemma}\label{lem:ak-Xk-bound}
+    Let $\left\{X_k\right\}_{k=1}^{m}$ be independent mean-zero sub-exponential random variables, 
+    and suppose $a_k \in [1-2a, 1]$ for some $a \in (0,1/2)$ and all $k \in [m]$. 
+    Assume $\|X_k\|_{\psi_1}=C_k$ for $k \in [m]$. 
+    Then for some constant $c>0$ we have
+    \begin{equation*}
+        \sup_{a_l \in [1-2a, 1], l \in [m]} \sum_{k=1}^{m} a_k X_k \leq c a \left(\sqrt{\log n} +  
+        m^{1 / 2}\right)\left(\sum_{k=1}^{m} C_k^2\right)^{1 / 2} + c \sqrt{\log n}\left(\sum_{k=1}^{m} C_k^2\right)^{1 / 2}
+    \end{equation*}
+    with probability at least $1 - O(n^{-7})$.
+\end{lemma}
+\begin{proof}
+    Decompose the sum as
+    \begin{equation} \label{eq:aXsum:decomp}
+    \begin{aligned}
+        \sum_{k=1}^{m} a_k X_k = \underbrace{\sum_{k=1}^{m} (a_k - 1 + a) X_k}_{A_1} + \underbrace{(1-a) \sum_{k=1}^{m} X_k}_{A_2}. 
+    \end{aligned}  
+    \end{equation}
+    To bound $A_1$, we note that $a_k + a - 1 \in [-a, a]$. 
+    Hence,
+    \begin{equation*}
+    \begin{aligned}
+        A_1 &\leq \sup_{a_k \in [1-2a, 1]} \sum_{k=1}^{m} (a_k - 1 + a) X_k \leq a \sum_{k=1}^{m} |X_k| = \max_{\vu \in \{\pm 1\}^{m}} a \sum_{k=1}^{m} X_k u_k.
+    \end{aligned}
+    \end{equation*}
+Applying a union bound over the $2^m$ sign vectors and using Bernstein's inequality for sub-exponential variables \citep[see Theorem 2.9.1 in][]{vershynin2018HDP}), we have that for any $t > 0$,
+\begin{equation*}
+\begin{aligned}
+    \Pr\left[ A_1 > a t \right]
+&\leq 2^{m}  \exp \left( -c \min \left\{ \frac{t^2}{\sum_{k=1}^{m} C_k^2}, \frac{t}{\max_{k\in[m]} C_k}\right\} \right)\\
+    &\leq \exp \left(-c \min \left\{\frac{t^2}{\sum_{k=1}^{m} C_k^2}, \frac{t}{\max_{k\in[m]} C_k}\right\} + m\right).
+\end{aligned}
+\end{equation*}
+Setting $t = 7c^{-1}\log^{1/2} n \sqrt{\sum_{k=1}^{m} C_k^2} + c^{-1} \sqrt{m\sum_{k=1}^{m} C_k^2}$ yields that 
+\begin{equation} \label{eq:A1:bound}
+    A_1 \leq ac^{-1} (7\sqrt{\log n} + c^{-1} m^{1/2})\left(\sum_{k=1}^{m} C_k^2\right)^{1/2}
+\end{equation}
+with probability $1 - O(n^{-7})$.
+    
+    The term $A_2$ can be bounded via applying Bernstein's inequality to $\sum_{k=1}^m X_k$, and it follows that
+    \begin{equation} \label{eq:A2:bound}
+        A_2 \leq 7 c^{-1} \sqrt{\log n}\left(\sum_{k=1}^{m} C_k^2\right)^{1/2}
+    \end{equation}
+    with probability at least $1 - O(n^{-7})$. 
+
+Applying Equations~\eqref{eq:A1:bound} and~\eqref{eq:A2:bound} to Equation~\eqref{eq:aXsum:decomp} completes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:portmanteau}
+Suppose that the assumptions of Theorem~\ref{thm:glaso-sufficient-crude} holds.
+Let $\mYtil$ be the matrix defined in Equation~\eqref{eq:single-observed} and for each $i \in [n]$, let $\vy_i$ be the $i$-th row of $\mYtil$.
+Then, with probability at least $1 - O(n^{-6})$, for all $i \in [n]$ and $\ell \in [m]^c$, it holds that
+%Assuming that $\kappa^2 \sqrt{\mut r} = o(n^{1/4} \log^{-1/4} n)$.
+With probability at least $1 - O(n^{-6})$, for some sufficiently large constant $C > 0$, it holds for all suitably large $n$ that for all $i \in [n]$,
+\begin{equation} \label{eq:all-y-lower}
+    \|\vy_{i}\|_2^2 \geq
+    \left\|\mBstar_{i, \cdot}\right\|_2^2+n\sigma^2 -C\sigma^2 \sqrt{n\log n} - C\sigma n^{1/4} \log^{1/4} n \|\mBstar_{i,\cdot}\|_{2},
+\end{equation}
+and
+\begin{equation} \label{eq:all-y-upper}
+    \|\vy_{i}\|_2^2 \leq
+    \left\|\mBstar_{i, \cdot}\right\|_2^2+n\sigma^2 +C\sigma^2 \sqrt{n\log n} + C\sigma n^{1/4} \log^{1/4} n \|\mBstar_{i,\cdot}\|_{2}.
+\end{equation}
+Further, if $m = \Omega(\log n)$, it holds with probability at least $1-O(n^{-6})$ that for all $i \in [n]$,
+\begin{equation} \label{eq:all-y-lower-m}
+    \sum_{j=1}^m y_{ij}^2 \geq
+    \sum_{j=1}^m B^{\star 2}_{ij} + m\sigma^2 -C\sigma^2 \sqrt{n\log n} - C\sigma n^{1/4} \log^{1/4} n \left(\sum_{j=1}^m B^{\star 2}_{ij}\right)^{1/2},
+\end{equation}
+and
+\begin{equation} \label{eq:all-y-upper-m}
+    \sum_{j=1}^m y_{ij}^2 \leq
+    \sum_{j=1}^m B^{\star 2}_{ij} + m\sigma^2 + C\sigma^2 \sqrt{n\log n} + C\sigma n^{1/4} \log^{1/4} n \left(\sum_{j=1}^m B^{\star 2}_{ij}\right)^{1/2} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We only present the proof for Equation~\eqref{eq:all-y-lower}, as the other bouds follow by similar arguments.
+Straightforward calculation yields that for $i \in [n]$, 
+\begin{equation} \label{eq:vyi:expandLB} \begin{aligned}
+    \|\vy_{i}\|_2^2 &\geq
+    \left\|\mBstar_{i, \cdot}\right\|_2^2+\left\|\mWtilo_{i, \cdot}\right\|_2^2-2\left|\mDeltatil_{i, \cdot}^\top \mBstar_{i, \cdot}\right|-2\left|\mWtil_{i,\cdot}^{(1)\top} \mDeltatil_{i, \cdot}\right|-2\left|\mWtil_{i,\cdot}^{(1)\top} \mBstar_{i, \cdot}\right|\\
+    &\geq \left\|\mBstar_{i, \cdot}\right\|_2^2+\left\|\mWtilo_{i, \cdot}\right\|_2^2-2\|\mDeltatil_{i, \cdot}\|_{2}\| \mBstar_{i, \cdot}\|_2 - 2\left|\mWtil_{i,\cdot}^{(1)\top} \mDeltatil_{i, \cdot}\right|-2\left|\mWtil_{i,\cdot}^{(1)\top} \mBstar_{i, \cdot}\right|,
+\end{aligned} \end{equation}
+where the inequality follows from the Cauchy-Schwarz inequality.
+Conditioned on $\mDelta$, we apply Gaussian tail bounds to control $\mWtil_{i,\cdot}^{(1)\top} \mDeltatil_{i, \cdot}$, from which
+\begin{equation*}
+\Pr\left[\left| \mWtil_{i,\cdot}^{(1)\top} \mDeltatil_{i, \cdot}\right| \geq t \right]
+\leq 2\exp\left\{-\frac{t^2}{2\sigma^2 \|\mDeltatil_{i, \cdot}\|_2^2}\right\}.
+\end{equation*}
+Taking $t = C\sigma\|\mDeltatil\|_{2,\infty}\sqrt{\log n}$ for $C$ sufficiently large, it holds with probability at least $1-O(n^{-7})$ that
+\begin{equation} \label{eq:WtilDeltil:UB}
+\left| \mWtil_{i,\cdot}^{(1)\top} \mDeltatil_{i, \cdot}\right| 
+\leq  C\sigma\|\mDeltatil\|_{2,\infty}\sqrt{\log n} .
+\end{equation}
+Similarly, also with probability at least $1-O(n^{-7})$,
+\begin{equation} \label{eq:WtilBstar:UB}
+\left| \mWtil_{i,\cdot}^{(1)\top} \mBstar_{i, \cdot}\right| \leq  C\sigma\|\mBstar_{i,\cdot}\|_{2}\sqrt{\log n} .
+\end{equation} 
+Applying Equations~\eqref{eq:WtilDeltil:UB} and~\eqref{eq:WtilBstar:UB} to Equation~\eqref{eq:vyi:expandLB} along with Lemma~\ref{lem:chi-sq-concen} to control the squared $\ell_2$ norm of rows of $\mWtilo$, 
+it follows that
+\begin{equation} \label{eq:all-y-mid-lower}
+\begin{aligned}
+    \|\vy_{i}\|_2^2 &\geq 
+    \left\|\mBstar_{i, \cdot}\right\|_2^2+n\sigma^2 -C\sigma^2 \sqrt{n\log n}\\
+    &~~-C\sigma\|\mDeltatil\|_{2,\infty}\sqrt{\log n}- (C\sigma\sqrt{\log n} + \|\mDeltatil\|_{2,\infty})\|\mBstar_{i,\cdot}\|_{2}.
+\end{aligned}
+\end{equation}
+Applying a union bound over $i \in [n]$ yields that Equation~\eqref{eq:all-y-mid-lower} holds with probability at least $1 - O(n^{-6})$ for all $i \in [n]$, conditioned on $\mDelta$. 
+Conditioned on the event $\{\|\mDelta\|_{2,\infty} \leq C\sigma n^{1/4} \log^{1/4} n\}$, we have that 
+\begin{equation*}
+    \|\vy_{i}\|_2^2 \geq
+    \left\|\mBstar_{i, \cdot}\right\|_2^2+n\sigma^2 -C\sigma^2 \sqrt{n\log n} - C\sigma n^{1/4} \log^{1/4} n \|\mBstar_{i,\cdot}\|_{2}
+\end{equation*} 
+from Equation~\eqref{eq:all-y-mid-lower}. 
+By Theorem \ref{thm:delta_row} and the assumption that $\kappa^2 \sqrt{\mut r} = o(n^{1/4} \log^{-1/4} n)$, we have that 
+%Similarly, we can show that 
+$\{\|\mDelta\|_{2,\infty} \leq C\sigma n^{1/4} \log^{1/4} n\}$ holds with probability at least $1 - O(n^{-6})$ for some $C$ sufficiently large. 
+We then conclude that for all $i \in [n]$, Equation~\eqref{eq:all-y-lower}
+holds with probability at least $1 - O(n^{-6})$. 
+\end{proof}
+
+\subsubsection{Proof of Lemma \ref{lem:alter-lasso}}
+\label{sec:proof-lem-alter-lasso}
+\begin{proof}
+Write $\mYtil_{\Istar} = (y_{ij})_{1\leq i \leq j \leq n}$, where $\mYtil$ is given in Equation~\eqref{eq:single-observed} and consider the condition
+\begin{equation}\label{eq:easy-glasso-condition}
+    \min_{i \in [m]} \sum_{k=m+1}^n y_{ik}^2 > \max_{\ell \in [m]^c} \sum_{k=1}^m y_{\ell k}^2.
+\end{equation}
+If this condition holds, then we can choose $\lambdatil$ such that
+%we can pick a $\tilde{\lambda}$ such that 
+\begin{equation*}
+\lambdatil^2 \in \left(\max_{\ell \in [m]^c} \sum_{k=1}^m y_{\ell k}^2, \min_{i \in [m]} \sum_{k=m+1}^n y_{ik}^2\right).
+\end{equation*}
+With such a choice, the KKT conditions in Equation~\eqref{eq:KKT-ineq-inactive} imply
+\begin{equation*}
+    \sum_{k=1}^m \left(\frac{\lambdatil}{\alpha_k+\lambdatil}\right)^2 y_{i k}^2 %\leq \sum_{k=1}^m y_{\ell k}^2 
+    < \lambdatil^2, \quad \text { if } i \in[m]^c
+\end{equation*}
+and 
+\begin{equation*}
+    \sum_{k=1}^m \left(\frac{\lambdatil}{\alpha_k+\lambdatil}\right)^2 y_{i k}^2 + \sum_{k=m+1}^n  y_{i k}^2 %\geq \sum_{k=m+1}^n  y_{i k}^2 
+    > \lambdatil^2, \quad \text { if } i \in [m]. 
+\end{equation*}
+%Thus, group lasso will select the first $m$ groups with $\lambda = \tilde{\lambda}$. 
+Hence, with regularization parameter $\lambda = \lambdatil$, group Lasso will recover exactly the first $m$ groups provided that Equation~\eqref{eq:easy-glasso-condition} holds. 
+
+To ensure that Equation~\eqref{eq:easy-glasso-condition} holds with high probability, we apply the bounds from Lemma~\ref{lem:portmanteau}. 
+Specifically, using Equation~\eqref{eq:all-y-lower} and~\eqref{eq:all-y-upper-m}, the left hand side of Equation~\eqref{eq:easy-glasso-condition} is lower bounded with probability at least $1 - O(n^{-6})$ by
+\begin{equation*}
+\begin{aligned}
+    &\min_{i \in [m]} \left(\sum_{k=m+1}^n B_{ik}^{\star 2} - C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k=m+1}^n B_{ik}^{\star 2}\right)^{1/2} \right) + (n-m)\sigma^2 - C \sigma^2 \sqrt{n \log n} \\
+    &~~\geq (1 - n^{-1/4}) \min_{i \in [m]} \sum_{k=m+1}^n B_{ik}^{\star 2} + (n-m)\sigma^2 - C \sigma^2 n^{3/4} \log^{1/2} n ,
+\end{aligned}
+\end{equation*}
+where the inequality holds from the fact that $2ab < n^{-1/4}a^2 + n^{1/4}b^2$. 
+
+Using Equations~\eqref{eq:all-y-upper} and~\eqref{eq:all-y-lower-m}, the right hand side of Equation~\eqref{eq:easy-glasso-condition} is upper bounded by
+\begin{equation*}
+\begin{aligned}
+    \max_{\ell \in [m]} & \left(\sum_{k=1}^m B_{\ell k}^{\star 2} + C \sigma n^{1/4} \log^{1/4} n \left(\sum_{k=1}^m B_{\ell k}^{\star 2}\right)^{1/2} \right) + m\sigma^2 + C \sigma^2 \sqrt{n \log n}\\
+    &~~\leq (1+n^{-1/4}) \max_{\ell \in [m]} \sum_{k=1}^m B_{\ell k}^{\star 2} + m\sigma^2 + C \sigma^2 n^{3/4} \log^{1/2} n
+\end{aligned}
+\end{equation*}
+with probability at least $1 - O(n^{-6})$, where the last inequality follows similar from the fact that $2ab < n^{-1/4}a^2 + n^{1/4}b^2$.
+
+Therefore, under condition~\eqref{eq:easy-glasso-recovery-cond} and for sufficiently large $n$, Equation~\eqref{eq:easy-glasso-condition} holds with probability at least $1 - O(n^{-6})$, completing the proof.
+\end{proof}
+
+\subsubsection{Proof of Lemma \ref{lem:alpha-lower}}
+\label{sec:proof-lem-alpha-lower}
+
+\begin{proof}
+Under the given assumptions, the assumptions in Lemma \ref{lem:alter-lasso} hold.
+Thus, with high probability, applying group Lasso to $\mYtil_{\Istar}$ with $\lambdabar_{\pi(m)}$ only selects the first $m$ groups. 
+By the KKT equality condition in Equation~\eqref{eq:KKT-equal-active-m}, this implies that for $\pi(m) \in [m]$, 
+\begin{equation*}
+    \sum_{k \in[m]}\left(\frac{\lambdabar_{\pi(m)}}{\alpha_k(\lambdabar_{\pi(m)})+\lambdabar_{\pi(m)}}\right)^2 y_{\pi(m) k}^2+\sum_{k \in[m]^c} y_{\pi(m) k}^2 = \lambdabar_{\pi(m)}^2.
+\end{equation*}
+In other words, $\pi(m)$ corresponds to the last group in $[m]$ to be selected as $\lambda$ decreases. 
+Without loss of generality, we relabel so that $\pi(m) = m$ and $\pi(1) = 1$.
+
+We now use the upper bound on $\alpha_k(\lambda)$ from Equation~\eqref{eq:alpha_j-upper} and note that since $\lambdabar_k$ is the largest regularization parameter at which the $k$-th group is selected, we have $\lambdabar_k \leq \lambdabar_1$ for all $k \in [m]$. 
+Plugging this into the KKT inequality condition~\eqref{eq:KKT-ineq-inactive}, we obtain
+\begin{equation*}
+\begin{aligned}
+    &\sum_{k=1}^{m-1}\left(\frac{\lambdabar_m}{\lambdabar_k}\right)^2 y_{m k}^2+\sum_{k = m}^n y_{m k}^2 \leq \lambdabar_m^2
+    %\implies  
+\end{aligned}
+\end{equation*}
+Using the bound $\lambdabar_k \leq \lambdabar_1$, this implies 
+\begin{equation*} 
+    \sum_{k=m}^n y_{m k}^2 \leq \left(1 - \sum_{k =1}^{m-1}\frac{y_{m k}^2}{\lambdabar_1^2}\right) \lambdabar_m^2,
+\end{equation*}
+which futther implies that 
+\begin{equation}\label{eq:equation-needs-to-be-referenced}
+    \left(\frac{\lambdabar_m}{\lambdabar_1}\right)^2 \geq \frac{\sum_{k=m}^n y_{m k}^2}{\lambdabar^2_1 - \sum_{k=1}^{m-1} y_{k j}^2} = \left(\frac{\lambdabar_m}{\lambdabar_1}\right)^2 \geq \frac{\sum_{k=m}^n y_{k j}^2}{\sum_{k=1}^n y_{1 k}^2 - \sum_{k=1}^{m-1} y_{m k}^2}
+\end{equation}
+where in the last equality, we use the assumption that the first selected group is $\pi(1) = 1$ so that $\lambdabar_1 = \sum_{k=1}^n y_{1k}^2$.  
+To further bound this ratio from below, we invoke Equations~\eqref{eq:all-y-lower}, \eqref{eq:all-y-upper}, and \eqref{eq:all-y-lower-m} from Lemma~\ref{lem:portmanteau} to ensure that with probability at least $1 - O(n^{-6})$, we have
+    %By Equations~\eqref{eq:all-y-lower} \eqref{eq:all-y-upper} and \eqref{eq:all-y-lower-m} in Lemma~\ref{lem:portmanteau}, with probability at least $1 - O(n^{-6})$, 
+\begin{equation} \label{eq:beta_j-lower}
+\begin{aligned}
+    \frac{\sum_{k=m}^n y_{k j}^2}{\sum_{k=1}^n y_{1 k}^2 - \sum_{k=1}^{m-1} y_{m k}^2} &\geq \frac{(n-m) \sigma^2-C \sigma^2 \sqrt{n \log n} + \|\mB^\star_{m, \cdot}\|_2^2 - \sum_{k=1}^{m-1} B_{m k}^{\star 2} - \delta_m}{(n-m) \sigma^2 + C\sigma^2 \sqrt{n\log n} + \|\mB^\star_{1, \cdot}\|_2^2 - \sum_{k=1}^{m-1} B_{m k}^{\star 2} + \delta_1}\\
+    &= 1 - \frac{C \sigma^2 \sqrt{n \log n}}{(n-m) \sigma^2 + C\sigma^2 \sqrt{n\log n}}\\
+    %&\geq 1 - \frac{C \sigma^2 \sqrt{n \log n} + \delta_1 + \delta_m}{(n-m) \sigma^2 + C\sigma^2 \sqrt{n\log n} + \|\mB^\star_{1, \cdot}\|_2^2 - \sum_{k=1}^{m-1} B_{m k}^{\star 2} + \delta_1}\\
+    %&\geq 1 - \frac{(1 + \varepsilon_n)\|\mB^\star_{1, \cdot}\|_2^2 + C \sigma^2 \sqrt{n \log n} - (1-\varepsilon_n)\|\mB^\star_{m, \cdot}\|_2^2 + \varepsilon_n\sum_{k=1}^{m-1} B_{m k}^{\star 2}}{(n-m) \sigma^2 + (1 + \varepsilon_n)\|\mB^\star_{1, \cdot}\|_2^2 - (1-\varepsilon_n)\sum_{k=1}^{m-1} B_{m k}^{\star 2}}\\
+    %&\geq 1 - 
+\end{aligned}
+\end{equation}
+where we define the deviation terms 
+\begin{equation*}
+    \delta_1 =  C\sigma n^{1/4} \log^{1/4} n \left(\|\mB^\star_{1, \cdot}\|_2 + \left(\sum_{k=1}^{m-1} B_{m k}^{\star 2}\right)^{1/2} \right) \asymp C\sigma^2 \sqrt{n \log n}
+\end{equation*}
+and
+\begin{equation*}
+    \delta_m = C\sigma n^{1/4} \log^{1/4} n \left(\|\mB^\star_{m, \cdot}\|_2 + \left(\sum_{k=1}^{m-1} B_{m k}^{\star 2}\right)^{1/2} \right) \asymp C\sigma^2 \sqrt{n \log n}.
+\end{equation*}
+The rates of $\delta_1$ and $\delta_m$ follow from Equation~\eqref{eq:growth-condition-on-Bstar}
+Substituting the lower bound in Equation~\eqref{eq:beta_j-lower} into the right hand side of Equation~\eqref{eq:equation-needs-to-be-referenced} yields
+\begin{equation*}
+\begin{aligned}
+    \left(\frac{\lambdabar_m}{\lambdabar_1}\right)^2 &\geq 1 - \frac{C \sigma^2 \sqrt{n \log n}}{(n-m) \sigma^2 + C\sigma^2 \sqrt{n\log n}} .
+\end{aligned}
+\end{equation*}
+Applying the fact that $m = o(n)$ and $\sigma^2 > 0$ is fixed, 
+\begin{equation*}
+    \left(\frac{\lambdabar_m}{\lambdabar_1}\right)^2 \geq 1 - C\sqrt{\frac{\log n}{n}},
+\end{equation*}
+completing the proof.
+\end{proof}
+

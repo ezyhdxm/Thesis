@@ -1,0 +1,102 @@
+
+\section{Consequences of Assumption~\ref{assump:B-identifiable}} \label{apx:Bidentifiable}
+\input{technical/assump-Bidentifiable}
+
+\section{SDP Implementation Details} \label{apx:SDP:implement}
+\input{technical/experiment_details.tex}
+
+\section{Model Selection in SDP} \label{sec:m-selection}
+\input{technical/model_selection.tex}
+
+\section{Additional Numerical Results} \label{apx:additional-numerical}
+Here we collect additional experiments illustrating the performance of our method and exploring the three stages of Algorithm~\ref{alg:general}.
+
+\subsection{Effect of Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}}
+\label{apx:step2}
+\input{technical/step_2_effect.tex}
+
+\subsection{Multiple Copies versus Single Copy in SDP}
+\label{apx:multi-sdp-exp}
+\input{technical/multi_sdp_exp.tex}
+
+\subsection{\texorpdfstring{Additional Plots for Improved Estimation of $\mUstar$ and $\mMstar$}{Additional Experiments for Improved Estimation of U* and M*}}
+\label{axp:exp:mstar}
+\input{technical/exp_mstar.tex}
+
+\subsection{Varying Eigengap Ratio}
+\label{apx:eigengap:ratio}
+\input{technical/varying_ratio_exp.tex}
+
+\subsection{Numerical Results for Truncated SDP with Heavy-Tailed Noise}
+\label{apx:multi:exp}
+\input{technical/trunc_sdp_exp.tex}
+
+\section{Localized Error Bound for Initial Estimator} \label{sec:localized}
+\input{technical/localized}
+
+\section{LSE Support Recovery: Theorem \ref{thm:mle-result} and Proof} \label{sec:mle:proof}
+\input{technical/mle-tech}
+
+\section{Proof of SDP} \label{sec:sdp}
+\input{technical/sdp}
+
+\section{Proofs of Main Results on Recovering Common Structure}
+\label{apx:commonstructure}
+%\input{technical/M-half-step}
+%\input{technical/UH-Ustar}
+%\input{technical/M-one-step-tti}
+%\input{technical/leave-one-out}
+%\input{technical/Leave-one-out-appendix}
+\input{technical/improved_common_structure}
+\input{technical/improved_entrywise}
+
+\subsection{Recovering Common Structure: Linear Form}
+\label{apx:subsec:common:linform}
+\input{technical/common-linearform}
+
+\section{Minimax Results for Support Recovery} \label{apx:support:minimax}
+\input{node-sparse/support_minimax}
+
+\input{technical/sdp-minimax.tex}
+
+%\section{Proofs of Minimax Support Results} \label{apx:minimax:proofs}
+\input{technical/minimax-tech}
+%\input{node-sparse/multiple-minimax-test}
+%\input{node-sparse/minimax-test}
+%\input{technical/minimax-proof}
+
+%\section{Group Lasso and Hard Thresholding} \label{apx:glasso-hardthresh}
+%\input{technical/group-lasso-results.tex}
+
+%\subsection{The Solution Path of Group Lasso} \label{sec:glasso}
+%\input{glasso}
+
+%\section{Proofs for Main Results of Group Lasso}
+%\input{Glasso-proof}
+
+%\section{Group Lasso Support Recovery} \label{sec:glasso-support}
+%\input{technical/group-lasso-selection}
+
+\iffalse{
+\subsection{Proof of Theorem \ref{thm:hard-thresh-suffice}}
+\label{sec:hard-thresh-suffice}
+\input{technical/hard-thresh}
+}\fi
+
+%\subsection{Proof of Theorem \ref{thm:failure}}
+%\label{sec:proof:failure}
+%\input{technical/failure}
+
+\section{Minimax Results on Recovering the Common Structure and Proofs}
+\input{technical/common-minimax}
+
+\subsection{Minimax Results on Linear Form of Eigenvectors}
+\label{apx:subsec:common:linform:minimax}
+\input{technical/linform-minimax}
+
+%\section{Technical Results in \cite{yan2025improved}}
+\section{\texorpdfstring{Technical Results from \cite{yan2025improved}}{Technical Results from [Yan and Levin, 2025]}} \label{sec:improved}
+\input{technical/improved_technical}
+
+\section{Technical Bounds and Auxiliary Lemmas} \label{sec:tech}
+\input{technical/auxiliary}

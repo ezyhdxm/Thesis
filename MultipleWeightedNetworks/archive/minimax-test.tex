@@ -1,0 +1,137 @@
+%We would like to see whether the sufficient condition in %Equation~\eqref{eq:sufficient-final} is reasonable. 
+\subsection{Technical Lemmas}
+
+%To prove our minimax result in Theorem \ref{thm:minimax-lower-risk}, we need some results for Gaussian hypothesis testing. The results can be found in \cite{ingster2003nonparametric}. %Assuming that we observe $\vy \sim \mathcal{N}(\vtheta, \sigma^2\mI_n)$, where $\vtheta \in \R^n$. We study the hypothesis testing problem 
+%\begin{equation*}
+%    H_0: \vtheta = \vtheta_0~~~\text{v.s.}~~~H_1: \vtheta = \vtheta_1.
+%\end{equation*}
+%The question we want to answer is what is the minimal requirement we need to put on $\epsilon = \|\vtheta_0 - \vtheta_1\|_2$ so that we are able to distinguish the two hypotheses. %In general, consider the hypothesis testing:
+%\begin{equation*}
+%    H_0: P \in \mathcal{P}_0~~~\text{v.s.}~~~H_1: P \in \mathcal{P}_1.
+%\end{equation*} 
+%For any testing function $\phi_T: \R^n \to [0,1]$, we define its risk as 
+%\begin{equation*}
+%    R(T)=\underbrace{\sup _{P \in \mathcal{P}_0} \mathbb{E}\left[\phi_T\right]}_{\text {Type I error }}+\underbrace{\sup _{P \in \mathcal{P}_1} \mathbb{E}\left[1-\phi_T\right]}_{\text {Type II error }} .
+%\end{equation*}
+%When considering simple versus simple hypothesis testing, we have $\mathcal{P}_0 = \{\Pr_0\}$ and $\mathcal{P}_1 = \{\Pr_1\}$. 
+%For two probability measures $\Pr_0$ and $\Pr_1$ over $\R^n$, their total variation distance is defined as  
+%\begin{equation*}
+%    \|\Pr_0 - \Pr_1\|_{\mathrm{TV}} := \sup_{A \subseteq \R^n} |\Pr_0(A) - \Pr_1(A)|. 
+%\end{equation*}
+%The risk for a testing function $\phi_T: \R^n \to [0,1]$ is given by
+%\begin{equation*}
+%\begin{aligned}
+%     R(T) &= \mathbb{E}_0\left[\phi_T\right] + \mathbb{E}_1\left[1-\phi_T\right] = \int_{\R^n} \phi_T d\Pr_0 + \int_{\R^n} (1-\phi_T) d\Pr_1\\
+%     &= 1 + \int_{\R^n} \phi_T d(\Pr_0 - \Pr_1) \geq 1 - \|\Pr_0 - \Pr_1\|_{\mathrm{TV}},
+%\end{aligned}
+%\end{equation*}
+%where the last inequality follows from the Neyman-Pearson lemma and the minimum risk is achieved by the likelihood ratio test. Denoting the probability density function of $\Pr_0$ and $\Pr_1$ as $p_0$ and $p_1$ respectively, the likelihood ratio between $\Pr_1$ and $\Pr_0$ is given by $L = p_1/p_0$. Let $T_L := \mathbbm{1}\{L > 1\}$, it follows that 
+%\begin{equation}\label{eq:lrt-lower}
+%\begin{aligned}
+%    R(T_L) &= 1 -  \|\Pr_0 - \Pr_1\|_{\mathrm{TV}} = 1 - \frac{1}{2} \E_0 |L - 1| \geq 1 - \frac{1}{2} \sqrt{\VAR_0(L)}. 
+%\end{aligned}
+%\end{equation}
+
+\begin{lemma}\label{lem:minimax:technical}
+    Let $\mY = \mB + \mW$, where $\mB \in \mathcal{B}_S(b, n, m)$ and $\mW$ is a symmetric matrix with $W_{ij} \stackrel{i.i.d.}{\sim} \mathcal{N}(0, \sigma^2)$ for all $1 \leq i \leq j \leq n$.
+Let $\veta \in \{0,1\}^n$ be a binary vector defined according to 
+\begin{equation*}
+    \eta_i = \mathbbm{1}(i \in I(\mB)), \quad i \in [n].
+\end{equation*}
+Consider the set 
+\begin{equation*}
+    \Theta(n, m) = \left\{\veta \in \{0,1\}^n : \|\veta\|_0 \leq m\right\}.
+\end{equation*}
+Let $\pi$ be a product of $n$ Bernoulli distributions with parameter $m'/n$ where $m' \in (0, m]$. Let $\pi_{\Theta}$ be the probability measure $\pi$ conditioned on the event $\{\eta \in \Theta(n, m)\}$, that is, for any $C \in \{0, 1\}^n$,
+\begin{equation*}
+    \pi_\Theta(C) = \frac{\pi(C \cap \{\veta \in \Theta(n, m)\})}{\pi(\veta \in \Theta(n, m))}. 
+\end{equation*}
+Then we have for any $\hat{\veta} \in \R^n$ that is a function of $\mY$, 
+\begin{equation} \label{eq:independent-lower-bound}
+    \inf_{\hat\veta} \E_{\pi_\Theta} \E_{\veta} \|\veta - \hat\veta\|_H \geq \inf_{\hat{\veta} \in [0,1]^n} \E_{\pi} \E_{\veta} \|\hat{\veta} - \veta\|_H - 4m'\exp\left(-\frac{(m-m')^2}{2m}\right). %m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
+\end{equation}
+In particular, taking $m' = m - (3/2) \sqrt{m \log m}$ yields that 
+\begin{equation*}
+    \inf_{\hat\veta} \E_{\pi_\Theta} \E_{\veta} \|\veta - \hat\veta\|_H \geq \inf_{\hat{\veta} \in [0,1]^n} \E_{\pi} \E_{\veta} \|\hat{\veta} - \veta\|_H - 4m^{-1/8}, %m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
+\end{equation*}
+and taking $m' = 1$ yields that 
+\begin{equation*}
+    \inf_{\hat\veta} \E_{\pi_\Theta} \E_{\veta} \|\veta - \hat\veta\|_H \geq \inf_{\hat{\veta} \in [0,1]^n} \E_{\pi} \E_{\veta} \|\hat{\veta} - \veta\|_H - 4\exp\left(-\frac{(m-1)^2}{2m}\right).
+\end{equation*}
+\end{lemma}
+\begin{proof}
+    The proof follows from minor modifications of Theorem 1.1 in \cite{butucea2018hamming} and we omit it here.
+\end{proof}
+
+
+\begin{lemma} \label{lem:likelihood:second-moment}
+    Consider $\vy = \vtheta + \vw$, where $\vw \sim \mathcal{N}(0, \sigma^2 \mI_k)$ and we test the two hypotheses 
+    \begin{equation*}
+        H_0: \boldsymbol{\theta}=\mathbf{0} \quad \text{ v.s. } \quad H_1: \boldsymbol{\theta} \sim \operatorname{Unif}\left(b \mathbb{S}^{k-1}\right).
+    \end{equation*}
+    Let $f_i$ be the probability density function of $\mathbf{y}$ under hypothesis $H_i$ for $i=0,1$ and let $L(\mathbf{y})=f_1(\mathbf{y}) / f_0(\mathbf{y})$ denote the likelihood ratio. Then for some universal constant $C$, 
+    \begin{equation*}
+\mathbb{E}_0 L^2 \leq \exp \left\{\frac{b^4 C^2}{2 k \sigma^4}\right\}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+%Now we consider 
+%\begin{equation*}
+%    H_0: \vtheta=\vtheta_0 \quad \text { v.s. } \quad H_1: \vtheta=\vtheta_0 + \veta,~\veta\sim\epsilon\mathbb{S}^{n-1},
+%\end{equation*}
+%where $\epsilon\bbS^{n-1}$ represents the uniform distribution over the $n$-dimensional sphere with its radius being $\epsilon$ centered around the origin. 
+The likelihood ratio is given by
+\begin{equation*}
+    \begin{aligned}
+        L &= \frac{f_1(\vy)}{f_0(\vy)} = \frac{\E_{\vtheta \sim \operatorname{Unif}(b\bbS^{k-1})} \exp \left\{-\frac{1}{2 \sigma^2}\left\|\vy-\vtheta \right\|^2\right\}}{\exp \left\{-\frac{1}{2 \sigma^2}\|\vy\|^2\right\}}\\
+        &= \E_{\vtheta \sim \operatorname{Unif}(b\bbS^{k-1})} \exp \left\{-\frac{1}{2 \sigma^2}\left\|\vtheta \right\|^2 + \frac{1}{\sigma^2} \vy^T\vtheta\right\}\\
+        &= \exp \left\{-\frac{b^2}{2 \sigma^2}\right\}\E_{\vtheta \sim \operatorname{Unif}(b\bbS^{k-1})} \exp \left\{\frac{1}{\sigma^2} \vy^T\vtheta\right\}.
+    \end{aligned}
+\end{equation*}
+To compute the second moment of $L$ under the null hypothesis, we have
+\begin{equation*}
+\begin{aligned}
+    \E_0 L^2 &= \E_0\left[  \exp \left\{-\frac{b^2}{ \sigma^2}\right\}\E_{\vtheta \sim \operatorname{Unif}(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^T\vtheta\right\}\right) \E_{\tilde\vtheta \sim \operatorname{Unif}(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^T\tilde\vtheta\right\}\right) \right]\\
+    &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_0 \left[ 
+ \E_{\vtheta, \tilde{\vtheta} \sim \operatorname{Unif}(b\bbS^{k-1})} \exp \left\{\frac{1}{\sigma^2} \vy^T(\vtheta+\tilde\vtheta)\right\}\right].
+\end{aligned}
+\end{equation*}
+By Fubini's Theorem and property of the Gaussian moment generating function, it follows that
+\begin{equation*}
+    \begin{aligned}
+        \E_0 L^2 &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \operatorname{Unif}(b\bbS^{k-1})} \left[ 
+   \E_0 \exp \left\{\frac{1}{\sigma^2} \vy^T(\vtheta+\tilde\vtheta)\right\}\right]\\
+   &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \operatorname{Unif}(b\bbS^{k-1})} \left[ \exp\left\{ 
+\frac{\|\vtheta+\tilde{\vtheta}\|_2^2}{2\sigma^2} \right\} \right]\\
+&= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \operatorname{Unif}(b\bbS^{k-1})} \left[ \exp\left\{ \frac{b^2}{\sigma^2} + 
+\frac{\vtheta^T\tilde{\vtheta}}{\sigma^2} \right\} \right]\\
+&= \E_{\vtheta, \tilde{\vtheta} \sim \operatorname{Unif}(b\bbS^{k-1})} \left[ \exp\left\{
+\frac{\vtheta^T\tilde{\vtheta}}{\sigma^2} \right\} \right] \\
+&= \E_{\vv, \tilde{\vv} \sim \operatorname{Unif}(b\bbS^{k-1})} \left[ \exp\left\{
+\frac{b^2\vv^T\tilde{\vv}}{\sigma^2} \right\} \right].
+    \end{aligned}
+\end{equation*}
+Denote $\vx = \sqrt{k} \vv$. For $\vx \sim \operatorname{Unif}(\sqrt{k}\bbS^{k-1})$, by Theorem 3.4.6 in \cite{vershynin2018HDP}, it is a sub-Gaussian random variable with a sub-Gaussian norm bounded by a constant. Hence, fixing $\tilde{\vv} \in \bbS^{k-1}$, by the property of the moment generating functions of sub-Gaussian random variables, we have
+\begin{equation*}
+\begin{aligned}
+    \E_{\vx \sim \operatorname{Unif}(\sqrt{k}\bbS^{k-1})} \left[ \exp\left\{
+\frac{b^2\vx^T \tilde{\vv} }{\sqrt{k} \sigma^2} \right\} \right] &\leq \exp\left\{\frac{b^4\|\tilde\vv\|^2_2C^2}{2k\sigma^4}\right\}
+= \exp\left\{\frac{b^4C^2}{2k\sigma^4}\right\}.
+\end{aligned}
+\end{equation*}
+Noting the right hand side does not depend on $\tilde\vv$, we have 
+\begin{equation*}
+    \E_0 L^2 \leq \exp\left\{\frac{b^4C^2}{2k\sigma^4}\right\}.
+\end{equation*}
+%where the last inequality follows from $e^x \leq 1+2x$ if $x\in [0,1]$.
+%Noting that $\E_0 L = 1$, we have 
+%\begin{equation*}
+%    \VAR_0(L) \leq \frac{\epsilon^4C^2}{n\sigma^4}
+%\end{equation*}
+%as long as $\epsilon^4C^2/n\sigma^4 \leq 1$. 
+%And it follows from Equation~\eqref{eq:lrt-lower} that
+%\begin{equation*}
+%    R(T_L) \geq 1 - \frac{1}{2} \sqrt{\operatorname{Var}_0(L)} \geq 1 - \frac{C\epsilon^2}{\sqrt{n}\sigma^2}.
+%\end{equation*}
+%Therefore, if $\epsilon = o(\sigma n^{1/4})$ then $R(T_L) \geq 1/2$ for $n$ sufficiently large and there is no consistent test.  
+\end{proof}

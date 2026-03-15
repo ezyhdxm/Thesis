@@ -1,0 +1,207 @@
+\subsection{Auxilary Lemmas for SDP Proofs} \label{subsec:sdp:aux}
+\label{app:SDP:technical}
+
+\begin{lemma}\label{lem:Zhat-l1}
+Under the same assumptions as in Lemma~\ref{lem:key-lower}, 
+\begin{equation*}
+\left\|\mZhat - \mZstar \right\|_1 < 5 \sum_{i=1}^m \sum_{j=m+1}^n \Zhat_{ij}
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Let 
+\begin{equation} \label{eq:zhat-blocks}
+    \mZhat_1 = \left(\Zhat_{ij}\right)_{i,j \in \Istar} \quad \text{and} \quad \mZhat_2 = \left(\Zhat_{ij}\right)_{i,j \in I_\star^c}.
+\end{equation}
+Without loss of generality, we assume that $\Istar = [m]$ as we can always relabel the indices.
+Let $\alpha := \tr \mZhat_1$. 
+By the constrain $\Zhat_{ii} \leq 1$ for all $i \in [n]$ in Equation~\eqref{eq:prime:sdp}, we have 
+\begin{equation} \label{eq:zhat-block-trace}
+    \alpha = \tr \mZhat_1 = \sum_{i=1}^m \Zhat_{ii} \leq m \quad \text{and} \quad \tr \mZhat_2 = \sum_{i=m+1}^n \Zhat_{ii} = K - \alpha. 
+\end{equation}
+We note that if 
+\begin{equation} \label{eq:zhat-block-large}
+\sum_{i=1}^m \sum_{j=m+1}^n \Zhat_{ij}
+\leq \frac{1}{2}\sum_{i=1}^m \sum_{j=1}^m \Zhat_{ij},
+\end{equation}
+then expanding the inner product between $\mZhat$ and $\mJ$ yields
+\begin{equation*}
+\begin{aligned}
+    \left\langle \mZhat, \mJ\right\rangle &= \sum_{i=1}^m \sum_{j=1}^m \Zhat_{ij} + 2\sum_{i=1}^m \sum_{j=m+1}^n \Zhat_{ij} + \sum_{i=m+1}^n \sum_{j=m+1}^n \Zhat_{ij} \\
+    &\leq 2 \sum_{i=1}^m \sum_{j=1}^m \frac{\Zhat_{ii} + \Zhat_{jj}}{2} + \sum_{i=m+1}^n \sum_{j=m+1}^n \frac{\Zhat_{ii} + \Zhat_{jj}}{2} \\
+    &\stackrel{(i)}{=} 2 m \operatorname{tr}(\mZhat_1) + K \operatorname{tr}(\mZhat_2)\\
+    &\stackrel{(ii)}{=} 2 m\alpha + K(K-\alpha) = K^2 - \alpha(n - 3m),
+\end{aligned}
+\end{equation*}
+where the inequality follows from the semidefiniteness of $\mZhat$ that $2\Zhat_{ij} \leq \Zhat_{ii}+\Zhat_{jj}$ for all $i,j \in [n]$ and Equation~\eqref{eq:zhat-block-large}, equality $(i)$ follows from the definition of $\mZhat_1$ and $\mZhat_2$ in Equation~\eqref{eq:zhat-blocks} and equality $(ii)$ follows from Equation~\eqref{eq:zhat-block-trace}.
+Hence, under the constraint that $\langle \mZhat, \mJ \rangle = K^2$ and the assumption that $3m < n$, we must have
+\begin{equation} \label{eq:sdp-important-observe}
+\sum_{i=1}^m \sum_{j=m+1}^n \Zhat_{ij} > \frac{1}{2}\left(\sum_{i=1}^m \sum_{j=1}^m \Zhat_{ij}\right).
+\end{equation}
+%This is an important observation. 
+It follows that 
+\begin{equation*}
+\begin{aligned}
+\|\mZhat - \mZstar\|_1 &= \sum_{i=1}^m  \sum_{j=1}^m \Zhat_{ij} +  2\sum_{i=1}^m  \sum_{j=m+1}^n \Zhat_{ij} + \sum_{i=m+1}^n \sum_{j=m+1}^n (1 - \Zhat_{ij}) \\
+    &= \sum_{i=1}^m  \sum_{j=1}^m \Zhat_{ij} +  2\sum_{i=1}^m  \sum_{j=m+1}^n \Zhat_{ij} + K^2 - \left(K^2 - \sum_{i=1}^m \sum_{j=1}^m \Zhat_{ij} -  2\sum_{i=1}^m  \sum_{j=m+1}^n \Zhat_{ij}\right) \\
+    &= 2 \sum_{i=1}^m  \sum_{j=1}^m \Zhat_{ij} + 4\sum_{i=1}^m  \sum_{j=m+1}^n \Zhat_{ij} < 5\sum_{i=1}^m  \sum_{j=m+1}^n \Zhat_{ij},
+\end{aligned}
+\end{equation*}
+where the inequality follows from Equation~\eqref{eq:sdp-important-observe}. 
+\end{proof}
+
+
+\begin{lemma}\label{lem:S2-aux}
+Under the same assumptions as in Lemma~\ref{lem:S2:bound},
+\begin{equation*}
+\tr \left(\calP_{T^\perp}(\mZhat)\right) 
+\leq \frac{1}{K} \|\mZhat - \mZstar\|_1.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Noting that $\mZhat \succeq 0$, we have 
+\begin{equation*}
+\calP_{T^\perp} (\mZhat)
+= \left(\mI-\frac{1}{K}\mZstar\right)\mZhat\left(\mI-\frac{1}{K}\mZstar\right) 
+\succeq 0.
+\end{equation*}
+Since $\calP_{T^\perp} (\mZstar) = 0$ by definition of $\calP_{T^\perp}$ in Equation~\eqref{eq:calP:define}, we have 
+\begin{equation*}
+\tr\left(\calP_{T^\perp}(\mZhat)\right)
+= \tr\left(\calP_{T^\perp}(\mZhat-\mZstar)\right)
+=
+\tr \left(\mI-\frac{1}{K}\mZstar\right)(\mZhat - \mZstar)
+		\left(\mI-\frac{1}{K}\mZstar\right) .
+\end{equation*}
+By cyclicity of the trace and the fact that $\mI-\frac{1}{K}\mZstar$ is a projection matrix, it follows that
+\begin{equation*} \begin{aligned}
+\tr \calP_{T^\perp}(\mZhat)
+&= \tr \left[\left(\mI-\frac{1}{K}\mZstar\right)(\mZhat - \mZstar)\right] \\
+&= \frac{1}{K}\tr \left[\mZstar (\mZstar-\mZhat)\right] .
+\end{aligned}
+\end{equation*}
+where the last equality holds since $\tr(\mZstar) = \tr(\mZhat) = K$. 
+Since $\mZstar_{ik} = 1$ for $i, k \in I_\star^c$ and $\mZstar_{ik} = 0$ otherwise, we have
+\begin{equation*}
+\begin{aligned}
+\tr \calP_{T^\perp}(\mZhat)
+&=
+\frac{1}{K}\sum_{i=1}^n\sum_{k=1}^n \Zstar_{ik} (\Zstar_{ik} - \Zhat_{ik})\\
+    &= \frac{1}{K} \sum_{i=m+1}^n \sum_{k=m+1}^n (\Zstar_{ik} - \Zhat_{ik})
+    \leq \frac{1}{K} \|\mZhat - \mZstar\|_1,
+\end{aligned}
+\end{equation*}
+as we set out to show.
+\end{proof}
+
+\begin{lemma} \label{lem:reduce-to-order}
+For any matrix $\mA$ such that $\|\mA\|_{\infty} \leq 1$ and $\|\mA\|_1 \leq \varepsilon_0$ and any matrix $\mXi$, we have 
+\begin{equation*}
+\frac{1}{K} \left|\left \langle \mA, \mZstar \mXi \right \rangle\right| 
+\leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)}
+\quad \text{and} \quad
+\frac{1}{K} \left|\left \langle \mA \frac{ \mZstar }{ K }, 
+	\mZstar \mXi \right \rangle\right|
+\leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)},
+\end{equation*}
+where $\mZstar$ is given in Equation~\eqref{eq:def:mZstar}, $K = n - m$, $X_j := \left|\sum_{k \in I^c_\star} \Xi_{kj}\right|$ for $j \in [n]$ and $X_{(j)}$ denotes the $j$-th order statistic of the random variables $X_1, \ldots, X_n$.
+\end{lemma}
+\begin{proof}
+Without loss of generality, we assume that $\Istar = [m]$. 
+By definition of $\mZstar$, we have $\Zstar_{ik} = 0$ if either $i \in \Istar = [m]$ or $k \in [m]$. 
+It follows that
+\begin{equation*}
+\begin{aligned}
+\frac{1}{K}\langle \mA, \mZstar \mXi \rangle 
+&= \frac{1}{K} \sum_{1\leq i,j \leq n} A_{ij} \sum_{k=1}^n \Zstar_{ik} \Xi_{kj}
+= \sum_{j=1}^n \left(\sum_{i=m+1}^n \frac{ A_{ij} }{ K }\right) 
+	\sum_{k=m+1}^n \Xi_{kj}.
+\end{aligned} \end{equation*}
+Let $a_j := \left|\sum_{i=m+1}^n A_{ij}\right| / K$ for $j \in [n]$. 
+By the assumption that $\|\mA\|_{\infty} \leq 1$, we have $a_j \leq 1$ for all $j \in [n]$.
+It follows from the above display and the definition of $X_j$ that 
+\begin{equation}\label{eq:reduce-to-order}
+\begin{aligned}
+\frac{1}{K}\langle \mA, \mZstar \mXi \rangle 
+&\leq \sum_{j=1}^n a_j X_j 
+\leq \sum_{j=1}^{\lceil \sum_{i=1}^n a_i \rceil} X_{(j)} 
+\leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)}, 
+\end{aligned} \end{equation}
+where the second inequality follows from $a_j \leq 1$ for all $j \in [n]$ and properties of order statistics, while the last inequality follows from the assumption that $\|\mA\|_1 \leq \varepsilon_0$.
+We also have that 
+\begin{equation*}
+\left(\frac{1}{K} \mZstar \mA\right)_{ij} 
+= \frac{1}{K} \sum_{k=1}^n \Zstar_{ik} A_{kj} \leq \|\mA\|_{\infty} \leq 1,
+\end{equation*}
+by assumption on $\|\mA\|_{\infty}$, and
+\begin{equation*} \begin{aligned}
+\sum_{i=1}^n \sum_{j=1}^n \left(\frac{1}{K} \mZstar \mA\right)_{ij} 
+&= \frac{1}{K}\sum_{i=1}^n \sum_{j=1}^n \sum_{k=1}^n Z^\star_{ik} A_{kj} 
+= \sum_{j=1}^n \sum_{k=1}^n A_{kj} 
+	\left(\sum_{i=1}^n \frac{ \Zstar_{ik} }{ K } \right)\\
+&\leq \|\mA\|_1 \leq \varepsilon_0,
+\end{aligned} \end{equation*}
+from which, respectively, $\|\mZstar\mA/K\|_{\infty} \leq 1$ and $\|\mZstar\mA/K\|_{1} \leq \varepsilon_0$.
+Hence, the matrix $\mZstar \mA / K$ satisfies the same assumptions as $\mA$.
+Replacing $\mA$ by $\mZstar \mA / K$ in Equation~\eqref{eq:reduce-to-order} yields that
+\begin{equation*}
+\frac{1}{K} \left|\left \langle \mA \frac{ \mZstar }{ K }, 
+		\mZstar \mXi \right \rangle\right| 
+\leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)} ,
+\end{equation*} 
+as we set out to show.
+\end{proof}
+
+\begin{lemma}\label{lem:stoc-dom}
+Under Assumption~\ref{assump:mono} and assuming that the distribution of $W_{ij}$ is symmetric about $0$ for all $i,j\in[n]$, for any $a, \delta > 0$, for any $1\leq i, j \leq n$, both $(W_{ij}+a+\delta)^2$ and $(W_{ij}-a-\delta)^2$ have first-order stochastic dominance over $(W_{ij}-a)^2$ and $(W_{ij}+a)^2$, respectively. 
+\end{lemma}
+\begin{proof}
+Denote the cumulative distribution function of $W_{ij}$ by $F(x) = \Pr(W_{ij} \leq x)$ for a given pair of $i,j \in [n]$.
+We first show that 
+\begin{equation}\label{eq:dom:eq1}
+    F(x+a+\delta) + F(x-a-\delta) \leq F(x+a) + F(x-a) .
+\end{equation}
+Let $(v)_{+} := \max\{0, v\}$.
+If $x \geq a$, then using the symmetry about zero assumption of $W_{ij}$, we have
+\begin{equation*} \begin{aligned}
+    F(x+a+\delta) - F(x+a) &= \int_{x+a}^{x+a+\delta} f(u) du 
+    \leq \int_{(x-a-\delta)_{+}}^{x-a} f(u) du + \int_{0}^{(a+\delta-x)_{+}} f(u) du\\
+    &= \int_{x-a-\delta}^{x-a} f(u) du = F(x-a) - F(x-a-\delta). 
+\end{aligned} \end{equation*} 
+Rearranging the above equation yields that Equation~\eqref{eq:dom:eq1} holds when $x \geq a$.
+Similarly, if $x<a$, we have
+\begin{equation*}
+\begin{aligned}
+F(x-a) - F(x-a-\delta) &= \Pr(x-a-\delta \leq W_{ij} \leq x-a) \\
+&= \Pr(a-x \leq W_{ij} \leq a+\delta-x) = \int_{a-x}^{a+\delta-x} f(u) du\\
+&\geq \int_{a+x}^{a+x+\delta} f(u) du = F(x+a+\delta) - F(x+a),
+\end{aligned} \end{equation*}
+which establishes that Equation~\eqref{eq:dom:eq1} also holds for $x < a$.
+    
+Noting that 
+\begin{equation*} \begin{aligned}
+\Pr\left[\left(W_{ij}+a\right)^2 \geq x^2\right] 
+&= \Pr\left(W_{ij} \geq x-a\right) + \Pr\left(W_{ij} \leq -a-x\right)\\
+    &= \Pr\left(W_{ij} \geq x-a\right) + \Pr\left(W_{ij} \geq x+a\right) = 2 - (F(x-a) + F(x+a))
+\end{aligned} \end{equation*}
+and
+\begin{equation*}
+\Pr\left[\left(W_{ij}+a+\delta\right)^2 \geq x^2\right]
+= 2 - (F(x-a-\delta) + F(x+a+\delta))
+\end{equation*}
+It follows from Equation~\eqref{eq:dom:eq1} that
+\begin{equation*}
+\Pr\left[ \left(W_{ij}+a\right)^2 \geq x^2\right]
+\leq \Pr\left[ \left(W_{ij}+a+\delta\right)^2 \geq x^2\right] .
+\end{equation*}
+Since 
+\begin{equation*}
+ \Pr\left[ \left(W_{ij}-a\right)^2 \geq x^2\right]
+= \Pr\left[ \left(W_{ij}+a\right)^2\geq x^2\right]
+\end{equation*}
+and 
+\begin{equation*}
+\Pr\left[ \left(W_{ij}-a-\delta\right)^2 \geq x^2\right]
+ = \Pr\left[ \left(W_{ij}+a+\delta\right)^2 \geq x^2\right], 
+\end{equation*}
+the proof is now complete. 
+\end{proof}

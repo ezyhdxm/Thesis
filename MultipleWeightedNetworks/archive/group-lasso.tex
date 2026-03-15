@@ -1,0 +1,238 @@
+We can rewrite our problem as
+\begin{equation}
+\label{eq:overlap-lasso-problem}
+    \frac{1}{2}\sum_{1\leq i < j\leq n} (y_{ij} - v_{ij} - v_{ji})^2 + \frac{1}{2} \sum_{i=1}^n (y_{ii} - v_{ii})^2 + \lambda_n \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{ij}^2}.
+\end{equation}
+\iffalse{
+Its dual is given by first forming the Lagrangian
+$$
+\frac{1}{2}\sum_{1\leq i < j\leq n} (y_{ij} - v_{ij} - v_{ji})^2 + \frac{1}{2} \sum_{i=1}^n (y_{ii} - v_{ii})^2 + \lambda_n \sum_{i=1}^n \sqrt{\sum_{j=1}^n u_{ij}^2} + \sum_{i=1}^n\sum_{j=1}^n z_{ij} (u_{ij} - v_{ij})
+$$
+then minimizing over all the $v_{ij}$ and the $u_{ij}$. The minimization over $v_{ij}$ is given by
+$$
+\min_{v_{ij}} \frac{1}{2}\sum_{1\leq i\leq j\leq n} (y_{ij} - v_{ij} - v_{ji})^2 + \frac{1}{2} \sum_{i=1}^n (y_{ii} - v_{ii})^2- \sum_{i=1}^n\sum_{j=1}^n z_{ij} v_{ij},
+$$
+and if $z_{ij} = z_{ji}$, then the solution is given by any $v_{ij}$ satisfying
+$$
+v_{ij} + v_{ji} = y_{ij} + z_{ij}
+$$
+and
+$$
+v_{ii} = y_{ii} + z_{ii}
+$$
+and the minimum is 
+$$
+-\sum_{1\leq i \leq j\leq n} z_{ij} y_{ij} - \frac{1}{2} \sum_{1\leq i\leq j\leq n} z_{ij}^2.
+$$
+Otherwise, the minimum is $-\infty$.
+The minimization over $u_{ij}$ is given by 
+$$
+\min_{\vu_{i}} \lambda_n \|\vu_i\|_2 + \vz_i^T \vu_i
+$$
+and the its minimum when $\|\vz_i\|_2 \leq \lambda_n$ is given by $0$. When $\|\vz_i\|_2 = \lambda_n$, the minimizer is attained at any $u_{ij}$ satisfying 
+$$
+\lambda_n\frac{u_{ij}}{\|\vu_i\|_2} = -z_{ij},
+$$ 
+and when $\|\vz_i\|_2 < \lambda_n$, the minimizer is given by $u_{ij} = 0$.
+Otherwise, it is $-\infty$. Hence, the dual problem is given by 
+$$
+\min_{z_{ij}}  \sum_{1\leq i\leq j\leq n} z_{ij} y_{ij}
+$$
+subject to the constraint that $\|\vz_i\|_2 \leq \lambda_n$ and $z_{ij} = z_{ji}$. Moreover, a group is selected if and only if $\|\vz_i\|_2 = \lambda_n$. We want to show that if a group is selected at some $\lambda_n$, it will remain active as $\lambda_n$ decreases. 
+
+One possible way is to follow the proof strategy in \cite{ryan2011generlized-lasso}, for $\lambda_n = \lambda$ and $\lambda_n = \lambda_0$ such that $\lambda_0 > \lambda$, we consider the use of block descent to find the solution $\hat{\vz}_i(\lambda)$ from $\hat{\vz}_i(\lambda_0)$. For now, let us assume that any limit point of the BCD algorithm on our dual problem indeed is a solution. We take $\vz_i^{(0)} = \hat{\vz}_i(\lambda_0)$ as an initial guess and cycle through the blocks in the order $i = 1, \ldots, n$. To derive the $i$th update, we fix $z_{jk}$ for $j, k \neq i$ and minimize over $\vz_i$. Hence, we may consider 
+$$
+\min_{z_{i1}, \ldots, z_{in}} \sum_{j=1}^n z_{ij} y_{ij} \quad \text{ s.t. } \|\vz_i\|_2\leq \lambda. 
+$$
+The issue here is that this algorithm is actually not going to converge. At each iteration, the solution activates the current block, which makes the algorithm fail to converge if a group is not active in the global minimizer. We have to instead consider 
+$$
+\min_{z_{i1}, \ldots, z_{in}} \sum_{j=1}^n z_{ij} y_{ij} \quad \text{ s.t. } \|\vz_i\|_2\leq \lambda, \|(z_{k1}^{(t)}, \ldots, z_{ki}, \ldots, z^{(t-1)}_{kn})^T\|_2\leq \lambda \text{ for all } k \in [n], k\neq i. 
+$$
+Denote $\vz^{(t)}_{k\backslash i} = (z_{k1}^{(t)}; \ldots; z_{k, i-1}^{(t)}; z_{k, i+1}^{(t-1)}; z_{k n}^{(t-1)})^T$, and so at the $t$th iteration for the $i$th block, we consider
+$$
+\begin{aligned}
+    & \min_{z_{i1}, \ldots, z_{in}} \sum_{j=1}^n z_{ij} y_{ij} \\
+    \text{ s.t. } & \|\vz_i\|_2\leq \lambda, \\
+    & z_{ik}^2 \leq \lambda^2 - \|\vz^{(t)}_{k\backslash i}\|_2^2, \quad \text{ for all } k \in [n], k\neq i. 
+\end{aligned}
+$$
+}\fi
+
+Our goal is to see when we can guarantee that $\vv_1, \ldots, \vv_m$ are nonzero and $\vv_{m+1}, \ldots, \vv_{n}$ are all zeros. In order for this to be a valid solution, it needs to satisfy the KKT condition:
+
+\begin{equation}
+\label{eq:kkt}
+\begin{aligned}
+    v_{ii} - y_{ii} + \lambda \frac{v_{ii}}{\|\vv_i\|_2} &= 0, \quad \text{if } i\in \gsup;\\
+    v_{ij} + v_{ji} - y_{ij} + \lambda \frac{v_{ij}}{\|\vv_i\|_2} &= 0, \quad \text{if } i, j \in \gsup, i \neq j;\\
+    v_{ij} - y_{ij} + \lambda \frac{v_{ij}}{\|\vv_i\|_2} &= 0, \quad \text{if } i \in \gsup, j\in \gsup^c;\\
+    \sqrt{\sum_{i\in \gsup} (v_{ij} - y_{ij})^2 + \sum_{k \in \gsup^c} y_{kj}^2} &\leq \lambda, \quad \text{if } j\in \gsup^c.
+\end{aligned}
+\end{equation}
+
+Denote $\alpha_i = \|\vv_i\|_2$ for $i\in \gsup$, from the second and the third equality in Equation~\eqref{eq:kkt}, we have 
+$
+v_{ji} = \frac{\alpha_j}{\alpha_i} v_{ij}
+$
+for $i, j \in \gsup$ and hence we can rewrite Equation~\eqref{eq:kkt} as 
+\begin{equation}
+\label{eq:kkt2}
+\begin{aligned}
+    v_{ij}  &= \frac{\alpha_i }{\alpha_i+\lambda} y_{ij}, \quad \text{if } i\in \gsup, j\in \gsup^c \cup \{i\};\\
+    v_{ij} &= \frac{\alpha_i}{\alpha_i + \alpha_j + \lambda} y_{ij}, \quad \text{if } i, j \in \gsup, i \neq j;\\
+    \sum_{k\in \gsup} \left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{ki}^2 + \sum_{k \in \gsup^c} y_{ki}^2 &\leq \lambda^2, \quad \text{if } i\in \gsup^c.
+\end{aligned}
+\end{equation}
+Combining the first two equality in Equation~\eqref{eq:kkt2}, it yields that 
+\begin{equation}
+\label{eq:gsup-kkt}
+    \sum_{j \in \gsup^c \cup \{i\}} \frac{y_{ij}^2}{(\alpha_i+ \lambda)^2}  + \sum_{j \in \gsup} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} = 1, \quad \text{for } i\in \gsup.
+\end{equation}
+
+For a given $\lambda > 0$, we can solve Equation~\eqref{eq:kkt} and obtain some nonzero $\alpha_i$. These $\alpha_i$ are equivalently given by solving Equation~\eqref{eq:gsup-kkt}. We may wonder how $\alpha_i$ changes with respect to $\lambda$. We first characterize the solution paths for these $\alpha_i$ given by Equation~\eqref{eq:gsup-kkt}.
+
+%\input{lemma-decreasing}
+
+Now we investigate the break point of $\lambda$, where a new group is activated. Notice that in \cite{mishkin2022the}, the authors show that if the group general position assumption holds, then the solution path of each coefficient is continuous in $\lambda$. If such continuous property holds, then we have the desired result that once a group is activated, it will remain activated. We provide a simple proof that $\alpha_i$ is indeed continuous in $\lambda$. 
+
+%\input{lemma-breakpoint}
+
+
+
+Our proof still depends on an important condition, that is, there exists a unique solution to the optimization problem for all $\lambda$.
+
+\begin{lemma}
+\label{lem:unique-theta}
+    For any $\lambda_n \geq 0$, the solution to 
+    \begin{equation}
+    \label{eq:l2-rcon}
+        \min_{\vtheta \in \R^{\frac{n(n+1)}{2}}} F(\vtheta) := \frac{1}{2} \sum_{1\leq i\leq j\leq n}\|y_{ij} - \theta_{ij}\|_2^2 + \lambda_n \Omega(\vtheta)
+    \end{equation}
+    is unique.
+\end{lemma}
+\begin{proof}
+    Suppose there are two solutions $\vtheta_1 \neq \vtheta_2$ to Equation~\eqref{eq:l2-rcon}, since it is a convex optimization, for any $\alpha \in (0,1)$, $\vtheta^* := \alpha\vtheta_1 + (1-\alpha)\vtheta_2$ is still a valid solution. Denote $c^* = F(\vtheta_1) = F(\vtheta_2)$. By strict convexity of $\frac{1}{2} \sum_{1\leq i\leq j\leq n}\|y_{ij} - \theta_{ij}\|_2^2$ and convexity of $\lambda_n \Omega(\vtheta)$, we have 
+    $$
+    F(\vtheta^*) < \alpha c^* + (1-\alpha)c^* = c^*,
+    $$
+    which contradicts the fact that $c^*$ is the minimum of $F(\vtheta)$.
+\end{proof}
+
+Lemma \ref{lem:unique-theta} shows that there is a one-to-one function between any $\vy$ and $\vtheta$. But for some $\vtheta$, it does not necessarily has a unique decomposition. Notice that there is another variational characterization for $\Omega(\vtheta)$, which is given by
+$$
+\Omega(\vtheta)=\frac{1}{2} \min _{\boldsymbol{\lambda} \in \mathbb{R}_{+}^n} \left\{\sum_{1\leq i < j\leq n} \frac{\theta_{ij}^2}{\lambda_i + \lambda_j}+\sum_{i=1}^n \frac{\theta^2_{ii}}{\lambda_i} + \sum_{i=1}^n\lambda_i\right\}.
+$$
+Denote 
+$$
+\Omega(\vtheta, \vlambda) = \sum_{1\leq i < j\leq n} \frac{\theta_{ij}^2}{\lambda_i + \lambda_j}+\sum_{i=1}^n \frac{\theta^2_{ii}}{\lambda_i} + \sum_{i=1}^n\lambda_i,
+$$ 
+in order to have a unique decomposition, we have to make sure that $\Omega(\vtheta, \vlambda)$ is a strictly convex function in $\vlambda$. For a $\vtheta$ with first $m$ groups being nonzero, 
+the Hessian of $\Omega(\vtheta, \vlambda)$ in $\vlambda$ is given by 
+$$
+\mH(\vtheta, \vlambda) = 2\begin{pmatrix}
+    \frac{\theta_{11}^2}{\lambda_1^3} + \sum_{j = 2}^m \frac{\theta_{1j}^2}{(\lambda_1 + \lambda_j)^3} & \frac{\theta_{12}^2}{(\lambda_1 + \lambda_2)^3} & \ldots &  \frac{\theta_{1,n-1}^2}{(\lambda_1 + \lambda_{n-1})^3} & \frac{\theta_{1n}^2}{(\lambda_1 + \lambda_n)^3} \\
+    \frac{\theta_{21}^2}{(\lambda_1 + \lambda_2)^3} & \frac{\theta_{22}^2}{\lambda_2^3} + \sum_{j\neq 2} \frac{\theta_{2j}^2}{(\lambda_2 + \lambda_j)^3}  & \ldots &  \frac{\theta_{2,n-1}^2}{(\lambda_2 + \lambda_{n-1})^3} & \frac{\theta_{2n}^2}{(\lambda_2 + \lambda_n)^3} \\
+    & & \ddots & & \\
+    \frac{\theta_{n-1,1}^2}{(\lambda_{n-1} + \lambda_1)^3} &    \frac{\theta_{n-1,2}^2}{(\lambda_{n-1} + \lambda_2)^3} &  \ldots & \sum_{j=1}^m \frac{\theta_{n-1, j}^2}{(\lambda_{n-1} + \lambda_j)^3} & 0\\
+    \frac{\theta_{n1}^2}{(\lambda_n + \lambda_1)^3} &    \frac{\theta_{n2}^2}{(\lambda_n + \lambda_2)^3} &  \ldots & 0 & \sum_{j=1}^m \frac{\theta_{nj}^2}{(\lambda_n + \lambda_j)^3}\\
+\end{pmatrix}.
+$$
+Notice that $\mH(\vtheta, \vlambda)$ is a diagonally dominant matrix. If it is also irreducible and at least one row is strictly diagonally dominant, then \cite{JohnsonMarijuánPisonero2023diagonal} guarantees that $\mH$ is positive definite, and hence the decomposition is unique. In general, we may have $\vtheta_{ii} = 0$ for all $i$, and there is no row of $\mH$ being strictly diagonally dominant. One potential way to guarantee a unique decomposition is to add a sufficiently large constant to the diagonal element of the group with the largest group norm, and we are guaranteed with a unique decomposition. 
+
+For our analysis to hold, we actually only need all $\alpha_i$ to be unique. 
+\iffalse
+Hence, Equation~\eqref{eq:strict-dual} becomes
+$$
+\hat{\vz}_{\gsup^c} = \mX^T_{\gsup^c} \mX_{\gsup} \hat{\vz}_{\gsup} + \mX^T_{\gsup^c}(\mI_{N} - \mX_{\gsup}\mX_{\gsup}^T) \left(\frac{\vw}{\lambda_n }\right).
+$$
+
+By triangle inequality, we have 
+\begin{equation}
+\label{eq:tri-ineq}
+    \Omega^*(\hat{\vz}_{\gsup^c}) \leq \Omega^*(\mX^T_{\gsup^c} \mX_{\gsup} \hat{\vz}_{\gsup} ) +  \Omega^*\left(\mX^T_{\gsup^c}(\mI_{N} - \mX_{\gsup}\mX_{\gsup}^T) \left(\frac{\vw}{\lambda_n }\right)\right).
+\end{equation}
+We can control the second term on the right hand side of \eqref{eq:tri-ineq} by choosing a suitable $\lambda_n$. For the first term, in the literature of Lasso, we will usually require a mutual incoherence condition on $\mX^T_{\gsup^c} \mX_{\gsup}$, but apparently it does not hold in our case. Instead, we need to work with $\hat{\vz}_{\gsup}$, which is given by 
+$$
+(\hat{\vz}_{g_1}^T, \hat{\vz}_{g_2}^T, \ldots, \hat{\vz}_{g_m}^T)^T = \left(\frac{\hat{\vv}_{g_1}^T}{\|\hat{\vv}_{g_1}\|_2}, \frac{\hat{\vv}_{g_2}^T}{\|\hat{\vv}_{g_2}\|_2}, \ldots, \frac{\hat{\vv}_{g_m}^T}{\|\hat{\vv}_{g_m}\|_2}\right)^T.
+$$
+Notice that 
+$$
+\begin{aligned}
+    \Omega^*(\mX^T_{\gsup^c} \mX_{\gsup} \hat{\vz}_{\gsup}) &= \max_{m < j \leq n} \|(\hat{z}_{g_1, j}, \hat{z}_{g_2, j}, \ldots, \hat{z}_{g_m, j})\|_2\\
+    &= \max_{m<j\leq n} \sqrt{\sum_{i=1}^m \hat{z}_{g_i, j}^2}\\
+    &= \max_{m<j\leq n} \sqrt{\sum_{i=1}^m \frac{\hat{v}_{g_i, j}^2}{\|\hat{\vv}_{g_i}\|^2_2}}
+\end{aligned}
+$$
+\fi
+
+
+\subsection{Consistency of Group Lasso}
+
+Recall our problem is 
+$$
+\mathcal{L}_n(\vv) + \lambda_n \Omega(\vv),
+$$
+where $\mathcal{L}_n$ is a convex function. 
+Following the Lasso literature, we define the good event as 
+$$
+\gevent := \left\{\Omega^*(\nabla \mathcal{L}_n(\vv^*)) \leq \frac{\lambda_n}{2}\right\}. 
+$$
+We consider the set 
+$$
+\bbM\left(S_{\mathcal{G}}\right):=\left\{\vv \in \R^{n^2} \mid \vv_g=0, \text { for all } g \in \gsup^c\right\}
+$$
+and 
+$$
+\bbM\left(S_{\mathcal{G}}\right)^{\perp} := \left\{\vv \in \R^{n^2} \mid \vv_g=0, \text { for all } g \in \gsup\right\}.
+$$
+Over this pair of subspaces, $\Omega$ is decomposable, since for $\valpha \in \bbM\left(S_{\mathcal{G}}\right)$ and $\vbeta \in \bbM\left(S_{\mathcal{G}}\right)^{\perp}$, 
+$$
+\begin{aligned}
+    \Omega(\valpha + \vbeta) &= \sum_{g \in \mathcal{G}} \|\valpha_g + \vbeta_g\|_2\\
+    &= \sum_{g \in \gsup} \|\valpha_g\|_2 + \sum_{g \in \gsup^c} \|\vbeta_g\|_2 \\
+    &= \Omega(\valpha) + \Omega(\vbeta).
+\end{aligned}
+$$
+We write $\bbM\left(S_{\mathcal{G}}\right)$ as $\bbM$ when it is clear from context.
+
+\begin{proposition}
+\label{prop:cone}
+    For a subspace pair $(\bbM, \bbM^{\perp})$, conditioned on the event $\gevent$, the error $\hat{\vDelta} = \hat{\vv} - \vv^*$ belongs to the set 
+    $$
+    \conev := \{\vDelta \mid \Omega(\vDelta_{\bbM^{\perp}}) \leq 3\Omega(\vDelta_{\bbM}) + 4\Omega(\vv^*_{\bbM^{\perp}}) \}. 
+    $$
+\end{proposition}
+
+For $\mathcal{L}_n(\vv) = \frac{1}{2} \|\vy - \tilde{\mX} \vv\|_2^2$, we let 
+$$
+\begin{aligned}
+    \mathcal{E}_n(\vDelta) &= \frac{1}{2}\|\tilde\mX\vDelta\|_2^2 \\
+    &= \frac{1}{2} \vDelta^T \tilde{\mX}^T\tilde{\mX} \vDelta \\
+    &= \frac{1}{2} \vDelta^T \left(\mI_{n^2} + \mB_n\right) \vDelta.
+\end{aligned}
+$$
+Notice that the smallest eigenvalue of $\mB_n$ is $-1$, as we can let $\vx = (\ve_2^T, -\ve_1^T, 0^T)^T$ and obtain that $\mB_n \vx = -\vx$. By p.s.d. of $\mI_{n^2} + \mB_n$, we get that the smallest eigenvalue of $\mB_n$ is $-1$.  
+To prove consistency in $\vv$, we need a \emph{restricted strong convexity} (RSC) condition: 
+\begin{definition}
+For a given norm $\|\cdot\|$ and regularizer $\Omega(\cdot)$, the loss function $\mathcal{L}_n(\cdot)$ satisfies a restricted strong convexity (RSC) condition with radius $R > 0$, curvature $\kappa > 0$ and tolerance $\tau_n^2$ if 
+$$
+\mathcal{E}_n(\vDelta) \geq \frac{\kappa}{2} \|\vDelta\|^2 - \tau_n^2 \Omega^2(\vDelta)\quad \text{for all } \vDelta \in \mathbb{B}(R). 
+$$
+\end{definition}
+
+Therefore, we need to show that 
+$$
+\frac{1}{2} \vDelta^T \left((1-\kappa)\mI_{n^2} + \mB_n\right) \vDelta \geq - \tau_n^2 \Omega^2(\vDelta)\quad \text{for all } \vDelta \in \mathbb{B}(R).
+$$
+Since $\lambda_{\min}((1-\kappa)\mI_{n^2} + \mB_n) = -\kappa$, it suffices to have
+$$
+\tau^2_n \Omega^2(\vDelta) \geq \frac{\kappa}{2} \|\vDelta\|_2^2.
+$$
+Since $\Omega(\vDelta) \geq \|\vDelta\|_2$ holds for all $\vDelta \in \R^{n^2}$, we can take $\tau_n = \sqrt{\frac{\kappa}{2}}$. The issue here is that $\tau_n$ is not vanishing as $n$ goes to infinity.  
+
+If we directly work with basic inequality, we have 
+$$
+\frac{1}{2}\|\hat\vDelta\|_2^2 - \vw^T \hat{\vDelta} + \lambda \Omega(\hat{\vtheta}) \leq \lambda \Omega(\vtheta^*). 
+$$
+We could obtain something like $\|\hat\vDelta\|_2 \leq Cn$. We can not expect to get any convergence result, as for each position, we only observe one sample. 
+

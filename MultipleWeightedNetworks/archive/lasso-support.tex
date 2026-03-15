@@ -1,0 +1,43 @@
+\section{Support recovery in Lasso}
+
+Consider an irrepresentable condition 
+$$
+\Omega^*(\mX^T_{\gsup^c} \mX_{\gsup} \vz^*_{\gsup}) < 1,
+$$
+where $\vz^* \in \partial \Omega(\vv^*)$. This resembles the strong irrepresentable condition in Lasso \citep{zhao2006model}, which is 
+\begin{equation}
+\label{cond:irrepresentable}
+    \kappa = \|\mSig_{S^c, S} \mSig_{S, S}^{-1} \operatorname{sgn}(\vbeta_S)\|_{\infty} < 1,
+\end{equation}
+where $\mSig = \mX^T \mX / n$ for a design matrix $\mX$ with $n$ rows and $\vbeta$ is the ground truth.
+
+If in addition, we also have a uniform signal strength condition
+\begin{equation}
+\label{cond:signal_strength}
+\min_{j \in S} \left(|\beta_j| - \operatorname{sgn}(\beta_j) \lambda(\mSig_{S, S}\sgn{\vbeta_{S}})_j - \lambda' (\mSig_{S,S}^{-1})_{j,j}^{1/2}\right) > 0,
+\end{equation}
+where $\lambda$ is the penalty level and a suitable 
+$\lambda'>0$. The uniform signal strength condition in our case translate to 
+$$
+\min_{j \in \gsup} |\theta_j| > \lambda + \lambda',
+$$
+which is a ``beta-min'' type condition \citep{peter2013significance}. 
+\begin{theorem}
+    Suppose $\mX_S$ is full-rank and $\mH_S = \mX_S(\mX_S^T \mX_S)^{-1}\mX_S^T$. Let $\hat{\vbeta}$ be the Lasso estimator and $\hat{\vbeta}^{o}$ the oracle LSE defined by
+    $$
+    \hat{\vbeta}^{o}_{S} = (\mX_S^T \mX_S)^{-1} \mX_S^T \mY, \quad \hat{\vbeta}^{o}_{S^c} = 0.
+    $$
+    \begin{itemize}
+        \item[(i)] Suppose $$\lambda \geq \max_{j\in S^c} \frac{|\mX_j^T (\mI_n - \mH_S)\vw|}{n(1 - \kappa)}$$ and $\sgn{\vbeta_S} = \sgn{\bora_S - \lambda \mSig_{S, S}^{-1} \sgn{\vbeta_S}}$. Then a Lasso solution is sign consistent: 
+        $$
+        \sgn{\hat{\vbeta}} = \sgn{\vbeta}.
+        $$
+    \end{itemize}
+\end{theorem}
+
+\begin{proof}
+    Notice that 
+    $$
+    \hat{\vbeta}_S = \bora_S - \lambda \mSig_{S, S}^{-1} \sgn{\vbeta_S},
+    $$
+\end{proof}

@@ -1,0 +1,360 @@
+\subsection{Proof of Lemma \ref{lem:sdp:monotone}}
+
+\begin{proof}
+    Denote the solution to Equation~\eqref{eq:prime:sdp} with $\mC = \mY\circ \mY$ by $\widehat{\mZ}(\mC)$. 
+    %By Lemma \ref{lem:delta-refined}, we can decompose $\mDelta$ by
+    %\begin{equation*}
+    %    \mDelta = \mW_0 \mUstar \mUstar^T + \mUstar \mUstar^T\mW_0 + \boldsymbol{\Psi}.
+    %\end{equation*}
+    Consider $i_0 \in \I$ and $j_0 \in [n]$, we denote all entries of $\mC$ other than $C_{i_0 j_0}$ and $C_{j_0 i_0}$ as $\mC_{\sim (i_0, j_0)}$. Let 
+    \begin{equation*}
+        c_0 = a_0 \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{n}}
+    \end{equation*}
+    for some constant $a_0$ sufficiently large.
+    We fix $\mDelta = \mDelta^{(0)}$ such that $\|\mDelta^{(0)}\|_\infty \leq c_0$, and hold $\mC_{\sim (i_0, j_0)}$ fixed.  Varying $C_{i_0 j_0}$ from $0$ to $\infty$, by Lemma~\ref{lem:parial-order}, there is a threshold $t(\mC_{\sim (i_0, j_0)}) \in [0,\infty]$ depending on $\mC_{\sim (i_0, j_0)}$, such that $\widehat{\mZ}(\mC) = \{\mZ^\star\}$ when $C_{i_0 j_0} \geq t(\mC_{\sim (i_0, j_0)})$. %Let $f(\mC_{\sim (i_0, j_0)})$ denote the density of $\mC_{\sim (i_0, j_0)}$, 
+    It follows that
+    \begin{equation*}
+    \begin{aligned}
+        &\Pr\left\{\widehat{\mZ}(\mC) = \{\mZ^\star\} | \mDelta = \mDelta^{(0)}\right\} \\%&\leq \Pr\left\{\widehat{\mZ}(\mC) = \mZ^\star, \| \boldsymbol{\Psi} \|_{\infty} \leq \beta_0\right\} + \Pr(\| \boldsymbol{\Psi} \|_{\infty} > \beta_0)\\
+        = \E &\left[ \Pr  \left\{C_{i_0 j_0} \geq t(\mC_{\sim (i_0, j_0)}) \left| \mC_{\sim (i_0, j_0)}, \mDelta = \mDelta_0\right.\right\} \left| \mDelta = \mDelta_0 \right. \right].
+    \end{aligned}
+    \end{equation*}
+    Assume that all entries of $\mB^{(1)}$ and $\mB^{(2)}$ are the same other than the $(i_0, j_0)$ and $(j_0, i_0)$ entries. It follows that $C^{(i)}_{i_0 j_0} \sim \chi^2_1\left((B_{i_0 j_0}^{(i)} + \Delta_{i_0 j_0}^{(0)})^2\right)$. 
+    By the condition in Equation~\eqref{eq:B-monotone}, we have 
+    \begin{equation*}
+    \begin{aligned}
+        (B_{i_0 j_0}^{(2)} + \Delta_{i_0 j_0}^{(0)})^2 - (B_{i_0 j_0}^{(1)} + \Delta_{i_0 j_0}^{(0)})^2 &= \left(B_{i_0 j_0}^{(2)} - B_{i_0 j_0}^{(1)}\right)\left(B_{i_0 j_0}^{(1)} + B_{i_0 j_0}^{(2)} + 2\Delta_{i_0 j_0}^{(0)}\right) \geq 0,
+    \end{aligned}
+    \end{equation*}
+    it follows from the stochastically increasing property of noncentral $\chi^2$ random variables and the fact that $C^{(i)}_{i_0 j_0}$ is independent of $\mC^{(1)}_{\sim (i_0, j_0)} = \mC^{(2)}_{\sim (i_0, j_0)} $ for $i=1,2$ conditioned on $\mDelta = \mDelta_0$, we have 
+    \begin{equation*}
+    \begin{aligned}
+        &\Pr\left\{\widehat{\mZ}(\mC^{(2)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\} \\
+        = \E & \left[\Pr\left\{C^{(2)}_{i_0 j_0} \geq t(\mC^{(2)}_{\sim (i_0, j_0)}) \left| \mC^{(2)}_{\sim (i_0, j_0)}, \mDelta = \mDelta_0\right.\right\} \left | \mDelta = \mDelta_0\right.\right]\\
+        \geq \E & \left[\Pr\left\{C^{(1)}_{i_0 j_0} \geq t(\mC^{(2)}_{\sim (i_0, j_0)}) \left| \mC^{(2)}_{\sim (i_0, j_0)}, \mDelta = \mDelta_0\right.\right\} \left | \mDelta = \mDelta_0\right.\right]\\
+        = \E & \left[\Pr\left\{C^{(1)}_{i_0 j_0} \geq t(\mC^{(1)}_{\sim (i_0, j_0)}) \left| \mC^{(1)}_{\sim (i_0, j_0)}, \mDelta = \mDelta_0\right.\right\} \left | \mDelta = \mDelta_0\right.\right]\\
+        = \Pr &\left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\}. 
+    \end{aligned}
+    \end{equation*}
+    Repeating the above argument for every index $i_0 \in \I$ and $j_0 \in [n]$, we obtain that 
+    \begin{equation*}
+        \Pr\left\{\widehat{\mZ}(\mC^{(2)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\} \geq \Pr \left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\}
+    \end{equation*}
+    holds for general $\mB^{(2)}$ and $\mB^{(1)}$ satisfying Equation~\eqref{eq:B-monotone}.
+
+    For $a_0$ sufficiently large, we have 
+    \begin{equation*}
+        \Pr\{\|\mDelta\|_{\infty} \geq c_0\} = O(n^{-5})
+    \end{equation*}
+    by Theorem \ref{thm:delta_max}. 
+    The final result then follows from that 
+    \begin{equation*}
+    \begin{aligned}
+        &\Pr\left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\}\right\} \\
+        = \Pr&\left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\}, \|\mDelta\|_{\infty} \leq c_0\right\} + \Pr\left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\}, \|\mDelta\|_{\infty} > c_0\right\}\\
+        \leq \E&\left[\Pr\left\{\widehat{\mZ}(\mC^{(1)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\}\mathbbm{1}\left\{\|\mDelta_0\|_{\infty} \leq c_0\right\}\right] + \Pr\left\{\|\mDelta\|_{\infty} > c_0\right\}\\
+        \leq \E&\left[\Pr\left\{\widehat{\mZ}(\mC^{(2)}) = \{\mZ^\star\} | \mDelta = \mDelta_0\right\}\mathbbm{1}\left\{\|\mDelta_0\|_{\infty} \leq c_0\right\}\right] + O(n^{-5})\\
+        \leq \Pr&\left\{\widehat{\mZ}(\mC^{(2)}) = \{\mZ^\star\}\right\} + O(n^{-5}).
+    \end{aligned}
+    \end{equation*}
+\end{proof}
+
+We state the key Lemma \ref{lem:parial-order} for establishing Lemma \ref{lem:sdp:monotone} here.
+\begin{lemma} \label{lem:parial-order}
+    Consider any two symmetric matrices $\mC^{(1)}$ and $\mC^{(2)} \in \R^{n\times n}$ such that
+\begin{equation*}
+    C^{(1)}_{ij}  
+    \begin{cases}
+        = C^{(2)}_{ij} & \text{ if } i,j \in I_\star^c, \\
+       \leq C^{(2)}_{ij} & \text{ otherwise }.
+    \end{cases}
+\end{equation*}
+If
+$\mZ^\star$ is the unique solution to the SDP in \eqref{eq:prime:sdp} with $\mC^{(1)}$ in the objective function, then $\mZ^\star$ is also a solution to the same SDP with $\mC^{(2)}$ in the objective function. 
+\end{lemma}
+
+
+\begin{proof}
+Let $\Omega_\star := (I_\star^c \times I_\star^c)$. We introduce a partial order between any pair of symmetric matrices $\mC$ and $\mC' \in \R^{n\times n}$. We write $\mC' \succeq_{\star} \mC$ if 
+\begin{equation} \label{eq:partial-ordering}
+    C'_{ij} \begin{cases}
+        \geq C_{ij} & \text{if } (i,j) \in \Omega_\star^c, \\
+        = C_{ij} & \text{if } (i,j) \in \Omega_\star.
+    \end{cases}
+\end{equation}
+It follows that $\mC^{(2)} \succeq_{\star} \mC^{(1)}$. For any $\mA, \mB \in \R^{n\times n}$ and $\Omega \subset [n] \times [n]$, we let 
+\begin{equation*}
+    \inner{\mA, \mB}_{\Omega} := \sum_{(i, j) \in \Omega} A_{ij} B_{ij}.
+\end{equation*}
+By the optimality and the uniqueness of $\mZ^\star$ in \eqref{eq:prime:sdp}, we have $\inner{\mC^{(1)}, \mZ} > \inner{\mC^{(1)}, \mZ^\star}$ for any other $\mZ \succeq 0$. 
+Therefore, 
+\begin{equation*}
+    \inner{\mC^{(2)}, \mZ - \mZ^\star}_{\Omega_\star} =  \inner{\mC^{(1)}, \mZ - \mZ^\star}_{\Omega_\star} > \inner{\mC^{(1)}, \mZ^\star - \mZ}_{\Omega_\star^c} \geq \inner{\mC^{(2)}, \mZ^\star-\mZ}_{\Omega_\star^c}. 
+\end{equation*}
+Hence, we also have 
+\begin{equation*}
+    \inner{\mC', \mZ} > \inner{\mC', \mZ^\star},
+\end{equation*}
+which shows that $\mZ^\star$ remains to be the unique solution. 
+
+%If $|B_{ij}^\star| = 4\sigma \sqrt{\log n}$, then $|W_{ij} + \Delta_{ij}| < |B_{ij}^\star|$ holds with probability at least $1 - O(n^{-8})$, as long as $\kappa^2 \mu r = o(\sqrt{n})$. It follows that if $|\widetilde{B}^\star_{ij}| > 4\sigma \sqrt{\log n}$, then
+%\begin{equation*}
+%    \widetilde{C}_{ij} - C_{ij} = (\widetilde{B}^\star_{ij} - B_{ij}^\star)(\widetilde{B}^\star_{ij} + B_{ij}^\star - 2W_{ij} - 2\Delta_{ij}) \geq 0
+%\end{equation*}
+%holds with probability at least $1 - O(n^{-8})$.
+%Hence, for $\widetilde\mC$, we have with probability at least $1 - O(n^{-8})$ that $\widetilde{C}_{ij} \geq C_{ij}$ if $(i,j) \in \Omega_\star^c$. Taking a union bound over all $1\leq i \leq j \leq n$, it implies that 
+%$\widetilde{\mC} \succeq_\star \mC$ holds with probability at least $1 - O(n^{-6})$, and thus, $\mZ^\star$ will remain to be the unique solution for all such $\widetilde{\mBstar}$.   
+\end{proof}
+
+
+\subsection{Proof of Theorem \ref{thm:simple-b-sdp}}
+
+\begin{proof}
+We start by obtaining the dual problem to Equation~\eqref{eq:prime:sdp}.
+The Lagrangian function of Equation~\eqref{eq:prime:sdp} is given by
+\begin{equation*}
+\begin{aligned}
+    L(\mZ, \mS, \mD, \mPhi, \gamma, \mu) &= \inner{\mC, \mZ} - \inner{\mS, \mZ} + \inner{\mD, \mZ - \mI} - \inner{\mPhi, \mZ} + \gamma\left(\inner{\mI, \mZ}-K\right) - \mu \left(\inner{\mJ, \mZ} - K^2\right) \\
+    &= \inner{\mC-\mS+\mD-\mPhi+\gamma\mI-\mu\mJ, \mZ} - \inner{\mD, \mI} - \gamma K + \mu K^2,
+\end{aligned}
+\end{equation*}
+where $\mS$ is a symmetric positive semidefinite matrix, $\mD$ is a diagonal matrix, $\mPhi$ is a symmetric matrix with positive entries, and $\gamma$ and $\mu$ are real scalars. 
+Hence, the dual problem of Equation~\eqref{eq:prime:sdp} is given by
+\begin{equation}
+\begin{aligned}
+    \max_{\mS, \mD, \mPhi, \gamma, \mu} & - \inner{\mD, \mI} - \gamma K + \mu K^2 \\
+    \text { s.t. } & \mC-\mS+\mD-\mPhi+\gamma\mI-\mu\mJ = 0\\
+    & \mS \succeq 0, \\
+    & \mD \geq 0,\\
+    & \mPhi \geq 0.
+\end{aligned}
+\end{equation}
+The KKT optimality conditions are 
+$$
+\begin{array}{ll}
+\text { Primal Feas. } & \mZ \succeq 0, \inner{\mI, \mZ} = K, \inner{\mJ, \mZ} = K^2,\\
+\text { Dual Feas. } & \mS \succeq 0, \mD \geq 0, \mPhi \geq 0,\\
+\end{array}
+$$
+and
+\begin{align}
+\text { Comp. Slackness (a) } & \Phi_{i j} Z_{i j}=0, \text{ for all } i, j \in [n],\label{eq:csa} \\
+\text { Comp. Slackness (b) } & D_{ii} (Z_{ii} - 1) = 0, \text{ for all } i \in [n], \label{eq:csb}\\
+\text { Comp. Slackness (c) } & \inner{\mS, \mZ} = 0 .\label{eq:csc}
+\end{align}
+In order for $\mZ^\star := \vnu_\star {\vnu}_\star^T$ to be the unique solution to \eqref{eq:prime:sdp}, it requires that
+\begin{equation} \label{eq:lambda-2:S}
+    \min_{\vx \in \mathbb{S}^{n-1}: \vx \perp \vnu_\star} \vx^T \mS \vx > 0. 
+\end{equation}
+To satisfy Equation~\eqref{eq:csa}, it suffices to have $\Phi_{ij} = 0$ if $i, j \in \I^c$. 
+We would further consider $\Phi_{ij}$ to be 
+\begin{equation*}
+    \Phi_{ij} = 
+    \begin{cases}
+        \varphi_i& \text{ if } i \in \I, j \in I_\star^c;\\
+        \varphi_j& \text{ if } i \in I_\star^c, j \in I_\star;\\
+        %{B^\star_{ij}}^2 - \alpha 
+        0 & \text{ if } i \in \I, j \in \I.\\
+    \end{cases}
+\end{equation*}
+The value of $\varphi_i$ will be specified later. 
+Equation~\eqref{eq:csb} is satisfied if $D_{ii} = 0$ when $i \in \I$. For Equation~\eqref{eq:csc} to hold, it requires that  
+\begin{equation*}
+    \mS \mZ^\star = 0, 
+\end{equation*}
+which is satisfied if and only if for $i \in \I^c$, 
+\begin{equation}\label{eq:d-require}
+    \sum_{j \in I_\star^c} C_{ij} + D_{ii} + \gamma - K\mu = 0 \implies D_{ii} = K\mu - \gamma -  \sum_{j \in \I^c} C_{ij}, 
+\end{equation}
+and for $i \in \I$, 
+\begin{equation}\label{eq:phi-require}
+    \sum_{j \in I_\star^c} (C_{ij} - \Phi_{ij}) - K\mu = 0 \implies \sum_{j \in \I^c} \Phi_{ij} = \sum_{j \in \I^c} C_{ij} - K\mu.
+\end{equation}
+Hence, it implies that
+\begin{equation*}
+    \varphi_i %- \frac{m}{K} \alpha 
+    = \frac{1}{K} \sum_{j\in I_\star^c} C_{ij} - \mu, \quad \text{ for } i \in \I. 
+\end{equation*}
+To satisfy $\mD \geq 0$, by Equation~\eqref{eq:d-require} we require that 
+\begin{equation}\label{eq:mu-lower}
+    K\mu \geq  \gamma +  \max_{i \in I_\star^c} \sum_{j \in I_\star^c} C_{ij} = \gamma +  \max_{i \in I_\star^c} \sum_{j \in I_\star^c} y^2_{ij}.
+\end{equation}
+For $\Phi_{ij} \geq 0$ to hold, by Equation~\eqref{eq:phi-require} we require that 
+\begin{equation} \label{eq:mu-upper}
+    K\mu \leq  \min_{i \in I_\star} \sum_{j \in I_\star^c} C_{ij} = \min_{i \in I_\star} \sum_{j \in I_\star^c} y^2_{ij} .
+\end{equation}
+Noting that by Lemma \ref{lem:portmanteau}, it holds with probability at least $1 - O(n^{-6})$ that 
+\begin{equation*}
+\begin{aligned}
+    \max_{i \in I_\star^c} \sum_{j \in I_\star^c} y^2_{ij} %&= \max_{i \in I_\star^c} \sum_{j \in I_\star^c} (W_{ij} + \Delta_{ij})^2\\
+    &= \max_{i \in I_\star^c} \sum_{j \in I_\star^c} (W_{ij}^2 + 2\Delta_{ij}W_{ij} + \Delta_{ij}^2) \\
+    &\leq 
+ K\sigma^2 + C \sigma^2 \sqrt{K\log n} +  C \sigma^2 \kappa^4 \mu r \log n, 
+\end{aligned}
+\end{equation*}
+therefore, to satisfy the lower bound on $\mu$ in Equation~\eqref{eq:mu-lower}, we need 
+\begin{equation}\label{eq:mu-lower-mid}
+    \mu \geq  \sigma^2 + \frac{\gamma}{K} + C \sigma^2\left(\sqrt{\frac{\log n}{K}} + \frac{\kappa^4 \mu r \log n}{K}\right).
+\end{equation}
+For all $i \in \I$, by Lemma \ref{lem:portmanteau}, we have with probability at least $1 - O(n^{-5})$ that 
+\begin{equation*}
+\begin{aligned}
+    \sum_{j \in I_\star^c} y^2_{ij} &= \sum_{j \in I_\star^c}\left({B^\star_{ij}}^2 + 2B^\star_{ij} W_{ij} + W_{ij}^2 + \Delta_{ij}^2 + 2\Delta_{ij}W_{ij} + 2\Delta_{ij}B^\star_{ij}\right) \\
+    &\geq K \beta^2 - C\beta\sigma \kappa^2 \sqrt{K \mu r \log n} + K\sigma^2 - C \sigma^2 \sqrt{K\log n} - C \sigma^2 \kappa^2 \sqrt{\mu r \log^2 n}. \\
+    %&\geq K\sigma^2 - C \sigma^2 \sqrt{K\log n} - \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1 - \varepsilon_n) \sum_{j \in I_\star^c} {B^\star_{ij}}^2,
+\end{aligned}
+\end{equation*}
+%where $0 < \varepsilon_n < 1$.
+Thus, to satisfy the upper bound for $\mu$ in Equation~\eqref{eq:mu-upper}, it suffices to have 
+\begin{equation} \label{eq:mu-upper-mid}
+    \mu \leq \sigma^2 + \beta^2 - C \beta \sigma \kappa^2 \sqrt{\frac{\mu r \log n}{K}} - C \sigma^2 \left(\sqrt{\frac{\log n}{K}} + \frac{\kappa^2\sqrt{\mu r \log^2 n}}{K} \right)%\sigma^2 - C \sigma^2 \sqrt{\frac{\log n}{K}} + \frac{1}{K}\min_{i \in \I} \left(\sum_{j \in I_\star^c}   {B^\star_{ij}}^2 - C \sigma \sqrt{ \log n  \sum_{j \in I_\star^c} {B^\star_{ij}}^2 } \right).
+    %\sigma^2 - C \sigma^2 \left(\sqrt{\frac{\log n}{K}} + \frac{\kappa^4 \mu r \log n}{\varepsilon_n K} \right) + \frac{1 - \varepsilon_n}{K}\min_{i \in \I} \sum_{j \in I_\star^c}   {B^\star_{ij}}^2.
+\end{equation}
+Hence, combining Equation~\eqref{eq:mu-lower-mid} and \eqref{eq:mu-upper-mid} together, there exists a suitable $\mu$ with probability at least $1 - O(n^{-5})$ if 
+\begin{equation*}
+    \beta^2 - C \beta \sigma \kappa^2 \sqrt{\frac{\mu r \log n}{K}} - C \sigma^2 \left(\sqrt{\frac{\log n}{K}} + \frac{\kappa^4\mu r \log n}{K} \right) - \frac{\gamma}{K} \geq 0,
+\end{equation*}
+which is satisfied when
+\begin{equation} \label{eq:min-b-lower}
+    %\frac{1 - \varepsilon_n}{K}\min_{i \in \I} \sum_{j \in I_\star^c}   {B^\star_{ij}}^2 \geq \frac{\gamma}{K} + C \sigma^2 \left(\sqrt{\frac{\log n}{K}} + \frac{\kappa^4 \mu r \log n}{\varepsilon_n K} \right).
+    \begin{aligned}
+        \beta 
+        &\geq C \sigma \left(\frac{\log n}{n}\right)^{1/4} + C\sigma \kappa^2 \sqrt{\frac{\mu r \log n}{n}} + \sigma \sqrt{\frac{\gamma}{n}},
+    \end{aligned}
+\end{equation}
+where we use the assumption that $n > 2m$ so $K > n / 2$. By the assumption in Equation~\eqref{eq:sdp-technical-ii}, we have that Equation~\eqref{eq:min-b-lower} holds if 
+\begin{equation}\label{eq:min-b-lower-ii}
+    \beta \geq C \sigma \left(\frac{\log n}{n}\right)^{1/4} + \sigma \sqrt{\frac{\gamma}{n}}.
+\end{equation}
+%Take $\alpha$ to be 
+%\begin{equation*}
+%    \alpha = \min_{i, j \in \I} {B_{ij}^\star}^2,
+%\end{equation*}
+%it guarantees that $\mPhi \geq 0$. 
+%To guarantee that the solution to Equation~\eqref{eq:prime:sdp} is unique, we further require that 
+%\begin{equation}\label{eq:sigma-mu}
+%    \sigma^2 - \mu \geq 0, 
+%\end{equation}
+%which implies a condition on $\gamma$:
+%\begin{equation*}
+%    \gamma \leq - C\sigma^2 \left( \sqrt{K\log n} + \kappa^4 \mu r \log n \right).
+%\end{equation*}
+%and it is satisfied by the condition in Equation~\eqref{eq:strong-assortative}.
+%\begin{equation*}
+%    \min_{i, j \in \I} {B_{ij}^\star}^2 \geq - C \sigma^2 \sqrt{\frac{\log n}{K}} + \frac{1}{K}\min_{i \in \I} \left(\sum_{j \in I_\star^c}   {B^\star_{ij}}^2 - C \sigma \sqrt{ \log n  \sum_{j \in I_\star^c} {B^\star_{ij}}^2 } \right). 
+%\end{equation*}
+To guarantee the uniqueness of the solution, we turn our attention to satisfy Equation~\eqref{eq:lambda-2:S}. We have 
+\begin{equation*}
+    \mC = (\mBstar + \mW) \circ (\mBstar + \mW) + (\mDelta \circ \mDelta +  2\mBstar \circ \mDelta + 2\mDelta \circ \mW) =: \mC^{(1)} + \mC^{(2)}.
+\end{equation*}
+A few useful facts are that  
+\begin{equation} \label{eq:EC}
+\begin{aligned}
+    \E \mC^{(1)} &= \mB^\star \circ \mB^\star + \sigma^2 \mJ \\
+    &= (\beta^2 + \sigma^2) \mJ - \beta^2 \mZ^\star,
+\end{aligned}
+\end{equation}
+and for any $\vx$ satisfying $\inner{\vx, \vnu_\star}=0$,
+\begin{equation} \label{eq:xJx}
+    \vx^T\mJ\vx = (\vx^T \veta^\star)^2
+\end{equation}
+since $\inner{\vx, \vone_n}=\inner{\vx, \veta^\star}$.
+To satisfy Equation~\eqref{eq:lambda-2:S}, we combine Equation~\eqref{eq:EC} and \eqref{eq:xJx}, yielding that
+\begin{equation} \label{eq:xSx}
+\begin{aligned}
+    \vx^T \mS \vx &= \vx^T (\mC + \mD - \mPhi + \gamma \mI - \mu \mJ) \vx \\
+    &= \vx^T\mC^{(1)} \vx + \vx^T\mC^{(2)} \vx + \sum_{i\in I_\star^c} D_{ii} x_i^2 - \underbrace{2\sum_{i \in \I} \sum_{j \in I_\star^c} \varphi_i x_i x_j}_{0} + \gamma - \mu \vx^T \mJ \vx\\
+    &= \vx^T(\E\mC^{(1)} - \mu \mJ)\vx + \vx^T(\mC^{(1)} - \E\mC^{(1)})\vx + \vx^T\mC^{(2)} \vx + \sum_{i\in I_\star^c} D_{ii} x_i^2  + \gamma\\
+    &= (\sigma^2 + \beta^2 - \mu) (\vx^T \veta^\star)^2 + \sum_{i\in I_\star^c} D_{ii} x_i^2 + \gamma + \vx^T \left(\mC^{(1)} - \E\mC^{(1)}\right) \vx + \vx^T\mC^{(2)} \vx.
+\end{aligned}
+\end{equation}
+By Equation~\eqref{eq:mu-upper-mid}, we have 
+\begin{equation*}
+    \sigma^2 + \beta^2 - \mu \geq C \beta \sigma \kappa^2 \sqrt{\frac{\mu r \log n}{K}}+C \sigma^2\left(\sqrt{\frac{\log n}{K}}+\frac{\kappa^2 \sqrt{\mu r \log ^2 n}}{K}\right) > 0,
+\end{equation*}
+and we obtain from the last equality of Equation~\eqref{eq:xSx} that
+\begin{equation} \label{eq:xSx-mid}
+\begin{aligned}
+    \vx^T \mS \vx &\geq \left(\min_{j \in I_\star^c} D_{jj}\right) \sum_{i\in I_\star^c} x_i^2 + \gamma - \left\|\mC^{(1)} - \E\mC^{(1)}\right\| - \left\|\mC^{(2)}\right\|.
+\end{aligned}
+\end{equation}
+Noting that 
+\begin{equation} \label{eq:C1-op}
+\begin{aligned}
+    \left\|\mC^{(1)} - \E\mC^{(1)}\right\| &\leq 2\|\mBstar \circ \mW\| + \|\mW\circ \mW - \sigma^2 \mJ\|\\
+    &\leq C(\sigma \beta \sqrt{n} + \sigma^2\sqrt{n}),
+\end{aligned}
+\end{equation}
+where the last inequality holds with high probability for some constant $C > 0$, following from Lemma \ref{lem:chi-square-op} and applying Lemma \ref{lem:A-circ-W-op} with $\mA$ being $\mBstar$. We can choose $C$ to be sufficiently large so that the bound in Equation~\eqref{eq:C1-op} holds with probability at least $1 - O(n^{-5})$. By the assumption in Equation~\eqref{eq:beta-min}, we have 
+\begin{equation*}
+    \left\|\mC^{(1)} - \E\mC^{(1)}\right\| = O_{\Pr}(\sigma^2 \sqrt{n}).
+\end{equation*}
+
+For $\|\mC^{(2)}\|$, we have 
+\begin{equation} \label{eq:C2-op}
+\begin{aligned}
+    \|\mC^{(2)}\| &\leq \left\|\mDelta \circ \mDelta\right\| + 2\left\|\mDelta \circ \mBstar\right\| + 2\left\|\mDelta \circ \mW\right\|.\\
+    %&\leq \left\|\mDelta \circ \mDelta\right\| + 2\beta\left\|\mDelta\right\| + 2\left\|\mDelta \circ \mW\right\|
+\end{aligned}
+\end{equation}
+To bound the first term in Equation~\eqref{eq:C2-op}, we note that $\mDelta \circ \mDelta$ is a nonnegative matrix. By Perron's theorem, we have 
+\begin{equation} \label{eq:D-circ-D-C2}
+    \|\mDelta \circ \mDelta\| \leq \max_{i \in [n]} \sum_{j=1}^n \mDelta_{ij}^2 = \|\mDelta\|_{2,\infty}^2 \leq \sigma^2 \kappa^4 \mu r \log n,
+\end{equation}
+where the last inequality holds with probability at least $1 - O(n^{-5})$ by Corollary \ref{cor:delta_tti}. By the assumption in Equation~\eqref{eq:sdp-technical-ii}, we have $\|\mDelta \circ \mDelta\| = o(\sigma^2 \sqrt{n \log n})$. 
+
+Since
+\begin{equation*}
+    \|\mDelta \|_F \leq \sqrt{2r} \left(\|\mM - \widehat{\mM}\| + \|\mM - \mMstar\|\right) \lesssim \sigma \sqrt{n r},
+\end{equation*}
+the second term in Equation~\eqref{eq:C2-op} satisfies that 
+\begin{equation*}
+    \left\|\mDelta \circ \mBstar\right\| \leq \min\left\{\beta \|\mDelta\|_F, \beta\sqrt{2m} \|\mDelta\|_{2,\infty} \right\}\lesssim \sigma \beta \min \left\{\sqrt{n r}, \kappa^2 \sqrt{m \mu r \log n}\right\}. 
+\end{equation*}
+%in Lemma \ref{lem:B-circ-Delta-op}. For a general $\mBstar$, we apply Equation~\eqref{eq:general-B-circ-D} and obtain that
+%\begin{equation} \label{eq:D-circ-B-C2}
+%    \left\|\mDelta \circ \mBstar\right\| \lesssim \sigma \min\left\{  \kappa^2 \mu r \sqrt{\frac{m\log n}{n}} \|\mBstar\|_{2,\infty} , \sqrt{r n} \|\mBstar\|_{\infty} \right\}. 
+%\end{equation}
+When the assumptions in Equation~\eqref{eq:sdp-simple-technical} and~\eqref{eq:beta-min} holds, we have $\left\|\mDelta \circ \mBstar\right\| = o(\sigma^2 \sqrt{n \log n})$. %Otherwise, we lack a sufficiently tight control over $\left\|\mDelta \circ \mBstar\right\|$ due to the complicated dependence present in $\mDelta \circ \mBstar$. However, as shown in Equation~\eqref{eq:random-B-circ-D} in Lemma \ref{lem:B-circ-Delta-op}, if each entry of $\mBstar$ is randomly generated, then with probability at least $1 - O(n^{-5})$ we have $\left\|\mDelta \circ \mBstar\right\| \lesssim \sigma^2 \kappa^2(\mu r)^{1/2} \log n$, which could be considerably smaller than the upper bound in Equation~\eqref{eq:D-circ-B-C2}. It suggests that we might be able to obtain a tighter control over $\left\|\mDelta \circ \mBstar\right\|$, which we leave for the future.   
+
+The third term in Equation~\eqref{eq:C2-op} is bounded by applying Lemma \ref{lem:A-circ-W-op} with $\mA$ being $\mDelta$, and it yields that 
+\begin{equation} \label{eq:D-circ-W-C2}
+    \|\mDelta \circ \mW\| \lesssim \sigma \|\mDelta\|_{2,\infty} \lesssim \sigma^2 \kappa^2 \sqrt{\mu r\log n}, 
+\end{equation}
+where the first inequality holds with high probability conditioned on $\mDelta$, and the second inequality holds with probability at least $1 - O(n^{-5})$ by Corollary \ref{cor:delta_tti}. By the assumption in Equation~\eqref{eq:sdp-technical-ii}, we also have $\|\mDelta \circ \mW\| = o(\sigma^2 \sqrt{n \log n})$. 
+
+Hence, we can choose any $\gamma$ such that
+\begin{equation*}
+\begin{aligned}
+    \gamma &= o(\sigma^2 \sqrt{n \log n}),
+\end{aligned}
+\end{equation*}
+and it guarantees that 
+\begin{equation*}
+    \gamma - \|\mC^{(1)} - \E\mC^{(1)}\| - \|\mC^{(2)}\| > 0
+\end{equation*}
+holds with probability at least $1 - O(n^{-5})$ by combining results from Equations~\eqref{eq:C1-op}-\eqref{eq:D-circ-W-C2}. Taking $\gamma = o(\sigma^2 \sqrt{n \log n})$ into Equation~\eqref{eq:xSx-mid}, we show that the requirement in Equation~\eqref{eq:lambda-2:S} holds with probability at least $1 - O(n^{-5})$. %shows that if Equation~\eqref{eq:sdp-signal} holds
+%\begin{equation*}
+%    \min_{i \in I_\star} \sum_{j \in I_\star^c} {B_{ij}^\star}^2 \gtrsim \sigma^2 \sqrt{K \log n} + o\left(\sigma^2 \sqrt{n \log n}\right),
+%\end{equation*}
+%then $\mZ^\star$ would be the unique solution. 
+
+Finally, taking $\gamma = o(\sigma^2 \sqrt{n \log n})$ into Equation~\eqref{eq:min-b-lower-ii} shows that Equation~\eqref{eq:min-b-lower-ii} can be satisfied by choosing a sufficiently large constant $C$ in Equation~\eqref{eq:beta-min}. Thus, we conclude that if all the assumptions in Equations~\eqref{eq:beta-min}-\eqref{eq:sdp-technical-ii} holds, then with probability at least $1 - O(n^{-5})$, $\mZ^\star$ would be the unique solution to the SDP in \eqref{eq:prime:sdp} as desired.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:sdp-result}}
+
+\begin{proof}
+    Let $\mB^{(1)} \in \R^{n \times n}$ be a symmetric matrix satisfying 
+    \begin{equation*}
+        B^{(1)}_{ij} = \begin{cases}
+            0, & \text{if } i, j\in I_\star^c,\\
+            \beta \operatorname{sgn}(B^\star_{ij}), & \text{otherwise}, 
+        \end{cases}
+    \end{equation*}
+    then we can set $\mB^{(2)}$ to be $\mBstar$ so that $\mB^{(1)}$ and $\mB^{(2)}$ satisfy the condition in Equation~\eqref{eq:B-monotone}. Since all the conditions in Theorem \ref{thm:simple-b-sdp} holds for $\mB^{(1)}$, we have that 
+    \begin{equation*}
+        \mathbb{P}\left(\widehat{\mathbf{Z}}\left(\mathbf{C}^{(1)}\right)=\left\{\mathbf{Z}^{\star}\right\}\right) \geq 1 - O(n^{-5}).
+    \end{equation*}
+    By Equation~\eqref{eq:sdp-technical-iii}, we have Equation~\eqref{eq:B-lower-bound} holds for sufficiently large $n$. Thus, we can apply Lemma \ref{lem:sdp:monotone} to $\mB^{(1)}$ and $\mBstar$ to obtain that with probability at least $1-O\left(n^{-5}\right), \mathbf{Z}^{\star}$ would be the unique solution to the SDP in \eqref{eq:prime:sdp} with $\mY = \mBstar + \mDelta + \mW$.
+\end{proof}

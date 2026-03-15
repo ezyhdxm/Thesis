@@ -1,0 +1,399 @@
+%One would reparametrize $\mZ$ as $\mZ=\mX\mX^\top$, where $\mX$ is a matrix of size $n \times p$ with some $p \ll n$, yielding a quadratically constrained quadratic program (QCQP):
+%\begin{equation} \label{eq:prime:sdp:qcqp}
+%\begin{aligned}
+%    \min_{\mX \in \R^{n\times p}} \left\langle \mC\mX, \mX \right\rangle \quad \text{s.t.} \quad \tr(\mX \mX^\top) = K, \; \tr(\mJ \mX \mX^\top) = K^2.
+%\end{aligned}
+%\end{equation}
+%The rationale behind this approach is that if the SDP has $q$ constraints and has a compact search space, then it admits a global optimum of rank at most $p_0$, where $p_0(p_0+1)/2 \leq q$ \citep{barvinok1995problems, pataki1998rank}. 
+%It is straightforward to verify that the constraints in Equation~\eqref{eq:prime:sdp:equal} form a compact set. 
+%Moreover, let
+%\begin{equation*}
+%    \calM_p := \left\{\mX \in \R^{n\times p} : \tr(\mX \mX^\top) = K, \; \tr(\mJ \mX %\mX^\top) = K^2\right\}, 
+%\end{equation*}
+%we have $\mX$ and $\mJ \mX$ are linearly independent in $\R^{n\times p}$ for all $\mX \in \calM_p$. 
+
+
+%The tangent space of $\calM_p$ is given by
+%\begin{equation*}
+%    \calT_{\mX} \calM_p = \left\{\mXdot \in \R^{n\times p} : \langle \mXdot, \mX \rangle = 0, \; \langle \mXdot, \mX^\top \mJ \rangle = 0\right\}.
+%\end{equation*}
+%Endowing the tangent space of $\calM_p$ with trace inner product turns $\calM_p$ into a Riemannian submanifold of $\R^{n\times p}$. 
+%It is straightforward to see that the projection onto the tangent space $\proj_{\mX}$ is of the form 
+%\begin{equation*}
+%    \proj_{\mX}(\mU) = \mU - \alpha \mX - \beta \mJ \mX,
+%\end{equation*}
+%where $\alpha$ and $\beta$ satisfy the linear equations:
+%$$
+%\left[\begin{array}{cc}
+%\langle X, X\rangle & \langle X, J X\rangle \\
+%\langle J X, X\rangle & \langle J X, J X\rangle
+%\end{array}\right]\left[\begin{array}{c}
+%\alpha \\
+%\beta
+%\end{array}\right]=\left[\begin{array}{c}
+%\langle X, U\rangle \\
+%\langle J X, U\rangle
+%\end{array}\right],
+%$$
+%which implies that 
+%\begin{equation*}
+%    \begin{pmatrix}
+%        K & K^2 \\
+%        K^2 & n K^2
+%    \end{pmatrix} \begin{pmatrix}
+%        \alpha \\
+%        \beta
+%    \end{pmatrix} = \begin{pmatrix}
+%        \langle \mX, \mU \rangle \\
+%        \langle \mJ \mX, \mU \rangle
+%    \end{pmatrix}.
+%\end{equation*}
+%Denote the objective function of Equation~\eqref{eq:prime:sdp:qcqp} as $f(\mX) = \langle \mC, \mX \mX^\top \rangle$.
+%The gradient of $f$ is given by $2 \mC \mX$, which implies that the Riemannian gradient is given by
+%\begin{equation*}
+%    \grad f(\mX) = \proj_{\mX} (2 \mC \mX) = 2 \mC \mX - \alpha \mX - \beta \mJ \mX.
+%\end{equation*}
+
+We now turn to an experimental investigation of our proposed methods and theoretical results.
+Our analysis suggests that recovering the node support $\Istar$ of $\mBstar$ and estimating the common structure $\mMstar$ are two nearly orthogonal tasks.
+In Section~\ref{sec:recovering-Bstar:experiments}, we focus on recovering $\mBstar$.
+Section~\ref{sec:estimating-Mstar:experiments} explores estimating $\mMstar$. 
+Additional experimental results are in Appendix~\ref{apx:additional-numerical}.
+In Appendix~\ref{apx:step2}, we verify the effect of Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}.
+Appendix~\ref{apx:multi-sdp-exp} compares the performance of the SDP method using multiple observations versus a single observation 
+We present further results on estimating $\mMstar$ and $\mUstar$ in Appendices~\ref{axp:exp:mstar} and~\ref{apx:eigengap:ratio}.
+In what follows, the symmetric noise matrix $\mW$ is generated with independent entries (up to symmetry) with mean zero.
+%Unless otherwise specified, we assume that $(W_{ij})_{1 \leq i \leq j \leq n} \overset{\text{i.i.d.}}{\sim} \calN(0,1)$, 
+%with $W_{ji} = W_{ij}$ for $i < j$ to ensure symmetry, though 
+Variances and distributions will be allowed to vary across entries in some of our experimental settings, but unless otherwise specified, entries of $\mW$ are standard normals.
+Unless otherwise specified, $\mBstar$ is generated with signal strength $\sigma_B = 2 n^{-1/4} \log^{1/4} n$ as follows: we sample a random subset $\Istar \subset [n]$, construct $\mB_0 \in \mathbb{R}^{n \times n}$ with zero rows outside $\Istar$ and i.i.d.\ $\calN(0,\sigma_B^2)$ entries on rows indexed by $\Istar$, and then symmetrize by setting $\mBstar = \mB_0 + \mB_0^\top$.
+%Unless otherwise specified, $\mBstar$ is generated with signal strength $\sigma_B = 2n^{-1/4}\log^{1/4} n$ by selecting a random subset $\Istar \subset [n]$, %constructing $\mB_0 \in \mathbb{R}^{n \times n}$ row-wise according to
+        %\begin{equation*}
+        %    \mB_{0, i, \cdot} = \begin{cases}
+        %        \mathbf{0}_n, & \text{if } i \notin \Istar; \\
+        %        \text{i.i.d.~samples from } \calN(0, \sigma_B^2), & \text{if } i \in \Istar,
+        %    \end{cases}
+        %\end{equation*}
+%constructing $\mB_0 \in \mathbb{R}^{n \times n}$ row-wise by setting $\mB_{0,i,\cdot}=\mathbf{0}_n$ for $i \notin \Istar$, and sampling the entries of $\mB_{0,i,\cdot}$ independently from $\calN(0,\sigma_B^2)$ for $i \in \Istar$.
+%We then symmetrize $\mB_0$ by computing $\mBstar = \mB_0 + \mB_0^\top$
+%and setting $\mBstar = \mB_0 + \mB_0^\top$.
+%\begin{algorithm}[ht]
+%    \caption{Generate $\mBstar$}\label{alg:Bstar-gen}
+%    \begin{algorithmic}[1]
+%        \Require: Matrix dimension $n$, node-support size $m$, signal strength parameter $\sigma_B$. 
+%        \Ensure: $\mBstar$
+%        \State Randomly select a subset $\Istar \subset [n]$ with $|\Istar| = m$.
+%        \State Construct a matrix $\mB_0 \in \mathbb{R}^{n \times n}$ row-wise:
+%        \begin{equation*}
+%            \mB_{0, i, \cdot} = \begin{cases}
+%                \mathbf{0}_n, & \text{if } i \notin \Istar; \\
+%                \text{i.i.d.~samples from } \calN(0, \sigma_B^2), & \text{if } i \in \Istar.
+%            \end{cases}
+%        \end{equation*}
+%        \State Set $\mBstar \gets \mB_0 + \mB_0^\top$.
+%    \end{algorithmic}
+%\end{algorithm}
+We generate a random low-rank singular subspace $\mUstar$ with coherence $\mu$ by populating the first $m = \lfloor n / \mu \rfloor$ rows of $\mUstar$ with a random uniform draw from the Stiefel manifold $\St(m,r)$
+%\begin{equation*}
+%\St(n, p)=\left\{\mX \in \R^{n \times p}: \mX^{\top} \mX=\mI_p\right\},
+%\end{equation*}
+and populate the remaining rows of $\mUstar$ with an independent uniform random draw from $\St(n-m, r)$.
+We then normalize and orthogonalize the columns of $\mUstar$.
+We assume the node support size $m = |\Istar|$ is known a priori.
+%\begin{algorithm}[ht]
+%    \caption{Generate $\mUstar$}\label{alg:Ustar-gen}
+%    \begin{algorithmic}[1]
+%        \Require: Matrix dimension $n$, matrix rank $r$, coherence parameter $\mu$. 
+%        \Ensure: $\mUstar$
+%        \State Set $m \gets \lfloor n / \mu \rfloor$. Initialize $\mUstar \gets \mathbf{0}_{n \times r}$. 
+%        \State Denote the Stiefel manifold as 
+%        $$
+%            \St(n, p)=\left\{\mX \in \R^{n \times p}: \mX^{\top} \mX=\mI_p\right\}
+%        $$
+%        Fill the top $m$ rows of $\mUstar$ with a random orthonormal matrix drawn uniformly from $\St(m, r)$, i.e., according to the Haar measure on the Stiefel manifold.
+%        \State Fill the remaining rows with another random singular subspace in $\St(n-m, r)$.
+%        \State Normalize each column of $\mUstar$ to unit $\ell_2$ norm.
+%    \end{algorithmic}
+%\end{algorithm}
+
+As a benchmark, we compare against a group Lasso method, which is faster than SDP, but fails in some settings. 
+We leave further exploration of this approach to future work due to space constraints.
+For the SDP method, the estimated support $\Ihat$ is obtained by solving the SDP in Equation~\eqref{eq:prime:sdp} (see Appendix~\ref{apx:SDP:implement} for details) and selecting the $m$ rows of $\widehat{\mZ}_{\SDP}$ with the largest $\ell_1$-norm.
+Our primary evaluation metric is the false negative rate, $\FNR \!=\! 1 \!- \!|\Ihat \!\cap\! \Istar| / |\Istar|.$
+All experiments are repeated for 30 independent trials per combination of parameters, unless otherwise specified.
+Shaded regions in the figures represent 95\% bootstrap confidence intervals computed using the \texttt{Seaborn} package \citep{Waskom2021} in Python.
+
+\subsection{\texorpdfstring{Recovering the Node Support of $\mBstar$ under Recovery Threshold}{Recovering the Node Support of B* under Recovery Threshold}}
+
+\label{sec:recovering-Bstar:experiments} 
+
+We first evaluate recovery of $\mBstar$ by SDP. 
+%We investigate the effect of the signal strength constant $C$ in the theoretical threshold $\sigma_B = C n^{-1/4} \log^{1/4} n$.
+In particular, we wish to verify that the theoretical threshold $\sigma_B = C n^{-1/4} \log^{1/4} n$ given in Equation~\eqref{eq:b:exact:thresh} is sharp for exact recovery of the node support $\Istar$.
+We first vary $C \in \{0.8, 1.2, 1.6, 2.0, 2.4\}$ and generate $\mBstar$ as described above. % using Algorithm~\ref{alg:Bstar-gen}.  
+Additionally, to assess recovery under heteroscedastic noise, we sample $W_{ij} \sim \calN(0, \sigma_{ij}^2)$ with $\sigma_{ij}$ uniformly drawn from $[\sigma_{\min}, \sigma_{\max}]$.  
+The node support size is set to $m = 10$. 
+Figure~\ref{fig:exp7} shows the results of this experiment.
+We observe a phase transition at $C \approx 1.6$. In particular, when $C \leq 1.2$, the FNR increases with $n$, indicating recovery failure. 
+When $C \geq 2.0$, the FNR converges to zero.
+At the threshold $C = 1.6$, the FNR stabilizes around $0.3$.
+These observations align closely with the theoretical predictions discussed in Section~\ref{sec:one-step-recovery}, which identifies the SNR threshold to be 
+$\Omega(n^{1/4} \log^{1/4} n)$
+as the minimum rate required for exact recovery of the node support $\Istar$. 
+Below this threshold, no estimator can succeed uniformly over the class of node-sparse signals.
+Our empirical findings support this characterization: when $C$ is too small, the effective SNR falls below the exact recovery threshold, and recovery fails.
+Both SDP and group Lasso perform similarly in this setting, and are robust to heteroscedasticity when Assumption~\ref{assump:homoscedastic} is satisfied.
+
+%Recall the minimax exact recovery threshold $C n^{1/4}\log^{1/4} n$.
+%We are interested in understanding how the constant $C$ affects the recovery errors of SDP and group Lasso. 
+%We vary $C \in \{0.8, 1.2, 1.6, 2.0, 2.4\}$ and generate $\mBstar$ from Algorithm~\ref{alg:Bstar-gen} with $\sigma_B = C n^{-1/4} \log^{1/4} n$. 
+%To see that recovering $\mBstar$ under heteroscedastic noise is possible, we generate $W_{ij}$ from $\calN(0, \sigma^2_{ij})$, where $\sigma_{ij}$ are uniformly sampled from $[\sigma_{\min}, \sigma_{\max}]$. The result is shown in Figure~\ref{fig:exp7}
+
+%We have a few observations:
+%\begin{enumerate}
+%    \item A phase transition occurs around $C = 1.6$. 
+%When $C \leq 1.2$, the estimation error rates diverge. 
+%When $C \geq 2.0$, the estimation error rates converges to 0 as $n$ increases.
+%At $C = 1.6$, the error rate stays flat around $0.3$. 
+%    \item The estimation error of group Lasso and SDP are very close in this setting. 
+%    Both methods are capable to recover $\Istar$ under heteroscedastic noise, when Assumption~\ref{assump:homoscedastic} is valid.  
+%\end{enumerate}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.55\textwidth]{code/exp7plot_modified.png}
+    \caption{False negative rate (FNR) for recovering $\Istar$ using SDP and group Lasso as a function of the signal strength constant $C$ in $\sigma_B = C n^{-1/4}\log^{1/4} n$.
+    Colors indicate $C \in \{0.8, 1.2, 1.6, 2.0, 2.4\}$.
+    The two methods exhibit nearly identical performance.}
+    \label{fig:exp7}
+\end{figure}
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.7\textwidth]{code/exp2plot.png}
+%    \caption{Plot of false negative rate for recovering $\Istar$ as a function of sample size $n$ (log scale). 
+%    The plot compares two methods: SDP (blue) and group Lasso (orange). 
+    %Each data point represents the average error over 30 independent trials, with error bars (for SDP) showing 95\% bootstrap confidence intervals. 
+%    The group Lasso curve remains nearly constant across $n$, while the SDP curve decreases toward zero as $n$ increases.}
+%    \label{fig:exp2}
+%\end{figure}
+
+
+
+%\subsubsection{Truncated SDP for Heavy-Tailed Noise}
+
+%Finally, we consider a heavy-tailed noise setting where the entries of the noise matrix are drawn i.i.d.~according to a $t_4$ distribution rescaled to have unit variance.
+%The noise matrix $\mW$ and signal matrix $\mBstar$ are otherwise generated as inthe previous experiments as described in Section~\ref{sec:recovering-Bstar:experiments}.  
+%We set the node support size $|\Istar|$ to $m = \lceil 2\log n \rceil$ and compare the performance of the vanilla SDP estimator with the truncated version that clips extreme entries, as described in Section~\ref{sec:truncated-sdp}.  
+%As shown in Figure~\ref{fig:exp4}, the truncated SDP reliably recovers $\Istar$, in agreement with the theoretical guarantees established in Theorem~\ref{thm:trunc:sdp}. 
+%Specifically, truncated SDP achieves exact support recovery under heavy-tailed noise when the signal-to-noise ratio exceeds the exact recovery threshold $\Theta(n^{1/4} \log^{1/4} n)$ defined in Remark~\ref{rem:mle-snr}. 
+%In contrast, the vanilla SDP fails under this setting, with its FNR diverging to 1 as $n$ increases.
+%This behavior also aligns with Theorem~\ref{thm:sdp:L1-bound}, which indicates that when the noise magnitude $L$ significantly exceeds its standard deviation $\sigma$, the vanilla SDP requires a substantially higher SNR to achieve support recovery.
+
+%Consider a symmetric noise matrix with entries following a scaled $t_4$ distribution with unit variance. 
+%We perform both vanilla SDP and truncated SDP on the observed matrix. 
+%Figure~\ref{fig:exp4} displays the results.
+%While truncated SDP consistently recover $\Istar$, vanilla SDP suffer from the heavy-tailed noise. 
+%Its estimation error rate diverges to $1$ as $n$ grows. 
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.7\textwidth]{code/exp4plot.png} 
+%    \caption{False negative rate of recovering $\Istar$ under scaled $t_4$-distributed noise as a function of sample size $n$ (log scale). 
+%    The plot compares two methods: vanilla SDP (blue) and truncated SDP (orange). 
+    %Each curve represents the average error over 30 independent trials, and the shaded region for vanilla SDP indicates 95\% bootstrap confidence intervals.
+    %The error for the vanilla method increases with $n$, while the truncated method maintains low and stable error across all sample sizes. 
+%}
+%    \label{fig:exp4}
+%\end{figure}
+  
+\subsection{\texorpdfstring{Improved Estimation of $\mUstar$ and $\mMstar$}{Improved Estimation of U* and M*}} \label{sec:estimating-Mstar:experiments}
+
+We now turn to an empirical validation of our findings from Section~\ref{sec:common-structure}, concerning recovery of the low-rank signal $\mMstar\!\!$.
+We assume access to four observations $\mY_{\!\!11}, \mY_{\!\!12}, \mY_{\!\!21}, \mY_{\!\!22}$ generated according to a low-rank-plus-noise model with fixed rank $r\!\!=\!\!3$. 
+The noise matrices are generated as described in Section~\ref{sec:recovering-Bstar:experiments}. 
+To construct the estimators, we asymmetrically arrange $\mY_{\!i1}$ and $\mY_{\!i2}$ to obtain $\mY_{\!i}$ for $i\!=\!1,2$.
+%\subsubsection{\texorpdfstring{Varying $\mu$ and $\lambdastar_{\min}$}{Varying mu and lambda* min}}
+We vary $n$ from $700$ to $40000$.
+The coherence parameter $\mu$ is set to $\{n^{4/5}, n^{5/6}\}$, and the minimum nonzero eigenvalue of $\mMstar$ is chosen as $\lambdastar_{\min} \!=\! 2.05 \sqrt{n}$. Additional experiments with $\lambdastar_{\min} = 3 \sqrt{n}$ are reported in Appendix~\ref{axp:exp:mstar}. 
+We compare three estimators of $\mUstar$ and $\mMstar$:
+\textbf{(i) Single-pair debiased:}
+Apply the bias-corrected eigenspace estimator $\mUhat$ in Equation~\eqref{eq:mUhat} to the averaged matrix $\mY_{\!\!\mathrm{asym}}$ formed from two asymmetrically arranged matrices $\mY_{\!\!1}$ and $\mY_{\!2}$, and define
+$\mMhat_1 \!\!\!=\!\! \mUhat \mLambda \mUhat^\top\!$, as in Equation~\eqref{eq:mMhat:entrywise:error:bound}, where $\mLambda$ contains the eigenvalues of $\mY_{\!\!\mathrm{asym}}$.
+\textbf{(ii) Naive spectral averaging:}
+Average all four matrices $\mY_{\!ij}$ for $i,\!j \!\in\!\! [2]$, compute the leading $r$ eigenvectors $\mUhat_{\mathrm{spec}}$ and eigenvalues $\mLambda_{\mathrm{spec}}$, and form
+$\mMhat_{\mathrm{spec}} \!\!\!=\!\! \mUhat_{\mathrm{spec}} \mLambda_{\mathrm{spec}} \mUhat_{\mathrm{spec}}^\top$.
+\textbf{(iii) Refined debiased:}
+Using the refined estimate $\mU \mPsihat$ from Theorem~\ref{thm:eigenspace:l2infty}, define
+$ \mMhat_2 \!=\! \mU \mPsihat \mLambda \mPsihat^{\!\top} \!\mU^\top, $
+where $\mU$ contains the right eigenvectors of $\mY_{\!1}$, and $\mPsihat$ is computed from $\mY_{\!21}$ and $\mY_{\!22}$ following Equations~\eqref{eq:G:defin}--\eqref{eq:Psihat:def}.
+%We compare the following three estimators of $\mUstar$ and $\mMstar$:
+%\begin{enumerate}
+%    \item Apply the bias-corrected eigenspace estimator $\mUhat$ in Equation~\eqref{eq:mUhat} to the averaged matrix $\mY_{\mathrm{asym}}$ formed from two asymmetrically arranged matrices $\mY_1$ and $\mY_2$.
+%    Define $\mMhat_1 := \mUhat \mLambda \mUhat^\top$, where $\mLambda$ denotes the eigenvalues of $\mY_{\mathrm{asym}}$, as in Equation~\eqref{eq:mMhat:entrywise:error:bound}.
+%    \item Average all four matrices $\mY_{ij}$ for $i,j \in [2]$, and compute the leading $r$ eigenvectors $\mUhat_{\mathrm{spec}}$ and eigenvalues $\mLambda_{\mathrm{spec}}$ of the resulting matrix.
+%    Form the spectral estimator $\mMhat_{\mathrm{spec}} := \mUhat_{\mathrm{spec}} \mLambda_{\mathrm{spec}} \mUhat_{\mathrm{spec}}^\top$.
+%   \item Using the refined estimate $\mU \mPsihat$ from Theorem~\ref{thm:eigenspace:l2infty}, construct $\mMhat_2 = \mU \mPsihat \mLambda \mPsihat^\top \! \mU^\top$ as in Theorem~\ref{thm:improved:entrywise}, where $\mU$ consists of the right-eigenvectors of $\mY_1$, and $\mPsihat$ is the bias-correction factor computed from $\mY_{21}$ and $\mY_{22}$ following Equations~\eqref{eq:G:defin} to~\eqref{eq:Psihat:def}. 
+%\end{enumerate}
+
+The subspace recovery and matrix entrywise recovery results are summarized in Figures~\ref{fig:exp5U} and~\ref{fig:exp5M}, respectively.
+We highlight the following observations:
+\begin{enumerate}
+    %\item \textbf{Estimation of $\mUstar$:} 
+    %The error rate of $\mUhat$ is the worse among all methods, since its error is dominated by the term $\sqrt{\mu / n} / \deltastar_{\min}$ as given in Equation~\eqref{eq:improved:tti:eigenspace:bound}, which is significantly larger than the errors of $\mU\mPsihat$ (Theorem~\ref{thm:eigenspace:l2infty}) and $\mUhat_{\spec}$ (Equation~\eqref{eq:Uspec:tti}).  
+    %An interesting observation is that for smaller $n$ and $\lambdastar_{\min}$, the error rate of $\mUhat$ is first close to that of $\mUhat_{\spec}$, but then deviates significantly as $n$ increases.
+    %This is likely because that for smaller $n$, the dominating term in the error of $\mUhat$ is $\sigma \sqrt{r \log n} / |\lambdastar_{\min}|$, while for larger $n$, the asymptotic term $\sigma \sqrt{\mu / n} / |\deltastar_{\min}|$ dominates, as shown in Corollary~\ref{cor:single:eigenspace}. 
+    %When $\mu$ is small, $\mUhat_{\spec}$ achieves the lowest error for smaller matrix dimension $n$. 
+    %As $n$ increases, the behavior of $\mUhat_{\spec}$ exhibits a clear transition: the error initially decreases with $n$, then flattens, and eventually become worse than that of $\mU \mPsihat$.
+    %For a given combination of $\mu$ and $\lambdastar_{\min}$, as $n$ increases, a turning point appears in the error of $\mUhat_{\spec}$.
+    %The estimation error of $\mUhat_{\spec}$ becomes flat after the turning point and eventually surpassing that of $\mU \mPsihat$.
+    %This transition point depends on both $\mu$ and $\lambdastar_{\min}$. 
+    %For instance, when $\mu = n^{4/5}$ and $\lambdastar_{\min} = 2.05\sqrt{n}$, the turning point occurs around $n = 4000$. %, beyond which the error of $\mUhat_{\spec}$ levels off. 
+    %As $\mu$ increases, the transition shifts to smaller $n$, while increasing $\lambdastar_{\min}$ delays the transition to larger $n$.
+    %Equation~\eqref{eq:Uspec:tti} suggests that for small $n$, $\sigma \sqrt{r \log n} / |\lambdastar_{\min}|$ initially dominates the estimation error of $\mUhat_{\mathrm{spec}}$, while $\sigma \sqrt{\mu r} / |\lambdastar_{\min}|$ becomes dominant for sufficiently large $n$. 
+    %This transition is most apparent when $\mu = n^{4/5}$ and $\lambdastar_{\min} = 3\sqrt{n}$, where we observe a turning point in the error trend around $n = 8000$. 
+    %In the setting where $\mu = n^{3/5}$ and $\lambdastar_{\min} = 3\sqrt{n}$, this transition is not observed within the plotted range, suggesting that the asymptotic regime has not yet been reached.
+    \item \textbf{Estimation of $\mUstar$:}
+Of the three methods, $\mUhat$ exhibits the largest error.
+Its rate is dominated by $\sqrt{\mu / n} / \deltastar_{\min}$ in Equation~\eqref{eq:improved:tti:eigenspace:bound}, much larger than the corresponding bounds for $\mU \mPsihat$ and $\mUhat_{\mathrm{spec}}$ in Theorem~\ref{thm:eigenspace:l2infty} and Equation~\eqref{eq:Uspec:tti}.
+When $\mu$ is small, $\mUhat_{\mathrm{spec}}$ achieves the lowest error for moderate $n$.
+As $n$ increases, $\mUhat_{\mathrm{spec}}$ exhibits a transition: the error initially decreases with $n$, but plateaus and eventually exceeds that of $\mU \mPsihat$. 
+The location of this transition depends on $\mu$ and $\lambdastar_{\min}$. 
+For example, when $\mu = n^{4/5}$ and $\lambdastar_{\min} = 2.05 \sqrt{n}$, the transition occurs at $n \approx 4{,}000$. 
+Larger values of $\mu$ shift the transition to smaller $n$, while increasing $\lambdastar_{\min}$ delays it to larger $n$ (see Appendix~\ref{axp:exp:mstar}).
+
+%This behavior is consistent with Equation~\eqref{eq:Uspec:tti}, which indicates that the error of $\mUhat_{\mathrm{spec}}$ is initially governed by the term $\sigma \sqrt{r \log n} / |\lambdastar_{\min}|$, but is eventually dominated by $\sigma \sqrt{\mu r} / |\lambdastar_{\min}|$ as $n$ grows.
+    \item \textbf{Estimation of $\mMstar$:}
+$\mMstar$ exhibits a similar pattern.
+The errors of $\mMhat_1$ and $\mMhat_{\mathrm{spec}}$ increase with $n$, consistent with the entrywise error bounds in Equations~\eqref{eq:mMhat:entrywise:error:bound} and~\eqref{eq:Mstar:spec}.
+In contrast, the error of $\mMhat_2$ remains constant or decreases slightly as $n$ grows.
+These trends persist across other choices of $\mu$ and $\lambdastar_{\min}$ (see Appendix~\ref{axp:exp:mstar}).
+Consequently, for sufficiently large $n$, the error of $\mMhat_{\mathrm{spec}}$ exceeds that of $\mMhat_2$, in agreement with Theorem~\ref{thm:improved:entrywise}, which states that $\mMhat_2$ attains a better error rate than $\mMhat_{\mathrm{spec}}$ asymptotically.
+
+    %\item \textbf{Estimation of $\mMstar$:} 
+    %We observe a similar trend in the estimation of $\mMstar$.
+    %The estimation error of $\mMhat_1$ and $\mMhat_{\mathrm{spec}}$ increases as $n$ increases, consistent with Equations~\eqref{eq:mMhat:entrywise:error:bound} and~\eqref{eq:Mstar:spec}, respectively.  
+    %Among all methods, the spectral estimator $\mMhat_{\mathrm{spec}}$ performs best when $\mu$ is small and $\lambdastar_{\min}$ is large, particularly for small to moderate $n$. 
+    %Its error curve closely parallels that of $\mMhat_2$, suggesting that under Gaussian noise, the spectral method may achieve near-optimal dependence on the coherence parameter $\mu$, at least in an average sense.
+    %A turning point in the error of $\mMhat_{\spec}$ is only visible in the setting with $\mu = n^{4/5}$ and $\lambdastar_{\min} = 2.05\sqrt{n}$, where its error is first flat, and then increases with $n \geq 8000$. 
+    %As $n$ increases, the error of $\mMhat_{\spec}$ increases, while 
+    %In contrary, the error of $\mMhat_2$ remains nearly flat or slightly decreases. 
+    %Similar observations can be made for other combinations of $\mu$ and $\lambdastar_{\min}$ in Appendix~\ref{apx:experiments:mstar}. 
+    %Eventually, for large $n$, the error of $\mMhat_{\spec}$ surpasses that of $\mMhat_2$, in line with Theorem~\ref{thm:improved:entrywise}, which shows that $\mMhat_2$ achieves a better error rate than $\mMhat_{\spec}$ for sufficiently large $n$.
+    %For other combinations of $\mu$ and $\lambdastar_{\min}$, we see that $\mMhat_2$ exhibits a slightly faster decay in the error as $n$ increases compared to $\mMhat_{\spec}$, suggesting that for very large $n$, $\mMhat_2$ may outperform the spectral estimator $\mMhat_{\mathrm{spec}}$. 
+
+    %Empirically, the spectral estimator $\mMhat_{\mathrm{spec}}$ performs best across all settings, and its error curve almost parallel the one offered by $\mMhat_2$, suggesting that under the Gaussian noise, the spectral method might have a optimal dependence on $\mu$, at least in an average sence.    
+    %However, the plots in Figure~\ref{fig:exp5M} indicate that $\mMhat_1$ converges slightly faster than $\mMhat_2$ as $n$ increases, suggesting that for sufficiently large $n$, $\mMhat_1$ may outperform the spectral estimator $\mMhat_{\mathrm{spec}}$.
+\end{enumerate}
+
+\iffalse{
+\subsubsection{\texorpdfstring{Comparing $\mMhat_2$ and $\mMhat_{\spec}$ under $t$-distributed Noise}{Comparing M2 and Mspec under t-distributed Noise}}
+
+
+To demonstrate the advantage of using $\mMhat_2$ over the spectral estimator $\mMhat_{\spec}$, we conduct an experiment in the heavy-tailed noise setting. 
+We fix the matrix dimension at $n = 16000$ and vary the target coherence parameter $\mu_0 \in \{200, 250, 300, 350, 400, 450, 500\}$. 
+For each $\mu_0$, we generate an orthonormal basis matrix $\mUstar$ as described above %using Algorithm~\ref{alg:Ustar-gen}, 
+and construct the rank-$r$ signal matrix $\mMstar$ with $r = 3$ and eigenvalues defined as $\lambdastar_i = 2.1 \sqrt{n} + 2(r - i)\log n$.
+
+Due to randomness in the generation of $\mUstar$, the actual coherence parameter $\mu = n \|\mUstar\|_{2,\infty}^2 / r$ may differ slightly from the nominal value $\mu_0$. 
+For each value of $\mu_0$, we run $1000$ independent trials, each aiming to estimate $\mMstar$ using both $\mMhat_2$ and $\mMhat_{\spec}$.
+
+The noise matrices $\mW_{k\ell} \in \mathbb{R}^{n \times n}$ for $k,\ell \in [2]$ are generated with i.i.d. entries following a scaled $t_4$ distribution with unit variance. 
+The $t_4$ distribution satisfies that $1 - F(\sqrt{n}) = O(n^{-2})$, so it almost satisfies the condition in Equation~\eqref{eq:L-sigma:weaker}. 
+We consider two noise settings:
+\begin{enumerate}
+    \item \textbf{Truncated noise:} Entries of each noise matrix are truncated entrywise to the interval $[-2\sqrt{n/\mu}, 2\sqrt{n/\mu}]$.
+    \item \textbf{Untruncated noise:} The noise matrices are left unmodified.
+\end{enumerate}
+
+In both settings, we observe the noisy matrices and apply the estimators $\mMhat_2$ and $\mMhat_{\spec}$. 
+For each value of $\mu_0$, the experiment is independently repeated over 1000 trials (7000 trials in total). 
+Figures~\ref{fig:exp8} and~\ref{fig:exp9} display the results for the truncated and untruncated cases, respectively.
+
+%Under truncation, $\mMhat_{\spec}$ consistently achieves lower estimation error than $\mMhat_2$, indicating that $\mMhat_{\spec}$ might be near-minimax optimal under the $\ell_{\infty}$ norm when the noise tail is controlled, and the bound in Equation~\eqref{eq:Mstar:spec} might be improvable. 
+%In the untruncated case, $\mMhat_{\spec}$ still performs better than $\mMhat_2$ on average. 
+%However, we see that $\mMhat_{\spec}$ suffers from a few outliers with very high estimation error due to the heavy-tailed noise, while $\mMhat_2$ remains robust against such outliers.
+%It demonstrates that while $\mMhat_{\spec}$ is perhaps more efficient on average, $\mMhat_2$ is more robust against heavy-tailed noise.
+Based on the fitted lines, we see that the slopes in the two settings are all around $1/2$, which are close to the theoretical bound $\sqrt{\mu}$. 
+In the truncated setting, $\mMhat_{\spec}$ consistently exhibits lower estimation error than $\mMhat_2$, suggesting that $\mMhat_{\spec}$ may be near-minimax optimal under the $\ell_{\infty}$ norm when extreme noise is effectively controlled. 
+This observation also indicates that the upper bound given in Equation~\eqref{eq:Mstar:spec} may be loose and potentially improvable.
+
+In the untruncated setting, although $\mMhat_{\spec}$ continues to outperform $\mMhat_2$ on average, it becomes noticeably sensitive to extreme noise values, with several outlier trials exhibiting significantly higher error. 
+In contrast, $\mMhat_2$ maintains consistent performance and is less affected by such heavy-tailed perturbations. 
+These findings highlight a trade-off between efficiency and robustness: $\mMhat_{\spec}$ is more efficient on average under well-behaved noise, whereas $\mMhat_2$ offers greater resilience in the presence of heavy tails.
+}\fi
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[t]{0.5\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{code/exp5plotU_split_lam0.png}
+        \caption{$\ell_{2,\infty}$ error of $\mU^\star$.}
+        \label{fig:exp5U}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{code/exp5plotM_split_lam0.png}
+        \caption{$\ell_{\infty}$ error of $\mM^\star$.}
+        \label{fig:exp5M}
+    \end{subfigure}
+    \caption{
+    Estimation error under varying coherence $\mu$.
+    Left panels correspond to $\mu = n^{4/5}$ and right panels to $\mu = n^{5/6}$.
+    \textbf{(a)} compares $\mU \mPsihat$ (blue), $\mUhat$ (orange), and $\widehat{\mU}_{\mathrm{spec}}$ (green).
+    \textbf{(b)} compares $\mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ (blue), $\mUhat \mLambda \mUhat^\top$ (orange), and $\widehat{\mM}_{\mathrm{spec}}$ (green).
+    }
+    \label{fig:exp5}
+\end{figure}
+
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.6\textwidth]{code/exp5plotU_split_lam0.png}
+%    \caption{Estimation error of $\mUstar$ under the $\ell_{2,\infty}$ norm across varying coherence $\mu$.
+%    Left: $\mu = n^{4/5}$; right: $\mu = n^{5/6}$. 
+%    The estimators compared are $\mU \mPsihat$ (blue), $\mUhat$ (orange), and the spectral estimator $\widehat{\mU}_{\mathrm{spec}}$ (green).
+    %The $y$-axis shows the $\ell_{2,\infty}$ error on a log scale.
+    %Shaded bands indicate 95\% bootstrap confidence intervals.
+%    }
+%    \label{fig:exp5U}
+%\end{figure}
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.6\textwidth]{code/exp5plotM_split_lam0.png}
+%    \caption{Estimation error of $\mMstar$ under the $\ell_{\infty}$ norm across varying coherence $\mu$. 
+%    Left: $\mu = n^{4/5}$; right: $\mu = n^{5/6}$. 
+%    Three estimators are compared: $\mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ (blue), $\mUhat \mLambda \mUhat^\top$ (orange), and the spectral estimator $\widehat{\mM}_{\mathrm{spec}}$ (green).}
+%    %Error bars represent 95\% bootstrap confidence intervals.}
+%    \label{fig:exp5M}
+%\end{figure}
+
+
+\iffalse{
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{code/exp8plot_with_fit.png}
+    \caption{Estimation error versus the coherence parameter $\mu$ on a log-log scale for two estimators: the spectral estimator $\mMhat_{\mathrm{spec}}$ (blue) and the plug-in estimator $\mU\mPsihat \mLambda \mPsihat^\top \mU^\top$ (orange). 
+    Each point represents an independent trial. 
+    Dashed lines indicate least-squares linear fits in the log-log domain, with the corresponding slopes reported in the legend. 
+    %Points with reduced transparency highlight trials with estimation error exceeding 100.
+    }
+    \label{fig:exp8}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{code/exp9plot_with_fit.png}
+    \caption{Estimation error versus the coherence parameter $\mu$ on a log-log scale for two estimators: the spectral estimator $\mMhat_{\mathrm{spec}}$ (blue) and the plug-in estimator $\mU\mPsihat \mLambda \mPsihat^\top \mU^\top$ (orange). 
+    Each point represents an independent trial. 
+    Dashed lines indicate least-squares linear fits in the log-log domain, with the corresponding slopes reported in the legend. 
+    Points with reduced transparency highlight trials with estimation error exceeding 100.
+    }
+    \label{fig:exp9}
+\end{figure}
+}\fi
+
+
+ 

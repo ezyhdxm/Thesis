@@ -1,0 +1,217 @@
+\subsection{Proof of Lemma \ref{lem:W-UH-Ustar}: bounding $\|\mW(\mU\mH - \mU^\star)\|_{2,\infty}$.}
+
+\begin{proof}
+For each $\ell \in [n]$, we introduce the leave-one-out estimates $\mW^{(\ell)}$ such that
+\begin{equation*}
+    W^{(\ell)}_{ij} := 
+    \begin{cases}
+        W_{ij}, & \text{if } i\neq \ell \text{ and } j \neq \ell, \\
+        0, & \text{else.}
+    \end{cases}
+\end{equation*}
+%Let $\mDelta^{(\ell)}$ denote 
+%\begin{equation*}
+%    \mDelta^{(\ell)} := \mM^\star - \mathcal{T}_r(\mM^\star + \mW^{(\ell)}_0),
+%\end{equation*}
+We then consider 
+\begin{equation*}
+    \mE^{(\ell)} := \mW^{(\ell)} - \frac{1}{G} \sum_{i=1}^G \mDelta_{I_i, \star}. 
+\end{equation*}
+We also let $\mM^{(\ell)} := \mM^\star + \mE^{(\ell)}$. The spectral decomposition of $\mMl$ is given by $\mMl = \mUl \lLambda {\mUl}^T + \mUl_{\perp} \lLambda_{\perp} {\mUl}^{T}_{\perp}$, where the diagonal matrix  $\lLambda$ is specified by
+\begin{equation*}
+    \lLambda = \operatorname{diag}\left(\llambda_1, \cdots, \llambda_r \right).
+\end{equation*}
+Finally, we set $\mH^{(\ell)} := {\mU^{(\ell)}}^T\mU^\star$.
+We start with the following decomposition
+    \begin{equation} \label{eq: EUH-Ustar}
+        \begin{aligned}
+            \|\mW(\mU\mH - \mU^\star)\|_{2,\infty} &= \max_{\ell} \|\mW_{\ell,\cdot}(\mU\mH - \mU^\star)\|_2 \\
+           &\leq \max_{\ell} \left\{\|\mW_{\ell,\cdot}(\mU\mH - \mU^{(\ell)}\mH^{(\ell)}) \|_2 + \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 \right\}\\
+            &\leq \max_{\ell} \left\{ \|\mW\|\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\| + \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 \right\}
+        \end{aligned}
+    \end{equation}
+    We dedicate Step 1 to control the first term $\|\mW\|\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\|$ and Step 2 to control $\|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2$.  
+\begin{itemize}
+    \item[] \textbf{Step 1.} Since $\mUl\mHl$ is obtained from a leave-one-out noise matrix, we would expect that it is very close to $\mU\mH$.  Thus, we first show that  $\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\|$ is a small term, which agrees with our intuition. We have 
+    \begin{equation*}
+        \begin{aligned}
+            \left\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\right\| &= \left\|\mU\mU^T\mU^\star - \mU^{(\ell)} {\mU^{(\ell)}}^T\mU^\star \right\|
+            \leq \left\|\mU\mU^T - \mU^{(\ell)} {\mU^{(\ell)}}^T\right\|\\
+            &= \left\|\sin \mTheta\left(\mU, \mUl\right)\right\|.
+        \end{aligned}
+    \end{equation*}
+    Applying Davis-Kahan's theorem and if $|\lambda_r^{\star}| \geq 4f_1$, then it follows that
+    \begin{equation}\label{eq:UH-UlHl}
+        \begin{aligned}
+            \left\|\sin \mTheta\left(\mU, \mUl\right)\right\| &\leq \frac{\sqrt{2}\|(\mM - \mM^{(\ell)}) \mU^{(\ell)}\|}{|\lambda_r^{(\ell)}| - |\lambda_{r+1}^{(\ell)}|}
+            \leq \frac{\sqrt{2}\|(\mM - \mM^{(\ell)}) \mU^{(\ell)}\|}{|\lambda_r^{\star}| - 2f_1} \\
+            &\leq \frac{2\sqrt{2}\|(\mM - \mM^{(\ell)}) \mU^{(\ell)}\|}{|\lambda_r^{\star}|}. 
+        \end{aligned}
+    \end{equation}
+    For $\|(\mM - \mM^{(\ell)}) \mU^{(\ell)}\|$ in the numerator, by triangle inequality, 
+    \begin{equation} \label{eq:UlHl}
+        \begin{aligned}
+            \|\mU^{(\ell)}\mH^{(\ell)}\|_{2, \infty} &\leq %\|\mU^{(\ell)}\mH^{(\ell)} - \mU\mH\|_{2, \infty} + \|\mU\mH - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2,\infty}\\
+            \|\mU^{(\ell)}\mH^{(\ell)} - \mU\mH\| + \|\mU\mH - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2,\infty}.
+        \end{aligned}
+    \end{equation}
+    We also have that
+    \begin{equation} \label{eq:M-Ml}
+        \begin{aligned}
+            \|(\mM - \mM^{(\ell)}) \mU^{(\ell)}\| &\leq \|\ve_{\ell} \mW_{\ell, \cdot} \mU^{(\ell)} \| + \|(\mW_{\cdot, \ell} - W_{\ell, \ell} \ve_{\ell})\ve_{\ell}^T\mU^{(\ell)} \|\\
+            %&= \left(\|\mW_{\ell, \cdot} \mU^{(\ell)} \|_2 + \|\mW_{\cdot, \ell} - W_{\ell, \ell} \ve_{\ell}\|_2 \|\ve_{\ell}^T\mU^{(\ell)}\|_2\right)\\
+            %&\leq \left(2\|\mW_{\ell, \cdot} \mU^{(\ell)} \mH^{(\ell)}\|_2 + \|\mW\|_{2, \infty} \|\mU^{(\ell)}\|_{2, \infty}\right)\\
+            &\leq 2\|\mW_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|_2 + 2\|\mW_{\ell, \cdot}\mU^\star\|_2  \\
+            &\quad + 2 \|\mW\|\|\mU^{(\ell)}\mH^{(\ell)}\|_{2, \infty}.
+        \end{aligned}
+    \end{equation}
+    Combining Equation~\eqref{eq:UlHl} and~\eqref{eq:M-Ml} into Equation~\eqref{eq:UH-UlHl}, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\right\| %& \leq \frac{2\sqrt{2}\|(\mM-\mM^{(\ell)})\mU^{(\ell)}\|}{|\lambda_r^\star|}\\
+        &\leq \frac{4\sqrt{2}}{|\lambda_r^\star|} ( \|\mW_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|_2 
+        + \|\mW_{\ell, \cdot}\mU^\star\|_2) \\
+        &\quad + \frac{4\sqrt{2}\|\mW\|}{|\lambda_r^\star|} \left(\|\mU^{(\ell)}\mH^{(\ell)} - \mU\mH\| + \|\mU\mH - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2,\infty}\right). 
+    \end{aligned}
+    \end{equation*}
+    As long as $4\sqrt{2} \|\mW\| / \lambda_r^\star \leq 1/2$, we can rearrange the terms to obtain
+    \begin{equation}\label{eq:UH-UlHl-final}
+    \begin{aligned}
+        \|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\| &\leq \frac{8\sqrt{2}}{|\lambda_r^\star|} \left(\|\mW_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\|_2  + \|\mW_{\ell, \cdot}\mU^\star\|_2\right)\\
+        &+  \frac{8\sqrt{2}\|\mW\|}{|\lambda_r^\star|} \left(\|\mU\mH - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2,\infty}\right)\\
+        %&\lesssim \frac{1}{|\lambda_r^\star|}\left(\|\mW_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\|_2 + \frac{\sigma}{\sqrt{G}}(\sqrt{r} + C\sqrt{\log n})\right) \\
+        %& + \frac{\sigma}{|\lambda_r^\star|} \sqrt{\frac{n}{G}} \left(\|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r }{n}}\right) \\
+    \end{aligned}
+    \end{equation}
+    Finally, multiplying Equation~\eqref{eq:UH-UlHl-final} by $\|\mW\|$ on both sides yields an upper bound for the first term in Equation~\eqref{eq: EUH-Ustar}
+    \begin{equation*} %\label{eq:Etti-UH-UlHl}
+    \begin{aligned}
+        \max_{\ell}\|\mW\|\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\| &\lesssim \frac{\|\mW\|}{|\lambda_r^\star|} \left(\max_{\ell} \left\|\mW_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\right\|_2  + \|\mW_{\ell, \cdot}\mU^\star\|_2\right) \\
+        &+ \frac{\|\mW\|^2}{|\lambda_r^\star|} \left(\|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r }{n}}\right).
+    \end{aligned}
+    \end{equation*}
+    If $|\lambda_r^\star| \gg \|\mW\|$ with high probability, then
+    \begin{equation} \label{eq:Etti-UH-UlHl}
+    \begin{aligned}
+        \max_{\ell}\|\mW\|\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\| &\lesssim o\left(\max_{\ell} \left\|\mW_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\right\|_2 \right) + \frac{\sigma^2\sqrt{n}(\sqrt{r} + C\sqrt{\log n})}{G|\lambda_r^\star|}\\
+        &+ \frac{\sigma^2n}{G|\lambda_r^\star|} \left(\|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r }{n}}\right).
+    \end{aligned}
+    \end{equation}
+    Noticing that the bound for $\|\mU\mH - \mU^{(\ell)}\mH^{\ell}\|$ also holds for $\|\mU\mH - \mU^{(\ell)}\mH^{\ell}\|_F$, since for two vectors $\vu$ and $\vv$, we have $\|\vu\vv^T\| = \|\vu\vv^T\|_F$, so it follows that 
+    \begin{equation*}
+        \|\ve_{\ell} \mW_{\ell, \cdot} \mU^{(\ell)} \| + \|(\mW_{\cdot, \ell} - W_{\ell, \ell} \ve_{\ell})\ve_{\ell}^T\mU^{(\ell)} \| = \|\ve_{\ell} \mW_{\ell, \cdot} \mU^{(\ell)} \|_F + \|(\mW_{\cdot, \ell} - W_{\ell, \ell} \ve_{\ell})\ve_{\ell}^T\mU^{(\ell)} \|_F 
+    \end{equation*}
+    so the bounds in Equation~\eqref{eq:M-Ml} is also valid for $\|\mU\mH - \mU^{(\ell)}\mH^{\ell}\|_F$. 
+    
+    \item[] \textbf{Step 2.} To control $\|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2$, we recognize that $\mU^{(\ell)}\mH^{(\ell)} - \mU^\star$ is independent of $\mW_{\ell,\cdot}$. Therefore, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\leq \frac{\sigma}{\sqrt{G}}(\sqrt{r}+C \sqrt{\log n})\|\mU^{(\ell)}\mH^{(\ell)} - \mU^\star\|\\
+        &\leq \frac{\sigma}{\sqrt{G}}(\sqrt{r}+C \sqrt{\log n})(\|\mU^{(\ell)}\mH^{(\ell)} - \mU\mH\| + \|\mU\mH - \mU^\star\|). 
+    \end{aligned}
+    \end{equation*}
+    holds with probability at least $1-O\left(n^{-8}\right)$.
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\lesssim \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \|\mU^{(\ell)}\mH^{(\ell)} - \mU^\star\|\\
+    %    &\leq \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} (\|\mU^{(\ell)}\mH^{(\ell)} - \mU\mH\| + \|\mU\mH - \mU^\star\|).
+    %\end{aligned}
+    %\end{equation*}
+    Substituting the bound in Equation~\eqref{eq:UH-UlHl-final} in yields that 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\lesssim \frac{\sigma(\sqrt{r}+C \sqrt{\log n})}{\sqrt{G}|\lambda_r^\star|} (\|\mW_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\| + \|\mW_{\ell,\cdot}\mU^\star\|_2)\\
+        &\quad + \frac{\sigma}{\sqrt{G}}(\sqrt{r}+C \sqrt{\log n}) \frac{\|\mW\|}{|\lambda_r^\star|} \left( \|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r}{n}}\right)\\
+        &\quad +\frac{\sigma}{\sqrt{G}}(\sqrt{r}+C \sqrt{\log n})\|\mU\mH - \mU^\star\|.
+    \end{aligned}
+    \end{equation*}
+    Provided that $|\lambda_r^\star| \gg \sigma (\sqrt{r} + C\sqrt{\log n}) / \sqrt{G}$, we can rearrange the terms and obtain that
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\lesssim \frac{\sigma(\sqrt{r}+C \sqrt{\log n})}{\sqrt{G}|\lambda_r^\star|} \|\mW_{\ell, \cdot} \mUstar\|_2 \\
+        &\quad + \frac{\sigma(\sqrt{r}+C \sqrt{\log n})}{\sqrt{G}} \frac{\|\mW\|}{|\lambda_r^\star|} \left( \|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r}{n}} \right)\\
+        &\quad + \frac{\sigma(\sqrt{r}+C \sqrt{\log n})}{\sqrt{G}}\|\mU\mH - \mU^\star\|\\
+        &\lesssim \frac{\sigma^2(r+\log n)}{G|\lambda_r^\star|} + \frac{\sigma(\sqrt{r}+C \sqrt{\log n})}{\sqrt{G}}\|\mU\mH - \mU^\star\| \\
+        &\quad + \frac{\sigma^2(\sqrt{r}+C \sqrt{\log n})\sqrt{n}}{G|\lambda_r^\star|} \left( \|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r}{n}} \right).
+    \end{aligned}
+    \end{equation*}
+    Noting that 
+    \begin{equation*}
+        \|\mU\mH - \mU^\star\| \leq \|\sin \mTheta\|  \leq \frac{\sqrt{2} \|\mE\|}{\left|\lambda_r^{\star}\right|} \lesssim \frac{f_1}{|\lambda_r^\star|},
+    \end{equation*}
+    we have 
+    \begin{equation} \label{eq:ElUlHl-Ustar}
+    \begin{aligned}
+        \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\lesssim %\frac{\sigma \kappa^2 \mu r }{|\lambda_r^\star|} \sqrt{\frac{\log n}{G}} f_2(\mU^\star) \\
+       %&\quad + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{\|\mE\|_{2,\infty}}{|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2, \infty} \\
+        %&\quad + \sigma \kappa^2 \mu r\sqrt{\frac{ \log n }{G }} \frac{\|\mE\|_{2,\infty}}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{n}}  \\
+        %&\quad + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{\|\mE\|}{|\lambda_r^\star|}\\
+        %&\lesssim \frac{\sigma^2 \kappa^4 \mu^2 r^2 \log n}{ G |\lambda_r^\star|} \\
+       %&\quad + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{\|\mE\|_{2,\infty}}{|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2, \infty} +  \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{\|\mE\|}{|\lambda_r^\star|}. 
+       \frac{\sigma^2(r+\log n)}{G|\lambda_r^\star|} + \frac{\sigma(\sqrt{r}+C \sqrt{\log n})f_1}{\sqrt{G}|\lambda_r^\star|} \\
+        &\quad + \frac{\sigma^2(\sqrt{r}+C \sqrt{\log n})\sqrt{n}}{G|\lambda_r^\star|} \left( \|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r}{n}} \right).
+    \end{aligned}
+    \end{equation}
+    For our explicit choice of $f_1$ in Equation~\eqref{eq:error-op bound}, the upper bound in Equation~\eqref{eq:ElUlHl-Ustar} is simplified to
+    \begin{equation} \label{eq:ElUlHl-Ustar-simplified}
+    \begin{aligned}
+        \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\lesssim \frac{\sigma^2(\sqrt{r}+C \sqrt{\log n})\sqrt{n}}{G|\lambda_r^\star|} \left( 1 + \|\mU\mH - \mU^\star\|_{2, \infty} \right).
+    \end{aligned}
+    \end{equation}
+    \end{itemize}
+    
+     Finally, combining Equation~\eqref{eq:Etti-UH-UlHl} and~\eqref{eq:ElUlHl-Ustar-simplified} together, we obtain a bound using Equation~\eqref{eq: EUH-Ustar}
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW(\mU\mH - \mU^\star)\|_{2,\infty} 
+        &\leq \max_{\ell} \left\{ \|\mW\|\|\mU\mH - \mU^{(\ell)}\mH^{(\ell)}\| + \|\mW_{\ell,\cdot}( \mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 \right\}\\
+        %&\lesssim \frac{\|\mW\|}{|\lambda_r^\star|}
+        %\left(f_2(\mU^\star) + \|\mE\|_{2,\infty} \sqrt{\frac{\mu r}{n}} + \|\mE\|_{2,\infty} \|\mU\mH - \mU^\star\|_{2, \infty}\right) \\
+        %& \quad + \max_{\ell} \|\mE_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\|_2\\
+        %& \quad + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|} + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{\|\mE\|_{2,\infty}}{|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2, \infty}\\
+        &\lesssim o\left(\max_{\ell} \left\|\mW_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\right\|_2 \right) +\frac{\sigma^2 \sqrt{n}(\sqrt{r}+C \sqrt{\log n})}{G\left|\lambda_r^{\star}\right|} \\
+        &\quad + \frac{\sigma^2n}{G|\lambda_r^\star|} \left(\|\mU\mH - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r }{n}}\right) \\
+        &\quad + \frac{\sigma^2(\sqrt{r}+C \sqrt{\log n}) \sqrt{n}}{G\left|\lambda_r^{\star}\right|} (1+\left\|\mU\mH-\mUstar\right\|_{2, \infty})\\
+        %&\lesssim \sigma \kappa^2\mu r 
+        %\sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|} + \frac{f_3^2}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{n}}\\
+        %& \quad + \frac{\|\mE\|_{2,\infty}}{|\lambda_r^\star|}\left(\sigma \kappa^2 \mu r\sqrt{\frac{\log n}{G}} + \|\mE\|_{2,\infty}\right)\|\mU\mH - \mU^\star\|_{2, \infty}.
+        %&\lesssim f_3 \sqrt{\frac{\mu r}{n \log n}}+\frac{\sigma \kappa^2 \mu r}{\sqrt{G}} + \frac{\sigma^2 \kappa^4 \mu^2 r^2 \log n}{ G |\lambda_r^\star|^2 } + \frac{\sigma \kappa^2 \mu^{3/2} r^{3/2} }{|\lambda_r^\star|\sqrt{G n}} \\
+        %& \quad + \left(\frac{\sigma \kappa^2 \mu r }{|\lambda_r^\star|\sqrt{G}} + \frac{f_3}{\sqrt{\log n}}\right)\|\mU\mH - \mU^\star\|_{2, \infty}\\
+        &\lesssim \frac{\sigma^2n}{G|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2, \infty} + \frac{\sigma^2 \sqrt{n}(\sqrt{\mu r}+C \sqrt{\log n})}{G\left|\lambda_r^{\star}\right|}. 
+    \end{aligned}
+    \end{equation*}
+    %From our specific choice of $f_3$ in Equation~\eqref{eq:error-tti bound}, we have 
+%    \begin{equation*} 
+%    \begin{aligned}
+%        \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} &\lesssim \sigma \kappa^2\mu r 
+%        \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|} + \frac{f_3^2}{|\lambda_r^\star|}\|\mU\mH - \mU^\star\|_{2, \infty}.\\
+%    \end{aligned}
+%    \end{equation*}
+    %Substituting the bound in Equation~\eqref{eq:error-tti bound} into $f_3$, we have 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|\mE(\mU\mH - \mU^\star)\|_{2,\infty}  &\lesssim \frac{\sigma \kappa^2 \mu r}{\sqrt{G}} %+ 
+    %    \sigma \sqrt{\frac{\mu r}{G \log n}} + \sigma \kappa^2 \mu r \frac{\sqrt{\mu r}}{G \sqrt{\log n}}\\
+        %\sigma\sqrt{\frac{n}{G}} \sqrt{\frac{\mu r}{n \log n}} + \sigma \kappa^2\mu r \frac{\sqrt{\log n}}{G} \sqrt{\frac{\mu r}{n \log n}} \\
+    %    & \quad + \left(\frac{\sigma \kappa^2 \mu r}{\sqrt{G}} + \sigma\sqrt{\frac{n}{G\log n}}\right)\|\mU\mH - \mU^\star\|_{2, \infty}
+        %+ \frac{\sigma \kappa^2 \mu^{3/2} r^{3/2}}{G\sqrt{n}} + \frac{\sigma \kappa^2 \mu r}{\sqrt{G}} + \frac{\sigma^2 \kappa^4 \mu^2 r^2 \log n}{ G |\lambda_r^\star|^2 } + \frac{\sigma \kappa^2 \mu^{3/2} r^{3/2} }{|\lambda_r^\star|\sqrt{G n}} \\
+        %&\quad + \left(\frac{\sigma \kappa^2 \mu r }{|\lambda_r^\star|\sqrt{G}} + \sigma \sqrt{\frac{n}{G\log n}} + \sigma \frac{\kappa^2 \mu r }{G}\right)\|\mU\mH - \mU^\star\|_{2, \infty}.\\
+        %&\leq \left(1+\frac{8\sqrt{2}f_3}{|\lambda_r^\star|} \right)\max_{\ell} \|\mE_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)}- \mU^\star)\|_2  \\
+        %&+ \frac{8\sqrt{2} f_3}{|\lambda_r^\star|}
+        %(f_2(\mU^\star) + f_3 \|\mU^\star\|_{2,\infty}) + \frac{8\sqrt{2}f_3^2}{|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2, \infty}\\
+        %&\leq \left(1+\frac{8\sqrt{2}f_3}{|\lambda_r^\star|} \right)\alpha_1 + \frac{8\sqrt{2} f_3}{|\lambda_r^\star|}
+        %(f_2(\mU^\star) + f_3 \|\mU^\star\|_{2,\infty}) \\
+        %&+ \left(\left(1+\frac{8\sqrt{2}f_3}{|\lambda_r^\star|} \right)\frac{16(a_1 + a_2) f_3}{|\lambda_r^\star|} + \frac{8\sqrt{2}f_3^2}{|\lambda_r^\star|} \right) \|\mU\mH - \mU^\star\|_{2, \infty}
+    %\end{aligned}
+    %\end{equation*}
+    %To simplify the expression, we make a few further assumptions. We assume that 
+    %$$
+    %\mu r = O(G\log n), \quad \kappa^2 \mu r = O(\sqrt{n / \log n})
+    %$$
+    %and it follows that 
+    %\begin{equation} \label{eq:E-UH-Ustar:final}
+    %\begin{aligned}
+    %    \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} &\lesssim \sigma\frac{\kappa^2 \mu r}{\sqrt{G}} + \sigma \sqrt{\frac{n}{G\log n}} \|\mU\mH - \mU^\star\|_{2, \infty}.
+    %\end{aligned}
+    %\end{equation}
+\end{proof}

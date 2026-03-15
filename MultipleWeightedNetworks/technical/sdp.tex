@@ -1,0 +1,43 @@
+
+This appendix collects the technical arguments underlying the analysis of the semidefinite
+program (SDP) estimator introduced in Section~\ref{sec:one-step-recovery}.
+Our goal is twofold: first, to establish sharp $\ell_1$ and support recovery guarantees for the
+single-copy SDP under both homogeneous and heterogeneous signal models; and second, to
+extend these results to truncated and multi-observation variants of the SDP.
+
+Appendix~\ref{app:SDP:single} develops the core analysis for the single-copy SDP.
+We begin by deriving a deterministic inequality that reduces control of the $\ell_1$ error
+$\|\widehat{\mZ}-\mZ^\star\|_1$ to a single matrix inner product.
+This reduction serves as the main vehicle for subsequent probabilistic bounds and ultimately
+for exact recovery of the node support $\Istar$.
+The proof proceeds under the homogeneous signal model in Appendix~\ref{subsec:thm:sdp:L1-bound}, with the extension to the
+heterogeneous case deferred to Appendix~\ref{subsec:proof:cor:sdp-more-general}.
+Auxilary Lemmas are proved in Appendix~\ref{sec:proof:lem:sdp}.
+
+Appendix~\ref{sec:proof:sdp:multiple} handles the setting with multiple independent observations and
+establishes the guarantees stated in Theorem~\ref{thm:sdp:multiple}.
+Appendix~\ref{apx:truncated-sdp} studies the truncated SDP, including the choice of the
+truncation threshold and the proof of the corresponding recovery guarantees.
+Finally, Appendix~\ref{app:SDP:technical} gathers auxiliary concentration inequalities and
+technical lemmas that are repeatedly invoked throughout the proofs.
+
+Together, these results provide a complete and self-contained justification of the SDP-based
+recovery guarantees stated in Section~\ref{sec:one-step-recovery}.
+
+\input{technical/sdp_structured_lemmas.tex}
+
+\input{technical/sdp-proof-homo.tex}
+
+\input{technical/sdp-proof-heter.tex}
+
+\subsection{Proof of Auxiliary Lemmas for Single SDP}
+\label{sec:proof:lem:sdp}
+
+\input{technical/sdp-tech}
+
+\input{technical/sdp-multiple}
+
+\input{technical/sdp-truncated}
+
+
+\input{technical/sdp-tech-tech}

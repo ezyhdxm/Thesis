@@ -1,0 +1,42 @@
+
+We have proposed a new statistical framework for analyzing multiple weighted networks that share a low-rank structure but differ via node-specific perturbations.
+Our model captures many practical scenarios, extending beyond traditional multilayer network formulations that assume global or smooth variations across conditions.
+%We introduced a suite of estimation procedures that adapt to the number of observations available per group.
+Our approach combines spectral initialization, SDP for support recovery, and bias-corrected refinement for improved low-rank estimation. 
+Theoretical results establish minimax optimality under various signal and sparsity regimes, and highlight the interplay between observation multiplicity and statistical efficiency.
+Numerical experiments corroborate the theory and highlight phase transitions, the role of coherence, and the benefits of bias-correction.
+%These experiments also show the limitations of a natural alternative approach to this problem based on the group Lasso, which fails under certain structured perturbation settings.
+%In contrast,
+Our SDP-based methods exhibit robust support recovery even under heteroscedastic and heavy-tailed noise. 
+
+Our findings suggest several interesting directions for future research:
+
+\paragraph{Low-rank estimation.}
+Our bias-corrected estimator achieves near-optimal rates under the $\ell_{\infty}$ norm, but only outperforms baseline methods when $n$ is large.
+Improving efficiency would enhance its practical utility.
+Relatedly, the low-rank model for the control group may be too simple for real-world data.
+On the theoretical side, the limits of low-rank estimation under the $\ell_{2,\infty}$ norm, even from a single observation, remain unresolved. 
+In particular, it is unclear whether coherence-independent subspace estimation is possible in this setting.
+
+\paragraph{Node-sparse structure estimation.}
+Extending our framework from continuous to binary or count-valued edges poses theoretical and algorithmic challenges.
+Since our SDP formulation is based on a least-squares loss, it is sensitive to outliers. 
+Future work should incorporate robust loss functions. % and design tractable algorithms under such losses.
+Interesting theoretical questions concern the computational barriers to node-sparse recovery.
+For example, it remains open whether the limitations of Group Lasso observed here also apply in broader settings, such as covariance estimation.  
+
+%\medskip
+%Our results provide a foundation for future work on structure recovery in high-dimensional network models, and contribute to a broader understanding of statistical estimation under sparsity and low-rank constraints. 
+
+\paragraph{Acknowledgments.}
+The authors wish to thank
+C\'{e}cile An\'{e},
+Joshua Cape,
+Hanbaek Lyu,
+S\'{e}bastien Roch,
+Karl Rohe,
+and the University of Wisconsin--Madison IFDS Ideas Seminar attendees
+for helpful discussion and suggestions.
+HY was supported in part by NSF grant DMS-2023239.
+Additional support for this research was provided by the University of Wisconsin--Madison Office of the Vice Chancellor for Research and Graduate Education.
+

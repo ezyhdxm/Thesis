@@ -1,0 +1,131 @@
+%TODO: better naming and/or placement of this subsection?
+
+\subsection{Lemmas for Single SDP Recovery Analysis}
+\label{app:SDP:single}
+
+This section records auxiliary lemmas used to analyze the SDP estimator.
+Throughout, we first assume the homogeneous structure on $\mBstar$ in
+Equation~\eqref{eq:B-more-general}; the extension to the heterogeneous case in
+\eqref{eq:B-more-and-more-general} is deferred to
+Appendix~\ref{subsec:proof:cor:sdp-more-general}.
+
+We begin with a deterministic inequality that upper bounds the $\ell_1$ error
+$\|\mZhat-\mZstar\|_1$ by a single matrix inner product. This reduction is the
+main vehicle for subsequent probabilistic bounds and, ultimately, support
+recovery of $\Istar$.
+
+\begin{lemma} \label{lem:key-lower}                                                                           Suppose that $\mBstar$ satisfies Equation~\eqref{eq:B-more-general}.                                          Let                                                                                                           \begin{equation} \label{eq:mCo:define}                                                                        \mCo = (\mBstar + \mWtilo) \circ (\mBstar + \mWtilo),
+\end{equation}
+where $\mWtilo$ is a noise matrix satisfying Assumption~\ref{assump:noise}.
+If $n > 3m$, %$\kappa^2 \mu r = o(n^{1/4}\log^{-1/4} n)$ and $\|\mBstar\|_{\infty} = O(\sigma)$,
+then for $\mZhat$ and $\mZstar$ defined in Equations~\eqref{eq:prime:sdp:equal} and~\eqref{eq:def:mZstar} respectively, we have
+\begin{equation} \label{eq:sdp-key-upper2}
+    \|\mZhat - \mZstar\|_1 \leq %\frac{C}{\beta^2} \left| \left\langle\mathbf{Z}^{\star}-\widehat{\mathbf{Z}}, \mC^{(1)}-\mathbb{E} \mC^{(1)} + 2\mDelta \circ \mW\right\rangle \right|
+    \frac{5}{2\beta^2} \left\langle \mZstar-\mZhat ,
+            \mC -\E \mCo + \mSig - \sigma_0^2 \mJ\right\rangle,
+\end{equation}
+where $\mSig$ and $\sigma_0$ are as defined in Assumption~\ref{assump:homoscedastic}.
+Furthermore, conditioned on the event $\{\|\mDeltatil\|_{\F} \leq C\sigma \sqrt{n r}\}$ and under Assumption~\ref{assump:homoscedastic}, we have
+\begin{equation*}
+\|\mZhat - \mZstar\|_1
+\lesssim \frac{1}{\beta^2}
+\left| \left\langle\mZstar-\mZhat,
+    \mCo - \E \mCo + 2\mDeltatil \circ \mWtilo \right\rangle \right|
++ \frac{\sigma^2 n^{3/2} + \sigma^2 n r}{\beta^2}
++ \frac{\sigma r^{1/2} n^{3/2}}{\beta}.
+\end{equation*}
+\end{lemma}
+The proof is given in Appendix~\ref{sec:proof:sdp:key-lower}.
+Related inequalities appear in \citet{fei2018exponential} for community detection
+under the SBM; our argument adapts these techniques to the present setting.
+Thus, controlling $\|\mZhat - \mZstar\|_1$ reduces to bounding the inner product
+in~\eqref{eq:sdp-key-upper2}.
+%The proof of Lemma~\ref{lem:key-lower} is provided in Appendix~\ref{sec:proof:sdp:key-lower}.
+%We note that a similar result was established by \cite{fei2018exponential} in the context of community detection under the SBM.
+%We will adapt several proof techniques from their work to obtain a sharp bound on the estimation error $\|\mZhat - \mZstar\|_1$ in our setting.
+%To this end, it suffices to derive a upper bound on the right-hand side of Equation~\eqref{eq:sdp-key-upper2}.
+
+%We focus on the case where $\mBstar$ satisfies Equation~\eqref{eq:B-more-general}. %For the more general case given in Equation~\eqref{eq:B-more-and-more-general}, the proof remains the same when $\|\mBstar\|_{\infty} = O(\sigma)$. %Further more, when $\beta = \omega(\sigma n^{-1/4}\log^{1/4} n)$, we will see from Theorem \ref{thm:sdp:L1-bound} that $\mZstar$ is the unique solution with high probability. Thus, in that case, we can
+
+%We denote $\mC^{(2)} := \mDelta \circ \mDelta + 2 \mDelta \circ \mB + 2\mDelta \circ \mW$ so that we can decompose $\mC - \E \mC^{(1)}$ into $(\mC^{(1)} - \E \mC^{(1)}) + \mC^{(2)}$.
+%Our first step toward analyzing the estimation error is to establish a preliminary, albeit coarse, upper bound for the matrix inner product using Grothendieck's inequality,
+%which states that for any symmetric matrix $\mA \in \R^{n \times n}$,
+As a preliminary step, we apply Grothendieck's inequality: for any symmetric
+$\mA \in \R^{n\times n}$,
+\begin{equation}\label{eq:Grothendieck}
+\sup _{\substack{\mZ \succeq 0, \\ \max_{i \in [n]} Z_{ii} \leq 1}}
+|\langle\mZ, \mA \rangle|
+\leq c_0 \max_{\vx, \vy \in\{ \pm 1\}^{n}}
+    \left|\sum_{i, j} A_{ij} x_i y_j\right|,
+\end{equation}
+where $0 < c_0 < 1.783$ is universal
+\citep[Theorem~3.5.1]{vershynin2018HDP}.
+
+\begin{lemma} \label{lem:Grothendieck:bound}                                                                  Under the same conditions as Lemma \ref{lem:key-lower}, suppose that $\beta \leq L$.
+Conditioned on the event
+\begin{equation} \label{eq:Grothendieck:condition}                                                            \{\|\mDelta\|_\F \leq C\sigma \sqrt{r n}\}
+\cap
+\{\|\mDelta\|_{\infty} \leq C \sigma\}                                                                        \end{equation}                                                                                                for some constant $C > 0$, we have with probability at least $1 - O(n^{-40})$                                 \begin{equation*}                                                                                             \left|\langle \mZhat-\mZstar,                                                                                         \mCo - \E \mCo + 2 \mDeltatil \circ \mWtilo\rangle\right|
+\leq C' \sigma L n^{3/2}
+\end{equation*}
+for a constant $C'$ sufficiently large.
+\end{lemma}
+
+The proof appears in Appendix~\ref{sec:proof:sdp:grothendieck}.
+The regime $\beta \le L$ is natural; otherwise the signal dominates entrywise noise, and support recovery is trivial.
+Combining Lemma~\ref{lem:Grothendieck:bound} with Equation~\eqref{eq:sdp-key-upper2} shows that when $\beta = \omega(\sigma^{1/2} L^{1/2} n^{-1/4})$, the estimation error $\|\mZhat - \mZstar\|_1$ satisfies
+\begin{equation} \label{eq:weak-control}
+\frac{1}{n^2} \left\|\mZhat - \mZstar\right\|_1 = o_{\Pr}(1).
+\end{equation}
+While this provides a consistency guarantee, the bound in Equation~\eqref{eq:weak-control} is rather weak: it becomes vacuous as soon as $m = o(n)$, since in that case any feasible solution to the SDP in Equation~\eqref{eq:prime:sdp} would trivially satisfy the bound.
+Nonetheless, establishing Equation~\eqref{eq:weak-control} serves as a crucial first step, upon which the sharper analysis in Lemma~\ref{lem:S1:bound} is built.
+
+
+%To improve upon Equation~\eqref{eq:weak-control}, we leverage the low-rank structure of $\mZstar$.
+%Recall from Equation~\eqref{eq:def:mZstar} that $\mZstar$ is a rank-one matrix with spectral decomposition given by
+To refine the bound, we exploit the rank-one structure of $\mZstar$ given by Equation~\eqref{eq:def:mZstar}.
+%\begin{equation*}
+%    \mZstar = K \left(\frac{1}{\sqrt{K}} \vnu_\star\right)
+%    \left(\frac{1}{\sqrt{K}} \vnu_\star\right)^\top.
+%\end{equation*}
+%Motivated by the geometric structure of the manifold of rank-one symmetric matrices, we decompose the key inner product in Lemma~\ref{lem:key-lower} into components along the tangent space at $\mZstar$ and its orthogonal complement.
+ %For further background on tangent space geometry in low-rank matrix manifolds, see Chapter 7.5 of \citet{boumal2023introduction}.
+%Specifically, following the approach of \cite{fei2018exponential}, we define
+Following \citet{fei2018exponential}, we decompose the key inner product along the tangent space at $\mZstar$ and its orthogonal complement.  
+Define
+\begin{equation}\label{eq:S1:define}
+S_1 := \left \langle
+    \mZstar-\mZhat,
+    \calP_T\left(\mC - \E \mCo + \mSig - \sigma_0^2 \mJ\right)
+    \right \rangle
+\end{equation}
+and
+\begin{equation}\label{eq:S2:define}
+    S_2 := \left \langle \mZstar-\mZhat,
+        \calP_{T^\perp}\left(\mC -\E \mC^{(1)}
+        + \mSig - \sigma_0^2 \mJ\right)
+    \right \rangle
+\end{equation}
+%and decompose the key inner product term as
+so that
+\begin{equation*}
+\begin{aligned}
+    & \left \langle \mZstar-\mZhat, \mC - \E \mCo + \mSig - \sigma_0^2 \mJ\right \rangle = S_1 + S_2,
+\end{aligned}
+\end{equation*}
+where for any matrix $\mA \in \R^{n\times n}$,
+the projections $\calP_{T}(\mA)$ and $\calP_{T^\perp}(\mA)$ are defined as
+\begin{equation} \label{eq:calP:define}
+\calP_{T}(\mA) := K^{-1} \mZstar \mA + K^{-1}\mA \mZstar - K^{-2} \mZstar \mA \mZstar,
+\quad \text{and} \quad
+\calP_{T^\perp}(\mA) := \mA - \calP_{T}(\mA).
+\end{equation}
+Such decompositions are standard in the low-rank matrix estimation literature \citep{recht2011simpler, negahban2011estimation}; see also \citet[Chapter~7.5]{boumal2023introduction}.
+%The operator $\calP_T$ captures deviations aligned with the column and row space of $\mZstar$, while $\calP_{T^\perp}$ captures orthogonal directions.
+%Let $\varepsilon := \|\mZhat - \mZstar\|_1$.
+%Bounding $S_1$ and $S_2$ precisely is key to obtaining a sharp control of the estimation error.
+%This is carried out in
+%Lemmas ~\ref{lem:S2:bound} and~\ref{lem:S1:bound} in Appendices~\ref{subsec:lem:S1:bound} and~\ref{subsec:lem:S2:bound}, respectively.
+Sharp control of $S_1$ and $S_2$ is established in
+Lemmas~\ref{lem:S1:bound} and~\ref{lem:S2:bound} in
+Appendices~\ref{subsec:lem:S1:bound} and~\ref{subsec:lem:S2:bound}.

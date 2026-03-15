@@ -1,0 +1,65 @@
+
+%In Section~\ref{sec:minimax-support}, we established that 
+The SDP method requires Assumption~\ref{assump:homoscedastic} to recover the node support $\Istar$ of $\mBstar$ when there is only one observed copy of $\mBstar$. 
+We demonstrate that access to multiple copies allows us to relax Assumption~\ref{assump:homoscedastic} as shown in Theorem~\ref{thm:sdp:multiple}.  
+Set the node support size $m = \lceil 2\log n \rceil$ and generate $\mY_j = \mBstar + \mW_j$ for $j = 1,2$, where noise is constructed as follows:
+for each row $i$, sample $\sigma_i \sim \Unif[0.8, 1.3]$;
+set the $i$-th row of $\mSig_0$ to $\sigma_i^2$. Define $\mSig = \mSig_0 + \mSig_0^\top$, generate a symmetric matrix $\mW_0$ as before and let $\mW = \mW_0 \circ \mSig$.
+This setup yields symmetric but row-heteroscedastic noise.  
+We apply two versions of SDP, where for the multiple-copy SDP, the cost matrix is $\mY_1 \circ \mY_2$, and for the single-copy SDP, the cost matrix is $\mY_{\avg} \circ \mY_{\avg}$, where $\mY_{\avg} = (\mY_1 + \mY_2)/2$.
+
+Table~\ref{tab:exp3} shows that the single-copy SDP fails under row-heteroscedastic noise, with the false negative rate increasing in \(n\), 
+reflecting the ill-posedness of support recovery further discussed in Appendix~\ref{apx:support:minimax}.
+ In contrast, the multiple-copy SDP achieves accurate recovery of $\Istar$ without Assumption~\ref{assump:homoscedastic}, consistent with Theorem~\ref{thm:sdp:multiple}.
+
+%The results in Figure~\ref{fig:exp3} show that the single-copy SDP fails under row-heteroscedastic noise, with FNR increasing as $n$ grows. 
+%This aligns with the discussion at the beginning of Section~\ref{sec:minimax-support}, confirming that support recovery is ill-posed in the presence of row-wise heteroscedasticity.
+%By comparison, the multiple-copy SDP accurately recovers $\Istar$ without Assumption~\ref{assump:homoscedastic}, consistent with Theorem~\ref{thm:sdp:multiple}.
+
+%Here, we demonstrate that with extra copies, we can relax Assumption~\ref{assump:homoscedastic}. 
+%Set $m = \lceil 2\log n \rceil$, we generate $\mY_1 = \mBstar + \mW_1$ and $\mY_2 = \mBstar + \mW_2$, where $\mW_1$ and $\mW_2$ are generated in the following way:
+%\begin{enumerate}
+%    \item For each row $i$, sample $\sigma_{i}$ uniformly from $[\sigma_{\min}, \sigma_{\max}]$. 
+%    \item Let the $i$th row of $\mSig_0$ be $\sigma_i^2$ and set $\mSig = \mSig_0 + \mSig_0^\top$. 
+%    \item Generate a symmetric noise matrix $\mW_0$ in the default way. 
+%    Set $\mW = \mW_0 \circ \mSig$. 
+%\end{enumerate}
+%This way, we obtain symmetric noise matrices violating Assumption~\ref{assump:homoscedastic}. 
+%We then perform SDP stated in Section~\ref{sec:multiple-sdp} with the cost matrix being $\mY_1 \circ \mY_2$, and SDP on $\mY_{\mathrm{avg}} \circ \mY_{\mathrm{avg}}$, where $\mY_{\mathrm{avg}} := (\mY_1 + \mY_2)/2$. 
+%The results are given in Figure~\ref{fig:exp3}.
+%We see that while multiple SDP consistently recover $\Istar$, vanilla SDP suffer from the row-heteroscedastic. 
+%Its estimation error rate diverges to $1$ as $n$ grows. 
+
+\begin{table}[t]
+\centering
+\caption{False negative rate for support recovery as a function of sample size.
+Entries report the mean (standard deviation) over repeated trials for the single-
+and multiple-group estimators.}
+\label{tab:exp3}
+\begin{tabular}{c|cc @{\hspace{1.2em}} c|cc}
+\toprule
+$n$ & Single & Multiple & $n$ & Single & Multiple \\
+\midrule
+200  & 0.200 (0.079) & 0.010 (0.031) & 2700 & 0.947 (0.062) & 0.000 (0.000) \\
+700  & 0.682 (0.121) & 0.000 (0.000) & 3200 & 0.952 (0.058) & 0.000 (0.000) \\
+1200 & 0.857 (0.070) & 0.002 (0.013) & 3700 & 0.965 (0.056) & 0.004 (0.016) \\
+1700 & 0.914 (0.066) & 0.002 (0.013) & 4200 & 0.979 (0.030) & 0.002 (0.011) \\
+2200 & 0.942 (0.057) & 0.004 (0.017) & 4700 & 0.981 (0.029) & 0.000 (0.000) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.5\textwidth]{code/exp3plot_modified.png}
+%    \caption{False negative rate for recovering $\Istar$ as a function of sample size $n$ (log scale), comparing two SDP-based methods: single-copy SDP (labeled ``Single'') and multiple-copy SDP (labeled ``Multiple'').  
+    %Each curve shows the average error over 30 independent trials.
+    %Shaded bands indicate 95\% bootstrap confidence intervals. 
+    %The error for the single-copy method increases with $n$, while the multiple-copy method maintains consistently low error across all sample sizes. 
+%	}
+%    \label{fig:exp3}
+%\end{figure}

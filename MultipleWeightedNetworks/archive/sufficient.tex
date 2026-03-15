@@ -1,0 +1,112 @@
+On the other hand, a sufficient condition for recovering the groups correctly is that
+\begin{equation} \label{eq:sufficient}
+    \min_{j\in[m]} \sum_{k=m+1}^n y_{jk}^2 \geq \max_{j\in[m]^c} \sum_{k=1}^n y_{jk}^2.
+\end{equation}
+To see this, we observe that there exists a $\lambda > 0$ such that 
+\begin{equation*}
+    \sum_{k=m+1}^n y_{k j}^2  > \lambda^2 \geq \max_{j\in[m]^c} \sum_{k=1}^n y_{jk}^2 > \max_{j\in[m]^c} \sum_{k=1}^m\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{k j}^2 + \sum_{k=m+1}^n y_{k j}^2
+\end{equation*}
+so that the first $m$ groups can be selected correctly. 
+
+Rearranging Equation~\eqref{eq:sufficient}, it suffices to have 
+\begin{equation}\label{eq:sufficient2}
+    \min_{j\in[m]} \sum_{k=m+1}^n y_{jk}^2 - \max_{j\in[m]} \sum_{k=1}^m y_{jk}^2 \geq \max_{j\in[m]^c} \sum_{k=m+1}^n y_{jk}^2.
+\end{equation}
+We apply the union bound to the right hand side of Equation~\eqref{eq:sufficient2} and obtain 
+\begin{equation*}
+\begin{aligned}
+    \Pr\left( \max_{j\in[m]^c} \frac{1}{\sigma^2(n-m)}\sum_{k=m+1}^n y_{jk}^2 - 1 \geq t \right) &\leq (n-m) \Pr \left(\frac{1}{\sigma^2(n-m)}\sum_{k=m+1}^n y_{jk}^2 -  1 \geq t\right)\\
+    &\leq \exp{\left(-(n-m) t^2/8 + \log{(n-m)}\right)}.
+\end{aligned}
+\end{equation*}
+Taking $t = 4\sqrt{\log(n-m)/(n-m)}$, we have
+\begin{equation}\label{eq:max_y}
+    \max_{j\in[m]^c} \sum_{k=m+1}^n y_{jk}^2 \leq \sigma^2(n-m) + 4\sigma^2\sqrt{(n-m)\log(n-m)}
+\end{equation}
+holds with probability at least $1 - (n-m)^{-1}$. 
+
+Now we turn our attention to the term $\max_{j\in[m]} \sum_{k=1}^m y_{jk}^2$. We have 
+\begin{equation*}
+    \begin{aligned}
+        \max_{j\in[m]} \sum_{k=1}^m y_{jk}^2 &= \max_{j\in[m]} \left(\sum_{k=1}^m w_{jk}^2 + \sum_{k=1}^m \theta_{jk}^2 + 2\sum_{k=1}^m \theta_{jk} w_{jk}\right)\\
+        &\leq \max_{j\in[m]} \sum_{k=1}^m \theta_{jk}^2 + \max_{j\in[m]} \sum_{k=1}^m w_{jk}^2 +  2\max_{j\in[m]} \sum_{k=1}^m \theta_{jk} w_{jk}.
+    \end{aligned}
+\end{equation*}
+
+Once again, applying the union bound, we have
+\begin{equation}\label{eq:max_w}
+    \max_{j\in[m]} \sum_{k=1}^m w_{jk}^2 \leq \sigma^2m + 2\sigma^2\sqrt{2m (\log{m} + \log n)}
+\end{equation}
+holds with probability at least $1 - n^{-1}$, and
+\begin{equation*} 
+\begin{aligned}
+        \Pr\left(\max_{j\in[m]} \sum_{k=1}^m \theta_{jk} w_{jk} > t \right) &\leq \sum_{j\in [m]} \Pr\left(\sum_{k=1}^m \theta_{jk} w_{jk} > t \right) \\
+        &\leq \sum_{j\in [m]}\exp\left( -\frac{t^2}{2 \sigma^2 \sum_{k=1}^m \theta_{jk}^2}\right)\\
+        &\leq m  \exp\left(-\frac{t^2}{2 \sigma^2 \max_{j \in [m]} \sum_{k=1}^m \theta_{jk}^2}\right).
+\end{aligned}
+\end{equation*}
+Taking $t = \sigma\sqrt{2(\log n + \log m)\max_{j \in [m]}\sum_{k=1}^m \theta^2_{jk}}$, we have
+\begin{equation}\label{eq:max_theta-w}
+    \max_{j\in[m]} \sum_{k=1}^m \theta_{jk} w_{jk} \leq  \sigma\sqrt{2(\log n + \log m)\max_{j \in [m]}\sum_{k=1}^m \theta^2_{jk}}
+\end{equation}
+holds with probability at least $1 - n^{-1}$. Combining Equations~\eqref{eq:max_y} \eqref{eq:max_w} and~\eqref{eq:max_theta-w}, we have
+\begin{equation} \label{eq:noise-upper}
+\begin{aligned}
+    \max _{j \in[m]^c} \sum_{k=1}^n y_{j k}^2 &\leq \sigma^2 \left(n + 4\sqrt{(n-m)\log(n-m)} + 2\sqrt{2m (\log{m} + \log n)}\right) + \\
+    &~~~2\sigma\sqrt{2(\log n + \log m)\max_{j \in [m]}\sum_{k=1}^m \theta^2_{jk}} + \max _{j \in[m]} \sum_{k=1}^m \theta_{j k}^2\\
+    &\leq \sigma^2 \left(n + C\sqrt{n\log n}\right) + C\sigma\sqrt{\max_{j \in [m]}\sum_{k=1}^m \theta^2_{jk} \log n} + \max _{j \in[m]} \sum_{k=1}^m \theta_{j k}^2
+\end{aligned}
+\end{equation}
+holds with probability at least $1 - Cn^{-1}$. 
+
+Now we turn our attention to the left hand side of Equation~\eqref{eq:sufficient}. Since 
+\begin{equation*}
+\begin{aligned}
+    \min_{j \in [m]}\sum_{k=m+1}^n y_{j k}^2 &= \min_{j \in [m]} \left(\sum_{k=m+1}^n \theta_{jk}^2 + \sum_{k=m+1}^n w_{jk}^2 + 2\sum_{k=m+1}^n \theta_{jk} w_{jk} \right)\\
+    &\geq \min_{j\in [m]} \sum_{k=m+1}^n \theta_{jk}^2 + \min_{j\in [m]}\sum_{k=m+1}^n w_{jk}^2 + 2\min_{j\in [m]}\sum_{k=m+1}^n \theta_{jk} w_{jk}
+\end{aligned}
+\end{equation*}
+Since 
+\begin{equation*}
+\begin{aligned}
+    \Pr\left(\frac{1}{\sigma^2(n-m)} \min_{j\in [m]} \sum_{k=m+1}^n w_{jk}^2 - 1 \leq - t\right)
+    &\leq m \Pr\left( \frac{1}{\sigma^2(n-m)}\sum_{k=m+1}^n w_{jk}^2 - 1 \leq -t \right)\\
+    &\leq m \exp \left( -(n-m)t^2/8 \right)\\
+\end{aligned}
+\end{equation*}
+Taking $t = 2\sqrt{2(\log n + \log m)/(n-m)}$, we have 
+\begin{equation}\label{eq:min_w}
+    \min_{j\in [m]} \sum_{k=m+1}^n w_{jk}^2 \geq \sigma^2(n-m) - 2\sigma^2\sqrt{2(n-m)(\log n + \log m)}
+\end{equation}
+holds with probability at least $1 - n^{-1}$. We also have
+\begin{equation*}
+\begin{aligned}
+    \Pr\left(\min _{j \in[m]} \sum_{k=m+1}^n \theta_{j k} w_{j k}<-t\right) &\leq \sum_{j=1}^m \Pr\left(\sum_{k=m+1}^n \theta_{j k} w_{j k}<-t\right)\\
+    &\leq \sum_{j=1}^m \exp \left(-\frac{t^2}{2 \sigma^2 \sum_{k=m+1}^n \theta_{j k}^2}\right)\\
+    &\leq m \exp \left(-\frac{t^2}{2 \sigma^2 \max_{j\in[m]}\sum_{k=m+1}^n \theta_{j k}^2}\right).
+\end{aligned}
+\end{equation*}
+Taking $t = \sigma \sqrt{2(\log m + \log n) \max_{j\in [m]} \sum_{k=m+1}^n \theta_{jk}^2}$, we have
+\begin{equation}\label{eq:min-theta-w}
+    \min_{j\in [m]} \sum_{k=m+1}^n \theta_{jk} w_{jk} \geq - \sigma \sqrt{2(\log m + \log n) \max_{j\in [m]} \sum_{k=m+1}^n \theta_{jk}^2}
+\end{equation}
+holds with probability at least $1 - n^{-1}$. Combining Equations~\eqref{eq:min_w} and~\eqref{eq:min-theta-w} together, we have
+\begin{equation}\label{eq:signal-lower}
+\begin{aligned}
+    \min_{j\in[m]} \sum_{k=m+1}^n y_{jk}^2 &\geq \min_{j\in[m]} \sum_{k=m+1}^n \theta_{jk}^2 + \sigma^2(n-m)-2 \sigma^2 \sqrt{2(n-m)(\log n+\log m)} - \\ &~~~2\sigma \sqrt{2(\log m+\log n) \max _{j \in[m]} \sum_{k=m+1}^n \theta_{j k}^2}\\
+    &\geq \min_{j\in[m]} \sum_{k=m+1}^n \theta_{jk}^2 + \sigma^2(n-m)-C \sigma^2 \sqrt{n\log n} - C\sigma \sqrt{\max _{j \in[m]} \sum_{k=m+1}^n \theta_{j k}^2 \log n}
+\end{aligned} 
+\end{equation}
+holds with probability at least $1 - Cn^{-1}$. Combining Equations~\eqref{eq:noise-upper} and~\eqref{eq:signal-lower} together, a sufficient condition for the group lasso procedure to recover ground truth group correctly is that
+\begin{equation}\label{eq:sufficient3}
+    \min_{j\in[m]} \sum_{k=m+1}^n \theta_{jk}^2 - \max _{j \in[m]} \sum_{k=1}^m \theta_{j k}^2 \geq \sigma^2(m+C \sqrt{n \log n})+C \sigma \sqrt{\log n} \sqrt{\max _{j \in[m]} \sum_{k=1}^m \theta_{j k}^2 + \max _{j \in[m]} \sum_{k=m+1}^n \theta_{j k}^2}.
+\end{equation}
+
+If we have $\max_{j\in[m], k\in[n]} |\theta_{jk}|/\sigma = O(1)$, then Equation~\eqref{eq:sufficient3} is satisfied if  
+\begin{equation}
+    \min_{j\in[m]} \sum_{k=1}^n \theta_{jk}^2 \geq C\sigma^2 (m + \sqrt{n \log n})
+\end{equation}
+for some constant $C>0$ sufficiently large. If $m = O(\sqrt{n\log n})$, then it suffices to have 
+\begin{equation}\label{eq:sufficient-final}
+    \min_{j\in[m]} \|\vtheta_j\|_2 \geq C\sigma (n \log n)^{1/4}.
+\end{equation}

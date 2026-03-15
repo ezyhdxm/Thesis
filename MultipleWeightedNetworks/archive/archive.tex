@@ -1,0 +1,402 @@
+We will first review how to establish group support recovery in non-overlapping group Lasso, and then prove support recovery for the RCON penalty.
+
+Recall that when all groups have the same number of elements, the group lasso solves the optimization problem in Equation~\eqref{eq:glasso}
+\begin{equation}
+    \label{eq:glasso}
+    \min_{\vtheta} \mathcal{L}_n(\vtheta) + \lambda_n \sum_{g \in \mathcal{G}} \|\vtheta_g\|_2,
+\end{equation}
+where $\vtheta$ is a vector in $\R^n$, and $\vtheta_g \in \R^{|g|}$ is a vector with support on the index set $g$. In the Gaussian setting, Equation~\eqref{eq:glasso} becomes 
+\begin{equation}
+\label{eq:gaus-glasso}
+    \min_{\vtheta} \frac{1}{2} \|\vy - \mX\vtheta\|_2^2 + \lambda_n \sum_{g \in \mathcal{G}} \|\vtheta_g\|_2.
+\end{equation}
+
+Denote $\Omega(\vtheta) = \sum_{g\in \mathcal{G}} \|\vtheta_g\|_2$. We say that a pair $(\hat{\vtheta}, \hat{\vz})$ is primal-dual optimal if $\hat{\vtheta}$ is a minimizer of Equation~\eqref{eq:gaus-glasso} and $\hat{\vz} \in \partial \Omega(\hat\vtheta)$. Any such pair must satisfy the zero-subgradient condition
+\begin{equation}
+    \label{eq:zero-grad}
+    \mX^T(\mX \hat{\vtheta} - \vy) + \lambda_n \hat{\vz} = 0.
+\end{equation}
+Suppose the true parameter is $\vtheta^*$ and its group support is 
+$$
+\gsup = \left\{ g | \; \vtheta^*_g \neq 0\right\}.
+$$
+We follow the primal-dual witness (PDW) construction:
+\begin{enumerate}
+    \item Set $\hat{\vtheta}_{\gsup^c} = 0 \in \R^{n-|\gsup|}$.
+    \item Determine $(\hat{\vtheta}_{\gsup}, \hat{\vz}_{\gsup})\in \R^{|\gsup|}\times \R^{|\gsup|}$ by solving the oracle subproblem
+    $$
+    \hat{\vtheta}_{\gsup} \in \arg \min_{\vtheta_{\gsup} \in \R^{|\gsup|}} \left\{\frac{1}{2} \|\vy - \mX_{\gsup}\vtheta_{\gsup}\|_2^2 + \lambda_n \Omega(\vtheta_{\gsup})\right\}
+    $$
+    and then choosing $\hat{\vz}_{\gsup}\in \partial \Omega(\hat{\vtheta}_{\gsup})$.
+    \item Solve for $\hat{\vz}_{\gsup}$ via the zero-subgradient equation~\eqref{eq:zero-grad}, and check whether the strict dual feasibility condition $\Omega^*(\hat{\vz}_{\gsup^c}) < 1$ holds.
+\end{enumerate}
+
+In our case, we have $\Omega^*(\vz) = \max_{g\in \mathcal{G}} \|\vz_g\|_2$ and 
+$$
+\partial \Omega(\vtheta) = \left\{\vz \in \mathbb{R}^n \mid\langle \vz, \vtheta\rangle=\Omega(\vtheta),\Omega^*(\vz) \leq 1\right\}.
+$$
+Therefore, if $\|\vtheta_g\|_2 \neq 0$, then the corresponding $\vz_g$ is given by $\vtheta_g / \|\vtheta_g\|_2$. Once we specify $\vtheta_{\gsup}$, we can specify $\vz_{\gsup}$ accordingly.
+
+We assume that
+$$
+\mY = \mX \vtheta^* + \vw,
+$$
+where $\vw \in \R^n$ has i.i.d. standard normal entries.  
+Writing Equation~\eqref{eq:zero-grad} in block matrix form, we obtain
+\begin{equation}
+    \label{eq:zero-grad-block}
+    \begin{pmatrix}
+        \mX_{\gsup}^T \mX_{\gsup} & \mX_{\gsup}^T \mX_{\gsup^c} \\
+        \mX_{\gsup^c}^T \mX_{\gsup} & \mX_{\gsup^c}^T \mX_{\gsup^c}
+    \end{pmatrix} \begin{pmatrix}
+        \hat{\vtheta}_{\gsup} - \vtheta^*_{\gsup} \\
+        0
+    \end{pmatrix} - \begin{pmatrix}
+        \mX_{\gsup}^T \vw \\
+        \mX_{\gsup^c}^T \vw 
+    \end{pmatrix} + \lambda_n \begin{pmatrix}
+        \hat{\vz}_{\gsup} \\
+        \hat{\vz}_{\gsup^c}
+    \end{pmatrix} = \begin{pmatrix}
+        0 \\
+        0
+    \end{pmatrix}.
+\end{equation}
+
+Assume that 
+\begin{equation}
+\label{eq:lower-eigen}
+    \gamma_{\min}\left(\mX_{\gsup}^T \mX_{\gsup}\right) > 0.
+\end{equation}
+We have Lemma \ref{lem:unique-sol}.
+
+\begin{lemma}
+    \label{lem:unique-sol}
+    Success of the PDW construction implies that the vector $(\hat{\vtheta}_{\gsup}, 0)$ is the unique optimal solution of the Group Lasso. 
+\end{lemma}
+\begin{proof}
+    When the PDW construction succeeds, then $\hat{\vtheta} = (\hat{\vtheta}_{\gsup}, 0)$ is an optimal solution with associated subgradient vector $\hat{\vz}$ satisfying $\Omega^*(\hat{\vz}_{\gsup^c}) < 1$ and $\langle \hat{\vz}, \hat{\vtheta}\rangle = \Omega(\hat{\vtheta})$. Let $\Tilde{\vtheta}$ be any other optimal solution. If we introduce the shorthand notation $F(\vtheta) = \frac{1}{2n} \|\vy - \mX \vtheta\|_2^2$, then $F(\tilde\vtheta) + \lambda_n \Omega(\tilde\vtheta) = F(\hat\vtheta) + \lambda_n \langle \hat\vz, \hat\vtheta \rangle$, and hence
+    $$
+    F(\hat\vtheta) - \lambda_n \langle \hat\vz, \Tilde{\vtheta} - \hat\vtheta \rangle = F(\tilde \vtheta) + \lambda_n (\Omega(\tilde \vtheta) - \langle \hat\vz, \tilde \vtheta \rangle).
+    $$
+    By the zero-subgradient conditions, we have $\lambda_n \hat{\vz} = - \nabla F(\hat{\vtheta})$. By convexity, we have 
+    $$
+    \Omega(\tilde\vtheta) \leq \langle \hat\vz, \tilde \vtheta\rangle \leq \Omega^*(\hat\vz) \Omega(\tilde \vtheta), 
+    $$
+    we must have $\Omega(\tilde\vtheta) = \langle \hat \vz, \tilde \vtheta\rangle = \langle \hat{\vz}_{\gsup}, \tilde{\vtheta}_{\gsup} \rangle + \langle \hat{\vz}_{\gsup^c}, \tilde{\vtheta}_{\gsup^c} \rangle = \Omega(\tilde{\vtheta}_{\gsup}) + \Omega(\tilde{\vtheta}_{\gsup^c})$, and this holds only if $\tilde{\vtheta}_{\gsup^c} = 0$.
+
+    Hence, all optimal solutions are supported only on $\gsup$, and hence can be obtained by solving the oracle subproblem. By Equation~\eqref{eq:lower-eigen}, the subproblem is strictly convex, and so has a unique minimizer.
+\end{proof}
+
+Our focus is then to investigate when will the PDW construction succeed. $\hat{\vz}_{\gsup^c}$ can be solved by 
+\begin{equation}
+\label{eq:gsup-comp}
+    \hat{\vz}_{\gsup^c} = -\frac{1}{\lambda_n} \mX^T_{\gsup^c} \mX_{\gsup} (\hat{\vtheta}_{\gsup} - \vtheta^*_{\gsup}) + \mX^T_{\gsup^c} \left(\frac{\vw}{\lambda_n}\right).
+\end{equation}
+By the invertibility of $\mX_{\gsup}^T \mX_{\gsup}$, we have
+$$
+\hat{\vtheta}_{\gsup} - \vtheta^*_{\gsup} = (\mX_{\gsup}^T \mX_{\gsup})^{-1} \mX_{\gsup}^T\vw - \lambda_n (\mX_{\gsup}^T \mX_{\gsup})^{-1} \hat{\vz}_{\gsup}.
+$$
+Substituting this into Equation~\eqref{eq:gsup-comp} yields
+\begin{equation}
+\label{eq:strict-dual}
+    \hat{\vz}_{\gsup^c} = \mX^T_{\gsup^c} \mX_{\gsup} (\mX_{\gsup}^T \mX_{\gsup})^{-1}\hat{\vz}_{\gsup} + \mX^T_{\gsup^c}(\mI - \mX_{\gsup}(\mX_{\gsup}^T \mX_{\gsup})^{-1} \mX_{\gsup}^T) \left(\frac{\vw}{\lambda_n }\right).
+\end{equation}
+If we can establish $\Omega^*(\hat{\vz}_{\gsup^c}) < 1$ from Equation~\eqref{eq:strict-dual}, then we can guarantee group support recovery. 
+
+Now we turn to our specific case. Let $U$ denote the index set of upper triangular entries of a $n\times n$ matrix. Consider the simplest case
+$$
+\frac{1}{2} \| \mY_{U} - \mTheta_{U}\|^2_F + \lambda_n \Omega_{\text{over}}(\operatorname{vec}_U(\mTheta)).
+$$
+We let $\vtheta := \operatorname{vec}_U(\mTheta)$ and $\vy := \operatorname{vec}_U(\mY)$, then we can write the loss as 
+$$
+\frac{1}{2} \|\vy - \mX \vtheta\|_2^2 + \lambda_n \Omega_{\text{over}}(\vtheta),
+$$
+where $\mX = \mI_{\frac{n(n+1)}{2}}$. More specifically, $\vtheta$ is given by
+$$
+(\mTheta_{11}, \mTheta_{12}, \ldots, \mTheta_{1n}, \mTheta_{22}, \ldots, \mTheta_{2n}, \ldots, \mTheta_{nn})^T.
+$$
+Notice that we can use a duplication trick to cast an overlapping group Lasso as a non-overlapping group Lasso, see Section 4.6 in  \citep{obozinski2011group}. There are $n$ groups in our setting, and we can rewrite our problem as
+$$
+\arg\min_{\vv \in \R^{n^2}}\frac{1}{2} \|\vy - \tilde{\mX} \vv\|_2^2 + \lambda_n \Omega(\vv),
+$$
+where
+$$
+\tilde{\mX} = (\mX_{g_1}, \mX_{g_2}, \ldots, \mX_{g_n}),
+$$
+and 
+$$
+\begin{aligned}
+    \mX_{g_k} &= \begin{pmatrix}
+    & & \zvec_{k-1, n} &  & \\
+    & & \ve_{1}^T & & \\
+    & & \zvec_{n-k, n} &  & \\
+    \hline
+    & & \zvec_{k-2, n} & & \\
+    & & \ve_{2}^T & & \\ 
+    & & \zvec_{n-k, n} &  & \\
+    \hline
+    & & \vdots & &\\
+    \hline
+    & \zvec_{n-k+1, k-1} & & \mI_{n-k+1}&\\
+    \hline
+    & &\zvec_{\frac{(n-k+1)(n-k)}{2}, n}& &
+\end{pmatrix}\\
+&= (\veps_{k}, \veps_{n+k-1}, \veps_{2n+k-3}, \ldots, \veps_{(k-1)n - \frac{k(k-3)}{2}}, \veps_{(k-1)n - \frac{k(k-3)}{2}+1}, \ldots, \veps_{k(n-1) - \frac{k(k-3)}{2}})
+\end{aligned}
+$$
+here, we use $\ve_{k}$ to denote the $k$th standard basis in $\R^n$, let $N = \frac{n(n+1)}{2}$ and $\veps_k$ to denote the $k$th standard basis in $\R^N$. Notice that for $1 \leq i < j \leq n$, we have $\mX_{g_i, j} = \veps_{(i-1)n-\frac{i(i-3)}{2} + j - i} = \veps_{(i-1)n + j - \frac{i(i-1)}{2}} $ and $\mX_{g_j, i} = \veps_{(i-1)n + j - \frac{i(i-1)}{2}}$. Since there is exactly one element included in any pair of different groups, it follows that
+$$
+(\mX^T_{g_i} \mX_{g_j})_{k, l} = \langle \mX_{g_i, k}, \mX_{g_j, l} \rangle = \begin{cases}
+    1 & \text{if } k = j, l = i\\
+    0 & \text{otherwise},
+\end{cases}
+$$
+and $\mX^T_{g_i} \mX_{g_j} = \ve_j \ve_i^T$, when $1\leq i<j\leq n$. We also have $\mX_{g_i}^T \mX_{g_i} = \mI_n$. 
+
+We assume that $\gsup$ contains $m > 0$ groups. Without loss of generality, we assume that the first $m$ nodes are contained in $\gsup$. Hence, we have 
+$$
+\begin{aligned}
+    \mX_{\gsup}^T\mX_{\gsup} &= 
+    \begin{pmatrix}
+        \mX_{g_{1}}^T \\
+        \mX_{g_{2}}^T \\
+        \vdots\\
+        \mX_{g_{m}}^T
+    \end{pmatrix} (\mX_{g_1}, \mX_{g_2}, \ldots, \mX_{g_m})\\
+&= \mI_{mn} + \begin{pmatrix}
+    0 & \ve_2 \ve_1^T & \ldots &  \ve_m \ve_{1}^T \\
+    \ve_1 \ve_{2}^T & 0 & \ldots &  \ve_m \ve_{2}^T \\
+    & \ddots & \\
+    \ve_1 \ve_{m}^T & \ve_2 \ve_{m}^T & \ldots &  0 \\
+\end{pmatrix}\\
+&=: \mI_{mn} + \mB_m
+\end{aligned}
+$$ 
+and 
+$$
+\mX_{\gsup^c}^T\mX_{\gsup} = \begin{pmatrix}
+    \mX_{g_{m+1}}^T \\
+    \mX_{g_{m+2}}^T \\
+    \vdots\\
+    \mX_{g_{n}}^T
+\end{pmatrix} (\mX_{g_1}, \mX_{g_2}, \ldots, \mX_{g_m}) = \begin{pmatrix}
+    \ve_1 \ve_{m+1}^T & \ldots &  \ve_m \ve_{m+1}^T \\
+    \ve_1 \ve_{m+2}^T & \ldots &  \ve_m \ve_{m+2}^T \\
+    & \ddots & \\
+    \ve_1 \ve_{n}^T & \ldots &  \ve_m \ve_{n}^T \\
+\end{pmatrix}.
+$$
+
+A tremendous problem is that $\mX_{\gsup}^T\mX_{\gsup}$ is not even invertible! We may consider using the pseudo inverse and have 
+$$
+\hat{\vv}_{\gsup} - \vv^*_{\gsup} = (\mX_{\gsup}^T \mX_{\gsup})^{+} \mX_{\gsup}^T\vw - \lambda_n (\mX_{\gsup}^T \mX_{\gsup})^{+} \hat{\vz}_{\gsup}.
+$$
+This yields
+$$
+\hat{\mathbf{z}}_{S_{\mathcal{G}}^c}=\mathbf{X}_{S_{\mathcal{G}}^c}^T \mathbf{X}_{S_{\mathcal{G}}}\left(\mathbf{X}_{S_{\mathcal{G}}}^T \mathbf{X}_{S_{\mathcal{G}}}\right)^{+} \hat{\mathbf{z}}_{S_{\mathcal{G}}}+\mathbf{X}_{S_{\mathcal{G}}^c}^T\left(\mathbf{I}-\mathbf{X}_{S_{\mathcal{G}}}\left(\mathbf{X}_{S_{\mathcal{G}}}^T \mathbf{X}_{S_{\mathcal{G}}}\right)^{+} \mathbf{X}_{S_{\mathcal{G}}}^T\right)\left(\frac{\mathbf{w}}{\lambda_n}\right).
+$$
+Again, the second term can be controlled by tuning $\lambda_n$. For the first term, our goal is to show that 
+$$
+\Omega^*(\mathbf{X}_{S_{\mathcal{G}}^c}^T \mathbf{X}_{S_{\mathcal{G}}}\left(\mathbf{X}_{S_{\mathcal{G}}}^T \mathbf{X}_{S_{\mathcal{G}}}\right)^{+} \hat{\mathbf{z}}_{S_{\mathcal{G}}}) < 1
+$$
+We could possibly show that 
+$$
+\Omega^*(\mathbf{X}_{S_{\mathcal{G}}^c}^T \mathbf{X}_{S_{\mathcal{G}}}\left(\mathbf{X}_{S_{\mathcal{G}}}^T \mathbf{X}_{S_{\mathcal{G}}}\right)^{+} \hat{\mathbf{z}}_{S_{\mathcal{G}}}) = \max_{j\in \gsup^c} \sqrt{\sum_{i=1}^m \frac{\hat{v}_{ij}^2}{\|\hat{\vv}_i\|^2_2}}.
+$$
+
+
+
+
+
+\subsection{Asymptotic recovery}
+
+To show asymptotic result, a usual tool is the convexity lemma.
+\begin{lemma}[Convexity lemma]
+    Let $\{\lambda_n(\vtheta): \vtheta \in \R^d\}$ be a sequence of random convex functions. Suppose $\lambda(\cdot)$ is a real-valued function for which $\lambda_n(\vtheta) \stackrel{p}{\to} \lambda(\vtheta)$ for each $\vtheta \in \R^d$, then for each compact subset $K \in \R^d$, 
+    $$
+    \sup_{\vtheta \in K} |\lambda_n(\vtheta) - \lambda(\vtheta)| \stackrel{p}{\to} 0.
+    $$
+\end{lemma}
+The issue here is that in our case, the number of parameters $d$ is growing with $n$. 
+
+But we can show that under some conditions, we have 
+$$
+\min_{1\leq i \leq m} \|\vy_{i}\|_2 \geq \max_{m < k \leq n} \|\vy_{k}\|_2.
+$$
+holds with high probability and hence, asymptotically, we only need to look at the top-$m$ largest groups. 
+
+Consider $y_{ij} = \theta_{ij} + w_{ij}$, where $w_{ij}$ are independent mean zero sub-Gaussian random variables. Assume that $\E w_{ij}^2 = \sigma_{ij}^2$ and denote $\tilde{w}_{ij} =  w_{ij}/\sigma_{ij}$, we let $K=\max_{1\leq i\leq j \leq n}\left\|\tilde{w}_{ij}\right\|_{\psi_2}$. We have
+$$
+\left\|\|\vw_i\|_2 - \sqrt{\sum_{j=1}^n \sigma_{ij}^2}\right\|_{\psi_2} \leq C K^2 \max_{1\leq j \leq n} \sigma_{ij},
+$$
+and hence,
+$$
+\Pr\left(\left|\|\vw_i\|_2 - \|\vsigma_{i}\|_2\right| \geq t\right) \leq 2\exp\left(-\frac{c t^2}{K^4 \|\vsigma_i\|_{\infty}^2}\right).
+$$
+Taking $ct^2/K^4 \|\vsigma_i\|_{\infty}^2 = \log n$, that is, $t = c K^2 \|\vsigma_i\|_{\infty}\log^{1/2} n$ we have
+$$
+\left|\|\vw_i\|_2 - \|\vsigma_{i}\|_2\right| \geq c K^2 \|\vsigma_i\|_{\infty}\log^{1/2} n
+$$
+holds with probability less than $2/n$. Using a union bound, we also have
+$$
+\Pr\left(\max_{m<k\leq n}\left|\|\vw_k\|_2 - \|\vsigma_{k}\|_2\right| \geq t\right) \leq 2(n-m) \exp\left(-\frac{c t^2}{K^4 \max_{m<k\leq n}\|\vsigma_k\|_{\infty}^2}\right).
+$$
+Thus, taking $t = c K^2 \max_{m<k\leq n}\|\vsigma_k\|_{\infty}\log^{1/2} (n-m)$, we have 
+$$
+\max_{m<k\leq n}\left|\|\vw_k\|_2 - \|\vsigma_{k}\|_2\right| \geq c K^2 \max_{m<k\leq n}\|\vsigma_k\|_{\infty}\log^{1/2} (n-m)
+$$
+holds with probability less than $2/(n-m)$.
+
+For $\vtheta_i^T \vw_i$, by general Hoeffding's inequality, we have  
+$$
+\begin{aligned}
+    \Pr(\left|\vtheta_i^T \vw_i\right| \geq t) &= \Pr\left(\left|\sum_{j=1}^n \sigma_{ij}\theta_{ij} \tilde{w}_{ij}\right|\geq t\right)\\
+    &\leq 2\exp\left(-\frac{ct^2}{K^2\sum_{j=1}^n \sigma_{ij}^2 \theta_{ij}^2}\right).
+\end{aligned}
+$$
+Taking $t = cK\sqrt{\sum_{j=1}^n \sigma_{ij}^2 \theta_{ij}^2}\log^{1/2} n$, we have
+$$
+|\vtheta_i^T \vw_i| \geq cK\sqrt{\sum_{j=1}^n \sigma_{ij}^2 \theta_{ij}^2}\log^{1/2} n
+$$
+holds with probability less than $2/n$. Now consider $\max_{m < k \leq n} \|\vy_{k}\|_2$, we have 
+$$
+\begin{aligned}
+    \max_{m < k \leq n} \|\vy_{k}\|^2_2 &\leq \max_{m < k \leq n} \sum_{k=1}^m \theta_{kj}^2 + \max_{m < k \leq n} \|\vw_k\|^2_2 + 2 \max_{m<k\leq n} \sum_{k=1}^m \theta_{kj} w_{kj}\\
+    &\leq \max_{m < k \leq n} \sum_{k=1}^m \theta_{kj}^2 + c K^4 \max_{m<k\leq n}\|\vsigma_k\|^2_{\infty}\log (n-m) + \max_{m<k\leq n} \|\vsigma_k\|^2_2 +  \\
+    &\quad cK^2 \max_{m<k\leq n}\|\vsigma_k\|_2\|\vsigma_k\|_{\infty}\log^{1/2} (n-m) + cK\sqrt{\sum_{j=1}^m \sigma_{ij}^2 \theta_{ij}^2}\log^{1/2} (n-m)
+\end{aligned}
+$$
+holds with probability at least $1 - 4(n-m)^{-1}$. 
+
+For any $i\in [m]$, we have 
+$$
+\begin{aligned}
+\|\vy_{i}\|^2_2 &= \|\vtheta_i\|_2^2 + \|\vw_i\|_2^2 + 2\vtheta_i^T \vw_i\\
+&\geq \|\vtheta_i\|_2^2 + \|\vsigma_i\|^2_2 - cK^2 \|\vsigma_i\|_{\infty}\|\vsigma_i\|_2 \log^{1/2} n + cK^4\|\vsigma_i\|_{\infty}^2\log n - cK\sqrt{\sum_{j=1}^n \sigma_{ij}^2 \theta_{ij}^2}\log^{1/2} n
+\end{aligned}
+$$
+holds with probability at least $1 - 2n^{-1}$. Assume that $\sigma_{ij} \leq \sigma_0$, and $|\theta_{kj}| \leq C_0$, we have  
+$$
+\max_{m < k \leq n} \|\vy_{k}\|^2_2 \leq C_0^2 m + c K^4 \sigma_0^2 \log n + \max_{m<k\leq n} \|\vsigma_k\|^2_2 +  cK^2 \sigma_0^2\sqrt{n\log n} + cC_0K\sigma_0 \sqrt{m\log n}.
+$$
+Hence, as long as 
+$$
+ \|\vtheta_i\|_2^2 \geq C_0^2 m + c K^4 \sigma_0^2 \log n + (\max_{m<k\leq n} \|\vsigma_k\|^2_2 - \|\vsigma_i\|_2^2) +  cK^2 \sigma_0^2\sqrt{n\log n} + cC_0K\sigma_0 \sqrt{n\log n}, 
+$$
+we only need to select the top-$m$ groups. Notice that if $\sigma_{ij} = \sigma_0$ holds for all $i$ and $j$, then it suffices to have 
+$$
+\|\vtheta_i\|_2 \geq \sqrt{C_0 m + C \sigma_0^2 \sqrt{n\log n}} \geq C\sigma_0 (n\log n)^{1/4} + C\sqrt{m}
+$$
+holds for $C$ sufficiently large, and if we assume that $m$ is a constant, this further reduces to 
+$$
+\|\vtheta_i\|_2 \geq C\sigma_0 (n\log n)^{1/4}.
+$$
+We can also assume an elementwise condition
+$$
+|\theta_{ij}| \geq C\sigma_0 \left(\frac{\log n}{n}\right)^{1/4}. 
+$$
+We turn our focus to network settings. In this case, we might expect that the condition 
+$$
+\theta_{ij} \geq C \left(\frac{\log n}{n}\right)^{1/2}
+$$
+is sufficient. This is still a relatively dense setting. But notice that the first group selected is always the one with the largest group norm, for this group to be selected correctly, we have to impose this requirement.  
+
+%\subsection{Putting together all pieces}
+
+%Finally, we have 
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mU\mH\mLambda^\star - \mM \mU^\star\|_{2,\infty} &\leq \left(1+\frac{4 f_1}{\lambda_r^\star}\right) \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + 4 f_1 \kappa \sqrt{\mu r / n}+4 f_2\left(\mathbf{U}^{\star}\right) f_1 / \lambda_r^{\star 2}\\
+%    &\lesssim \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + f_1 \kappa \sqrt{\frac{\mu r}{n}} + \frac{\sigma \kappa^2 \mu r}{|\lambda_r^\star| \sqrt{G}}\\ 
+    %&\leq 4 f_1 \kappa \sqrt{\frac{\mu r}{n}}+4 f_2\left(\mU^{\star}\right) \frac{f_1}{(\lambda_r^{\star})^2} + \left(1+\frac{4f_1}{\left|\lambda_r^\star\right|}\right)\frac{2\kappa f_1^2} {\left|\lambda_r^{\star}\right|}\sqrt{\frac{\mu r}{n}}     \\
+    %&+ \left(1+\frac{4f_1}{|\lambda_r^\star|}\right) \|\mE(\mU\mH - \mU^\star)\|_{2,\infty}\\
+    %&\leq \alpha_2 + \left(1+\frac{4f_1}{|\lambda_r^\star|}\right)\left(\left(1+\frac{8\sqrt{2}f_3}{|\lambda_r^\star|} \right)\frac{16(a_1 + a_2) f_3}{|\lambda_r^\star|} + \frac{8\sqrt{2}f_3^2}{|\lambda_r^\star|} \right) \|\mU\mH - \mU^\star\|_{2, \infty},
+ %   &\leq \|\mM^\star(\mU\mH - \mU^\star)\|_{2,\infty} + \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} + f_1 \kappa \sqrt{\mu r / n} + \frac{\sigma \kappa^2 \mu r}{|\lambda_r^\star| \sqrt{G}}\\ 
+  %  &\lesssim \kappa \sqrt{\frac{\mu r}{n \log n}} f_1 + \sigma \frac{\kappa^2 \mu r }{\sqrt{G}} + \sigma \sqrt{\frac{n}{G\log n}} \|\mU\mH - \mU^\star\|_{2, \infty} + f_1 \kappa \sqrt{\mu r / n}\\
+   % &\lesssim f_1 \kappa \sqrt{\mu r / n} + \sigma \frac{\kappa^2 \mu r }{\sqrt{G}} + \sigma \sqrt{\frac{n}{G\log n}} \|\mU\mH - \mU^\star\|_{2, \infty}\\
+    %&\lesssim \sigma \frac{\kappa^2 \mu r }{\sqrt{G}} + \sigma \kappa \sqrt{\frac{\mu r m \log n}{nG}} + \sigma \sqrt{\frac{n}{G\log n}} \|\mU\mH - \mU^\star\|_{2, \infty}.
+%\end{aligned}
+%\end{equation*}
+%where 
+%\begin{equation*}
+%\begin{aligned}
+%    \alpha_2 &= 4 f_1 \kappa \sqrt{\frac{\mu r}{n}}+4 f_2\left(\mU^{\star}\right) \frac{f_1}{(\lambda_r^{\star})^2} + \left(1+\frac{4f_1}{\left|\lambda_r^\star\right|}\right)\frac{2\kappa f_1^2} {\left|\lambda_r^{\star}\right|}\sqrt{\frac{\mu r}{n}}\\
+%    &+ \left(1+\frac{4f_1}{|\lambda_r^\star|}\right) \left(\left(1+\frac{8\sqrt{2}f_3}{|\lambda_r^\star|} \right)\alpha_1 + \frac{8\sqrt{2} f_3}{|\lambda_r^\star|}
+%        (f_2(\mU^\star) + f_3 \|\mU^\star\|_{2,\infty}) \right).
+%\end{aligned}
+%\end{equation*}
+%Thus,
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mU\mH - \mU^\star\|_{2,\infty} &\leq \|\mU\mH\mLambda^\star - \mM \mU^\star\|_{2, \infty} / |\lambda_r^\star| + f_2(\mU^\star) / |\lambda_r^\star| \\
+%    &\lesssim \sigma \frac{\kappa^2 \mu r }{|\lambda_r^\star|\sqrt{G}} 
+%    + \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r m \log n}{nG}} + \frac{\sigma}{|\lambda_r^\star|} \sqrt{\frac{n}{G\log n}} \|\mU\mH - \mU^\star\|_{2, \infty} + \frac{f_2(\mU^\star)}{|\lambda_r^\star|}.
+    %&\leq \frac{f_2(\mU^\star) + \alpha_2}{|\lambda_r^\star|} + 
+    %\frac{8\sqrt{2}f_3(|\lambda_r^
+    %\star|+4f_1)}{|\lambda_r^\star|^3} \left(\left(\sqrt{2}+\frac{16f_3}{|\lambda_r^\star|} \right)(a_1 + a_2) + f_3 \right) \|\mU\mH - \mU^\star\|_{2, \infty}.
+%\end{aligned}
+%\end{equation*}
+%Rearranging terms yields that 
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mU\mH - \mU^\star\|_{2,\infty} &\lesssim \sigma \frac{\kappa^2 \mu r }{|\lambda_r^\star|\sqrt{G}} 
+%    + \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r m \log n}{nG}} + \frac{f_2(\mU^\star)}{|\lambda_r^\star|}\\
+%    &\lesssim \sigma \frac{\kappa^2 \mu r \sqrt{\log n}}{|\lambda_r^\star|\sqrt{G}} 
+%    + \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r m \log n}{nG}}. 
+%\end{aligned}
+%\end{equation*}
+
+%Assume that there is some constant $\rho \in (0, 1)$ such that
+%\begin{equation*}
+%    \frac{8\sqrt{2}f_3(|\lambda_r^
+%    \star|+4f_1)}{|\lambda_r^\star|^3} \left(\left(\sqrt{2}+\frac{16f_3}{|\lambda_r^\star|} \right)(a_1 + a_2) + f_3 \right) \leq \rho,
+%\end{equation*}
+%then we have
+%\begin{equation*}
+%    \|\mU\mH - \mU^\star\|_{2, \infty} \leq \frac{1}{1 - \rho} \frac{f_2(\mU^\star) + \alpha_2}{|\lambda_r^\star|}. 
+%\end{equation*}
+
+%\section{$\|\mE\|$ has i.i.d.~normal entries on its upper triangle}
+
+%When $\|\mE\|$ has i.i.d.~normal entries on its upper triangle, we have 
+%$$
+%\|\mE\|_{2,\infty} \leq \|\mE\| \leq 5\sigma\sqrt{n}
+%$$
+%with probability at least $1 - O(n^{-8})$, and
+%$$
+%\|\mE_{\ell, \cdot} \mA\|_2 \leq \sigma \|\mA\|_F + C\sigma \sqrt{\log n} \|\mA\|. 
+%$$
+%When $\mA = \mU^\star$, it follows that 
+%$$
+%\|\mE_{\ell, \cdot} \mU^\star\|_2 \leq \sigma \|\mU^\star\|_F + C\sigma \sqrt{\log n} \|\mU^\star\| = \sigma (\sqrt{r} + C \sqrt{\log n}). 
+%$$
+%Assuming that $f_1/|\lambda_r^\star| = f_3/|\lambda_r^\star| \leq c_0$ for some small constant $c_0 > 0$,
+%we have 
+%\begin{equation*}
+%\begin{aligned}
+%    \alpha_1 &= 2\left(a_1 \sqrt{r}+a_2\right) f_1 /\left|\lambda_r^{\star}\right| + 16(a_1 + a_2) \{f_2(\mU^\star) + %f_3\|\mU^\star\|_{2,\infty}\} / |\lambda_r^\star| \\
+%    &\leq 2c_0\sigma(\sqrt{r}+C\sqrt{\log n}) + 16\sigma(1+C\sqrt{\log n})\left(o(1) + c_0\sqrt{\frac{\mu r}{n}}\right)\\
+%    &\leq 3c_0\sigma(\sqrt{r}+C\sqrt{\log n}).
+%\end{aligned}
+%\end{equation*}
+
+
+
+%We apply Lemma~\ref{lem:crude-l2-multiplication} to $\|\mE_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|_2$ and see that 
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mE_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|_2 &\lesssim \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \|\mU^{(\ell)} \mH^{(\ell)} - \mU^\star\|\\
+%    &\leq \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \left(\|\mU^{(\ell)} \mH^{(\ell)} - \mU\mH\| + \|\mU\mH - \mU^\star\|\right)
+%\end{aligned}
+%\end{equation*}
+%The intuition to keep in mind is that $\|\mU^{(\ell)} \mH^{(\ell)} - \mU\mH\|$ would be a very small term, so 
+%$$
+%\|\mE_{\ell, \cdot} (\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|_2 \lesssim \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \|\mU\mH - \mU^\star\| \leq \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|}.
+%$$ 
+%To be more rigorous, we have previously shown that 
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mU\mH - \mU^{(\ell)} \mH^{(\ell)} \| \lesssim \frac{1}{|\lambda_r^\star|} \left(\|\mE_{\ell, \cdot}(\mU^{(\ell)} \mH^{(\ell)} - \mU^\star)\|\right)
+%\end{aligned}
+%\end{equation*}

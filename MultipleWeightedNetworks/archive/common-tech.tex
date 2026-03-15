@@ -1,0 +1,252 @@
+\subsection{Bounds involving $\mDelta$.}
+    
+\input{technical/UDUbound}
+
+\begin{lemma} \label{lem:DU-bound}
+    \begin{equation} \label{eq:UD-bound}
+        \max_{\ell \in [n]} \left\|\left(\sum_{i=1}^G\mDelta_{I_{i, \star}}\right)_{\ell, \cdot} \mUstar\right\|_2 \lesssim \frac{\sigma^2\sqrt{n} (\kappa \sqrt{\mu r} + \sqrt{\log n})}{|\lambda_r^\star|} + \sigma (\sqrt{r} + \sqrt{\log n}) + \sigma \kappa^2 \mu r \sqrt{\frac{G m \log n}{n}} .
+    \end{equation}
+\end{lemma}
+\begin{proof}
+    It follows from Equation~\eqref{eq:D-great-decomposition} that
+    \begin{equation} \label{eq:DU_2}
+    \begin{aligned}
+        \left\|\left(\sum_{i=1}^G\mDelta_{I_{i, \star}}\right)_{\ell, \cdot} \mUstar\right\|_2 &= \left\|\left(\mDelta_{\I} + \sum_{1\leq i\neq j\leq G} \wGamma_i \mDelta \wGamma_j\right)_{\ell, \cdot} \mUstar\right\|_2\\
+        &\leq \left\|\left(\mDelta_{\I}\right)_{\ell, \cdot} \mUstar\right\|_2 + \left\|\sum_{1\leq i\neq j\leq G} \wGamma_i \mDelta \wGamma_j\right\|_{2,\infty}.
+    \end{aligned}
+    \end{equation}
+    Noting that the second term in Equation~\eqref{eq:DU_2} has less than $Gm$ nonzero entries in each row, we have
+    \begin{equation*}
+        \left\|\sum_{1\leq i\neq j\leq G} \wGamma_i \mDelta \wGamma_j\right\|_{2,\infty} \leq \sqrt{Gm} \|\mDelta\|_{\infty} \lesssim \sigma \kappa^2 \mu r\sqrt{\frac{Gm \log n}{n}}.  
+    \end{equation*}
+    For the first term in Equation~\eqref{eq:DU_2}, if $\ell \in \I^c$, then it also has less than $Gm$ nonzero entries, hence
+    \begin{equation*}
+        \left\|\left(\mDelta_{\I}\right)_{\ell, \cdot} \mUstar\right\|_2 \lesssim \sigma \kappa^2 \mu r \sqrt{\frac{Gm\log n}{n}}, \quad \text{for } \ell \in \I^c.  
+    \end{equation*}
+    Otherwise, if $\ell \in \I$, then $(\mDelta_{\I})_{\ell, \cdot} = \mDelta_{\ell, \cdot}$, and we have that
+    \begin{equation*}
+    \begin{aligned}
+        \left(\mDelta_{\I}\right)_{\ell, \cdot} \mUstar &= (\mDelta \mUstar)_{\ell, \cdot} = \left((\mMstar - \mY_0\mU_0\mU_0^T)\mUstar\right)_{\ell, \cdot} \\
+        &= \left(\mMstar(\mUstar - \mU_0\mH)\right)_{\ell, \cdot} - \left(\mW_0\mU_0\mH\right)_{\ell, \cdot}
+    \end{aligned}
+    \end{equation*}
+    Therefore, for $\ell \in \I$, 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\left(\mDelta_{\I}\right)_{\ell, \cdot} \mUstar\right\|_2 &\leq \|\mMstar(\mUstar - \mU_0\mH_0)\|_{2,\infty} + \|\mW_0\mU_0\mH_0\|_{2, \infty}\\
+        &\leq  \|\mUstar\|_{2, \infty} \|\mLambda^\star\| \|\mI - \mH_0^T\mH_0\| + \|\mW_0(\mU_0\mH_0 - \mUstar)\|_{2, \infty} + \|\mW_0\mUstar\|_{2, \infty} \\
+        &\leq \frac{\sigma^2 \kappa \sqrt{\mu r n}}{|\lambda_r^\star|} + \sigma (\sqrt{r} + C\sqrt{\log n}) + \|\mW_0(\mU_0\mH_0 - \mUstar)\|_{2, \infty}. 
+    \end{aligned}
+    \end{equation*}
+    Applying the same leave-one-out analysis to $\|\mW_0(\mU_0\mH_0 - \mUstar)\|_{2, \infty}$ as in the proof of Lemma \ref{lem:W-UH-Ustar} yields that 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW_0(\mU_0\mH_0 - \mUstar)\|_{2, \infty} &\leq \frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}\left\|\mU\mH-\mUstar\right\|_{2, \infty}+\frac{\sigma^2 \sqrt{n}(\sqrt{\mu r}+C \sqrt{\log n})}{\left|\lambda_r^{\star}\right|}\\
+        &\lesssim \frac{\sigma^3 n}{|\lambda_r^\star|^2} (\kappa \sqrt{\mu r} + \sqrt{r \log n}) + \frac{\sigma^2 (\sqrt{\mu r n} + \sqrt{n\log n})}{\left|\lambda_r^{\star}\right|},
+    \end{aligned}
+    \end{equation*}
+    where the last inequality follows from Equation (4.118) in \cite{chen2021spectral}. Thus, assuming that $|\lambda_r^\star| \gtrsim \sigma \kappa \sqrt{n\log n}$, it follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\left(\mDelta_{\I}\right)_{\ell, \cdot} \mUstar\right\|_2 &\lesssim \frac{\sigma^2\sqrt{n} (\kappa \sqrt{\mu r} + \sqrt{\log n})}{|\lambda_r^\star|} + \sigma (\sqrt{r} + C\sqrt{\log n}).
+    \end{aligned}
+    \end{equation*}
+\end{proof}
+
+\subsection{Bounds for controlling $\mW$.}
+
+\begin{lemma} \label{lem:error-bound}
+    If $|\lambda_r^\star| \geq C \sigma \kappa \sqrt{n \log n}$ for some sufficiently large constant $C$, then 
+    \begin{equation} \label{eq:error-op bound}
+        \|\mE\| \lesssim %\frac{\sigma}{\sqrt{G}} \left(\sqrt{n} + \sqrt{n} \wedge \kappa^2 \mu r \sqrt{m \log n} \right) \lesssim 
+        \sigma \sqrt{\frac{n}{G}}
+    \end{equation}
+    and for all $\ell \in [n]$, 
+    \begin{equation}
+        \|\mWl\| \lesssim \sigma \sqrt{\frac{n}{G}}
+    \end{equation}
+    holds with probability at least $1 - O(n^{-5})$.
+    %and
+    %\begin{equation} \label{eq:error-tti bound}
+    %    \|\mE\|_{2,\infty} \lesssim \frac{\sigma}{\sqrt{G}} \left(\sqrt{n} + \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \right)
+    %\end{equation}
+    %holds with probability at least $1 - O(n^{-5})$. 
+\end{lemma}
+\begin{proof}
+It follows that 
+\begin{equation} \label{eq:error-op-triangle}
+\begin{aligned}
+    \|\mE\|  &\leq \frac{1}{G}\left\|\sum_{i=1}^G \mW_{i, I_{i, \star}^c}\right\| + \frac{1}{G}\left\|\sum_{i=1}^G\mDelta_{I_{i, \star}}\right\| 
+\end{aligned}
+\end{equation}
+
+Noting that we have
+\begin{equation*}
+\begin{aligned}
+    \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}}\right\| \leq \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}}\right\|_F \leq 2\|\mDelta_{\I}\|_F,
+\end{aligned}
+\end{equation*}
+since by Assumption~\ref{assump:disjoint} that $I_{i, \star}$ are disjoint, every entry in $\mDelta_{\I}$ appears at most twice in $\sum_{i=1}^G\mDelta_{I_{i,\star}}$. 
+%notice that we can write any $\mDelta_I$ as 
+%\begin{equation*}
+%    \mDelta_{I} = \mDelta_{I, R} + \mDelta_{I, C}, 
+%\end{equation*}
+%where for $\mDelta_{I, R}$, its $\ell$th row is nonzero if $\ell \in I$ and otherwise zero, and for $\mDelta_{I, C}$ it is the opposite. Notice that $\mDelta_{I, R}$ has at most $m$ nonzero rows, while $\mDelta_{I,C}$ has at most $m$ nonzero columns. 
+Hence, it follows that 
+\begin{equation} \label{eq:D-op-1}
+\begin{aligned}
+    \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}}\right\|^2 &\leq 4\left\|\mDelta_{\I}\right\|_F^2
+    %&\leq \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}, R}\right\|_F + \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}, C}\right\|_F \\
+    \leq 4 \sum_{i \in \I} \left(\left\|\mDelta_{i, \cdot}\right\|_2^2 + \left\|\mDelta^T_{i, \cdot}\right\|_2^2\right)\\
+    &\leq  8 Gm \left\|\mDelta\right\|^2_{2, \infty}
+    \lesssim \sigma^2 \kappa^4 \mu r  G m \log n
+\end{aligned}
+\end{equation}
+holds with probability at least $1 - O(n^{-5})$, where the last inequality follows from Corollary \ref{cor:delta_tti}. It shows that when $Gm$ is small, the second term in Equation~\eqref{eq:error-op bound} would be very small. In general however, a naive upper bound would be sufficient
+\begin{equation}\label{eq:D-op-2}
+\begin{aligned}
+    \left\|\sum_{i=1}^G\mDelta_{I_{i,\star}}\right\| &\leq \left\|\mDelta_{\I}\right\| + \left\|\left(\sum_{i=1}^G \wGamma_i\right) \mDelta \left(\sum_{j=1}^G\wGamma_j\right)\right\| + \left\|\sum_{i=1}^G \wGamma_i\mDelta \wGamma_i\right\|  \leq 3\|\mDelta\| \\
+    &\leq 6\|\mW_0\| \leq C\sigma \sqrt{n}, 
+\end{aligned}
+\end{equation}
+where the first inequality follows from the same decomposition as Equation~\eqref{eq:D-great-decomposition} and applying the triangle inequality, the third inequality follows from Weyl's inequality and the last inequality holds with probability at least $1 - O(n^{-5})$ by specifying a proper constant $C$. A similar naive bound can be applied to $\lDelta$ and it follows that
+\begin{equation*}
+    \left\|\sum_{i=1}^G\lDelta_{I_{i, \star}}\right\| \lesssim \|\mWl_0\| \leq \|\mW_0\| \lesssim \sigma \sqrt{n}
+\end{equation*}
+also holds with probability at least $1 - O(n^{-5})$ for all $\ell \in [n]$. 
+
+For $\|\sum_{i=1}^G \mW_{i, I_{i, \star}^c}\|$, we denote $\mW := \sum_{i=1}^G \mW_{i, I_{i, \star}^c}$ for the ease of notation. In order to apply Theorem \ref{thm:bernstein}, we define the truncated copy $\widetilde{\mW} = [\widetilde{W}_{i,j}]_{1\leq i, j\leq n}$ as 
+\begin{equation*}
+    \widetilde{W}_{i,j} := W_{i,j} \mathbbm{1} \left\{ |W_{i,j}| \leq 5 \sigma \sqrt{G \log n}\right\}, \quad i, j\in [n].
+\end{equation*}
+By Assumption \ref{assump:disjoint}, for $i,j \in \cap_{\ell=1}^{G} I_{\ell,\star}^c$, we have $W_{i,j} \sim \mathcal{N}(0, G\sigma^2)$. For $i, j \in I_{\ell, \star}$ for some $\ell \in [G]$, or either $i$ or $j$ is in $I_{\ell, \star}$ and the other index is in $\cap_{\ell=1}^G I_{\ell, \star}^c$, we have $W_{i,j} \sim \mathcal{N}(0, (G-1)\sigma^2)$. For $i \in I_{\ell, \star}$ and $j \in I_{k, \star}$ where $k \neq \ell$, we have  $W_{i,j} \sim \mathcal{N}(0, (G-2)\sigma^2)$. An illustrative picture for the overlapping pattern is included in Figure \ref{fig:w-overlap} when $G = 3$. In all of the different cases, we have 
+\begin{equation*}
+    \Pr \left(|W_{i,j} / \sigma \sqrt{G}| \leq 5\sqrt{\log n}\right) \geq 1 - n^{-12}.
+\end{equation*}
+Applying a union bound gives that 
+\begin{equation*}
+    \Pr \left(\mW = \widetilde{\mW}\right) \geq 1 - n^{-10}. 
+\end{equation*}
+
+\begin{figure}
+    \centering
+    \includegraphics[width = 0.5\textwidth]{figs/W_overlap.png}
+    \caption{The overlapping pattern for $\mW$ when $G = 3$.}
+    \label{fig:w-overlap}
+\end{figure}
+
+It is then straightforward to check that 
+\begin{equation*}
+    \max_{i} \sum_{j} \E [\widetilde{W}_{i,j}^2] \leq \max_{i} \sum_{j} \E [W_{i,j}^2] \leq n G \sigma^2, 
+\end{equation*}
+so we can apply Theorem \ref{thm:bernstein} with $B = 5\sigma \sqrt{G \log n}$ and $\nu = n G \sigma^2$ and obtain that 
+\begin{equation} \label{eq:W-sum-op}
+    \|\widetilde{\mW}\| \leq 4 \sigma \sqrt{n G} + O(B \log n) \leq 5 \sigma \sqrt{G n}
+\end{equation}
+for $n$ sufficiently large, with probability at least $1 - O(n^{-8})$. Applying the bounds in Equations~\eqref{eq:D-op-1}, \eqref{eq:D-op-2} and \eqref{eq:W-sum-op} to Equation~\eqref{eq:error-op-triangle}, we have 
+\begin{equation*}
+    \|\mE\| \lesssim \frac{\sigma}{\sqrt{G}}\left(\sqrt{n}+\sqrt{n} \wedge \kappa^2 \mu r \sqrt{m \log n}\right) \lesssim \sigma \sqrt{\frac{n}{G}}. 
+\end{equation*}
+Noting that for all $\ell \in [n]$, $\|\mWl\| \leq \|\mW\|$, it then follows that
+\begin{equation*}
+    \|\mWl\| \lesssim \sigma \sqrt{\frac{n}{G}}. 
+\end{equation*}
+holds with probability at least $1 - O(n^{-5})$. 
+
+%Similarly, by Assumption \ref{assump:disjoint} that  $I_{i,\star}$ are disjoint, we have
+%\begin{equation} \label{eq:D-sum-tti}
+%\begin{aligned}
+%    \left\|\sum_{i=1}^G\mDelta_{I_{i, \star}}\right\|_{2,\infty} &\leq 2\left\|\mDelta_{\I}\right\|_{2,\infty} \leq 2 \|\mDelta\|_{2,\infty} \lesssim \sigma \kappa^2 \mu r \sqrt{\log n},
+%\end{aligned}    
+%\end{equation}
+%where the last inequality holds with probability at least $1 - O(n^{-5})$. 
+%It then follows that for $\|\mE\|_{2, \infty}$,
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mE\|_{2, \infty} &\leq \frac{1}{G+1}\left\|\mW_0+\sum_{i=1}^G \mW_{i, I_{i, \star}^c}\right\|_{2,\infty} + \frac{1}{G+1}\left\|\sum_{i=1}^G\mDelta_{I_{i, \star}}\right\|_{2,\infty} \\
+%    &\leq \frac{1}{G+1}\left\|\mW_0+\sum_{i=1}^G \mW_{i, I_{i, \star}^c}\right\| + \frac{2}{G+1}\|\mDelta\|_{2,\infty}\\
+%    &\lesssim \frac{\sigma}{\sqrt{G}} \left(\sqrt{n} + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}}\right),
+%\end{aligned}
+%\end{equation*}
+%where the last inequality follows from the bounds in Equations~\eqref{eq:W-sum-op} and \eqref{eq:D-sum-tti}. 
+\end{proof}
+
+\begin{lemma} \label{lem:crude-l2-multiplication}
+    For any $\ell \in [n]$ and any rank-$r$ matrix $\mA$ that is independent of $\mW_{\ell, \cdot}$, %if $|\lambda_r^\star| \geq C \sigma \kappa \sqrt{n \log n}$ for some sufficiently large constant $C$, 
+    then conditioned on $\mA$, 
+    \begin{equation} \label{eq:EA_l2}
+        \|\mW_{\ell, \cdot} \mA\|_2 \lesssim \sqrt{G} \sigma(\sqrt{r}+C \sqrt{\log n}) \|\mA\|,
+    \end{equation}
+    holds with probability at least $1 - O(n^{-7})$ for all $\ell \in [n]$, where $\mW = \sum_{i=1}^G\mW_{i, I_{i, \star}^c}$.
+\end{lemma}
+\begin{proof}
+    %Following the same decomposition in Equations~\eqref{eq:D-great-decomposition} and \eqref{eq:UwDU-ii-mid}, we have
+    %\begin{equation*}
+    %\begin{aligned}
+        %\left(\sum_{i=1}^G \mDelta_{I_i^\star}\right)\mA  %\left\|\left(\sum_{i=1}^G \mDelta_{I_i^\star, R}\right)_{\ell, \cdot} \mA \right\|_2 + \left\|\left(\sum_{i=1}^G \mDelta_{I_i^\star, C}\right)_{\ell, \cdot} \mA \right\|_2  \\
+        %&\leq \|\mDelta_{\ell, \cdot} \mA\|_2 + \sqrt{G m}\|\mDelta\|_{\infty} \|\mA\| \\
+        %&\leq \left(\|\mDelta\|_{2, \infty} + \sqrt{G m}\|\mDelta\|_{\infty}\right) \|\mA\| \leq (\sqrt{n} + \sqrt{Gm}) \|\mDelta\|_{\infty} \|\mA\|. 
+        %&= \left\{\left(\wDelta_1 - \mGamma \wDelta_1 \mGamma\right) + (\mI - \mGamma)\wDelta_1(\mI - \mGamma) + \left(\sum_{i=1}^G \wGamma_i \wDelta_1 \wGamma_i\right) \right\} \mA \\
+        %&\quad + \left(\mU_0\mU_0^T \wW_0 - \mGamma \mU_0 \mU_0^T \wW_0 \mGamma\right) \mA
+    %\end{aligned}
+    %\end{equation*}
+    %Since 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|\left(\sum_{i=1}^G \mDelta_{I_{i,\star}}\right)_{\ell, \cdot} \mA \right\|_2 &\leq \left\|\sum_{i=1}^G \mDelta_{I_{i,\star}} \right\|_{2,\infty} \|\mA\|\\
+    %    &\leq 2 \|\mDelta_{\I}\|_{2,\infty} \|\mA\|,
+    %\end{aligned}
+    %\end{equation*}
+    %where the last inequality follows from Assumption \ref{assump:disjoint} and the fact that every entry in $\mDelta_{\I}$ appears at most twice in $\sum_{i=1}^G \mDelta_{I_{i,\star}}$. 
+    %It follows that for any matrix $\mA$ that is independent of $\mW_{\ell, \cdot}$,
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|\mE_{\ell, \cdot} \mA\|_2 &\leq \frac{1}{G+1}\|\mW_{\ell, \cdot} \mA\|_2 + \frac{1}{G+1}\left\|\left(\sum_{i=1}^G \mDelta_{I_i^\star}\right)_{\ell, \cdot} \mA \right\|_2 \\
+    %    &\leq \frac{1}{G+1}\|\mW_{\ell, \cdot} \mA\|_2 + \frac{2}{G+1}\|\mDelta\|_{2,\infty} \|\mA\| .
+    %\end{aligned}
+    %\end{equation*}
+    We notice that from the pattern shown in Figure \ref{fig:w-overlap}, the covariance structure of $\mW_{\ell, \cdot}$ after permutation is either 
+    \begin{equation*}
+    \mSig^\star_1 := 
+        \begin{pmatrix}
+            (G-2)\sigma^2 \mI_{(G-1)m\times (G-1)m} & \\
+            & (G-1) \sigma^2 \mI_{(n-(G-1)m) \times (n-(G-1)m)}
+        \end{pmatrix}
+    \end{equation*}
+    or 
+    \begin{equation*}
+    \mSig^\star_2 := 
+        \begin{pmatrix}
+            (G-1)\sigma^2 \mI_{Gm \times Gm} & \\
+            & G \sigma^2 \mI_{(n-Gm) \times (n-Gm)}
+        \end{pmatrix}.
+    \end{equation*}
+    Denote the covariance matrix of $\mW_{\ell, \cdot}$ as $\mSig_{\ell}$ and we have that $\|\mSig_{\ell}\| \leq G\sigma^2$.
+    Let $\vz \sim \mathcal{N}(0, \mI_n)$.
+    For $\|\mW_{\ell, \cdot}\mA\|_2 = \|\vz^T\mSig_{\ell}^{1/2}\mA\|_2$, by Theorem 6.3.2 in \cite{vershynin2018HDP}, it follows that 
+    \begin{equation*}
+    \begin{aligned}
+         \Pr\left\{\left|\left\|\mW_{\ell, \cdot}\mA\right\|_2 - \left\|\mSig_{\ell}^{1/2}\mA\right\|_F\right| > t\right\} &= \Pr\left\{\left|\left\|\vz^T\mSig_{\ell}^{1/2}\mA\right\|_2 - \left\|\mSig_{\ell}^{1/2}\mA\right\|_F\right| > t\right\} \\
+         &\leq 2 \exp\left( -\frac{ct^2}{\|\mSig_{\ell}^{1/2}\mA\|^2} \right).
+    \end{aligned}
+    \end{equation*}
+    Taking $t = C\sqrt{\log n} \|\mSig_{\ell}^{1/2}\mA\|$ for a sufficiently large constant $C$, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mW_{\ell, \cdot}\mA\|_2  &\leq \left\|\mSig_{\ell}^{1/2}\mA\right\|_F + C\sqrt{\log n} \left\|\mSig_{\ell}^{1/2}\mA\right\|\\
+        &\leq \left\|\mSig_{\ell}^{1/2}\right\|\|\mA\|_F + C\sqrt{\log n} \left\|\mSig_{\ell}^{1/2}\right\|\|\mA\| \\
+        &\leq \sqrt{G} \sigma (\sqrt{r} + C \sqrt{\log n}) \|\mA\|
+    \end{aligned}
+    \end{equation*}
+    holds with probability at least $1 - O(n^{-8})$. Taking a union bound shows that the bound holds for all $\ell \in [n]$ with probability at least $1 - O(n^{-7})$. 
+    
+    %Hence, we obtain that with probability at least $1 - O(n^{-5})$, for all $\ell \in [n]$, it holds that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|\mE_{\ell, \cdot} \mA\|_2 &\leq \frac{1}{G+1} \left(\sqrt{G+1} \sigma (\sqrt{r} + C \sqrt{\log n}) + 2\|\mDelta\|_{2, \infty} \right) \|\mA\|  \\
+    %    &\lesssim \sigma \sqrt{\frac{r\log n}{G}} \|\mA\| + \frac{\sigma \kappa^2 \mu r}{G}  \sqrt{\log n} \|\mA\|\\
+    %    &\lesssim \frac{\sigma}{\sqrt{G}} \kappa^2 \mu r \sqrt{\log n} \|\mA\|,
+    %\end{aligned}
+    %\end{equation*}
+    %where we use the high probability bound for $\|\mDelta\|_{\infty}$ in Theorem \ref{thm:delta_max} for the second inequality. 
+\end{proof}

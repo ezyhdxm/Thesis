@@ -1,0 +1,120 @@
+\begin{proof}
+        The second part of the Lemma follows directly from plugging the assumptions into Equation~\eqref{eq:Bstar-cond-glasso-sufficient}. To see the first part of the lemma, for each $j \in [m]$ and $0 < c_n < 1$, consider the event
+    \begin{equation*}
+        \mathcal{E}_{1,j} = \left\{ c_n \sum_{k \in [m], k\neq j} y_{j k}^2 + y_{jj}^2 + \sum_{k \in [m]^c} y_{jk}^2 \geq \max_{\ell \in[m]^c} \sum_{k=1}^n y_{\ell k}^2 \right\}.
+    \end{equation*}
+    Applying Lemma~\ref{lem:portmanteau} %followed by the trivial upper bound $\left\|\mB_{\ell, \cdot}^\star\right\|_2^2 \le m \left\|\mB^\star\right\|_{\infty}^2$ 
+    for $\ell \in [m]^c$, we have that with probability at least $1 - O(n^{-5})$, 
+%TODO: shouldn't there be a factor of $m$ introduced there, owing to a union bound? like $1 - O(mn^{-5})$?
+%YH: We have already considered all possible cases in Lemma~\ref{lem:portmanteau}, so there is no need to take more union bounds.
+    \begin{equation*} \begin{aligned}
+        \max_{\ell\in[m]^c} \sum_{k=1}^n y_{\ell k}^2
+	%&\leq \sigma^2 n + \left(1 + \varepsilon_n\right) \left\|\mB_{\ell, \cdot}^\star\right\|_2^2 + \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + 7\sigma^2 \sqrt{n \log n} \\
+        &\leq \sigma^2 n + \left(1 + \varepsilon_n\right) \max_{\ell \in [m]^c} \left\|\mB_{\ell, \cdot}^\star\right\|_2^2 + \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + 7\sigma^2 \sqrt{n \log n},
+    \end{aligned} \end{equation*}
+    and for $j \in [m]$,  
+    \begin{equation*}
+    \begin{aligned}
+        c_n \sum_{k \in [m], k\neq j} y_{jk}^2 + y_{jj}^2 + \sum_{k \in [m]^c} y_{jk}^2 &\geq (n - m + 1) \sigma^2 + c_n (m-1)\sigma^2 \mathbbm{1}\{m \gg \log n\} - 7 \sigma^2 \sqrt{n \log n} \\ 
+         - \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r & \log n
+        + (1-\varepsilon_n)\left(c_n \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2 + {B^\star_{jj}}^2 + \sum_{k \in [m]^c} {B^\star_{jk}}^2\right)\\
+        &\geq n\sigma^2 + (m-1) \sigma^2 (1 - c_n\mathbbm{1}\{m \gg \log n\}) - 7 \sigma^2 \sqrt{n \log n} \\
+         - \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r & \log n
+         + (1-\varepsilon_n)\left( \|\mB^\star_{j, \cdot}\|_2^2 - (1-c_n) \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2 \right).
+    \end{aligned}
+    \end{equation*}
+    Hence, if 
+    \begin{equation*}
+    \begin{aligned}
+        (1-\varepsilon_n)\min_{j \in [m]} \left( \|\mB^\star_{j, \cdot}\|_2^2 - (1-c_n) \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2 \right) &\geq (1 + \varepsilon_n) \max_{\ell \in [m]^c} \|\mB^\star_{\ell, \cdot}\|_{2}^2 \\
+        +  (1 - c_n\mathbbm{1}\{m \gg \log n\})(m-1)\sigma^2 & 
+        + 14 \sigma^2 \sqrt{n \log n} + \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n,
+    \end{aligned}
+    \end{equation*}
+    then the event $\cap_{j=1}^m \mathcal{E}_{1,j}$ holds with probability at least $1 - O(n^{-5})$. 
+
+    Consider also, for $j \in [m]$, the events 
+    \begin{equation*}
+        \mathcal{E}_{2, j} = \left\{\sum_{k\in[m]^c} y_{jk}^2 / \lambdastar^2 > c_n\right\},
+    \end{equation*}
+    where 
+    %$\lambda_j$ is the largest $\lambda$ such that the $j$th group enters and 
+    $\lambdastar$ is the largest $\lambda$ that a group is selected.
+%Noticing that %TODO: where do we get this lower bound from?
+%    \begin{equation*}
+%        \lambda_j^2 \geq \sum_{k\in[m]^c} y_{jk}^2,
+%    \end{equation*}
+    Lemma~\ref{lem:portmanteau} implies that with probability at least $1 - O(n^{-5})$,
+    \begin{equation*} \begin{aligned}
+        \frac{\sum_{k\in[m]^c} y_{jk}^2}{\lambdastar^2}
+	&= \frac{\sum_{k\in[m]^c} y_{jk}^2}{\max_{j\in[n]}\sum_{k=1}^n y_{jk}^2} \\
+	&\geq \frac{(n-m) \sigma^2-7 \sigma^2 \sqrt{n \log n}-C \sigma^2 \kappa^2 \sqrt{\mu r} \log n - 4\sigma\sqrt{\log n}\|\mB_{j,\cdot}^\star\|_2}{n \sigma^2+7 \sigma^2 \sqrt{n \log n}+C \sigma^2 \kappa^4 \mu r \log n / \varepsilon_n + (1+\varepsilon_n)\|\mB^\star\|_{2,\infty}^2 } \\
+        &\ge  \frac{ n \sigma^2-7 \sigma^2 \sqrt{n \log n}- o(n\sigma^2) - o(\sigma^2\sqrt{n\log n})}{n \sigma^2+7 \sigma^2 \sqrt{n \log n}+o(n\sigma^2) },
+    \end{aligned} \end{equation*}
+    where the last bound holds from the assumption that $\kappa^4 \mu r \log n / \varepsilon_n = o(n)$, $m = o(n)$ and $\|\mB^\star\|_{2,\infty} = o(\sigma\sqrt{n})$. Hence, for $n$ sufficiently large, the event $\cap_{j=1}^m E_{2,j}$ holds with probability at least $1 - O(n^{-5})$. 
+
+    Our proof will be complete if we can show that the groups indexed by $[m]$ are selected before any groups in $[m]^c$.
+    We claim that this is implied by the high-probability event $\left(\cap_{j=1}^m \mathcal{E}_{1,j}\right) \cap \left(\cap_{j=1}^m \mathcal{E}_{2,j}\right)$.
+    Without loss of generality, suppose that we have selected the first $[m_0]$ groups and that for some $\lambda$, the $\ell$-th group for some $\ell \in [m]^c$ is selected after we select $m_0 < m$ groups from $[m]$.
+	Then at the largest $\lambda$ such that the $\ell$th group is selected, we must have
+    \begin{equation*}
+        \sum_{k \in\left[m_0\right]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{\ell k}^2+ \sum_{k \in\left[m_0\right]^c} y_{\ell k}^2 = \lambda^2
+    \end{equation*}
+    and for some $j \in [m] / [m_0]$, 
+    \begin{equation*}
+        \sum_{k \in\left[m_0\right]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{j k}^2 + \sum_{k \in\left[m_0\right]^c} y_{j k}^2 < \lambda^2.
+    \end{equation*}
+    By Equation~\eqref{eq:alpha_j-upper}, under the event $\mathcal{E}_{2,j}$, we have
+    \begin{equation*}
+    \begin{aligned}
+        \lambda^2 &> \sum_{k \in\left[m_0\right]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{j k}^2 + \sum_{k \in\left[m_0\right]^c} y_{j k}^2\\
+        &\geq \sum_{k \in\left[m_0\right]}\left(\frac{\lambda}{\lambda_k}\right)^2 y_{j k}^2 +\sum_{k \in\left[m_0\right]^c} y_{j k}^2 \\
+        &\geq \sum_{k \in\left[m\right], k\neq j}\left(\frac{\lambda_j}{\lambdastar}\right)^2 y_{j k}^2+y_{jj}^2 + \sum_{k \in\left[m\right]^c} y_{j k}^2\\
+        &\geq c_0 \sum_{k \in\left[m\right], k\neq j} y_{j k}^2+y_{jj}^2 + \sum_{k \in\left[m\right]^c} y_{j k}^2,
+    \end{aligned}
+    \end{equation*}
+    where we recall that $\lambdastar$ is the largest value of $\lambda$ for which a group is selected. %TODO: again, "first" is kind of ambiguous. Might be best to give an equation earlier in the manuscript where we define $\lambdastar as an inf or sup and just refer back to that definition where needed.
+    It follows that
+    %TODO: refer back to the equations/bounds that you're using, here, for the sake of clarity.
+    \begin{equation*} \begin{aligned}
+        \sum_{k=1}^n y_{\ell k}^2
+	&\geq \sum_{k \in\left[m_0\right]}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{\ell k}^2+\sum_{k \in\left[m_0\right]^c} y_{\ell k}^2\\
+        &= \lambda^2 \geq c_0 \sum_{k \in\left[m\right], k\neq j} y_{j k}^2+y_{jj}^2 + \sum_{k \in\left[m\right]^c} y_{j k}^2. 
+    \end{aligned} \end{equation*}
+    This leads to a contradiction since it implies that $\mathcal{E}_{1, j}$ does not hold. Therefore, there must exists a $\lambda$ that selects the first $m$ groups before selecting any groups from $[m]^c$, and our proof is complete.
+    \end{proof}
+
+
+
+    If for some $\lambda$, we have already selected the first $m$ groups, then by Lemma \ref{lem:grad-bound}, we have that $-1 \leq d\alpha_j/d\lambda < -\beta_j$ holds for all $j \in [m]$, where 
+    \begin{equation*}
+    \begin{aligned}
+        \beta_j &= \frac{y_{jj}^2 + \sum_{k \in [m]^c} y_{j k}^2}{\sum_{k=1, k\neq j}^n y_{j k}^2}. 
+    \end{aligned}
+    \end{equation*}
+    We remark in advance that $\beta_j$ would be close to 1 in most cases. 
+    \begin{lemma}\label{lem:beta_j}
+        Assume that there exists a sequence of $\varepsilon_n \in [0,1]$ satisfying $\varepsilon_n = o(1)$ and $\kappa^4 \mu r \log n / \varepsilon_n = o(n)$. Further assume that $m = o(n)$ and that for all $j \in [m]$, $\|\mBstar_{j, \cdot}\|_2^2 = o(n\sigma^2)$. Then it follows that for $n$ sufficiently large,
+        \begin{equation*}
+            \beta_j = 1 - o(1)
+        \end{equation*}
+        holds with probability at least $1 - O(n^{-5})$ for all $j \in [m]$. 
+%TODO: what is the quantifier scoping here? Do you mean taht whp, it holds for all $j \in [m]$ that $\beta_j = o(1)$, or do you mean taht for every $j \in [m]$ you have this property whp? Please specifcy.
+    \end{lemma}
+    \begin{proof}
+%TODO: where did you establish that $\beta_j$ was given by a sum of squared y terms? Or was that meant to be definitional in the equation above? This is again an illustration of why it's best to talk about the procedure and define notation and THEN prove results using that notation.
+        By Equations~\eqref{eq:y-m-mc-lower-fine} and~\eqref{eq:y-m-n-upper} in Lemma~\ref{lem:portmanteau},
+    \begin{equation} \label{eq:beta_j-lower}
+    \begin{aligned}
+        \beta_j &\geq \frac{(n-m) \sigma^2-7 \sigma^2 \sqrt{n \log n}-C \sigma^2 \kappa^4 \mu r \log n / \varepsilon_n + (1-\varepsilon_n)\|\mB^\star_{j, \cdot}\|_2^2 - \sum_{k=1}^m B_{j k}^{\star 2}}{n\sigma^2 + 7\sigma^2 \sqrt{n\log n} + (1 + \varepsilon_n)\|\mB^\star_{j, \cdot}\|_2^2 + C \sigma^2 \kappa^4 \mu r \log n / \varepsilon_n}\\
+    \end{aligned}
+    \end{equation}
+    holds with probability at least $1 - O(n^{-5})$ for all $j \in [m]$.
+	%TODO: again, careful with quantifier scoping! As written, your meaning is ambiguous
+By our growth assumption that $\kappa^4\mu r \log n / \varepsilon_n = o(n)$, it follows that 
+    \begin{equation*} \begin{aligned}
+        \beta_j &\geq 1 - \frac{m + 14 \sqrt{n \log n} + 2 \varepsilon_n\left\|\mB_{j, \cdot}^{\star}\right\|_2^2 / \sigma^2+ m \|\mB_{j, \cdot}^{\star}\|_{\infty}^2/\sigma^2 + o(n)}{n + 7 \sqrt{n\log n} + (1 + \varepsilon_n)\|\mB^\star_{j, \cdot}\|_2^2 / \sigma^2 + o(n)}. 
+    \end{aligned} \end{equation*}
+    Since for all $j \in [m]$ we have $\|\mB_{j,\cdot}^\star\|_2^2 = o(n\sigma^2)$ and $m = o(n)$ by assumption, it follows that $\beta_j \geq 1 - o(1)$ with probability at least $1 - O(n^{-5})$.
+%TODO: again, careful with quantifier scoping! Is this forall j Pr[ j selected ] \ge 1-o(n^{-5])$, or is it Pr[ all j selected ] \ge 1-o(n^{-5})$?
+    \end{proof}

@@ -1,0 +1,12 @@
+
+\begin{lemma} \label{lem:identify-B}
+If $\mBstar$ satisfies Assumption~\ref{assump:B-identifiable}, then the minimal index set $\Istar$ satisfying Equation~\eqref{eq:group-sparsity} exists, is unique, and $\Istar = I$, where $I \subseteq [n]$ is the set guaranteed by Assumption~\ref{assump:B-identifiable}.                                                  \end{lemma}
+\begin{proof}                                                                   We note that the set $I$ ensured by Assumption~\ref{assump:B-identifiable} satisfies the conditions of Equation~\eqref{eq:group-sparsity}, so $|\Istar| \le |I| = m$ trivially.
+For any $i \in I$, Assumption~\ref{assump:B-identifiable} ensures the existence of at least $m + 1$ indices $j_1, j_2, \dots, j_{m+1} \in [n]$ such that $\Bstar_{ij_k} \ne 0$ for all $k \in [m+1]$.                                           Since $\Bstar_{ij_k} \ne 0$, and Equation~\eqref{eq:group-sparsity} requires $\Bstar_{ij} = 0$ whenever $i, j \notin \Istar$, it must be that either $i \in \Istar$ or $j_k \in \Istar$ for all $k \in [m+1]$.                                  If $i \notin \Istar$, then at least $m + 1$ distinct indices (namely, $j_1,j_2, \dots, j_{m+1}$) must belong to $\Istar$, contradicting the bound $|\Istar| \le m$.
+Therefore, $i \in \Istar$, implying $I \subseteq \Istar$. 
+Since $|\Istar| \le |I|$, it follows that $\Istar = I$, completing the proof.
+%%Hao's original proof.
+%For any $i \in I$, suppose that $\Bstar_{ij_1}, \Bstar_{ij_2}, \dots, \Bstar_{ij_{m+1}}$ are nonzero.
+%In order for Equation~\eqref{eq:group-sparsity} to hold, we must have either $i \in \Istar$ or $\{j_1, j_2, \dots, j_{m+1}\} \subseteq \Istar$. Since $|\Istar| \leq |I| = m$, we have $i \in \Istar$, implying that $|\Istar| = m$ and $\Istar = I$.  
+\end{proof}
+

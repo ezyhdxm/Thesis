@@ -1,0 +1,22 @@
+Recall from Remark~\ref{rem:mle-snr} that the partial recovery threshold is given by
+\begin{equation*}
+    \SNR = \Omega\left(n^{1/4} \log^{1/4} \left(\frac{n}{m}\right)\right).
+\end{equation*}
+When $m = 10$, this threshold has the same asymptotic form as the exact recovery threshold, differing only in the constant factor.
+The stablization of the FNR around $0.3$ at $C = 1.6$ provides empirical support for this theoretical prediction, suggesting that $C = 1.6$ lies in the regime of partial recovery.
+
+To investigate the partial recovery threshold in finer detail, we further vary the signal strength constant over a denser grid: $C \in \{1.3, 1.4, 1.5, 1.6, 1.7, 1.8\}$. 
+For each combination of sample size $n$, signal strength $C$, and method, we repeat the experiment $100$ times and compute the FNR for each trial.
+The results, summarized in Figure~\ref{fig:exp7finer}, show that as $n$ increases, the FNR converges to a stable value for each fixed $C$. 
+Notably, stronger signals yield better limiting FNRs: for example, when $C = 1.3$, the FNR levels off around $0.7$, while for $C = 1.8$, it approaches $0.1$.
+This trend aligns with the theoretical prediction based on the partial recovery threshold in Remark~\ref{rem:mle-snr}. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.65\textwidth]{code/exp7plotpartial.png}
+    \caption{False negative rate of $\Istar$ for SDP and group Lasso under varying signal strength constant $C$ in $\sigma_B = C n^{-1/4} \log^{1/4} n$. 
+    Each color corresponds to a different value of the scale parameter $C \in \{1.3, 1.4, 1.5, 1.6, 1.7, 1.8\}$.
+    As the matrix dimension $n$ increases, all curves eventually stablize around some constant FNRs, with larger $C$ leading to lower FNRs. 
+    Both SDP and group Lasso perform similarly in this heteroscedastic setting.}
+    \label{fig:exp7finer} 
+\end{figure}

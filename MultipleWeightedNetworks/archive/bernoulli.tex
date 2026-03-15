@@ -1,0 +1,14 @@
+\section{Extension to Binary Networks}
+
+To handle binary networks, define the negative log likelihood of $\mY$ as 
+\begin{equation*}
+    \mathcal{L}(\mY, \mM) := - \sum_{1\leq i\leq j\leq n} \left\{Y_{ij} \log M_{ij} + (1-Y_{ij}) \log (1-M_{ij})\right\}.
+\end{equation*}
+We would consider solving
+\begin{equation}
+\begin{aligned}
+    \arg \min_{\mM, \mB} \quad & \mathcal{L}(\mY_0, \mM) + \mathcal{L}(\mY_1, \mM+\mB) + \lambda \Omega(\mB)\\
+    \text{s.t.} \quad & \operatorname{rank}(\mM) = r 
+\end{aligned}
+\end{equation}
+for two treatment groups. 

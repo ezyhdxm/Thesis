@@ -1,0 +1,356 @@
+\begin{lemma}\label{lem:UDU-bound}
+Under the assumption that $|\lambda_r^\star| \geq C \sigma \sqrt{n}$ for some constant $C$ sufficiently large, it holds with probability at least $1 - O(n^{-5})$ that
+\begin{equation}\label{eq:UDU-bound}
+\begin{aligned}
+    \left\|\mUstar^T \left(\sum_{i=1}^G \mDelta_{I_{i, \star}}\right) \mUstar\right\| %&\lesssim \min \left\{\frac{\sigma^2 \kappa n}{\left|\lambda_r^{\star}\right|}+\sigma \sqrt{r \log n}, \frac{\sigma^2 \kappa G m \mu r}{\left|\lambda_r^{\star}\right|}+\frac{\sigma \kappa^2 G m \mu r^{3 / 2} \sqrt{\log n}}{n}\right\}\\
+    %&\lesssim \min\left\{\frac{\sigma^2 \kappa n}{|\lambda_r^\star|}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} + \min\left\{\frac{\sigma^2 \kappa n}{|\lambda_r^\star|}, \sigma^2 \kappa \mu r \frac{Gm}{|\lambda_r^\star|} \right\}.
+    \lesssim \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\}. %+ \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+    \begin{proof}
+    Recall that $\mDelta = \mM^\star - \mM^{(0)}$, we denote the spectral decomposition of $\mM^{(0)}$ as 
+    \begin{equation*}
+        \mM^{(0)} = \mU_0 \mLambda_0 \mU_0^T, 
+    \end{equation*}
+    and we have that 
+    \begin{equation*}
+    \begin{aligned}
+        \mDelta &= \mM^\star - \mathcal{T}_r(\mY_0)
+        = 
+        \mM^\star - \mU_0\mU_0^T\left(\mM^\star + \mW_0\right)\\
+        &= \left(\mI - \mU_0\mU_0^T\right) \mM^\star - \mU_0\mU_0^T \mW_0 \\
+        &=  \left(\mI - \mU_0\mU_0^T\right) \mU^\star \mLambda^\star {\mU^\star}^T - \mU_0\mU_0^T \mW_0\\
+        &= \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T -  \mU_0\mU_0^T \mW_0\\
+        &=: \wDelta_1 - \wDelta_2,
+    \end{aligned}
+    \end{equation*}
+    where we set $\mH_0 = \mU_0^T \mU^\star$, $\wDelta_1 = \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T$ and $\wDelta_2 = \mU_0\mU_0^T \mW_0$.
+        Noting that we can express $\mDelta_{I_{\star}}$ as 
+    \begin{equation*}
+        \mDelta_{I_\star} = \mDelta - \mGamma \mDelta \mGamma,
+    \end{equation*}
+    where $\mGamma \in \R^{n\times n}$ is a diagonal matrix such that 
+    \begin{equation*}
+        \Gamma_{jj} = \begin{cases}
+            1 & \text{ if } j \in I^c_{\star} \\
+            0 & \text{ otherwise }.
+        \end{cases}
+    \end{equation*}
+    The difference between $\sum_{i=1}^G \mDelta_{I_{i,\star}}$ and $\mDelta_{\I}$ can be expressed as 
+    \begin{equation*}
+    \begin{aligned}
+        \sum_{i=1}^G \mDelta_{I_{i,\star}} - \mDelta_{\I} &= \sum_{1\leq i \neq j \leq G} \wGamma_i \mDelta \wGamma_j\\
+        &= \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_1 \wGamma_j - \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_2 \wGamma_j. 
+    \end{aligned}
+    \end{equation*}
+    Therefore, we have that 
+    \begin{equation} \label{eq:D-great-decomposition}
+    \begin{aligned}
+        \left\|{\mU^\star}^T \sum_{i=1}^G \mDelta_{I_{i,\star}} \mU^\star\right\| &= \left\|{\mU^\star}^T \left(\sum_{i=1}^G \mDelta_{I_{i,\star}} - \mDelta_{\I} + \mDelta_{\I} \right) \mU^\star\right\|\\
+        &= \left\| \mUstar^T \left( \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_1 \wGamma_j - \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_2 \wGamma_j + \mDelta - \mGamma\mDelta \mGamma\right) \mUstar \right\|\\
+        &\leq \underbrace{\left\| \mUstar^T \left( \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_1 \wGamma_j + \wDelta_1 - \mGamma\wDelta_1\mGamma \right) \mUstar\right\|}_{\gamma_1} \\
+        &\quad + \underbrace{\left\| \mUstar^T \left( \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_2 \wGamma_j + \wDelta_2 - \mGamma\wDelta_2\mGamma \right) \mUstar \right\|}_{\gamma_2}. \\
+    \end{aligned}
+    \end{equation}
+    \begin{itemize}
+        %%%%%%%%%%%%%%%%%
+        %%%% gamma_2 %%%%
+        %%%%%%%%%%%%%%%%%
+        \item \textbf{Bounding } $\boldsymbol{\gamma_2}$ \textbf{:}
+        Noting that 
+        \begin{equation} \label{eq:UwDU-ii-mid}
+        \begin{aligned}
+            &\mUstar^T \left( \sum_{1\leq i \neq j \leq G} \wGamma_i \wDelta_2 \wGamma_j + \wDelta_2 - \mGamma\wDelta_2\mGamma \right) \mUstar \\
+            = & \mUstar^T \left( \sum_{1\leq i \neq j \leq G} \wGamma_i \mU_0\mU_0^T \mW_0 \wGamma_j + \mU_0\mU_0^T \mW_0 - \mGamma\mU_0\mU_0^T \mW_0 \mGamma  \right)\mUstar\\
+            =: & \mUstar^T \left( \mU_0 \mU_0^T \wW_0 - \mGamma \mU_0 \mU_0^T \wW_0 \mGamma \right) \mUstar,
+        \end{aligned}
+        \end{equation}
+        where we note that $\wW_0$ is a symmetric normal random matrix with independent entries on and above the diagonal, some entries have a variance of $\sigma^2$, and the rest has a variance of $4\sigma^2$. 
+        We can further decompose Equation~\eqref{eq:UwDU-ii-mid} into 
+        \begin{equation} \label{eq:UwDU-ii-mid-ii}
+        \begin{aligned}
+            &\mUstar^T \left( \mU_0 \mU_0^T \wW_0 - \mGamma \mU_0 \mU_0^T \wW_0 \mGamma \right) \mUstar \\
+            = & \underbrace{\mUstar^T \left( (\mI - \mGamma) \mU_0 \mU_0^T \wW_0 \right) \mUstar}_{\gamma_{21}} + \underbrace{\mUstar^T \left( \mGamma \mU_0 \mU_0^T \wW_0 (\mI - \mGamma) \right) \mUstar}_{\gamma_{22}}.
+        \end{aligned}
+        \end{equation}
+        \begin{itemize}
+        %%%%%%%%%%%%%%%%%%
+        %%%% gamma_21 %%%%
+        %%%%%%%%%%%%%%%%%%
+        \item For $\gamma_{21}$ in Equation~\eqref{eq:UwDU-ii-mid-ii}, we have
+    \begin{equation*}
+    \begin{aligned}
+        \|\mUstar^T(\mI - \mGamma)\mU_0\mU_0^T\wW_0\mUstar\| &\leq \|\mUstar^T(\mI-\mGamma)\|\|(\mI-\mGamma)\mU_0\|\|\mU_0^T\wW_0\mUstar\|.
+    \end{aligned}
+    \end{equation*}
+    It follows that 
+    \begin{equation*}
+        \|(\mI-\mGamma)\mU_0\| \leq \min\{1, \sqrt{Gm}\|\mU_0\|_{2,\infty}\} \leq \min\{1, 2\sqrt{Gm}\|\mUstar\|_{2,\infty}\},
+    \end{equation*}
+    where the last inequality follows from Lemma \ref{lem:U-control}.
+    For the term $\|\mU_0^T\wW_0\mUstar\|$, we let $\mR_0 := \arg\min_{\mQ\in\mathbb{O}_r} \|\mU_0\mQ-\mUstar\|$ and it follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mU^T_0\wW_0\mUstar\| &= \|\mR_0^T\mU_0^T\wW_0\mUstar\|\\
+        &\leq \|(\mU_0\mR_0-\mUstar)^T\wW_0\mUstar\| + \|\mUstar^T\wW_0\mUstar\|\\
+        &\leq \|\mU_0\mR_0-\mUstar\|\|\wW_0\| + \|\mUstar^T\wW_0\mUstar\|. 
+    \end{aligned}
+    \end{equation*}
+    Following a similar proof shown for $\gamma_{22}$, we have
+    \begin{equation*}
+        \|\mUstar^T\wW_0\mUstar\| \lesssim \sigma \sqrt{r} + \frac{\sigma \mu r \log n}{n},
+    \end{equation*}
+    and it follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mU^T_0\wW_0\mUstar\| &\lesssim \frac{\sigma^2 n}{|\lambda_r^\star|} + \sigma\sqrt{r} + \frac{\sigma \mu r \log n}{n}. 
+    \end{aligned}
+    \end{equation*}
+    Therefore, we have
+    \begin{equation} \label{eq:gamma21-final}
+    \begin{aligned}
+        \|\mUstar^T(\mI - \mGamma)\mU_0\mU_0^T\wW_0\mUstar\| &\lesssim \min \left\{ 1, Gm \|\mUstar\|_{2,\infty}^2 \right\} \left(\frac{\sigma^2 n}{|\lambda_r^\star|} + \sigma\sqrt{r} + \frac{\sigma \mu r \log n}{n}\right)\\
+        &\leq \min\left\{1, \frac{Gm\mu r}{n} \right\}  \left(\frac{\sigma^2 n}{|\lambda_r^\star|} + \sigma\sqrt{r} + \frac{\sigma \mu r \log n}{n}\right).
+    \end{aligned}
+    \end{equation}
+    %%%%%%%%%%%%%%%%%%
+    %%%% gamma_22 %%%%
+    %%%%%%%%%%%%%%%%%%
+    \item For $\gamma_{22}$ in Equation~\eqref{eq:UwDU-ii-mid-ii}, it follows that 
+    \begin{equation} \label{eq:UDU-term-iv-mid}
+    \begin{aligned}
+        \|\mUstar^T\mGamma\mU_0\mU_0^T\wW_0(\mI-\mGamma)\mUstar\| &\leq \|\mU_0^T\wW_0(\mI-\mGamma)\mU^\star\|\\
+        &\leq \|(\mU_0\mR_0 - \mUstar)^T\wW_0(\mI-\mGamma)\mU^\star\| \\
+        &\quad + \|\mUstar^T\wW_0(\mI-\mGamma)\mU^\star\|.
+    \end{aligned}
+    \end{equation}
+    For the first term in Equation~\eqref{eq:UDU-term-iv-mid}, we bound it by 
+    \begin{equation} \label{eq:UDU-term-iv-mid-i}
+    \begin{aligned}
+        \|(\mU_0\mR_0 - \mUstar)^T\wW_0(\mI-\mGamma)\mU^\star\| &\leq \|\mU_0\mR_0 - \mUstar\|\|\wW_0\|\|(\mI-\mGamma)\mU^\star\| \\
+        &\lesssim \min \left\{1, \frac{G m \mu r}{n}\right\}\frac{\sigma^2 n}{|\lambda_r^\star|}. 
+    \end{aligned}
+    \end{equation}
+    For the second term in Equation~\eqref{eq:UDU-term-iv-mid}, we can express $\mUstar^T\wW_0(\mI-\mGamma)\mU^\star$ into a sum of independent random variables
+    \begin{equation*}
+    \begin{aligned}
+        \mUstar^T\wW_0(\mI-\mGamma)\mUstar &= \sum_{i,j: i\geq j} (\wW_0(\mI-\mGamma))_{ij} \left(\mUstar_{i,\cdot}^T\mUstar_{j,\cdot}+\mUstar_{j,\cdot}^T\mUstar_{i,\cdot}\right) \\
+        &= \sum_{i,j \in \I, i\geq j} \widetilde{W}_{0,ij} \left(\mUstar_{i,\cdot}^T\mUstar_{j,\cdot}+\mUstar_{j,\cdot}^T\mUstar_{i,\cdot}\right)\\
+        &=: \sum_{i,j \in \I, i\geq j} \mZ_{ij}. 
+    \end{aligned}
+    \end{equation*}
+    We would then apply Theorem \ref{thm:bernstein} to bound the operator norm of $\sum_{i,j \in \I, i\geq j} \mZ_{ij}$. We can apply the same truncation trick as in the proof of Lemma \ref{lem:error-bound} and obtain that 
+    \begin{equation*}
+        B = \max_{i,j \in \I, i\leq j} C\sigma\sqrt{\log n} \left(\mUstar_{i,\cdot}^T\mUstar_{j,\cdot}+\mUstar_{j,\cdot}^T\mUstar_{i,\cdot}\right) \leq C \sigma \frac{\mu r \sqrt{\log n}}{n}.
+    \end{equation*}
+    Following the same proof of Equation (4.137) in \cite{chen2021spectral}, it yields that 
+    \begin{equation*}
+    \begin{aligned}
+        \mathbb{E}\left[\mZ_{ij}^2\right] & \preceq \sigma^2\left\{\left(\mUstar_{i, \cdot}\right)^T \mUstar_{j, \cdot}+\left(\mUstar_{j, \cdot}\right)^T \mUstar_{i, \cdot}\right\}\left\{\left(\mUstar_{i, \cdot}\right)^T \mUstar_{j, \cdot}+\left(\mUstar_{j, \cdot}\right)^T \mUstar_{i, \cdot}\right\}^{T} \\ & \preceq 2 \sigma^2\left\{\left\|\mUstar_{j, \cdot}\right\|_2^2\left(\mUstar_{i, \cdot}\right)^T \mUstar_{i, \cdot}+\left\|\mUstar_{i, .}\right\|_2^2\left(\mUstar_{j, \cdot}\right)^T \mUstar_{j, \cdot}\right\},
+    \end{aligned}
+    \end{equation*}
+    and thus,
+    \begin{equation*}
+    \begin{aligned}
+        v&=\left\|\sum_{i, j\in \I, i \geq j} \E\left[\mZ_{ij}^2\right]\right\| \leq 8 \sigma^2\left\|\sum_{i\in \I} \sum_{j \in \I} \| \mUstar_{j, \cdot}\|_2^2\left(\mUstar_{i, \cdot}\right)^T \mUstar_{i, \cdot}\right\|\\
+        &= 8 \sigma^2 \sum_{j \in \I} \| \mUstar_{j, \cdot}\|_2^2 \left\|\sum_{i\in \I} \left(\mUstar_{i, \cdot}\right)^T \mUstar_{i, \cdot}\right\|
+        \lesssim \sigma^2 \min \{r, Gm \|\mUstar\|_{2,\infty}^2\} \left\| \mUstar^T (\mI - \mGamma) \mUstar\right\|\\
+        &\leq \sigma^2 \min \{r, Gm \|\mUstar\|_{2,\infty}^2\} \min\{1, Gm \|\mUstar\|_{2,\infty}^2\}\\
+        &\leq \sigma^2 \min \left\{ r, \frac{G^2 m^2 \mu^2 r^2}{n^2} \right\}.
+    \end{aligned}
+    \end{equation*}
+    Hence, picking $t = CB\sqrt{\log n}$ and it follows from Theorem \ref{thm:bernstein} that
+    \begin{equation} \label{eq:UDU-term-iv-mid-ii}
+        \left\|\sum_{i,j\in \I, i\leq j}\mZ_{ij}\right\| \lesssim \sigma \min \left\{ \sqrt{r}, \frac{G m \mu r}{n} \right\} +  \frac{\sigma \mu r \log n}{n}
+    \end{equation}
+    holds with probability at least $1 - O(n^{-5})$ for some $C$ sufficiently large. Thus, plugging Equations~\eqref{eq:UDU-term-iv-mid-i} and \eqref{eq:UDU-term-iv-mid-ii} into Equation~\eqref{eq:UDU-term-iv-mid} yields that
+    \begin{equation} \label{eq:gamma22-final}
+    \begin{aligned}
+        \|\mUstar^T \mGamma \mU_0 \mU_0^T \wW_0 & (\mI - \mGamma) \mUstar \|
+        \lesssim \\
+        \min & \left\{1, \frac{Gm\mu r}{n}\right\} \frac{\sigma^2 n}{|\lambda_r^\star|}
+         + \sigma \min \left\{ \sqrt{r}, \frac{G m \mu r}{n} \right\} + \frac{\sigma \mu r \log n}{n}.
+    \end{aligned}
+    \end{equation}
+    \end{itemize}
+    Combining Equations~\eqref{eq:gamma21-final} and ~\eqref{eq:gamma22-final} together yields that
+    \begin{equation} \label{eq:gamma2-final}
+    \begin{aligned}
+        \gamma_2 &\lesssim \min \left\{1, \frac{G m \mu r}{n}\right\}\left(\frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}+\sigma \sqrt{r} + \sigma \frac{\mu r \log n}{n} \right) \\
+        &\quad + \min \left\{1, \frac{G m \mu r}{n}\right\} \frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}+\sigma \min \left\{\sqrt{r}, \frac{G m \mu r}{n}\right\}+\frac{\sigma \mu r \log n}{n}\\
+        &\lesssim  \min \left\{1, \frac{G m \mu r}{n}\right\}\left(\frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}+\sigma \sqrt{r} \right) +\frac{\sigma \mu r \log n}{n}. 
+    \end{aligned}
+    \end{equation}
+    %%%%%%%%%%%%%%%%%
+    %%%% gamma_1 %%%%
+    %%%%%%%%%%%%%%%%%
+    \item \textbf{Bounding} $\boldsymbol{\gamma_1}$ \textbf{:} Noting that 
+    \begin{equation*}
+        \sum_{j=1}^G \wGamma_j = \mI - \mGamma,
+    \end{equation*}
+    it follows that 
+    \begin{equation} \label{eq:gamma1-decomp}
+    \begin{aligned}
+        \gamma_1 &\leq \left\| \mUstar^T \left( \sum_{1\leq i\neq j \leq G} \wGamma_i\wDelta_1\wGamma_j \right) \mUstar \right\| + \left\| \mUstar^T \left( \wDelta_1 - \mGamma \wDelta_1 \mGamma \right) \mUstar \right\|\\
+        &\leq \left\| \mUstar^T \left(\sum_{i=1}^G \wGamma_i\right) \wDelta_1 \left( \sum_{j=1}^G \wGamma_j\right) \mUstar \right\|
+         + \left\| \sum_{i=1}^G \mUstar^T \wGamma_i \wDelta_1 \wGamma_i \mUstar \right\|\\
+        &\quad + \left\| \mUstar^T \left( \mI - \mGamma \right) \wDelta_1 \mUstar \right\| + \left\| \mUstar^T \mGamma \wDelta_1 \left( \mI - \mGamma \right) \mUstar \right\|\\
+        &= \underbrace{\left\| \mUstar^T \left(\mI - \mGamma\right) \wDelta_1 \left(\mI - \mGamma\right) \mUstar \right\|
+         + \left\| \mUstar^T \left( \mI - \mGamma \right) \wDelta_1 \mUstar \right\| + \left\| \mUstar^T \mGamma \wDelta_1 \left( \mI - \mGamma \right) \mUstar \right\|}_{\gamma_{11}}\\
+        &\quad + \underbrace{\left\| \mUstar^T\left(\sum_{i=1}^G  \wGamma_i \wDelta_1 \wGamma_i \right) \mUstar \right\|}_{\gamma_{12}}.
+    \end{aligned}
+    \end{equation}
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|{\mU^\star}^T \mDelta_{\I} \mU^\star\right\| &= \left\|{\mU^\star}^T\left(\mDelta - \mGamma \mDelta \mGamma\right) \mU^\star\right\|\\
+    %    &= \left\|{\mU^\star}^T \left(\mDelta - \mGamma\mDelta + \mGamma \mDelta - \mGamma\mDelta \mGamma\right) \mU^\star\right\|\\
+    %    &\leq \left\|{\mU^\star}^T \left(\mI - \mGamma\right)\mDelta  \mU^\star\right\|+ \left\|{\mU^\star}^T  \mGamma\mDelta\left( \mI - \mGamma\right) \mU^\star\right\|.
+    %\end{aligned}
+    %\end{equation*}
+    %It then follows that
+    %\begin{equation} \label{eq:UDU-i}
+    %\begin{aligned}
+    %    \left\|{\mUstar}^T (\mI - \mGamma) \mDelta \mU^\star\right\| &\leq \left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star\right\| \\
+    %    &\quad + \left\|\mUstar^T(\mI - \mGamma)\mU_0\mU_0^T\mW_0\mUstar\right\|,
+    %\end{aligned}
+    %\end{equation}
+    %and
+    %\begin{equation} \label{eq:UDU-ii}
+    %\begin{aligned}
+    %    \left\|{\mU^\star}^T  \mGamma\mDelta\left( \mI - \mGamma\right) \mU^\star\right\| &\leq \left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\| \\
+    %    &\quad + \left\|{\mU^\star}^T  \mGamma\mU_0\mU_0^T\mW_0\left( \mI - \mGamma\right) \mU^\star\right\|.
+    %\end{aligned}
+    %\end{equation}
+    %In the following, we are going to bound the four terms in Equations~\eqref{eq:UDU-i} and \eqref{eq:UDU-ii} separately. 
+    For any diagonal matrices $\mGamma_1$ and $\mGamma_2$ with either $1$ or $0$ on diagonal, assuming that $\mGamma_i$ has $m_i$ $1$'s on diagonal for $i=1$ and $2$, we have
+    \begin{equation} \label{eq:gamma11-general-1}
+    \begin{aligned}
+         \left\| \mUstar^T \mGamma_1 \wDelta_1 \mGamma_2 \mUstar \right\| &= \left\| \mUstar^T \mGamma_1 (\mUstar - \mU_0\mH_0)\mLambda^\star \mUstar^T \mGamma_2 \mUstar \right\|\\
+         &\leq \|\mUstar^T \mGamma_1\| \|\mGamma_1(\mUstar - \mU_0\mH_0)\| \|\mLambda^\star\|\|\mUstar^T \mGamma_2\|\|\mGamma_2 \mUstar\|\\
+         &\leq \min\{1, \sqrt{m_1} \|\mUstar\|_{2,\infty}\}\min\{\|\mUstar - \mU_0\mH_0\|, \sqrt{m_1}\|\mUstar - \mU_0\mH_0\|_{2,\infty}\}\\
+         &\quad \cdot \kappa|\lambda^\star_r| \min\{1, m_2 \|\mUstar\|^2_{2,\infty}\}. 
+    \end{aligned}
+    \end{equation}
+    By Equation (4.118) in \cite{chen2021spectral}, as long as $|\lambda_r^\star| > C\sigma \sqrt{n}$ for a sufficiently large constant $C$, then we have
+    \begin{equation} \label{eq:Ustar-U0H0-tti}
+        \|\mU^\star - \mU_0\mH_0\|_{2, \infty} \lesssim \frac{\sigma \kappa \sqrt{\mu r} + \sigma \sqrt{r \log n}}{|\lambda_r^\star|} \leq \frac{\sigma \kappa \sqrt{\mu r \log n}}{|\lambda_r^\star|}.
+    \end{equation}
+    It also follows from Davis-Kahan that
+    \begin{equation} \label{eq:Ustar-U0H0-op}
+        \|\mUstar - \mU_0\mH_0\| \leq \|\sin\mTheta_0\| \lesssim \frac{\|\mW_0\|}{|\lambda_r^\star|}\lesssim \frac{\sigma \sqrt{n}}{|\lambda_r^\star|}, 
+    \end{equation}
+    where $\mTheta_0$ is the principle angle between $\mU^\star$ and $\mU_0$. Therefore, plugging Equations~\eqref{eq:Ustar-U0H0-tti} and \eqref{eq:Ustar-U0H0-op} into Equation~\eqref{eq:gamma11-general-1} and it follows that
+    \begin{equation} \label{eq:gamma11-general-final}
+    \begin{aligned}
+        &\left\| \mUstar^T \mGamma_1 \wDelta_1 \mGamma_2 \mUstar \right\| \\
+        \lesssim &  \min\left\{1, \sqrt{\frac{m_1 \mu r}{n}}\right\}\min\left\{\sigma \kappa \sqrt{n}, \sigma\kappa^2\sqrt{m_1 \mu r\log n}\right\}\min\left\{1, \frac{m_2 \mu r}{n}\right\}\\
+        \leq & \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ m_1 \sqrt{\log n} }{n^{1/2}}, \sigma \kappa \mu r\frac{m_2}{n^{1/2}} \right\}. 
+    \end{aligned}
+    \end{equation}
+    \begin{itemize}
+    \item To bound $\gamma_{11}$ in Equation~\eqref{eq:gamma1-decomp}, we apply Equation~\eqref{eq:gamma11-general-final} to all three terms in $\gamma_{11}$ and it follows that 
+    \begin{equation} \label{eq:gamma11-final}
+    \begin{aligned}
+        \gamma_{11} &\lesssim \min\left\{ \sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} + \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\}.
+        %&\lesssim \min \left\{ \frac{\sigma^2 \kappa n}{|\lambda_r^\star|},  \sigma^2 \kappa \mu r \frac{Gm}{|\lambda_r^\star|} + \sigma \kappa^2\mu r \frac{ Gm \sqrt{\log n} }{n^{1/2}} \right\}. 
+    \end{aligned}
+    \end{equation}
+    %For the term $\left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right)\right\|$, noting that 
+    %\begin{equation*}
+    %    \mI - \mGamma = (\mI - \mGamma) (\mI - \mGamma),
+    %\end{equation*}
+    %we have 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right)\right\| &\leq \left\|\mUstar^T(\mI - \mGamma)\|\|(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right)\right\|\\
+    %    &\leq \min\{1, \sqrt{Gm}\|\mUstar\|_{2,\infty}\} \\
+    %    &\quad \cdot \min\left\{\|\mU^\star - \mU_0\mH_0\|, \sqrt{Gm} \|\mU^\star - \mU_0\mH_0\|_{2, \infty}\right\}.
+    %\end{aligned}
+    %\end{equation*}
+    %Thus, it follows that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right)\right\| &\lesssim \min\left\{1, \sqrt{\frac{Gm\mu r}{n}}\right\} \\
+    %    &\quad \cdot \min\left\{\frac{\sigma\sqrt{n}}{|\lambda_r^\star|}, \sigma\kappa\frac{\sqrt{Gm \mu r \log n}}{|\lambda_r^\star|} \right\} \\
+    %    &\lesssim \min \left\{ \frac{\sigma^2 n}{|\lambda_r^\star|^2}, \frac{\sigma\kappa G m \mu r }{|\lambda_r^\star| } \sqrt{\frac{\log n}{n}}\right\}
+    %\end{aligned}
+    %\end{equation*}
+    %and
+    %\begin{equation} \label{eq:UDU-term-i}
+    %\begin{aligned}
+    %    \left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star\right\| &\leq \left\|\mUstar^T(\mI - \mGamma)\left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star\right\| \|\mLambda^\star\|\\
+    %    &\lesssim \min \left\{ \frac{\sigma^2 \kappa n}{|\lambda_r^\star|}, \sigma\kappa^2 G m \mu r  \sqrt{\frac{\log n}{n}}\right\}
+    %\end{aligned}
+    %\end{equation}
+    \item For $\gamma_{12}$, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \gamma_{12} &= \left\|\mUstar^T(\mI - \mGamma)\left(\sum_{i=1}^G \wGamma_i \wDelta_1 \wGamma_i\right)(\mI - \mGamma) \mUstar\right\|\\
+        &\leq \|\mUstar^T(\mI - \mGamma)\|^2 \left\|\sum_{i=1}^G \wGamma_i \wDelta_1 \wGamma_i\right\|\\
+        &\leq \min\left\{1, \mu r\frac{Gm}{n}\right\} \max_{i \in [G]} \|\wGamma_i\wDelta_1\wGamma_i\|.
+    \end{aligned}
+    \end{equation*}
+    Noting that 
+    \begin{equation*}
+    \begin{aligned}
+        \|\wGamma_i\wDelta_1\wGamma_i\| &\leq \|\wGamma_i (\mUstar - \mU_0\mH_0)\|\|\mLambda^\star\|\|\mUstar^T\wGamma_i\| \\
+        &\lesssim \min\left\{ \sigma \kappa \sqrt{n}, \sigma \kappa^2 \mu r \frac{m \sqrt{ \log n}}{n^{1/2}} \right\}
+    \end{aligned}
+    \end{equation*}
+    we have that
+    \begin{equation}\label{eq:gamma12-final}
+        \gamma_{12} \lesssim \min\left\{1, \mu r \frac{Gm}{n}\right\} \min\left\{ \sigma \kappa \sqrt{n}, \sigma \kappa^2 \mu r \frac{m \sqrt{ \log n}}{n^{1/2}} \right\} \lesssim \gamma_{11}. 
+    \end{equation}
+    %Similarly, for $\left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\|$, we have 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    &\left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\| \\
+    %    \leq & \left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \right\| \left\|\mLambda^\star \right\| \left\|{\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\|.
+    %\end{aligned}
+    %\end{equation*}
+    %For $\left\|{\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\|$, we have 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|{\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\| &\leq \left\|{\mU^\star}^T \left( \mI - \mGamma\right) \right\| \left\|\left( \mI - \mGamma\right) \mU^\star\right\| = \left\|{\mU^\star}^T \left( \mI - \mGamma\right) \right\|^2 \\
+    %    &\leq \min\{1, Gm\|\mU^\star\|_{2,\infty}^2\}. 
+    %\end{aligned}
+    %\end{equation*}
+    %For $\left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \right\|$, we have 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \right\| &\leq \|\mU^\star-\mU_0\mH_0\| \lesssim \frac{\sigma^2 n}{|\lambda_r^\star|^2}. 
+    %\end{aligned}
+    %\end{equation*}
+    %Hence,
+    %\begin{equation} \label{eq:UDU-term-ii}
+    %\begin{aligned}
+    %    \left\|{\mU^\star}^T  \mGamma \left(\mU^\star - \mU_0 \mH_0\right) \mLambda^\star {\mU^\star}^T \left( \mI - \mGamma\right) \mU^\star\right\| &\leq \frac{\sigma^2 \kappa}{|\lambda_r^\star|}\min\left\{n, Gm\mu r \right\}.
+    %\end{aligned}
+    %\end{equation}
+    \end{itemize}
+    Thus, combining Equations~\eqref{eq:gamma11-final} and \eqref{eq:gamma12-final} together yields that
+    \begin{equation} \label{eq:gamma1-final}
+        \gamma_1 \lesssim \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} + \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\}.
+    \end{equation}
+    \end{itemize}
+    Hence, it follows from Equations~\eqref{eq:gamma2-final} and \eqref{eq:gamma1-final} that
+    %Combining Equations~\eqref{eq:UDU-term-i}, \eqref{eq:UDU-term-ii}, \eqref{eq:UDU-term-iii} and \eqref{eq:UDU-term-iv} together yields that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|\mUstar^T\mDelta_{\I}\mUstar\| &\lesssim \sigma \kappa \min \left\{\frac{\sigma n}{\left|\lambda_r^{\star}\right|}, \kappa G m \mu r \sqrt{\frac{\log n}{n}}\right\} \\
+    %    &\quad + \frac{\sigma^2 \kappa}{\left|\lambda_r^{\star}\right|} \min \{n, G m \mu r\} \\
+    %    &\quad + \min \left\{1, \frac{G m \mu r}{n}\right\}\left(\frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|} +\sigma \sqrt{r \log n}\right) %\\
+    %    &\quad + \min \left\{1, \frac{G m \mu r}{n}\right\} \frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}+\sigma \min \left\{\sqrt{r}, \frac{G m \mu r}{n}\right\}+\frac{\sigma \mu r \log n}{n}\\
+    %    &\lesssim \min\left\{ \frac{\sigma^2 \kappa n}{|\lambda_r^\star|} + \sigma \sqrt{r \log n}, \frac{\sigma^2 \kappa G m \mu r}{|\lambda_r^\star|} + \frac{\sigma \kappa^2 G m \mu r^{3/2} \sqrt{\log n}}{n} \right\}. 
+    %\end{aligned}
+    %\end{equation*}
+    \begin{equation}
+    \begin{aligned}
+        \left\| \mUstar^T \sum_{i=1}^G \mDelta_{I_{i, \star}} \mUstar \right\| &\lesssim \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} + \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\} \\
+        &\quad + \min \left\{1, \frac{G m \mu r}{n}\right\}\left(\frac{\sigma^2 n}{\left|\lambda_r^{\star}\right|}+\sigma \sqrt{r}\right)+\frac{\sigma \mu r \log n}{n} \\
+        &\lesssim   \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} + \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\}\\
+        &\lesssim  \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\}. 
+    \end{aligned}
+    \end{equation}
+\end{proof}

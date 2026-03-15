@@ -1,0 +1,107 @@
+
+Networks are a fundamental data object in modern statistical and machine learning applications, arising in domains as varied as neuroscience \citep{sporns2011human, bassett2017network, guha2024bayesian}, economics \citep{easley2010networks, diebold2014network} and social science \citep{granovetter1973strength, borgatti2009network}.
+While modeling individual networks has received extensive attention--- e.g., through stochastic blockmodels \citep[SBMs;][]{holland1983stochastic, airoldi2008mixed, karrer2011stochastic} and latent space models such as Hoff models \citep{hoff2002latent}, random dot product graphs \citep[RDPGs;][]{YouSch2007,athreya2018statistical,rubin2022statistical} and graphons \citep{Lovasz2012}--- modeling multiple networks \citep[also known as multilayer networks;][]{kivela2014multilayer} has recently been of growing interest to the network analysis community.
+In many practical scenarios, one observes multiple networks on a common set of nodes, with individual networks corresponding to different populations, time points or experimental conditions.
+For example, 
+%functional magnetic resonance imaging 
+neuroimaging
+yields networks in which nodes represent brain regions, and edges encode the strength of association between these regions.
+These regions can be consistently identified and aligned across subjects, enabling comparisons of brain connectivity across different populations, disease statuses, ages, or cognitive tasks \citep{vaiana2020multilayer}.
+Other examples include gene co-expression networks \citep{bakken2016comprehensive} and trade networks \citep{de2015structural}.
+A central goal in these settings is to identify both the structure that is shared across conditions and the systematic differences between them. 
+
+We briefly review recent developments in analysis of multiple networks.
+\cite{levin2017central} proposed a method for jointly embedding multiple networks with a shared low-rank mean structure. 
+\cite{levin2022recovering} extended this framework to allow heterogeneous edge noise across graphs while maintaining a shared low-rank structure.
+Moving beyond shared mean structure, \cite{lei2023bias,lei2024computational} considered a multilayer SBM (MLSBM), where networks share a common community structure with heterogeneous edge probabilities.
+%\cite{lei2024computational}  fundamental limits of community detection and parameter estimation in this model.
+%As an extension of the MLSBM, 
+Further extending the MLSBM,
+\cite{nielsen2018multiple} considered a model with multiple RDPGs sharing a common eigenspace. 
+Building on this idea, \cite{arroyo2021inference} assumed that the adjacency matrices share a common invariant subspace in expectation, and \cite{xie2024bias} proposed a bias-corrected joint spectral embedding method tailored to this setting.
+%Extensions of the RDPG model to the multiple setting are also considered in the literature. 
+
+All of the above works assume a shared subspace structure across all observed networks.
+Relaxing this assumption, \cite{macdonald2022latent} considered collections of networks following the generalized RDPG model \citep{rubin2022statistical}, under the assumption that the latent position matrix of each network is a concatenation of shared and individual latent position matrices.
+Several works have also explored incorporating auxiliary covariates into multilayer network models \citep[e.g.,][]{macdonald2022latent,zhang2023generalized}.
+More broadly, extensions of other models to the multilayer setting have been proposed; see, for example, \cite{gollini2016joint, chen2017multilayer, salter2017latent, d2019latent, sosa2022latent, he2023semiparametric}.
+
+This paper addresses the problem of modeling symmetric, weighted networks observed on a common set of nodes under varying conditions (i.e., each network belongs to one of a few discrete ``groups'').
+We introduce a model in which each network is expressed as the sum of a shared low-rank matrix, capturing global latent structure, and a node-sparse perturbation that captures localized group-specific structural differences.
+The node-level sparsity of these perturbations reflects the belief that condition-specific effects often impact only a small subset of entities (e.g., individual brain regions in connectomic data or small groups of individuals in social networks), whose connectivity patterns are selectively altered under varying conditions.
+Such sparsity assumptions are common in network estimation to promote model parsimony.
+For example, \cite{paul2020random} proposed a random effect SBM for collections of networks, in which each network-specific community assignment is a random perturbation of a group-level mean structure, with the assumption that most nodes retain their community memberships across networks in the same group.
+Similarly, \cite{zhang2023generalized} considered multiple networks with covariate information, with sparsity constraints on the coefficient tensor associated with the covariates.  
+
+Existing work on multiplex and multilayer networks often assumes that differences across layers are smooth or low-rank, arising from shared latent spaces with layer-specific embeddings, or via stochastic block models with group-specific cluster parameters \citep{paul2020random,macdonald2022latent,lei2023bias}.
+These frameworks are ill-suited to detect sparse or localized deviations from a global mean structure. 
+In contrast, our model is specifically designed to capture such heterogeneity, which cannot easily be represented by global low-rank structure alone.
+In addition to a new multiple-network model, this work provides simple examples of settings where the availability of multiple observations provides non-trivial benefits in estimation over a single observation. 
+
+To formalize our model, we begin with a simplified two-group setting.
+Let $\calG_0$ and $\calG_1$ denote two groups of networks, which we may associated with subjects in a study.
+We model adjacency matrices from group $\calG_0$ according to
+\begin{equation}\label{eq:model:calG0}
+    \mYz_s = \mMstar + \mW^{(0)}_s, \quad s \in \calG_0,
+\end{equation}
+and adjacency matrices of networks in group $\calG_1$ modeled as
+\begin{equation}\label{eq:model:calG1}
+    \mYo_s = \mMstar + \mBstar_s + \mW^{(1)}_s, \quad s \in \calG_1.
+\end{equation}
+Here, $\mMstar$ captures the network structure that is shared across all groups, while $\mBstar_s$ encodes a network-specific perturbation for subject $s$ in group $\calG_1$.
+The matrices $\mW^{(0)}_s$ and $\mW^{(1)}_s$ correspond to mean-zero noise.
+Our primary goal is to recover the shared structure $\mMstar$, and the subject-specific perturbations $\mBstar_s$ for all $s \in \calG_1$.
+In general, these $\mBstar_s$ need not be the same for all $s \in \calG_1$, but we will see in Section~\ref{subsec:thm:sdp:L1-bound} that when all networks in $\calG_1$ share the same perturbation $\mBstar_1$, we obtain much stronger estimation guarantees.
+The assumption that $\mYz_s$ for $s \in \calG_0$ consists solely of the shared component $\mMstar$ plus noise simplifies identifiability by providing a natural baseline, analogous to the classical ANOVA framework, where one distinguishes a control group from one or more treatment conditions, and the aim is to characterize the treatment-induced deviations from control.
+
+We assume that each $\mBstar_s$ exhibits node-level sparsity, defined formally in Equation~\eqref{eq:group-sparsity}, corresponding to the idea that only a few nodes display altered connectivity patterns under conditions different from the baseline.
+We call this type of sparsity \emph{node-sparsity}, since it captures the node-level differences between treatment groups, and this difference is assumed to be sparse.
+The same notion of sparsity is also considered in \cite{mohan2014node} for graphical models and \cite{relion2019network} for network classification. 
+
+The formulation given in Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1} allows for multiple independent network observations per group, enabling the model to capture subject-specific heterogeneity in the group $\calG_1$. 
+Within this proposed framework, we are interested in the following key questions:
+\begin{itemize}
+    \item What estimation procedures are effective for recovering the shared low-rank structure $\mMstar$ and the subject-specific perturbations $\mBstar_s$?
+    \item How does the availability of multiple observations from $\calG_0$ and/or $\calG_1$ improve the recovery of the shared structure $\mMstar$ or the subject-specific perturbations $\mBstar_s$?
+\end{itemize}
+
+In answering these two questions, we make the following main contributions.
+%TODO: update section/thm refs
+\begin{enumerate}
+    \item We provide an algorithm (Algorithm~\ref{alg:general} below) that estimates both the shared structure $\mMstar$ under the entrywise $\ell_\infty$ norm and the sparsity patterns of the perturbations $\mBstar_s$ for $s \in \calG_1$ at the minimax rate (up to logarithmic factors).
+    \item In Section~\ref{sec:spectral-initialization}, we show that a single observation from the control group $\calG_0$ is sufficient to estimate the shared low-rank structure $\mMstar$ in $(2,\infty)$-norm at the minimax-optimal rate.
+    In Section~\ref{sec:common-structure}, we demonstrate that having multiple observations from $\calG_0$ and/or $\calG_1$ can substantially improve both subspace recovery and entrywise estimation of $\mMstar$.
+    \item In Section~\ref{sec:one-step-recovery}, we show that recovering perturbation $\mBstar_s$ from a single observation in $\calG_1$ requires strong conditions on $\mWo_s$. 
+    When multiple networks share the same $\mBstar_s$, these assumptions can be significantly relaxed, leading to improved recovery guarantees.
+    %\item In Section~\ref{sec:one-step-recovery}, we show that recovering $\mBstar_j$ from a single observation in $\calG_1$ requires strong assumptions on the noise matrices. 
+	%However, when multiple observations share the same $\mBstar_j$, these assumptions can be substantially relaxed.
+\end{enumerate}
+All told, these results characterize how multiple observations from $\calG_0$ and/or $\calG_1$ contribute to the recovery of both shared and individual components of network structure.
+
+Our algorithm draws on a suite of estimation procedures that adapt to the number of observations in each group. 
+These include a spectral initialization step (Section~\ref{sec:spectral-initialization}), semidefinite programming (SDP) approaches for identifying individual perturbations (Section~\ref{sec:one-step-recovery}), and a refinement procedure for recovering the shared low-rank structure (Section~\ref{sec:common-structure}).
+In addition to algorithm development, we establish minimax lower bounds for both support recovery and low-rank estimation, and demonstrate that our proposed methods attain these bounds under suitable conditions. 
+%Moreover, we demonstrate that certain intuitive competing methods, such as group Lasso, provably fail to recover the individual perturbations $\mBstar_{j}$ under certain conditions where our SDP-based method succeeds, highlighting the need for specialized methods in this setting.
+While we concentrate on the case of two groups for the sake of concreteness, our methods can be extended to the general case of groups $\calG_0,\calG_1,\dots,\calG_K$. 
+
+\paragraph{Notation.} \hspace{-3mm}
+Throughout, $c$ and $C$ are positive constants whose values may change from line to line.
+For $n\!\in\mathbb{N}$, we write $[n]\!=\!\{1,2,\dots,n\}$.
+For a set $S$, $|S|$ denotes its cardinality.
+For $\vv\!\in\mathbb{R}^n$, $\|\vv\|_2$ and $\|\vv\|_\infty$ denote its Euclidean and sup norm, respectively.
+$\mathbb{S}^{n-1}$ denotes the unit sphere in $\mathbb{R}^n$
+and
+$\ve_i$ the $i$-th standard basis vector.
+%$\mathbb{S}^{n-1}=\{\vu\in\mathbb{R}^n:\|\vu\|_2=1\}$.
+For $\mM\!\!\in\!\mathbb{R}^{n\times n}$, denote its $i$-th row 
+by $\mM_{i,\cdot}$ and
+column by $\mM_{\cdot,i}$.
+We write $\|\mM\|$ for the operator norm and $\|\mM\|_{2,\infty}=\max_{i\in[n]}\|\mM_{i,\cdot}\|_2$.
+$\mI_n$ is the $n\times n$ identity matrix and $\mJ$ the all-ones matrix, with dimensions clear from context.
+The space of symmetric $n\times n$ matrices is written $\Sym(n)$.
+We use both standard Landau and asymptotic notation:
+$f\!\gg\! g$, $f\!=\!\omega(g)$, or $g\!=\!o(f)$ if $f/g\rightarrow\infty$;
+$f\!\gtrsim\! g$, $f\!=\!\Omega(g)$, or $g\!=\!O(f)$ if $f/g\ge C$ for all large $n$;
+and $f\!=\!\Theta(g)$ if both $f\!=\!O(g)$ and $g\!=\!O(f)$.
+
+

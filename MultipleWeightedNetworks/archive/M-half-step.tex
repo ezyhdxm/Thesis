@@ -1,0 +1,122 @@
+\subsection{Proof of Theorem \ref{thm:M-half-step-tti}: bounding $\|\mM^{(0.5)} - \mMstar\|_{2,\infty}$.}
+
+\begin{proof}
+We adopt the same matrix decomposition used in Section 4.9 of \cite{chen2021spectral}. Let $\mH = \mU^T \mU^\star$. The intuition is that $\mU^\star$ is very close to $\mU\mH$ under our assumptions, so we proceed to apply the decomposition
+\begin{equation*}
+    \|\mU \mLambda \mU^T - \mU^\star \mLambda^\star {\mU^\star}^T\|_{2, \infty} \leq \underbrace{\|\mU (\mLambda - \mH\mLambda^\star \mH^T) {\mU}^T\|_{2, \infty}}_{\gamma_1} + \underbrace{\|\mU\mH\mLambda^\star\mH^T\mU^T - \mU^\star \mLambda^\star {\mU^\star}^T\|_{2,\infty}}_{\gamma_2}.
+\end{equation*}
+
+\begin{itemize}
+    \item[] \textbf{Step 1: bounding }$\boldsymbol{\gamma_1}$
+    
+    It follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \gamma_1 &\leq \|\mU\|_{2,\infty} \left\|\mLambda - \mH\mLambda^\star \mH^T\right\| \left\|\mU^T\right\|\leq 2\sqrt{\frac{\mu r}{n}} \left\|\mLambda - \mH\mLambda^\star \mH^T\right\|\\
+        &\leq 2\sqrt{\frac{\mu r}{n}} \left(\left\|\mLambda (\mH \mH^T - \mI) \right\| + \left\|\mU^T \mE \mU^\star \mH^T\right\|\right)
+    \end{aligned}    
+    \end{equation*}
+    where the second inequality follows from Lemma \ref{lem:U-control} and the last inequality follows from Equation (4.134) in \cite{chen2021spectral}. 
+    
+    For the term $\|\mLambda(\mH\mH^T - \mI)\|$, we have
+    \begin{equation*}
+    \begin{aligned}
+        \|\mLambda(\mH\mH^T - \mI)\| &\leq \|\mLambda\|\|\mH\mH^T - \mI\| \leq (\|\mLambda^\star\| + \|\mE\|) \|\sin^2 \mTheta\|\\
+        &\leq 2\left( \kappa|\lambda_r^\star| + f_1\right) \frac{f_1^2}{|\lambda_r^\star|^2}
+        \leq 4 \frac{\kappa f_1^2}{|\lambda_r^\star|} \lesssim \frac{\kappa \sigma^2 n}{G|\lambda_r^\star|}
+    \end{aligned}
+    \end{equation*}
+    where the last inequality holds when $n$ is sufficiently large, since $|\lambda_r^\star| \gg f_1$. 
+    For the term $\|\mU^T\mE\mU^\star\mH^T\|$, let $\mR := \arg \min_{\mQ \in \mathbb{O}_r} \|\mU\mQ - \mU^\star\|$, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \|\mU^T\mE\mU^\star\mH^T\| &\leq \|\mU^T\mE\mU^\star\| \leq \|\mR^T\mU^T\mE\mU^\star\|\\
+        &\leq \|(\mU^\star - \mU\mR)^T\mE\mU^\star\| + \|{\mU^\star}^T\mE\mU^\star\|\\
+        &\leq \|\mU^\star - \mU\mR\|\|\mE\| + \|{\mU^\star}^T\mE\mU^\star\|
+        \leq \frac{2f_1^2}{|\lambda_r^\star|} + \|{\mU^\star}^T\mE\mU^\star\|.
+    \end{aligned}
+    \end{equation*}
+    For the term $\|{\mU^\star}^T\mE\mU^\star\|$, using the triangle inequality, we have 
+    \begin{equation*}
+        \|{\mU^\star}^T \mE \mU^\star\| \leq \frac{1}{G} \left\|{\mU^\star}^T \left(\sum_{i=1}^G \mW_{i, I_{i,\star}^c} \right)  \mU^\star\right\| + \frac{1}{G} \left\|{\mU^\star}^T \left(\sum_{i=1}^G \mDelta_{I_{i,\star}}\right) \mU^\star\right\|. 
+    \end{equation*}
+     By Lemma \ref{lem:UDU-bound}, we have
+    \begin{equation*}
+        \left\| \mUstar^T \left(\sum_{i=1}^G \mDelta_{I_{i,\star}}\right) \mUstar \right\| \lesssim \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa^2\mu r \frac{ G m \sqrt{\log n} }{n^{1/2}} \right\} %+ \min\left\{\sigma \kappa \sqrt{n}, \sigma \kappa \mu r \frac{Gm}{n^{1/2}} \right\}. 
+    \end{equation*}
+    %where $I_\star = \cup_{i=1}^G I_{i,\star}$. 
+    %Noting that since every different two treatment groups overlap on $2m^2$ entries, there are at most $G(G-1)m^2$ nonzero entries in the second term. When $Gm$ is very small, a naive entrywise bound would be sufficient. However, when $Gm$ is close to $n$, the naive bound will fail. 
+
+    %Denote the support of the second term as $S$, which is given by
+    %\begin{equation*}
+    %    S := \cup_{j, k \in [G], j\neq k} (I_{j, \star} \cap I_{k, \star}).  
+    %\end{equation*}
+    %We have that 
+    %\begin{equation}\label{eq:mDelta-decomp}
+    %    \mDelta = (\mU^\star - \mU_0\mH_0) \mLambda^\star\mUstar^T - \mU_0\mU_0^T\mW_0,
+    %\end{equation}
+    %and the details of Equation~\eqref{eq:mDelta-decomp} is provided in the proof of Lemma \ref{lem:UDU-bound}. 
+    %We write $\mXi$ as 
+    %\begin{equation*}
+    %    \mXi = \sum_{i, j} \Xi_{ij} \ve_i\ve_j^T.
+    %\end{equation*} 
+    %It follows that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \|{\mU^\star}^T \mXi \mU^\star\| &\leq \left\| \sum_{k, \ell \in [G], k\neq \ell} \sum_{1\leq i,j\leq n} \Xi_{ij} {\mU^{\star}_{i, \cdot}}^T \mU_{j,\cdot}^{\star}\mathbbm{1}(i\in I_{k,\star} \text{ and } j\in I_{\ell, \star})\right\| \\
+    %    &\leq \sum_{k, \ell \in [G], k\neq \ell} \sum_{1\leq i,j\leq n} |\Xi_{ij}| \left\| {\mU^{\star}_{i, \cdot}}^T \mU_{j,\cdot}^{\star} \right\|\mathbbm{1}(i\in I_{k,\star} \text{ and } j\in I_{\ell, \star})\\
+    %    &\leq G^2 m^2 \|\mDelta\|_{\infty} \|\mU^\star\|_{2,\infty}^2 \\
+    %   &\lesssim  \frac{\sigma \kappa^2\mu^2 r^2 G^2 m^2}{n}\sqrt{\frac{\log n}{n}} .  
+    %\end{aligned}
+    %\end{equation*}
+     For the first term, it follows from Equation (4.137) in \cite{chen2021spectral} and a similar proof to Lemma \ref{lem:UDU-bound} that
+     \begin{equation}
+         \left\|{\mU^\star}^T \left(\sum_{i=1}^G \mW_{i, I_{i, \star}^c} \right) \mU^\star\right\| \lesssim \sigma \sqrt{Gr} + \sigma \sqrt{G} 
+ \frac{\mu r \log n}{n}
+     \end{equation}
+     holds with probability at least $1 - O(n^{-5})$.
+     Therefore, 
+     \begin{equation*}
+        \begin{aligned}
+            \|\mUstar^T\mE\mUstar\| &\lesssim \min\left\{\frac{\sigma \kappa \sqrt{n}}{G} , \sigma \kappa^2\mu r \frac{ m \sqrt{\log n} }{n^{1/2}} \right\} %+ \min\left\{\frac{\sigma \kappa \sqrt{n}}{G}, \sigma \kappa \mu r \frac{m}{n^{1/2}} \right\} \\
+            + \sigma \sqrt{\frac{r}{G}} %+ \sigma \frac{\mu r  \log n}{\sqrt{G} n}
+        \end{aligned}
+     \end{equation*}
+     and
+     \begin{equation*}
+     \begin{aligned}
+         \gamma_1 &\lesssim \sqrt{\frac{\mu r}{n}} \left( \frac{\kappa \sigma^2 n}{\left|\lambda_r^{\star} \right| G} + \min \left\{\frac{\sigma \kappa \sqrt{n} }{G},  \sigma \kappa^2 \mu r \frac{m \sqrt{\log n}}{n^{1 / 2}} \right\} + \sigma \sqrt{\frac{r}{G}} \right) \\%+ \sigma \frac{\mu r  \log n}{\sqrt{G} n} \right) \\
+         &\leq \frac{\sigma^2 \kappa \sqrt{\mu r n} }{|\lambda_r^\star| G} + \min\left\{ \sigma \frac{\kappa \sqrt{\mu r}}{G}, \sigma \kappa^2 \mu r \frac{m\sqrt{\log n}}{n} \right\} + r\sigma \sqrt{\frac{\mu}{n G}}. 
+     \end{aligned}
+     \end{equation*}
+    
+    
+    \item[] \textbf{Step 2: bounding} $\boldsymbol{\gamma_2}$
+    
+    It follows that 
+    \begin{equation*}
+    \begin{aligned}
+    \gamma_2 &= \|\mU\mH\mLambda^\star \mH^T\mU^T - \mU^\star \mLambda^
+        \star {\mU^\star}^T\|_{2, \infty}\\
+         &\leq \tti{(\mU\mH - \mU^\star)\mLambda(\mU\mH-\mU^\star)^T} 
+        + \tti{(\mU\mH-\mU^\star)\mLambda^\star{\mU^\star}^T} +  \tti{\mU^\star\mLambda^\star(\mU\mH-\mU^\star)^T} \\
+        &\leq \|\mU\mH-\mU^\star\|\|\mLambda\|\|\mU\mH - \mU^\star\|_{2,\infty}
+        + \|\mU\mH-\mU^\star\|_{2,\infty}\|\mLambda^\star\| + \|\mU^\star\|_{2,\infty}\|\mLambda^\star\|\|\mU\mH -\mU^\star\|\\
+        &\leq \frac{\sqrt{2}f_1}{|\lambda_r^\star|} (|\lambda_1^\star| + f_1) \|\mU\mH-\mU^\star\|_{2,\infty}
+         + |\lambda_1^\star|\|\mU\mH-\mU^\star\|_{2,\infty} + \sqrt{\frac{\mu r}{n}} |\lambda_1^\star| \cdot \frac{\sqrt{2}f_1}{|\lambda_r^\star|}\\
+        &\leq 2\kappa|\lambda_r^\star|\|\mU\mH-\mU^\star\|_{2,\infty} + \kappa f_1 \sqrt{\frac{2 \mu r}{n}}\\
+        %&\lesssim \kappa|\lambda_r^\star|\left(\kappa \sqrt{\frac{\mu r}{n}} \frac{f_1}{\left|\lambda_r^{\star}\right|}+\frac{\sigma(\sqrt{r}+\sqrt{\log n})}{\left|\lambda_r^{\star}\right|}+\sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{\left|\lambda_r^{\star}\right|^2}\right) + \kappa f_1 \sqrt{\frac{\mu r}{n}}\\
+        %&\lesssim \kappa^2 f_1 \sqrt{\frac{\mu r}{n}} + \sigma \kappa (\sqrt{r} + \sqrt{\log n}) + \sigma \kappa^3 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|}. 
+        &\lesssim \frac{\sigma}{\sqrt{G}}\left(\kappa^2 \sqrt{\mu r}+\kappa\sqrt{\log n}+\kappa^3 \mu r \sqrt{\frac{m \log n}{n}}\right) + \sigma\kappa \sqrt{\frac{\mu r}{G}}. 
+    \end{aligned}
+    \end{equation*}
+    \end{itemize}
+    Putting everything together and assuming that $|\lambda_r^\star| \gtrsim \sigma \sqrt{n \log n / G}$, it follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\mM^{(0.5)}-\mM^{\star}\right\|_{2, \infty} &\lesssim \frac{\sigma^2 \kappa \sqrt{\mu r n}}{\left|\lambda_r^{\star}\right| G}+\min \left\{\sigma \frac{\kappa \sqrt{\mu r}}{G}, \sigma \kappa^2 \mu r \frac{m \sqrt{\log n}}{n}\right\}+r \sigma \sqrt{\frac{\mu}{n G}} \\
+        &\quad + \frac{\sigma}{\sqrt{G}}\left(\kappa^2 \sqrt{\mu r}+\kappa\sqrt{\log n}+\kappa^3 \mu r \sqrt{\frac{m \log n}{n}}\right) + \sigma\kappa \sqrt{\frac{\mu r}{G}}\\
+        &\lesssim \frac{\sigma \kappa}{\sqrt{G}}\left(\kappa \sqrt{\mu r}+\sqrt{\log n}+\kappa^2 \mu r \sqrt{\frac{m \log n}{n}}\right). 
+    \end{aligned} 
+    \end{equation*}
+\end{proof}

@@ -1,0 +1,581 @@
+
+%For small eigengap, the intuition is that we cannot distinguish rotation in the eigenspace well. 
+We now turn to the final stage of Algorithm~\ref{alg:general}, Step~\ref{alg:general:step:A2}, which uses the residual data to refine our estimate of $\mMstar$.
+To reduce the bias introduced by node-wise sparsity, we follow the asymmetric rearrangement strategy proposed by \citet{chen2021asymmetry}.
+We first focus on the simplified case where $|\calG_0| \!=\! |\calG_1| \!=\! 1$ in Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1}.
+As in Section~\ref{sec:one-step-recovery}, we continue to assume without loss of generality that $\left(\calU^\star\right)^c \!=\! \emptyset$, so that $\calU \!=\! [n]$ holds with high probability.
+
+Let $\Ihat_1$ denote the estimated node support from Step~\ref{alg:general:step:A1}. 
+We define $\mM_1$ and $\mM_0$ by zeroing out rows and columns indexed by $\Ihat_1$:
+%Let $\Ihat_{1}$ denote the estimated node support obtained from Step~\ref{alg:general:step:A1} of Algorithm~\ref{alg:general}.
+%where $\calA_1$ refers to the SDP method described in Section~\ref{sec:single-sdp}. 
+%We define the matrix $\mM_1$ to be $\mY^{(1)}_1$ after zeroing out rows and columns corresponding to $\Ihat_1$:
+%\begin{equation} \label{eq:remove:M1}
+%    M_{1,ij} :=
+%    \begin{cases}
+%        Y^{(1)}_{1,ij} & \mbox{ if } (i,j) \in \Ihat^c_{1} \times \Ihat^c_{1}, \\ 
+%        0 & \mbox{ otherwise }.
+%    \end{cases}
+%\end{equation}
+\begin{equation*} %\label{eq:remove:M1}
+M_{1,ij}
+=
+Y^{(1)}_{1,ij} \,\mathbbm{1}\!\{ (i,j) \in \Ihat_{1}^c \times \Ihat_{1}^c \}
+~\text{ and }~
+%\label{eq:remove:M0}
+M_{0,ij}
+=
+Y^{(0)}_{ij}\,\mathbbm{1}\!\{ (i,j) \in \Ihat_{1}^c \times \Ihat_{1}^c \}.
+\end{equation*}
+Notably, if $\Istar \subseteq \Ihat_1$, then the entries in $\mM_1$ are independent elements drawn from a low-rank-plus-noise model. 
+We assume throughout that $\Istar \subseteq \Ihat_1$, which holds with high probability. 
+%Denote the remaining matrix after removing the node-sparse component from $\mYtil_1$ as  
+%\begin{equation*}
+%    M_{1,ij} := 
+%    \begin{cases}
+%        \Ytil_{1,ij} & \mbox{ if } i,j \in I^c_{B_1} \\
+%        0 & \mbox{ otherwise, }
+%    \end{cases} 
+%\end{equation*}
+%where $I_{B_1}$ is the node support of $\mB_1$--the estimated node sparse component from Step~\ref{alg:general:step:A1},
+%--with $\calA_1$ being the SDP method given in Section~\ref{sec:single-sdp}.
+%In this section, we assume that with high probability, the node support of $\mBstar$ is recovered. 
+%In other words, $\Istar \subset I_{B_1}$ with high probability.
+%Without loss of generality, we assume $I^c_{B_1} = [n]$ and $\calU^\star = [n]$, where $\calU^\star$ is the selected node set from Step~\ref{alg:general:step:select}. 
+%Analogously to $\mM_1$, define $\mM_0 \in \R^{n \times n}$ according to
+%\begin{equation} \label{eq:remove:M0}
+%    M_{0, ij} = \begin{cases}
+%        Y^{(0)}_{0, ij} & \mbox{ if } (i,j) \in \Ihat^c_{1} \times \Ihat^c_{1} \\
+%        0 & \mbox{ otherwise. }
+%    \end{cases}
+%\end{equation}
+Using $\mM_0$ and $\mM_1$, we form an asymmetrically rearranged matrix $\mM \in \R^{n \times n}$ via
+\begin{equation*}
+    %M_{ij} = \begin{cases}
+    %    M_{1,ij} & \mbox{ if } 1 \leq i < j \leq n \\
+    %    M_{0, ij} & \mbox{ if } 1 \leq j \leq i \leq n. 
+    %\end{cases}
+    M_{ij} = M_{1,ij} \mathbbm{1}\{i<j\} + M_{0,ij}\mathbbm{1}\{i\ge j\}.
+\end{equation*}
+Since restricting a low-rank matrix to a submatrix cannot increase its rank, the rearranged $\mM$ still exhibits a low-rank-plus-noise structure.
+For notational simplicity, we continue to denote the the low-rank signal component corresponding to the submatrix $\mM$ by $\mMstar$, with spectral decomposition $\mUstar \mLambdastar \mUstart\!$.
+%write $\mMstar$ for the low-rank signal component corresponding to the submatrix $\mM$, and denote its spectral decomposition as $\mUstar \mLambdastar \mUstart$.
+%TODO: this is a bit confusing for a reader-- \mMstar is only a submatrix when $\calUstar$ is a strict subset of $[n]$, but we have already assumed that $\calUstar = [n]$. Maybe we should rephrase to acknowledge that when $\calUstar$ is NOT equal to [n], \mMstar is a submatrix, and we make a slight abuse of notation?...
+When $|\calG_0| \geq 2$, this construction extends naturally.
+For each $k \in \calG_1$ with estimated node support $\Ihat_k$, define
+\begin{equation} \label{eq:Mk:define}
+    M_{k, ij} = \begin{cases}
+        Y^{(0)}_{ij} & \mbox{ if } (i,j) \in \Ihat^c_{k} \times \Ihat^c_{k} \\
+        * & \mbox{ otherwise. }
+    \end{cases}
+\end{equation}
+We divide the matrices in $\calG_0$ into two sets $\calG_{0,1}$ and $\calG_{0,2}$ of nearly equal size, and similarly partition $\{\mM_{k}\}_{k \in \calG_1}$ into $\calG_{1,1}$ and $\calG_{1,2}$.
+Defining $\Omega_l = \{k \in \calG_{0,l} \cup \calG_{1,l}: M_{k, ij} \neq * \}$ for $l = 1,2$, we form averaged matrices
+$M^{\avg}_{l, ij} = |\Omega_l|^{-1} \sum_{k \in \Omega_l} M_{k, ij}$
+and asymmetrically arrange the entries of $\mM^{\avg}_{1}$ and $\mM^{\avg}_{2}$ to obtain $\mM$, which has $\mMstar$ as its low-rank signal component.
+The submatrix restriction may alter the coherence of $\mUstar$. 
+To account for this, we define
+\begin{equation}\label{eq:mub:define}
+    \mub = \frac{n}{r} \|\mUstar\|^2_{2, \infty}.
+\end{equation}
+Given $\Ihat_1 = \Istar$, this construction ensures that the entries of $\mM$ are independent, 
+and we have
+\begin{equation}\label{eq:M:asym}
+    \mM = \mMstar + \mH,
+\end{equation}
+where $\mH$ is an asymmetric noise matrix with independent entries satisfying the same set of distributional assumptions as those in Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}. 
+In fact, the results in this section holds under weaker assumption than Equation~\eqref{eq:L-sigma}:
+\begin{equation}\label{eq:L-sigma:weaker}
+    L \ll \sigma \min\left\{\frac{n}{\mub \log^{3/2} n}, \sqrt{\frac{n}{\log^3 n}} \right\}.
+\end{equation}
+%As in Section~\ref{sec:one-step-recovery},  and that $\calU = [n]$.
+
+The goal of this section is to develop an improved entrywise estimator for the low-rank signal matrix $\mMstar$.
+Theorem~\ref{thm:delta_row} establishes an entrywise error bound for the initial spectral estimator $\mM^{(0)}$, but this rate is not optimal.
+In Section~\ref{sec:entrywise:estimation}, we introduce a refined estimator that attains the optimal entrywise rate.
+Moreover, despite the submatrix restriction altering the eigenspace structure, accurate estimation of the eigenspace of $\mMstar$ remains essential for sharp entrywise recovery.
+Accordingly, Section~\ref{sec:linear-form} analyzes the associated eigenspace estimation error and proposes an estimator achieving the minimax-optimal rate.
+
+%With the above setup, we now pause to provide an overview of the goal of this section.
+%\begin{itemize}
+%    \item Our primary objective is to construct an improved entrywise estimator for the low-rank signal matrix $\mMstar$.
+ %   While Theorem~\ref{thm:delta_row} establishes an entrywise error bound for the initial spectral estimator $\mM^{(0)}$,
+ %   this estimator is sub-optimal in the minimax sense.
+ %   In Section~\ref{sec:entrywise:estimation}, we propose a refined estimator that achieves the optimal entry-wise rate.
+ %   \item Although restricting the original signal matrix to a submatrix modifies its eigenspace structure, accurate estimation of the resulting eigenspace remains critical for achieving optimal entrywise recovery. 
+ %   In Section~\ref{sec:linear-form}, we analyze the eigenspace estimation error for $\mMstar$ and introduce an improved estimator that attains the minimax-optimal rate.
+    %\item While restricting the original signal matrix to a submatrix alters its eigenspace structure, 
+    %accurate estimation of the resulting eigenspace remains essential to achieving optimal entrywise recovery.
+    %In Section~\ref{sec:linear-form}, we analyze the estimation error of subspace of $\mMstar$ and introduce an improved eigenspace estimator that achieves the minimax-optimal rate.
+%\end{itemize}
+
+\subsection{Subspace Estimation} \label{sec:linear-form}
+
+A natural estimator of the leading eigenspace of $\mMstar$ is obtained by taking the top-$r$ singular subspace $\mU_{\!\mathrm{spec}}$ of either $\mY_{\!0}$ or the rearranged matrix $\mM$.
+Under suitable conditions \citep[][Theorem~4.2]{chen2021spectral}, with probability at least $1 - O(n^{-5})$,
+\begin{equation} \label{eq:Uspec:tti}
+\min_{\mO \in \mathbb{O}_r}
+\left\|\mU_{\mathrm{spec}} \mO - \mUstar\right\|_{2,\infty}
+\lesssim
+\frac{\sigma \kappa \sqrt{\mub r} + \sigma \sqrt{r \log n}}{\lambdastar_{\min}} .
+\end{equation}
+This bound exhibits suboptimal dependence on the coherence parameter $\mub$.
+Noting that entrywise eigenvector estimation is a special case of estimating linear forms of eigenvectors, it is natural to consider bias-corrected linear-form estimators for sharper eigenspace estimation.
+
+%Linear forms of eigenvectors are fundamental to both entry-wise estimation and eigenspace recovery. 
+%Motivated by this, we study the perturbation of linear functionals of the eigenvectors of $\mM^\star$ and derive sharp error bounds. 
+%Our analysis builds on the method of \cite{cheng2021tackling}, which achieves optimal estimation error under suitable assumptions.
+
+Let $\lambda_1,\ldots,\lambda_r$ denote the leading eigenvalues of the rearranged matrix $\mM$, with associated right eigenvectors $\{\vu_l\}_{l=1}^r$ and left eigenvectors $\{\vw_l\}_{l=1}^r$ satisfying
+\begin{equation}\label{eq:left-right-eigenvc}
+    \mM \vu_l=\lambda_l \vu_l
+    \quad \text{and} \quad
+    \mM^{\top} \vw_l=\lambda_l \vw_l,
+    \qquad \forall\, l\in[r].
+\end{equation}
+Fix $\va\!\in\!\R^n$. 
+%Since eigenvectors are identifiable only up to sign, we focus on estimating the magnitude of the linear form $|\va^\top \vustar_l|$ for each $l\in[r]$. 
+Following \cite{cheng2021tackling}, the linear form $|\va^\top \vustar_l|$ 
+%for each $l\in[r]$ 
+can be estimated as
+\begin{equation}\label{eq:linear-form:est}
+    \uhat_{\va,l}
+    :=\min\left\{
+    \sqrt{\left|\frac{(\va^\top \vu_l)(\va^\top \vw_l)}{\vw_l^\top \vu_l}\right|},
+    \ \|\va\|_2
+    \right\}.
+\end{equation}
+The accuracy of linear-form estimation depends critically on the separation between the corresponding eigenvalues.
+For each $l\in[r]$, define the eigengap of $\lambdastar_l$ as
+\begin{equation}\label{eq:eigen-gap:define}
+    \delta_l^{\star}
+    :=
+    \begin{cases}
+        \min_{1\le k\le r,\, k\neq l}\left|\lambdastar_l-\lambdastar_k\right|, & \text{if } l>1,\\[2pt]
+        \infty, & \text{otherwise.}
+    \end{cases}
+\end{equation}
+For notational convenience, let $\deltastar_{\max}:=\max_{l\in[r]}\deltastar_l$ and $\deltastar_{\min}:=\min_{l\in[r]}\deltastar_l$.
+Under suitable conditions, the estimator \eqref{eq:linear-form:est} achieves a near-optimal dependence on the coherence parameter $\mub$. 
+Assuming that $\kappa, r = O(1)$ for simplicity, with high probability,
+\begin{equation} \label{eq:improved:linear-form-bound}
+\min \left|\widehat{u}_{\va, l} \pm \va^{\top} \vustar_l \right|
+\lesssim
+\left\{ \frac{1}{\lambda_{\min }^{\star}}
+  + \max _{k: k \neq l} \frac{\left|\va^{\top} \vustar_k \right|}
+			{\left|\lambdastar_l-\lambdastar_k\right|}
+\right\} \sqrt{ \sigma^2 \log^7 n }
++ \left|\va^{\top} \vustar_l \right|
+	\frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2},
+\end{equation}
+Equation~\eqref{eq:improved:linear-form-bound} improves upon the result of \cite{cheng2021tackling} through a more refined perturbation analysis; the precise statement and proof are deferred to Theorem~\ref{thm:improved:linear-form-bound} in Appendix~\ref{apx:subsec:common:linform}.
+In Appendix~\ref{apx:subsec:common:linform:minimax}, we further show that the above result is essentially minimax.
+
+%To leverage the above result for eigenspace estimation, we proceed as follows.
+For each $l \in [r]$, define an estimator $\vuhat_l \in \R^n$ entrywise by
+$\uhat_{l,i}:=\sgn{u_{l,i}} |\uhat_{\ve_i,l}|$ for $i \in [n]$, and collect these vectors into the matrix
+\begin{equation}\label{eq:mUhat}
+\mUhat := \bigl(\vuhat_1, \vuhat_2, \dots, \vuhat_r\bigr) \in \R^{n \times r} .
+\end{equation}
+Under suitable conditions and assuming $\kappa, r = O(1)$, $\mUhat$ satisfies, with high probability,
+\begin{equation}\label{eq:improved:tti:eigenspace:bound}
+\min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r),\\ s_l \in \{-1,1\},\; l \in [r]}}
+\left\|\mUhat \mS - \mUstar\right\|_{2,\infty}
+\lesssim
+\sigma \left\{
+\frac{1}{\lambda_{\min }^{\star}}
++ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}
+\right\}
+\sqrt{\log^7 n}.
+\end{equation}
+The precise statement and proof are deferred to Appendix~\ref{apx:subsec:common:linform}.
+When the coherence parameter satisfies $\sqrt{\mub/n}/\deltastar_{\min} \asymp \left(\lambdastar_{\min}\right)^{-1}$, the rate in Equation~\eqref{eq:improved:tti:eigenspace:bound} matches the known minimax lower bound up to logarithmic factors;
+see, for example, Remark 7 in \citet{agterberg2024estimating}. 
+However, the dependece on the eigengap $\deltastar_{\min}$ is, in general, undesirable. 
+
+%Before stating the results related to \eqref{eq:linear-form:est}, we impose conditions on the signal strength and the spectral separation.
+
+
+%To perform entrywise estimation of $\mUstar$, it suffices to estimate linear forms $\va^\top \vustar_l$, for $l =1,2,\dots,r$.
+%That is, we aim to estimate the projection of each $\vustar_l$ onto a known direction $\va \in \R^d$. 
+%To perform this estimation, we consider
+%where $\vu_l$ and $\vw_l$ are the left- and right-eigenvectors of the observed matrix $\mM$, defined in Equation~\eqref{eq:left-right-eigenvc}.  
+%This estimator was first proposed by \cite{cheng2021tackling}, when the noise matrix is entrywise independent.
+%In the present setting, we have the following result, which we state here under the regime $\kappa = O(1)$ for the sake of technical simplicity.
+
+%TODO: move this to the appendix; maybe make it a lemma? doesn't really matter. Replace this theorem statement with just a sentence or two explaining that in the appendix, we prove a bound of the form [ ... ] and just state Equationeq:improved:linear-form-bound}. Then you say that in the appendix, we use this bound to prove the following and you state what is currently corollary cor:single:eigenspace as a theorem.
+
+%\begin{theorem}\label{thm:improved:linear-form-bound}
+%Consider the model in Equation~\eqref{eq:M:asym}. 
+%Suppose that the noise matrix $\mH$ has independent entries satisfying
+%Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}. 
+%Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower},
+%$\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}, and that
+%$\kappa = O(1)$ and $r = O(1)$.
+
+%Then for any $l \in [r]$, the improved estimator in
+%Equation~\eqref{eq:linear-form:est} obeys
+%\begin{equation} \label{eq:improved:linear-form-bound}
+%\min \left|\widehat{u}_{\va, l} \pm \va^{\top} \vustar_l \right|
+%\lesssim
+%\left\{ \frac{1}{\lambda_{\min }^{\star}}
+%  + \max _{k: k \neq l} \frac{\left|\va^{\top} \vustar_k \right|}
+%			{\left|\lambdastar_l-\lambdastar_k\right|}
+%\right\} \sqrt{ \sigma^2 \log^7 n }
+%+ \left|\va^{\top} \vustar_l \right|
+%	\frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2},
+%\end{equation}
+%with probability at least $1 - O(n^{-17})$.
+%\end{theorem}
+%A proof covering the more general case $\kappa \ge 1$ is deferred to Appendix~\ref{sec:proof:thm:improved:linear-form-bound}.
+%In Appendix~\ref{apx:subsec:common:linform}, we TODO: work this in somewhere, or maybe just merge Appendix~\ref{apx:subsec:common:linform} and~\ref{sec:proof:thm:improved:linear-form-bound} into ``statement'' and ``proof'' subsections?
+
+
+%For any $l \in [r]$, taking $\va = \ve_1, \ve_2, \dots, \ve_n$ in Equation~\eqref{eq:improved:linear-form-bound}, we have the following corollary, which follows from Theorem~\ref{thm:improved:linear-form-bound} and auxiliary results established in Appendix~\ref{apx:subsec:common:linform}. %TODO: update that section to specifically highlight that Theorem~\ref{thm:eigenvec:l2} is used for this corollary?
+%\begin{corollary}\label{cor:single:eigenspace}
+%Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
+%Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower}, $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower} and $\kappa r = O(1)$.
+%Then for any $l \in [r]$, the improved estimator in Equation~\eqref{eq:linear-form:est} satisfies
+%\begin{equation} \label{eq:improved:infty:eigenvec:bound}
+%\min \|\vuhat_{l} \pm \vustar_l\|_{\infty}
+%\lesssim 
+%\sigma \left\{\frac{1}{\lambda_{\min }^{\star}} 
+%    + \frac{\sqrt{\mub/n}}{\delta^\star_l}\right\} \sqrt{\log^7 n}
+%+ \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2}
+%	\sqrt{\frac{\mub}{n}}
+%\end{equation}
+%with probability at least $1 - O(n^{-16})$, where $\vuhat_l$ is given by 
+%\begin{equation}\label{eq:vuhat:def}
+%\uhat_{l,i} := \sgn{u_{l, i}} \left|\uhat_{\ve_i, l}\right|, \quad i \in [n]. 
+%\end{equation}
+%More generally, writing
+%\begin{equation}\label{eq:mUhat}
+%    \mUhat := \left(\vuhat_1, \vuhat_2, \dots, \vuhat_r\right),
+%\end{equation}
+%we have that with probability at least $1 - O(n^{-16})$,
+%\begin{equation}\label{eq:improved:tti:eigenspace:bound}
+%\min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r), \\s_l \in \{-1,1\}, \; l \in [r]}}
+%\left\|\mUhat \mS - \mUstar\right\|_{2,\infty} 
+%\lesssim \sigma \left\{\frac{1}{\lambda_{\min }^{\star}}+ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}\right\} \sqrt{ \log^7 n } .
+%+ \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} \sqrt{\frac{\mu}{n}}.
+%\end{equation}
+%\end{corollary}
+
+%TODO: move the formal, detailed statement of this corollary to the appendix. Replace it with just a statement of Equation eq:improved:tti:eigenspace:bound.
+
+%\begin{corollary}\label{cor:single:eigenspace}
+%Under the assumptions of Theorem~\ref{thm:improved:linear-form-bound},
+%assume in addition that $\kappa r = O(1)$.
+%For each $l \in [r]$, define $\vuhat_l \in \R^n$ entrywise by
+%\begin{equation}\label{eq:vuhat:def}
+%\uhat_{l,i} := \sgn{u_{l,i}}\,\bigl|\uhat_{\ve_i,l}\bigr|,\quad i \in [n],
+%\end{equation}
+%and let
+%\begin{equation}\label{eq:mUhat}
+%    \mUhat := \left(\vuhat_1, \vuhat_2, \dots, \vuhat_r\right).
+%\end{equation}
+%Then, with probability at least $1 - O(n^{-16})$,
+%\begin{equation}\label{eq:improved:tti:eigenspace:bound}
+%\min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r),\\ s_l \in \{-1,1\},\; l \in [r]}}
+%\left\|\mUhat \mS - \mUstar\right\|_{2,\infty}
+%\lesssim
+%\sigma \left\{
+%\frac{1}{\lambda_{\min }^{\star}}
+%+ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}
+%\right\}
+%\sqrt{\log^7 n}.
+%\end{equation}
+%\end{corollary}
+
+
+
+%When the coherence parameter satisfies $\sqrt{\mub/n}/\deltastar_{\min} \asymp \left(\lambdastar_{\min}\right)^{-1}$, we obtain the row-wise bound
+%\begin{equation*}
+%\min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r), \\ s_l \in \{-1,1\}, \; l \in [r]}} \left\|\mUhat \mS - \mUstar\right\|_{2,\infty}
+%\lesssim \frac{\sigma \sqrt{\log^7 n}}{\lambdastar_{\min}}.
+%\end{equation*}
+%This rate matches the known minimax lower-bound up to logarithmic factors, provided that the eigengap is sufficiently large.
+%See, for example, Remark 7 in \citet{agterberg2024estimating}.
+
+%\begin{remark}
+%    Without any extra copies of observations, can we further improve the estimation of $\mUstar$ under $\ell_{2,\infty}$ without a sufficiently large eigengap? It is possible under some conditions. Let us consider a motivated example. Suppose that we have an $N\times N$ matrix $\mM = \mMstar + \mH$. Suppose that $\lambdastar_{\min} \gg \sigma \sqrt{n}$. By Theorem 4.2 in \cite{chen2021spectral}, we have
+%\begin{equation*}
+%    \min_{\mR \in \bbO_{r}}\left\|\mU \mR - \mUstar \right\|_{2,\infty} \lesssim \frac{\sigma \kappa \sqrt{r}+\sigma \sqrt{r \log n}}{\left|\lambda_r^{\star}\right|},
+%\end{equation*}
+%provided that $\|\mUstar\|_{2,\infty} \asymp N^{-1/2}$. 
+%It shows that if there are $\Theta(n/\mu)$ many rows of $\mUstar$ that satisfies $\|\mUstar_{\ell,\cdot}\|_{2} = \Omega\left(\sqrt{\mu/n}\right)$, then one can take the block matrix out of $\mM$ and run spectral method directly on this block. 
+%When estimating the linear form $\va^\top \vustar_l$ from a single observation $\mM = \mMstar + \mW$, where $\mW$ is a symmetric noise matrix, our analysis reveals that the term $\va^\top \mW \vustar_l$ can introduce a non-negligible bias. 
+%Due to the heteroscedasticity of the noise, removing this bias without additional samples is challenging.
+%A similar issue arises when estimating the eigenspace $\mUstar$: the term $\mH^\top \mH$ introduces systematic bias that is difficult to correct in the single-sample setting. 
+%One possible remedy might involve diagonal deletion techniques, as explored in \citet{zhang2022heteroskedastic}.
+%In contrast, our goal is to demonstrate that with multiple independent network copies, one can construct estimators that match the minimax optimal rate using conceptually simpler methods and more straightforward analysis.
+%\end{remark}
+
+%Perhaps a more profound view is from semiparametric statistics. Suppose that we observe
+%\begin{equation*}
+%    \mM = \mXstar \mXstart + \mH, 
+%\end{equation*}
+%and the quantity of interest to us is $\vthetastar := \mXstar_{1,\cdot}$ or more generally, $\vthetastar_{\va} := \va^\top\mXstar$. 
+%How to estimate the parameter of interest while ignoring other nuisance parameters? 
+
+%Let us assume a standard normal noise. The likelihood is then given by
+%\begin{equation*}
+%    \ell(\mM) \propto -\frac{1}{2} \left\|\mM-\mXstar \mXstart\right\|^2_{\F}
+%\end{equation*}
+%The score function is given by
+
+
+%As a motivating example, we assume that 
+%\begin{equation*}
+%    \mM = \lambdastar \mUstar \mUstart + \mH
+%\end{equation*}
+%and $\lambdastar$ is known to us. 
+%In this case, by the first order approximation in Equation~\eqref{eq:first-order-approx}, we have
+%\begin{equation*}
+%    \mU = \mUstar \left(\mUstart \mU\right) + \tilde{O}\left(\frac{\sigma}{\lambdastar}\right).
+%\end{equation*}
+%Suppose that $\widetilde{\mM}$ is an independent copy, then we have 
+%\begin{equation*}
+%\begin{aligned}
+%    \frac{1}{\lambdastar} \mU^\top \mMtil \mU &= \left(\mUstart \mU\right)^\top \left(\mUstart \mU\right) + \frac{1}{\lambdastar} \mU^\top \mH \mU \\
+%    &=: \mGamma \mSig^2 \mGamma^\top + \frac{1}{\lambdastar} \mE. \\
+%\end{aligned}
+%\end{equation*}
+%We have 
+%\begin{equation*}
+%\begin{aligned}
+%    E_{ij} &= \sum_{k=1}^n \sum_{\ell=1}^n U_{ki} U_{\ell j} H_{k\ell} 
+%\end{aligned}
+%\end{equation*}
+%One has that $\|\mE\| \lesssim \sigma r \sqrt{\log n}$, and thus, one can recover $\mSig^2$ with
+%\begin{equation*}
+%    \left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma r \sqrt{\log n}}{\lambdastar}
+%\end{equation*}
+%and thus,
+%\begin{equation*}
+%    \left\|\mSighat - \mSig\right\| \lesssim \frac{\sigma r \sqrt{\log n}}{\lambdastar}.
+%\end{equation*}
+%Similarly, we can recover $\mGamma$ by
+%\begin{equation*}
+%    \min_{\mO \in \bbO_r }\left\|\mGammahat \mO - \mGamma\right\|_{\F} \lesssim \frac{\sigma r \sqrt{\log n}}{\lambdastar}. 
+%\end{equation*}
+%We also have 
+%\begin{equation*}
+%    \left\|\mGamma^\top \mGammahat\right\|^2 = 1 - \left\|\sin \mTheta\right\|^2 \geq 1 - \frac{C\sigma^2 r^2 \log n}{\left(\lambdastar\right)^2}
+%\end{equation*}
+%Thus, we may consider adding an correction to $\mU$ by 
+%\begin{equation*}
+%\begin{aligned}
+%    \mU \mGammahat \mSighat^{-1} - \mUstar \mR &= \mUstar \mR \mSig \mGamma^\top \mGammahat \mSighat^{-1} - \mUstar\mR + \tilde{O}\left(\frac{\sigma}{\lambdastar}\right) \\
+%    &= \mUstar \mR \left(\mSig \mSighat^{-1} - \mI\right) + \mUstar \mR \mSig \left(\mGamma^\top \mGammahat - \mI\right)\mSighat^{-1} + \tilde{O}\left(\frac{\sigma}{\lambdastar}\right) \\
+%\end{aligned}
+%\end{equation*}
+
+With additional independent samples, the eigenspace can be estimated under weaker eigengap conditions.
+Suppose we observe two additional independent copies
+\[
+    \mM^{(i)} = \mM^\star + \mW_i, \quad i=1,2,
+\]
+where $\mW_i$ satisfy Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
+Such copies may arise, for example, as multiple observations from either $\calG_0$ or $\calG_1$.
+Let $\mU$ and $\mLambda$ denote the eigenvectors and eigenvalues of the asymmetrically arranged matrix $\mM$ defined in \eqref{eq:M:asym}.
+Define
+\begin{equation} \label{eq:G:defin}
+    \mG := \left(\mLambda^{-1} \mU^\top \mM^{(1)} \mM^{(2)} \mU \mLambda^{-1}\right)^{-1},
+\end{equation}
+%TODO: condense this so that $\mPsihat$ is defined in a single display, and you can put the wordier version, with multiple display equations, in the appendix, where a reviewer/reader who cares about the details can see.
+and let $\mPsihat$ be the square root of symmetrized $\mG$
+\begin{equation} \label{eq:Psihat:def}
+    \mPsihat := \left[\frac{1}{2} \left(\mG + \mG^\top \right)\right]^{1/2}.
+\end{equation}
+%and its symmetrized version
+%\begin{equation} \label{eq:Gsymm:def}
+%    \mG_{\symm} := \frac{1}{2}\left(\mG + \mG^\top\right).
+%\end{equation}
+%Let
+%\begin{equation} \label{eq:Gsymm:spec:def}
+%    \mG_{\symm} = \mGammahat_{\symm} \mSighat^{-2}_{\symm} \mGammahat_{\symm}^\top
+%\end{equation}
+%be the spectral decomposition of $\mG_{\symm}$, and define
+%\begin{equation} \label{eq:Psihat:def}
+%    \mPsihat := \mGammahat_{\symm} \mSighat^{-1}_{\symm} \mGammahat_{\symm}^\top .
+%\end{equation}
+
+We require two additional assumptions on signal strength and eigengap separation.
+\begin{assumption}\label{assump:ev:lower}
+    There exists a sufficiently large constant $C>0$ such that
+    \begin{equation}\label{eq:lambdastar:min:lower:assump}
+        \lambdastar_{\min} \ge C \max\!\left\{ \sigma \sqrt{n \log^3 n},\; L \log^3 n \right\}.
+    \end{equation}
+\end{assumption}
+%\paragraph{Eigengaps.}
+%For finer, eigenvalue-specific perturbation control, we quantify spectral separation via eigengaps. 
+%To control the perturbation of each one-dimensional signal eigenspace, we require uniform separation:
+\begin{assumption}\label{assump:eigengap:lower}
+    There exists a sufficiently large constant $C>0$ such that
+    \begin{equation}\label{eq:gap-condition}
+        \delta^\star_{\min} \ge
+        C\,\kappa^3 r^2
+        \max\!\left\{
+        \frac{\mub L \log^5 n}{n},\;
+        \sigma \log^{7/2} n
+        \right\}.
+    \end{equation}
+\end{assumption}
+
+The following theorem establishes an $\ell_{2,\infty}$ bound for the resulting corrected estimator, the proof of which is provided in Appendix~\ref{sec:proof:thm:eigenspace:l2infty}.
+\begin{theorem} \label{thm:eigenspace:l2infty}
+Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
+Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower} and $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}.
+Then with probability at least $1 - O(n^{-16})$, the $\ell_{2,\infty}$ estimation error of the corrected estimator $\mU \mPsihat$ is bounded by
+\begin{equation}\label{eq:eigenspace:l2infty}
+    \min_{\mO \in \bbO_r} \left\|\mU \mPsihat - \mUstar \mO\right\|_{2,\infty} \lesssim \frac{\sigma \kappa r \sqrt{\log^7 n}}{\lambdastar_{\min}}.
+\end{equation}
+\end{theorem}
+
+Notably, by leveraging two additional independent networks and a simple correction step, the estimator $\mU \mPsihat$ achieves a near-optimal $\ell_{2,\infty}$ error rate.
+This result holds under significantly milder eigengap conditions compared to single-copy estimators, highlighting the benefit of using additional copies to perform bias-correction in recovering low-rank eigenspace. 
+
+%Motivated by the above example, we now turn to the case 
+%\begin{equation*}
+%    \mMtil = \mUstar \mLambdastar \mUstart + \mH.
+%\end{equation*}
+
+\subsection{Entrywise Estimation} \label{sec:entrywise:estimation}
+
+We conclude Section~\ref{sec:common-structure} by addressing entrywise estimation of $\mMstar$. %the low-rank signal matrix .
+Using the best rank-$r$ approximation of $\mY_0$, the spectral estimate $\mMhat_{\spec}$ satisfies the entrywise error bound
+\vspace{-2mm}
+\begin{equation}
+\label{eq:Mstar:spec}
+    \left\|\mMhat_{\spec} - \mMstar\right\|_{\infty} \lesssim \sigma \kappa^2 \mub r \sqrt{\frac{\log n}{n}} 
+\vspace{-1mm}
+\end{equation}
+with probability at least $1 - O(n^{-5})$ \citep[see Corollary 4.3 in][]{chen2021spectral}.
+This bound has a suboptimal dependence on the coherence parameter $\mub$, an issue we revisit empirically in Section~\ref{sec:experiments}. 
+%We will give more comments on this in Section~\ref{sec:experiments}. 
+An alternative approach is to combine the improved eigenvector estimate $\mUhat$ from Corollary~\ref{cor:single:eigenspace} with the empirical eigenvalues of $\mM$, yielding the estimate $\mMhat = \mUhat \mLambda \mUhat^\top$.
+Under suitable assumptions, this estimate follows 
+%By using the improved eigenvector estimator $\mUhat$ from Corollary~\ref{cor:single:eigenspace} along with the empirical eigenvalues of $\mM$,
+%we obtain the following entrywise error bound.
+%Finally, we turn to the entrywise estimation of $\mMstar$.
+%If we use the improved eigenvectors and eigenvalues in Corollary~\ref{cor:single:eigenspace} to estimate $\mMstar$, we immediately have the following entrywise estimation bound.
+%\begin{corollary}\label{cor:single:entrywise}
+%Let $\mMhat := \mUhat \mLambda \mUhat^\top$, where $\mUhat$ is given by Equation~\eqref{eq:mUhat} and $\mLambda$ is the diagonal matrix of eigenvalues of the observed matrix $\mM$ given by Equation~\eqref{eq:M:asym}.
+%Suppose that $\kappa r = O(1)$.
+%Under the same assumptions as Theorem~\ref{thm:eigenvec:l2}, it holds with probability at least $1 - O(n^{-16})$ that
+\vspace{-2mm}
+\begin{equation} \label{eq:mMhat:entrywise:error:bound}
+\|\mMhat - \mMstar\|_{\infty}
+\lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}}
++ \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}}{\delta^\star_{\min}}
+	\frac{\mub}{n}.
+\vspace{-1mm}
+\end{equation}
+%\end{corollary}
+%The proof is stated in Appendix~\ref{sec:proof:cor:single:entrywise}.
+A precise statement and proof are given in Corollary~\ref{cor:single:entrywise} in Appendix~\ref{apx:subsec:common:linform}.
+The second term in \eqref{eq:mMhat:entrywise:error:bound} requires a sufficiently large eigengap; with additional independent observations, the corrected estimator $\mU \mPsihat$ from Theorem~\ref{thm:eigenspace:l2infty} yields a sharper bound (proof in Appendix~\ref{sec:proof:thm:improved:entrywise}).
+
+\begin{theorem}\label{thm:improved:entrywise}
+Let $\mPsihat$ be as defined in Equation~\eqref{eq:Psihat:def}. 
+Under the same assumptions as Theorem~\ref{thm:eigenspace:l2infty}, it holds with probability at least $1 - O(n^{-16})$ that
+\vspace{-2mm}
+\begin{equation*}
+\left\|\mU\mPsihat \mLambda \mPsihat^\top \mU^\top - \mMstar\right\|_{\infty}
+\lesssim \sigma \kappa^2 r^2 \sqrt{\frac{\mub \log^7 n}{n}}
+	+ \frac{\mub}{n} \frac{ \deltastar_{\max} }{\delta_{\min}^{\star}}
+	\sigma \kappa^3 r^3 \sqrt{\log^7 n}.
+\vspace{-1mm}
+\end{equation*}
+\end{theorem}
+%Another approach to perform entrywise estimation is to consider
+%\begin{equation*}
+%    \mPhat \mM \mPhat = \left(\mU \mPsihat \mPsihat^\top \mU^\top\right) \mM \left(\mU \mPsihat \mPsihat^\top \mU^\top\right). 
+%\end{equation*}
+%\begin{proof}
+%    We have
+%    \begin{equation*}
+%    \begin{aligned}
+%        \left\|\mPhat \mM \mPhat - \mMstar\right\|_{\infty} &= \left\|\left(\mPhat - \mPstar\right) \mM \mPhat\right\|_{\infty} + \left\|\mPstar \mM \left(\mPhat - \mPstar\right)\right\|_{\infty}
+%    \end{aligned}
+%    \end{equation*}
+%    The first term can be controlled by
+%    \begin{equation*}
+%        \left\|\mUstar \mUstart \mH \mUstar \mUstart\right\|_{\infty} \leq \left\|\mUstar\right\|^2_{2,\infty}  \|\mUstart \mH \mUstar\| \lesssim \frac{\mu r}{n} \sigma \sqrt{r\log n}. 
+%    \end{equation*}
+%    For the second term, we have 
+%    \begin{equation*}
+%        \left\|\mEtilde \mM \mEtilde\right\|_{\infty} \lesssim \lambdastar_{\max} \left\|\mEtilde\right\|^2_{2,\infty}. 
+%    \end{equation*}
+%    To bound $\left\|\mEtilde\right\|_{2,\infty}$, we have 
+%    \begin{equation*}
+%        \left\|\mUstar \mO \mPsihat^\top \mE^\top \right\|_{2,\infty} \lesssim \sqrt{\frac{\mu r}{n}} \left\|\mE\right\| \leq r\sqrt{\frac{\mu}{n}} \left\|\mE\right\|_{\F} \lesssim \frac{\sigma \kappa \sqrt{\mu r^3 \log^7 n}}{\lambdastar_{\min}}
+%    \end{equation*}
+%\end{proof}
+This result shows that incorporating additional independent observations enables near-optimal entry-wise recovery of $\mMstar$, even under weak eigengap conditions. 
+We suspect that the dependence on the eigengap likely reflects a technical artifact of the proof rather than a fundamental limitation.
+A more careful analysis may eliminate this dependence altogether.
+
+In Appendix~\ref{sec:proof:thm:rank1:linfty:minimax}, we give a minimax lower bound complementing Theorem~\ref{thm:improved:entrywise}.
+Comparing with the upper bound in Theorem~\ref{thm:improved:entrywise}, it demonstrates that when $\deltastar_{\max} \asymp \deltastar_{\min}$, our estimator $\mU \mPsihat \mLambda \mPsihat^\top\! \mU^\top$ achieves a near-optimal rate.
+We further quantify the impact of sample size on entrywise estimation %in Corollary~\ref{cor:more:linfty:minimax} provided 
+in Appendix~\ref{subsec:Corollary:cor:more:linfty:minimax}.
+Having $N$ independent observations improves the minimax rate by a factor of $1/\sqrt{N}$, reflecting the classical variance reduction from averaging. 
+However, this improvement is purely in terms of sample size and does not affect the dependence on the structural parameters $\mu$, $n$, or $\sigma_{\min}$. 
+In this sense, additional samples help only in a trivial way, and do not change the intrinsic difficulty of the problem.
+
+
+%Finally, we complement our upper bounds with a matching minimax lower bound for the entry-wise estimation error in the rank-one case.
+%The proof is given in Appendix~\ref{sec:proof:thm:rank1:linfty:minimax}.
+%\begin{theorem}\label{thm:rank1:linfty:minimax}
+%For $1 \leq \mu \leq n$, define the parameter set
+%\begin{equation}\label{eq:calM:def}
+%\calM(\mu, \sigma_{\min})
+%= \left\{\mMstar = \lambdastar \vustar \vustart :
+%	\frac{1}{2}\sqrt{\frac{\mu}{n}} \leq \|\vustar\|_{\infty}
+%	\geq 2\sqrt{\frac{\mu}{n}}, \;
+%	\left|\lambdastar\right| \geq \sigma_{\min} \sqrt{n}\right\}.
+%\end{equation}
+%Suppose that the observed matrix $\mM$ is given by Equation~\eqref{eq:M:asym}, where $\mH$ has independent Gaussian entries, with 
+%\begin{equation*}
+%    H_{ij} \sim \calN(0, \sigma_{ij}^2)
+%\end{equation*}
+%and $0 < \sigma_{\min} \leq \sigma_{ij} \leq \sigma$ for all $i,j \in [n]$. 
+%We have
+%\begin{equation*}
+%\inf_{\mMhat \in \R^{n\times n}} ~\sup_{\mMstar \in \calM(\mu, \sigma_{\min})} 
+%	~\E \left\|\mMhat - \mMstar\right\|_{\infty}
+%\geq \frac{\sigma_{\min}}{8}\sqrt{\frac{3\mu}{n}}.
+%\end{equation*}
+%\end{theorem}
+%An immediate question is whether access to multiple independent copies of $\mM$ can improve this minimax rate. 
+%The following result gives a negative answer up to a $\sqrt{N}$ factor. 
+%An immediate question is whether access to multiple independent copies of the matrix $\mM$ can lead to a fundamental improvement in the minimax rate for entrywise estimation. 
+%The following result shows that the benefit of having $N$ independent samples is limited to a standard variance reduction factor of $1 / \sqrt{N}$.
+%No further gain is possible in terms of dependence on other parameters.
+%\begin{corollary}\label{cor:more:linfty:minimax}
+%Suppose that we observe $N \ge 1$ independent matrices $\mM^{(1)}, \mM^{(2)}, \dots, \mM^{(N)}$ from the model specified in Equation~\eqref{eq:M:asym}, where $\{\mH^{(l)}: l \in [N]\}$ has independent Gaussian entries, with 
+%\begin{equation*}
+%H^{(l)}_{ij} \sim \calN\left(0, \left(\sigma^{(l)}_{ij}\right)^2\right)
+%\end{equation*}
+%and $0 < \sigma_{\min} \leq \sigma^{(l)}_{ij} \leq \sigma$ for all $i,j \in [n]$ and $l \in [N]$. 
+%Over the set of rank-one signal matrices $\calM(\mu, \sigma_{\min})$ as defined in Equation~\eqref{eq:calM:def}, we have 
+%\begin{equation*}
+%\inf_{\mMhat \in \R^{n\times n}} ~\sup_{\mMstar \in \calM(\mu, \sigma_{\min})}
+%	~\E \left\|\mMhat - \mMstar\right\|_{\infty}
+%\geq \frac{\sigma_{\min}}{8 \sqrt{N}}\sqrt{\frac{3\mu}{n}}, 
+%\end{equation*}
+%where the infimum is over all estimators of $\mMstar$ that take as input the observed matrices $\{\mM^{(l)}\}_{l \in [N]}$.
+%\end{corollary}
+
+%This corollary highlights the precise benefit of sample size in the entry-wise estimation task: 
+%access to $N$ independent copies improves the minimax rate by a factor of $1/\sqrt{N}$, but does not alter the scaling with $\mu$, $n$, or $\sigma_{\min}$. 
+%This underscores the fundamental difficulty of entrywise estimation in low-rank models under heteroscedastic noise.
+%Compared with the bound in Theorem~\ref{thm:improved:entrywise}, we see that under the condition $\deltastar_{\max} \asymp \deltastar_{\min}$, 
+%our estimator $\mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ achieves near-optimal estimation error rate. 
+
+%This corollary quantifies the impact of sample size on entrywise estimation: having $N$ independent observations improves the minimax rate by a factor of $1/\sqrt{N}$, reflecting the classical variance reduction from averaging. 
+%However, this improvement is purely in terms of sample size and does not affect the dependence on the structural parameters $\mu$, $n$, or $\sigma_{\min}$. 
+%In this sense, additional samples help only in a trivial way, and do not change the intrinsic difficulty of the problem.
+%Comparing with the upper bound in Theorem~\ref{thm:improved:entrywise}, we see that when $\deltastar_{\max} \asymp \deltastar_{\min}$, our estimator $\mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ achieves a near-optimal rate, up to constant factors.

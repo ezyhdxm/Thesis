@@ -1,0 +1,175 @@
+
+In this section, we analyze Steps~\ref{alg:general:step:A0} and~\ref{alg:general:step:select} of Algorithm~\ref{alg:general}, when $\calG_0 = \{ \mYz \}$.
+The case where $|\calG_0| > 1$ is discussed in Section~\ref{sec:common-structure}.
+Let the spectral decomposition of $\mYz$ be 
+\begin{equation*}
+    \mYz = \mUz \mLambdaz \mUzt + \mU_{\perp} \mLambda_{\perp} \mU_{\perp}^\top,
+\end{equation*}
+where $\mLambdaz = \diag(\lambdaz_1,\lambdaz_2,\dots, \lambdaz_r)$ contains the leading $r$ eigenvalues, the columns of $\mUz \in \R^{n\times r}$ are the corresponding $r$ orthonormal eigenvectors of $\mYz$,
+and the columns of $\mU_{\perp} \in \R^{n\times (n-r)}$ are the remaining $n-r$ orthonormal eigenvectors.
+We take $\mMz = \mUz \mLambdaz \mUzt$ as the initial spectral estimator of $\mMstar$ and denote the matrix of residuals by
+\begin{equation} \label{eq:mDelta:define}
+    \mDelta = \mMz - \mMstar \in \R^{n \times n}.
+\end{equation}
+
+Adapting the proof of Corollary 4.3 in \cite{chen2021spectral}, we obtain the following refined row-wise and entry-wise bounds.
+
+\begin{theorem} \label{thm:delta_row}
+Suppose that $\mYz$ is given by Equation~\eqref{eq:model:calG0}, so that
+%\begin{equation*}
+%\mYz = \mMstar + \mW^{(0)},
+%\end{equation*}
+$\mYz = \mMstar + \mW^{(0)}$,
+with $\mW^{(0)}$ satisfying Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}. 
+Assume that $|\lambdastar_r| \geq C \sigma \kappa \sqrt{n \log n }$ for some sufficiently large constant $C$ and $\kappa = O(1)$.
+Then with probability at least $1 - O(n^{-6})$, the following bounds hold for the residual matrix $\mDelta$ defined in Equation~\eqref{eq:mDelta:define}:
+\begin{enumerate}
+    \item {\em (Row-wise bound)} Uniformly over all $\ell \in [n]$,
+  \begin{equation*}
+  \left\|\mDelta_{\ld}\right\|_{2} %\lesssim \left(\sigma \kappa^2 \sqrt{n}\right) \left\|\mUstarl\right\|_2 + \sigma \kappa \sqrt{r \log n} 
+  \lesssim \left(\sigma \sqrt{n}\right) \left\|\mUstarl\right\|_2 + \sigma \sqrt{r \log n},
+  \end{equation*}
+  \item {\em (Entry-wise bound)} Uniformly over all $k,\ell \in [n]$:
+  \begin{equation*}
+  \begin{aligned}
+      \left|\Delta_{\ell k}\right| 
+      %&\lesssim \left(\sigma \kappa^2 \sqrt{n}\right) \left\|\mUstarl\right\|_2 \left\|\mU^\star_{\kd}\right\|_2 \\
+      %&\quad + \sigma \kappa \sqrt{r \log n} \max\left\{\left\|\mUstarl\right\|_2 + \left\|\mU^\star_\kd\right\|_2\right\} + \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_r} \\
+      &\lesssim (\sigma \sqrt{n}) \left\|\mUstarl\right\|_2 \left\|\mU^\star_{\kd}\right\|_2 + \sigma \sqrt{r \log n} \max\left\{\left\|\mUstarl\right\|_2 + \left\|\mU^\star_\kd\right\|_2\right\}. 
+  \end{aligned}
+  \end{equation*} 
+\end{enumerate}
+\end{theorem}
+The proof of Theorem~\ref{thm:delta_row} is provided in Appendix~\ref{sec:localized}, alongside an analogous result for subspace estimation.
+%A natural follow-up question concerns whether additional samples in the control group $\calG_0$ significantly improves the estimation error rate of $\mMstar$. 
+%TODO: next sentence feels like a non-sequitur %YH: rewritten
+The spectral estimator $\mM^{(0)}$ already achieves the near minimax-optimal rate for estimating $\mMstar$ under the $\ell_{2,\infty}$ norm (see Appendix~\ref{sec:proof:thm:Mstar:2-infty:minimax}).
+In Section~\ref{sec:common-structure}, we show that a better entry-wise estimation rate is possible when $|\calG_0| > 1$.
+%In Appendix~\ref{sec:proof:thm:Mstar:2-infty:minimax}, we show that even without any additional correction, the spectral estimator $\mM^{(0)}$ already achieves the near minimax-optimal rate for estimating $\mMstar$ under the $\ell_{2,\infty}$ norm. %TODO: check reference. Maybe move that section earlier in the appendix so it isn't far after Apx B where the proof of this theorem is?
+
+%\begin{theorem}\label{thm:Mstar:2-infty:minimax}
+%Let 
+%\begin{equation*}
+%    \calM_0(\mu, \sigma_{\min}) := \left\{\mMstar = \lambdastar \vustar \vustart : \left\|\vustar\right\|_{\infty} = \sqrt{\frac{\mu}{n}}, |\lambdastar| \geq \sigma_{\min} \sqrt{n} \right\} .
+%\end{equation*}
+%Suppose we observe $N\geq 1$ independent copies of $\mM_l = \mMstar + \mW_l$, where $W_{l,ij} \sim \calN(0, \sigma^2_{l,ij})$ are independent random variables for $1\leq i\leq j \leq n$ and $l \in [N]$.
+%Then 
+%\begin{equation*}
+%    \inf_{\mMhat} \sup_{\mMstar \in \calM_0(\mu, \sigma_{\min})} \E_{\mMstar} \left\|\mMhat - \mMstar \right\|_{2,\infty} \geq \frac{\sigma_{\min}}{27\sqrt{\log 4}} \sqrt{\frac{\mu}{N}} ,
+%\end{equation*}
+%where the infimum is over all estimators of $\mMstar$.
+%\end{theorem}
+
+%It is straightforward to extend Theorem~\ref{thm:Mstar:2-infty:minimax} to the case where $\mMstar$ is not necessarily rank-one, but we focus on the rank-one setting for simplicity, as it is sufficient to convey the key message.
+%Setting $N=1$ and comparing with Theorem~\ref{thm:delta_row}, we see that the spectral estimator achieves this lower bound up to logarithmic factors, and is thus nearly minimax-optimal under the $(2,\infty)$-norm. 
+%When $N > 1$, the minimax rate improves with $1/\sqrt{N}$, and is easily attained by averaging the $N$ independent control-group observations $\mM_1, \mM_2, \dots, \mM_N$ and applying the spectral estimator to the result.
+%In particular, when $N = \Theta(1)$, a single copy from $\calG_0$ suffices to achieve the minimax-optimal rate. 
+
+%This observation highlights a key theme of this paper: while the estimation error rate under the $\ell_{2,\infty}$ norm is unaffected when increasing $|\calG_0|$ from $1$ to a larger constant, other settings, such as support recovery for $\mBstar$ and elementwise estimation of $\mMstar$, exhibit a more pronounced distinction even between $|\calG_0|=1$ and $|\calG_0|=2$, as we will see in Sections~\ref{sec:multiple-sdp} and~\ref{sec:common-structure}. %TODO: ref specific theorems? update/reorg
+
+\begin{remark} \label{rem:scales-with-Ustar}
+    Theorem~\ref{thm:delta_row} shows that the row-wise $\ell_2$ error of $\mDelta$ scales with the corresponding row norm of $\mUstar$. 
+We impose the condition in Equation~\eqref{eq:L-sigma} to prevent estimation errors originating from large rows of $\mUstar$ from propagating to rows with smaller norms. 
+In the proof, this potential cross-contamination arises through terms of the form $\|\mW^{(0)}_{\ell,\cdot}\mUstar\|_2$. 
+Controlling these terms via Bernstein-type concentration requires a uniform bound on the noise entries, which is ensured by Equation~\eqref{eq:L-sigma} and is essential for achieving row-wise error localization.
+    %The bound in Theorem~\ref{thm:delta_row} reveals that the row-wise $\ell_2$-norm of $\mDelta$ scales with the corresponding row norm of $\mUstar$. 
+    %The condition in Equation~\eqref{eq:L-sigma} is imposed to prevent estimation errors associated with rows of $\mUstar$ with large Euclidean norm from propagating to the estimation of rows with small norms.
+    %The proof of Theorem~\ref{thm:delta_row} traces this cross-contamination to the term $\|\mWz_{\ell,\cdot} \mUstar\|_2$. 
+    %By way of illustration, consider $|\mWz_{\ell,\cdot} \vustar_1|$.
+    %We have
+    %$
+    %|W^{(0)}_{\ell,i} u^\star_{1,i}| \leq L \|\vustar_1\|_{\infty}
+    %$ 
+    %for all $i \in [n]$ and 
+    %$
+    %\sum_{i=1}^n \E \left(W^{(0)}_{li} u^\star_{1i}\right)^2 \leq \sigma^2.  
+    %$ 
+    %Applying Bernstein's inequality highlights that the condition in Equation~\eqref{eq:L-sigma} is essential for obtaining an upper bound on $|\mWz_{\ell,\cdot} \vustar_1|$ that ensures row-wise error localization.
+\end{remark}
+
+Theorem~\ref{thm:delta_row} states that the row-wise estimation error of $\mMstar$ scales with $\|\mU^\star_{\ell,\cdot}\|_2$.
+Thus, high-coherence rows may suffer from larger estimation errors under spectral initialization.
+If the node support of $\mBstar$ overlaps with these high-error rows, the estimation error in $\mMstar$ may exceed the minimal signal strength required for detecting $\mBstar$, making recovery impossible.
+Indeed, Equation~\eqref{eq:b:exact:thresh} shows that each $\mBstar_{i,\cdot}$ must have norm at least $\Omega(\sigma n^{1/4} \log^{1/4} n)$ in order to recover $i \in \Istar$. %TODO: double-check that none of that is getting booted to apx?
+More generally, high-coherence rows of $\mMstar$ can lead to identifiability issues.
+For a rank-$4$ matrix $\mMstar = \lambdastar \left(\ve_1 \vu_1^\top \!+\! \vu_1 \ve_1^\top \!+\! \ve_2 \vu_2^\top \!+\! \vu_2 \ve_2^\top\right)$, let $\mBstar = \ve_1 \vv^\top + \vv \ve_1^\top$, where $v_1 = v_2 = 0$ and $v_{i} \sim \calN(0, \sigma_B^2)$ for $3 \leq i \leq n$.
+Under our setup, we observe
+\begin{equation*}                                                               \begin{aligned}
+    \mY^{(0)} = \mMstar + \mW^{(0)}, ~~~ \mY^{(1)} = \mMstar + \mBstar + \mW^{(1)}.
+\end{aligned}
+\end{equation*}
+If $\mMstar + \mBstar$ still has rank $4$, then we can set $\mM^{\prime} = \mMstar + \mBstar$ and consider
+\begin{equation*}                                                               \begin{aligned}
+    \mY^{(0)} = \mM^{\prime} + \mW^{(0)}, ~~~ \mY^{(1)} = \mM^{\prime} + \mW^{(1)}.
+\end{aligned}
+\end{equation*}
+If the first two rows of $\mW^{(0)}$ have higher variance than the remaining rows, then unless $\sigma_B = \Theta(\sigma)$, one cannot reliably distinguish the above two settings.
+%Such issue arises because first, $\mMstar$ itself also has a sparse structure, which overlaps with the support of $\mBstar$, and second, the rows of $\mW^{(0)}$ have different levels of noise variance.
+In this paper, to avoid this possible ambiguity between high-coherence rows of $\mMstar$ and the node support of $\mBstar$, we impose the following assumption:
+\begin{assumption}\label{assump:no-overlap}
+    Define the index set
+    \begin{equation} \label{eq:calUstar:define}
+        \calU^\star := \left\{\ell \in [n] : \|\mU^\star_{\ell,\cdot}\|_2 = O(n^{-1/4})\right\} \subseteq [n] .
+    \end{equation}
+    The node support set $\Istar$ obeys $\Istar \subseteq \calU^\star$.
+\end{assumption}
+
+Since the $\ell_2$ norm of $\mUstar$ can be estimated from observations (e.g., see Equation~\eqref{eq:Uspec:tti} below), we have $\calU^c = (\calU^\star)^c$ with high probability.
+For simplicity, in Sections~\ref{sec:one-step-recovery} and~\ref{sec:common-structure}, we assume without loss of generality that $\left(\calU^\star\right)^c = \emptyset$, so that $\calU = [n]$ holds with high probability. %TODO: didn't we have a sketch of why this is wlog? %YH: added a sentence above
+%All our results extend naturally to the case where $\calU^c \neq \emptyset$.
+
+In the next section, we turn our attention to using the spectral initializer $\mMz$ to estimate the node-sparse component $\mBstar$.
+It is worth noting, however, that explicit estimation of $\mMstar$ is not strictly required for recovering $\mBstar$.
+For instance, one could instead subtract any matrix $\mY^{(0)}_s$ for $s \in \calG_0$ from the observed matrix $\mY^{(1)}_t$ for some $t \in \calG_1$ to cancel out the shared component $\mMstar$, resulting in the residual matrix $\mBstar + \mW^{(1)} - \mW^{(0)}$.
+This differencing approach removes the low-rank component without explicitly estimating it.
+The benefit of this approach is that it can recover $\Istar$ even when Assumption~\ref{assump:no-overlap}, but this hinges on the assumption that the noise matrices $\mW^{(0)}$ also satisfy Assumption~\ref{assump:homoscedastic}.
+%Further discussion of Assumption~\ref{assump:homoscedastic} is provided in the beginning of Section~\ref{sec:minimax-support}.
+\begin{remark} \label{rem:nece:assump2}
+To illustrate the necessity of certain assumptions on the noise matrix, we begin with a simple example showing that Assumption~\ref{assump:homoscedastic} is essential when only a single observation of $\mYtil$ is available.
+Consider the following hypothesis testing problem:                              \begin{equation*}
+    \calH_0: \vy = \vb + \vw_1 \quad \text{vs} \quad \calH_1: \vy = \vw_2,
+\end{equation*}
+where $\vb \sim \calN(0, \sigma^2 \mI_n)$, $\vw_1 \sim \calN(0, \sigma^2 \mI_n)$ and $\vw_2 \sim \calN(0, 2\sigma^2 \mI_n)$ are independent.
+Clearly, $\calH_0$ and $\calH_1$ induce the same probability distribution on $\vy$, making them indistinguishable.
+This example shows that without further structural assumptions on $\mBstar$, or a large signal strength (e.g., $\|\mBstar_{\ell,\cdot}\|_2 \gg \sigma \sqrt{n}$ for $\ell \in \Istar$), recovering $\Istar$ from $\mYtil$ is impossible when Assumption~\ref{assump:homoscedastic} does not hold.
+In contrast, we show in Section~\ref{sec:multiple-sdp} that Assumption~\ref{assump:homoscedastic} is not necessary if two independent observations of $\mYtil$ are available. 
+\end{remark}
+On the other hand, estimating and subtracting the low-rank component $\mMstar$ avoids the need to impose Assumption~\ref{assump:homoscedastic} on the control noise $\mW^{(0)}$.
+Moreover, the na\"{i}ve differencing approach increases the effective noise level, which can hinder support recovery.
+In practice, one can apply both methods on the data, as the analysis and methods developed in Section~\ref{sec:one-step-recovery} apply to both the residual-based and direct ``differencing'' approaches.
+For this reason, we focus on the residual-based strategy in the sequel.
+
+%\begin{remark}\label{rem:handle-high-coherence}
+%    If the set $\calU$ defined in Equation~\eqref{eq:calU:define} is a strict subset of $[n]$, then nodes in $\calU^c$, which may still belong to the support set $\Istar$, can be recovered using the differencing approach described above.
+%    By applying the methods in Section~\ref{sec:one-step-recovery} to these differenced matrices, we can recover the support of $\mBstar$ within $\calU^c$ at the same rate as in Theorem~\ref{thm:symmetric:minimax}, albeit with a larger constant factor.
+%    Combining results from both subsets allows us to recover the full support of $\mBstar$. 
+%\end{remark}
+
+%With the results from Theorem~\ref{thm:delta_row} and Theorem~\ref{thm:Mstar:2-infty:minimax}, we now justify Step~\ref{alg:general:step:select} in Algorrithm~\ref{alg:general}. 
+%To recover the support of $\mBstar$, the minimal requirement for $\left\|\mBstar_{i,\cdot}\right\|_{2}$ where $i \in \Istar$ is $\Omega(\sigma n^{1/4} \log^{1/4} n)$ as shown in Theorem~\ref{thm:symmetric:minimax}.
+%If we do not discard the high coherence rows of $\mMstar$, the estimation error of $\mM^{(0)}$ will be larger than $\Omega(\sigma n^{1/4} \log^{1/4} n)$, and thus the support of $\mBstar$ cannot be recovered at the minimum signal level. 
+
+%We have the following corollary of Theorem \ref{thm:delta_max}, which follows from the definition of the $(\tti)$-norm.
+%\begin{corollary} \label{cor:delta_tti}
+%    Assume that $|\lambdastar_r| \geq C \sigma \kappa \sqrt{n \log n }$ for some sufficiently large constant $C$, then with probability at least $1 - O(n^{-5})$,
+%    \begin{equation*}
+%        \|\mDelta\|_{2, \infty} \lesssim \sigma \kappa^2 \sqrt{\mu r \log n}.
+%    \end{equation*}
+%\end{corollary}
+
+%A more refined control over entries of $\mDelta$ is given in Lemma~\ref{lem:delta-refined}.
+
+%\begin{lemma}[Lemma 4.18 in \cite{chen2021spectral}] \label{lem:delta-refined}
+%Assume that $|\lambdastar_r| \geq C \sigma \kappa \sqrt{n \log n }$ for some sufficiently large constant $C$.
+%Then one has
+%\begin{equation*}
+%\mDelta = \mW_0 \mUstar \mU\star^\top +\mU\star} \mU\star^\top \mW_0+\mPsi ,
+%\end{equation*}
+%where with probability at least $1 - O(n^{-5})$, $\mPsi$ satisfies
+%\begin{equation*}
+%\|\boldsymbol{\Psi}\|_{\infty}
+%\lesssim \frac{\sigma^2 \mu r \kappa^2 \log n}{|\lambdastar_r|}
+%	+\frac{\sigma \kappa \mu \sqrt{r^3 \log n}}{n}.
+%\end{equation*}
+%\end{lemma}
+

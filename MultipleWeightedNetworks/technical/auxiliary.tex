@@ -1,0 +1,624 @@
+%\section{Auxiliary Lemmas}
+
+\iffalse{
+\begin{lemma}
+    Assuming that $\|\mE\| \leq f_1$ and $(1 - 1/\sqrt{2})|\lambda_r^{\star}| \geq f_1$, it follows that
+    \begin{equation*}
+    \begin{aligned}
+        \|\sin \mTheta \| &\leq \frac{\sqrt{2}f_1}{|\lambda_r^\star|} \\
+        |\lambda_j - \lambda_j^\star| &\leq f_1, \quad \text{for all } j \in [n]. 
+    \end{aligned}
+    \end{equation*}
+    The same bounds hold when we replace $\mE$ by its leave-one-out version $\mE^{(\ell)}$, for any $\ell \in [n]$.
+\end{lemma}
+}\fi
+
+Here we collect auxiliary technical results related to concentration inequalities and linear algebra, which are used in proving our main results.
+
+\subsection{Probability Inequalities}
+
+
+\begin{lemma}\label{lem:order-statistics-bound}
+    Consider independent, mean zero random variables $(\xi_{ij})_{i\in[K], j\in[n]}$, where $K > n/2$. 
+    Assume that 
+    \begin{equation*}
+        \max_{i\in [K], j\in[n]} |\xi_{ij}| \leq L_{\xi}, \quad \text{and} \quad \sum_{i=1}^K \E \xi_{ij}^2 \leq \nu_{\xi}.
+    \end{equation*}
+    Define $X_j:=\left|\sum_{i=1}^K \xi_{i j}\right|$ for $j \in [n]$. For a constant $C_0$ sufficiently large and $n$ sufficiently large, we have 
+    \begin{equation*}
+        \Pr\left\{\exists \rho \in\left[1,\left\lceil c_u n\right\rceil\right]: \sum_{j=1}^{\lceil\rho\rceil} X_{(j)}>C_0 \lceil \rho \rceil \max\left[\sqrt{\nu_{\xi} \log(K/\lceil \rho \rceil)}, L_{\xi} \log (K/\lceil \rho \rceil) \right] \right\} = O(n^{-40}),
+    \end{equation*}
+    where $c_u > 0$ is a sufficiently small constant. 
+\end{lemma}
+\begin{proof}
+For any $u \geq 0$, consider an integer $0 < T < n$ and any integers $1\leq k_1 < k_2 < \cdots < k_T \leq n$.
+For any $\vs \in \{-1, +1\}^T$, by Bernstein's inequality as stated in Lemma~\ref{lem:bern-ineq}, we have 
+\begin{equation*}
+\begin{aligned}
+\Pr\left[\sum_{i=1}^K \sum_{j=1}^T  \xi_{i k_j} s_j > u\right]
+\leq \exp\left(-c \min \left\{ \frac{u^2}{T \nu_{\xi}}, \frac{u}{L_\xi}\right\}
+	\right).
+\end{aligned}
+\end{equation*}
+Taking 
+\begin{equation*}
+u = u_T
+= C_0 T \max\left[\sqrt{\nu_{\xi} \log(K/T)}, L_{\xi} \log (K/T) \right],
+\end{equation*}
+where $C_0 = (C/c)^{1/2}$ for $C$ sufficiently large, it follows that for sufficiently large $n$,
+\begin{equation} \label{eq:orderstat:probbound:single}
+\begin{aligned}
+\Pr\left[\sum_{i=1}^K \sum_{j=1}^T  \xi_{i k_j} s_j > u_T \right]
+\leq
+\left(\frac{T}{K}\right)^{CT} \leq \left(\frac{2T}{n}\right)^{CT}.
+\end{aligned}
+\end{equation}
+Hence, taking a union bound over all $1 \leq k_1 < k_2 < \cdots < k_T \leq n$, we have 
+\begin{equation*} \begin{aligned}
+\Pr \left[ \sum_{j=1}^T X_{(j)} > u_T\right]
+&= \Pr\left[ \bigcup_{k_1<\cdots<k_T} \left\{\sum_{j=1}^T X_{k_j} > u_T\right\}
+	\right]
+\leq \sum_{k_1<\cdots<k_T} \Pr \left[ \sum_{j=1}^T X_{k_j} > u_T\right] \\
+&= \sum_{k_1<\cdots<k_T}
+\Pr\left[ \max_{\vs \in \{\pm 1\}^T} 
+		\sum_{j=1}^T \sum_{i=1}^K \xi_{i k_j} s_j  > u_T\right] \\
+&\leq \sum_{k_1<\cdots<k_T} \sum_{\vs \in \{\pm 1\}^{T}} 
+	\Pr\left[ \sum_{j=1}^T  \sum_{i=1}^K \xi_{i k_j} s_j  > u_T\right] .
+\end{aligned} \end{equation*}
+Applying Equation~\eqref{eq:orderstat:probbound:single} to the summands,
+\begin{equation*} \begin{aligned}
+\Pr \left[\sum_{j=1}^T X_{(j)} > u_T\right]
+&\leq 2^T  \binom{n}{T} \left(\frac{2T}{n}\right)^{CT}
+\leq \left(\frac{n e}{T}\right)^T e^{(C+1)T} \left(\frac{T}{n}\right)^{CT} \\
+&\leq e^{(C+2)T}\left(\frac{T}{n}\right)^{(C-1)T}
+= \exp\left\{ -(C-1)T \log \frac{n}{T} + (C+2)T\right\}. 
+\end{aligned} \end{equation*}
+For $T \leq c_u n$ where $c_u = \exp\{-(C+2)/(C-41)\}$, we have 
+\begin{equation*}
+(C+2)T - (C-1)T \log \frac{n}{T} \leq -40T\log \frac{n}{T},
+\end{equation*}
+and it follows that
+\begin{equation*}
+\Pr \left[ \sum_{j=1}^T X_{(j)} > u_T\right]
+\leq \left(\frac{T}{n}\right)^{7T}. 
+\end{equation*}
+Hence, taking a union bound over $\lceil \rho \rceil \in [1, \lceil c_u n \rceil]$ yields
+\begin{equation*} \begin{aligned}
+&\Pr\left[ \exists \rho \in [1, \lceil c_u n\rceil]: 
+	\sum_{j=1}^{\lceil \rho \rceil} X_{(j)} > C_0 \lceil \rho \rceil 
+	\max\left\{ \sqrt{\nu_{\xi} \log(K/\lceil \rho \rceil)}, 
+	L_{\xi} \log (K/\lceil \rho \rceil) \right\} \right] \\
+&~~~\leq
+\sum_{T=1}^{\lceil c_u n\rceil}\left(\frac{T}{n}\right)^{40T}
+= \sum_{t=1}^{41} \left(\frac{T}{n}\right)^{40T}
+	+ \sum_{T=42}^{\lceil c_u n\rceil}\left(\frac{T}{n}\right)^{40T} \\
+&~~~=  O(n^{-40}) ,
+\end{aligned} \end{equation*}
+as we set out to show.
+\end{proof}
+
+%\begin{lemma} \label{lem:portmanteau}
+    %Assuming that $m = O(\sqrt{n})$, $\|\mB^\star\|^2_{2, \infty} < cn\sigma^2$, $\|\mB^\star\|_{\infty} \leq c\sigma$ and $\kappa^4 \mu r \log n / \varepsilon_n < cn\sigma^2$, where $\varepsilon_n = o(1)$ and $c > 0$ is a constant sufficiently small.
+    %With probability at least $1 - O(n^{-5})$, for some sufficiently large constant $C > 0$ and $0 < \varepsilon_n < 1$, it holds when $n$ is sufficiently large that simultaneously, for all $j \in [m]$,
+    %\begin{equation} \label{eq:y-m-mc-lower-crude}
+    %\begin{aligned}
+    %    y_{jj}^2 + \sum_{k \in[m]^c} y_{jk}^2 \geq (n-m+1) \sigma^2-7 \sigma^2 \sqrt{n \log n}-C \sigma^2 \kappa^2 \sqrt{\mu r} \log n - 4\sigma \sqrt{\log n} \|\mB^\star_{j,\cdot}\|_2,
+    %\end{aligned}
+    %\end{equation}
+    %\begin{equation} \label{eq:y-m-mc-lower-fine}
+    %\begin{aligned}
+    %    y_{jj}^2 + \sum_{k \in[m]^c} y_{jk}^2 &\geq (n-m+1) \sigma^2-7 \sigma^2 \sqrt{n \log n} \\
+    %    &- \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \|\mB^\star_{j, \cdot}\|_2^2 - \sum_{k=1, k\neq j}^m {B_{jk}^\star}^2
+    %\end{aligned}
+    %\end{equation}
+    %\begin{equation} \label{eq:y-m-mc-upper}
+    %\begin{aligned}
+    %    y_{jj}^2 + \sum_{k \in[m]^c} y_{jk}^2 \leq (n-m+1) \sigma^2+7 \sigma^2 \sqrt{n \log n}+\frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \|\mB^\star_{j,\cdot}\|_2^2. 
+    %\end{aligned}
+    %\end{equation}
+    %\begin{equation} \label{eq:y-m-n-lower}
+    %\begin{aligned}
+    %    \sum_{k = 1}^n y_{jk}^2 \geq n \sigma^2 - 7 \sigma^2 \sqrt{n \log n}-\frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \|\mB^\star_{j,\cdot}\|_2^2. 
+    %\end{aligned}
+    %\end{equation}
+    %\begin{equation} \label{eq:y-m-n-upper}
+    %\begin{aligned}
+    %    \sum_{k = 1}^n y_{jk}^2 \leq n \sigma^2+7 \sigma^2 \sqrt{n \log n}+\frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \|\mB^\star_{j,\cdot}\|_2^2,
+    %\end{aligned}
+    %\end{equation}
+    %and for all $j \in [m]^c$,
+    %\begin{equation} \label{eq:y-mc-mc-lower}
+    %    \sum_{k \in[m]^c} y_{jk}^2 \geq (n-m) \sigma^2 - 7\sigma^2 \sqrt{n \log n} - C\sigma^2 \kappa^2 \sqrt{\mu r} \log n
+    %\end{equation}
+    %\begin{equation} \label{eq:y-mc-mc-upper}
+    %    \sum_{k \in[m]^c} y_{jk}^2 \leq(n-m) \sigma^2+7 \sigma^2 \sqrt{n \log n}+C \sigma^2 \kappa^4 \mu r \log n
+    %\end{equation}
+    %and 
+    %\begin{equation} \label{eq:y-mc-n-upper}
+    %    \sum_{k=1}^n y_{jk}^2 \leq n\sigma^2 +7 \sigma^2 \sqrt{n \log n}+\frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n+\left(1+\varepsilon_n\right)\sum_{k=1}^m {B^\star_{jk}}^2.
+    %\end{equation}
+    %If $m = \omega(\log n)$, then simultaneous for all $j \in [n]$, we also have with probability at least $1 - O(n^{-5})$
+    %\begin{equation} \label{eq:y-m-m-lower}
+    %\begin{aligned}
+    %    \sum_{k = 1, k\neq j}^m y_{jk}^2 \geq (m-1) \sigma^2 - 7 \sigma^2 \sqrt{m \log n}- \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \sum_{k=1, k\neq j}^m {B_{jk}^\star}^2.
+    %\end{aligned}
+    %\end{equation}
+    %and
+    %\begin{equation} \label{eq:y-m-m-lower}
+    %\begin{aligned}
+    %    \sum_{k = 1, k\neq j}^m y_{jk}^2 \leq (m-1) \sigma^2 + 7 \sigma^2 \sqrt{m \log n} + \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \sum_{k=1, k\neq j12}^m {B_{jk}^\star}^2.
+    %\end{aligned}
+    %\end{equation}
+%\end{lemma}
+%\begin{proof}
+    %We state a few useful facts first. For any given $j \in [n]$, by Lemma \ref{lem:chi-sq-concen}, we have that 
+    %\begin{equation} \label{eq: W-mc}
+    %\begin{aligned}
+    %    \left|W_{1, jj}^2 + \sum_{k\in [m]^c} W_{1, jk}^2 - (n-m+1)\sigma^2\right| \leq  7\sigma^2\sqrt{n \log n}
+    %\end{aligned}
+    %\end{equation}
+    %and
+    %\begin{equation} \label{eq: W-n}
+    %\begin{aligned}
+    %    \left|\sum_{k=1}^n W_{1, jk}^2 - n\sigma^2\right| \leq  7\sigma^2\sqrt{n \log n}
+    %\end{aligned}
+    %\end{equation}
+    %both hold with probability at least $1 - O(n^{-6})$. If $m = \omega(\log n)$, then by Lemma \ref{lem:chi-sq-concen} it also follows that with probability at least $1 - O(n^{-6})$
+    %\begin{equation} \label{eq: W-m-omega}
+    %\begin{aligned}
+    %    \left|\sum_{k = 1, k\neq j}^m W_{1, jk}^2 - (m-1)\sigma^2\right| \leq  7\sigma^2\sqrt{m \log n}.
+    %\end{aligned}
+    %\end{equation}
+    %Otherwise, if $m = O(\log n)$, it then follows that 
+    %\begin{equation} \label{eq: W-m-O}
+    %\begin{aligned}
+    %    \sum_{k = 1}^m W_{1, jk}^2 \leq m \max_{k \in [n]} W_{1, jk}^2 \leq 14 m\sigma^2 \log n
+    %\end{aligned}
+    %\end{equation}
+    %holds with probability at least $1 - O(n^{-6})$, where the last inequality holds since
+    %\begin{equation*}
+    %    \Pr\left(\max_{k \in [n]} W_{1, jk}^2 \geq t^2\right)  = \Pr\left(\max_{k \in [n]} |W_{1, jk}| \geq t\right) \leq 2n \exp\left(-\frac{t^2}{2\sigma^2}\right), 
+    %\end{equation*}
+    %taking $t = 14 \sigma^2 \log n$ yields the desired bound. 
+    %Applying a union bound to all $j \in [n]$ yields that Equation~\eqref{eq: W-mc}-\eqref{eq: W-m-omega} hold simultaneously for all $j \in [n]$ with probability at least $1 - O(n^{-5})$.
+
+    %For $j \in [m]$, by the property of Gaussian random variables, it holds with probability at least $1 - O(n^{-8})$, 
+    %\begin{equation} \label{eq:normal-mc-bstar}
+    %\begin{aligned}
+    %    \left|B^\star_{jj} W_{1,jj} + \sum_{k\in [m]^c} B^{\star}_{jk}W_{1,jk}\right| &\leq 4\sigma \sqrt{\log n}\left({B^\star_{jj}}^2 + \sum_{k \in [m]^c} {B_{jk}^\star}^2\right)^{1/2}.
+    %\end{aligned}
+    %\end{equation}
+    %It also follows that with probability at least $1 - O(n^{-8})$, 
+    %\begin{equation} \label{eq:normal-n-bstar}
+    %\begin{aligned}
+    %    \left|\sum_{k=1}^n B^{\star}_{jk}W_{1,jk}\right| &\leq 4\sigma \sqrt{\log n} \left\|\mB_{j, \cdot}^\star\right\|_2. 
+    %\end{aligned}
+    %\end{equation}
+    %We can manipulate Equation~\eqref{eq:normal-mc-bstar} and \eqref{eq:normal-n-bstar} to have that 
+    %\begin{equation} \label{eq:WB-Cauchy}
+    %\begin{aligned}
+    %    \max\left\{\left|B^\star_{jj} W_{1,jj} + \sum_{k\in [m]^c} B^{\star}_{jk}W_{1,jk}\right|, \left|\sum_{k=1}^n B^{\star}_{jk}W_{1,jk}\right|\right\}&\leq \frac{C}{\varepsilon_n}\sigma^2 \log n + \varepsilon_n \left\|\mB^\star_{j, \cdot}\right\|_2^2,
+    %\end{aligned}
+    %\end{equation}
+    %where the inequality follows from the Cauchy-Schwarz inequality.
+    
+    %For $j \in [m]^c$, it follows that with probability at least $1 - O(n^{-8})$, 
+    %\begin{equation} \label{eq:normal-m-bstar}
+    %\begin{aligned}
+    %    \left|\sum_{k=1}^n B^{\star}_{jk}W_{1,jk}\right| &\leq 4\sigma \sqrt{\log n} \left(\sum_{k=1}^m {B_{jk}^\star}^2\right)^{1/2}.
+    %\end{aligned}
+    %\end{equation}
+    
+    %For any $j \in [n]$, conditioned on $\mDelta$, we have with probability at least $1 - O(n^{-8})$ that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \max\left\{\left|\Delta_{jj}W_{1,jj} + \sum_{k\in [m]^c} \Delta_{jk}W_{1,jk}\right|, \left|\sum_{k\in [m]^c} \Delta_{jk}W_{1,jk}\right|, \left|\sum_{k=1}^n \Delta_{jk}W_{1,jk}\right|\right\} &\leq
+    %    4\sigma\|\mDelta_{j, \cdot}\|_2\sqrt{\log n}.\\
+    %\end{aligned}
+    %\end{equation*}
+    %following from the fact that $\mDelta$ and $\mW_1$ are independent.  
+    %Applying the union bound gives us uniform control over all $j \in [n]$ with probability at least $1 - O(n^{-7})$. Hence, it follows that for all $j \in [n]$, 
+    %\begin{equation} \label{eq:DW}
+    %\begin{aligned}
+    %    \max\left\{\left|\Delta_{jj}W_{1,jj} + \sum_{k\in [m]^c} \Delta_{jk}W_{1,jk}\right|, \left|\sum_{k\in [m]^c} \Delta_{jk}W_{1,jk}\right|, \left|\sum_{k=1}^n \Delta_{jk}W_{1,jk}\right|\right\} &\leq
+    %    C\sigma^2\kappa^2 \sqrt{\mu r} \log n
+    %\end{aligned}
+    %\end{equation}
+    %holds with probability at least $1 - O(n^{-5})$. 
+
+    %For all $j \in [n]$, we have that 
+    %\begin{equation}\label{eq:DB-cauchy}
+    %\begin{aligned}
+    %    &2\max\left\{\left|\sum_{k=1}^n \Delta_{jk} B^\star_{jk}\right|, \left|\Delta_{jj} B^\star_{jj} + \sum_{k\in[m]^c} \Delta_{jk} B^\star_{jk}\right|, \left|\sum_{k\in[m]^c} \Delta_{jk} B^\star_{jk}\right|\right\} \\ 
+    %    \leq & 2\left\|\mDelta_{j,\cdot}\right\|_2 \left\|\mB^\star_{j,\cdot}\right\|_2
+    %    \leq \frac{1}{\varepsilon_n} \|\mDelta_{j,\cdot}\|^2_2 + \varepsilon_n \|\mB^\star_{j,\cdot}\|_2^2 \\
+    %    \leq & \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n + \varepsilon_n \|\mB^\star_{j,\cdot}\|_2^2, 
+    %\end{aligned}
+    %\end{equation}
+    %where the last inequality holds with probability at least $1 - O(n^{-5})$. 
+
+
+    
+    %With all the probability bounds established above, it holds with probability at least $1 - O(n^{-5})$ that everything below holds. 
+    %We start with the decomposition
+    %\begin{equation} \label{eq:starting-point}
+    %    y_{jk}^2 = {B^\star_{jk}}^2 + W_{1, jk}^2  + \Delta_{jk}^2 + 2B^\star_{jk}W_{1,jk} + 2\Delta_{jk}W_{1,jk} + 2\Delta_{jk}B^\star_{jk}
+    %\end{equation}
+    %for all $1\leq j, k \leq n$. 
+    
+    %% ALL j \in [m]
+    %For all $j \in [m]$, we combine Equations~\eqref{eq: W-mc}, \eqref{eq:WB-Cauchy}, \eqref{eq:DW} and \eqref{eq:DB-cauchy} to obtain that
+    %\begin{equation*}
+    %\begin{aligned}
+    %     y_{jj}^2 + \sum_{k\in [m]^c} y_{jk}^2 &= \sum_{k\in [m]^c \cup \{j\} } \left({B^\star_{jk}}^2 + W_{1, jk}^2  + \Delta_{jk}^2 + 2B^\star_{jk}W_{1,jk} + 2\Delta_{jk}W_{1,jk} + 2\Delta_{jk}B^\star_{jk}\right)\\
+    %     &\geq (n-m+1)\sigma^2 - 7\sigma^2 \sqrt{n\log n} \\
+    %     &\quad - \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \|\mB^\star_{j, \cdot}\|^2_2 - \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2
+    %\end{aligned}
+    %\end{equation*}
+    %or we also have the simpler bound
+    %\begin{equation*}
+    %\begin{aligned}
+    %    y_{jj}^2 + \sum_{k\in [m]^c} y_{jk}^2 &\geq \sum_{k\in [m]^c\cup \{j\} }\left(W_{1, jk}^2  + 2B^\star_{jk}W_{1,jk} + 2\Delta_{jk}W_{1,jk}\right)\\
+    %    &\geq (n-m+1)\sigma^2 - 7\sigma^2 \sqrt{n\log n} - C\sigma^2 \kappa^2 \sqrt{\mu r} \log n - 4\sigma \sqrt{\log n} \|\mB^\star_{j, \cdot}\|_2.
+    %\end{aligned}
+    %\end{equation*}
+    %Combining the same set of equations also yields that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %     y_{jj}^2 + \sum_{k\in [m]^c} y_{jk}^2 &\leq 
+    %     (n-m+1)\sigma^2 + 7\sigma^2 \sqrt{n\log n} + \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \|\mB^\star_{j, \cdot}\|^2_2.
+    %\end{aligned}
+    %\end{equation*}
+    %Similarly, if $m = \omega(\log n)$, then it follows from Equations~\eqref{eq:starting-point} and \eqref{eq: W-m-omega} that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k = 1, k\neq j}^m y_{jk}^2 &\geq (m-1) \sigma^2 - 7\sigma^2 \sqrt{m\log n} -\frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2
+    %\end{aligned}
+    %\end{equation*}
+    %and 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k = 1, k\neq j}^m y_{jk}^2 &\leq (m-1) \sigma^2 + 7\sigma^2 \sqrt{m\log n} + \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \sum_{k = 1, k\neq j}^m {B^\star_{jk}}^2. 
+    %\end{aligned}
+    %\end{equation*}
+    %If $m = O(\log n)$, then we simply have $\sum_{k = 1}^m y_{jk}^2 \geq 0$.
+    %For the summation over $1$ to $n$, it also follows from Equation~\eqref{eq: W-n} and the rest that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %     \sum_{k=1}^n y_{jk}^2 &\leq 
+    %     n\sigma^2 + 7\sigma^2 \sqrt{n\log n} + \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \|\mB^\star_{j, \cdot}\|^2_2,
+    %\end{aligned}
+    %\end{equation*}
+    %and 
+    %\begin{equation*}
+    %\begin{aligned}
+    %     \sum_{k=1}^n y_{jk}^2 &\geq n\sigma^2 - 7\sigma^2 \sqrt{n \log n}  - \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1-\varepsilon_n) \|\mB^\star_{j, \cdot}\|^2_2. 
+    %\end{aligned}
+    %\end{equation*}
+
+    %% ALL j \in [m]^c
+    %For $j \in [m]^c$, it follows from Equations~\eqref{eq: W-mc}, \eqref{eq:DW} and \eqref{eq:starting-point} that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k\in [m]^c} y_{jk}^2 &\geq \sum_{k \in [m]^c}\left(W_{1, j k}^2 + 2 \Delta_{j k} W_{1, j k}\right)\\
+    %    &\geq (n-m)\sigma^2 - 7\sigma^2 \sqrt{n \log n} - C \sigma^2 \kappa^2 \sqrt{\mu r} \log n,
+    %\end{aligned}
+    %\end{equation*}
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k\in [m]^c} y_{jk}^2 &= \sum_{k \in [m]^c} \left(W_{1, j k}^2+\Delta_{j k}^2+2 \Delta_{j k} W_{1, j k}\right)\\
+    %    &\leq (n-m)\sigma^2 + 7\sigma^2 \sqrt{n \log n} + C \sigma^2 \kappa^4 \mu r \log n,
+    %\end{aligned}
+    %\end{equation*}
+    %and by Equation~\eqref{eq: W-n}, \eqref{eq:normal-m-bstar} and \eqref{eq:DB-cauchy} we get that 
+    %\begin{equation*}
+    %\begin{aligned}
+    %    \sum_{k = 1}^n y_{jk}^2 &= \sum_{k =1}^n \left(W_{1, j k}^2+\Delta_{j k}^2+2 \Delta_{j k} W_{1, j k}\right) + \sum_{k =1}^m \left(B_{j k}^{\star 2}+2 B_{j k}^{\star} W_{1, j k}+2 \Delta_{j k} B_{j k}^{\star}\right)\\
+    %    &\leq n\sigma^2 + 7\sigma^2 \sqrt{n\log n} + \frac{C}{\varepsilon_n}\sigma^2 \kappa^4 \mu r \log n + (1+\varepsilon_n) \sum_{k=1}^m {B^\star_{jk}}^2.
+    %\end{aligned}
+    %\end{equation*}
+%\end{proof}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lemma} \label{lem:A-circ-W-op}
+    For any symmetric matrix $\mA \in \R^{n\times n}$ and $\mW$ satisfying Assumption~\ref{assump:noise}, it holds with probability at least $1 - O(n^{-40})$ that
+    \begin{equation*}
+    \left\|\mA \circ \mW\right\| \lesssim \sigma\left\|\mA\right\|_{2, \infty}+ L \left\|\mA\right\|_{\infty} \sqrt{\log n} .
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    %Consider $\vw = \operatorname{vech}(\mW) \in \R^{n(n+1)/2}$ which is obtained from vectorizing the upper triangle (including the diagonal) of $\mW$. Define the function $f(\vw) := \|\mA \circ \mW\|$, we have 
+%\begin{equation*}
+%    f(\vw) \leq \|\mA \circ \mW\|_F = \sqrt{\sum_{1\leq i, j \leq n}{A_{ij}}^2 W_{ij}^2} \leq \sqrt{2}\|\mA\|_{\infty} \|\vw\|_2,
+%\end{equation*}
+%which implies that $f(\vw)$ is a Lipschitz function, whose Lipschitz norm is bounded by $\sqrt{2}\|\mA\|_{\infty}$. Hence, by Theorem 5.2.2 in \cite{vershynin2018HDP}, it follows that 
+%\begin{equation*}
+%    \Pr\left\{ \|\mA \circ \mW\| \geq \E\|\mA \circ \mW\| + t \right\} \leq \exp\left(-\frac{C t^2}{\sigma^2\|\mA\|_{\infty}^2}\right)
+%\end{equation*}
+%for any $t > 0$ and some constant $C > 0$. 
+%Hence, it implies that for some sufficiently large constant $C$, 
+%\begin{equation*}
+%    \|\mA \circ \mW\| \leq \E\|\mA \circ \mW\| + C \sigma\|\mA\|_{\infty} \sqrt{\log n}
+%\end{equation*}
+%holds with probability at least $1 - O(n^{-5})$. To bound $\E\|\mA \circ \mW\|$, it follows from \cite{Bandeira2014SharpNB} that
+%\begin{equation*}
+%    \E\|\mA \circ \mW\| \lesssim \sigma \|\mA\|_{2,\infty} + \sigma\|\mA\|_{\infty} \sqrt{\log n}. 
+%\end{equation*}
+%Therefore, we have that 
+%\begin{equation*}
+%    \|\mA \circ \mW\| \lesssim \sigma\|\mA\|_{2,\infty} + \sigma\|\mA\|_{\infty} \sqrt{\log n}
+%\end{equation*}
+%holds with probability at least $1 - O(n^{-5})$. 
+
+We use the matrix Bernstein inequality stated in Theorem~\ref{thm:bernstein}. 
+Since
+\begin{equation*}
+    | A_{ij} W_{ij} | \leq \|\mA\|_{\infty} L \quad \text{and} \quad \max_{i} \sum_{j} \E (A_{ij} W_{ij})^2 \leq \sigma^2 \|\mA\|_{2,\infty}^2, 
+\end{equation*}
+we have
+\begin{equation*}
+    \Pr\left\{ \left\|\mA \circ \mW \right\| \geq 4 \sigma \|\mA\|_{2,\infty} + t \right\} \lesssim n \exp \left(-\frac{c t^2}{L^2 \|\mA\|_{\infty}^2}\right).
+\end{equation*}
+Taking $t = C L\|\mA\|_{2,\infty} \sqrt{\log n}$ for some sufficiently large constant $C$ completes the proof. 
+\end{proof}
+
+\iffalse{
+\begin{lemma} \label{lem:B-circ-Delta-op}
+    For any symmetric matrix $\mBstar \in \R^{n\times n}$  we have 
+    \begin{equation} \label{eq:general-B-circ-D}
+\left\|\mathbf{B}^{\star} \circ \mDelta\right\| \lesssim \min\left\{\sigma \kappa^2 \mu r \sqrt{\frac{\log n}{n}} \|\mBstar\|_F, \sigma\sqrt{n r} \|\mBstar\|_{\infty} \right\}.
+\end{equation}
+If in addition, we assume that the $(i,j)$ entry of $\mBstar$ is independently draw from a uniform distribution over $[-b_{ij}, b_{ij}]$, where $0 \leq b_{ij} \leq b_{\max}$ for $1\leq i\leq j\leq n$, then 
+\begin{equation} \label{eq:random-B-circ-D}
+    \|\mBstar \circ \mDelta\| \lesssim \|\mDelta\|_{2,\infty} b_{\max} \lesssim \sigma \kappa^2 b_{\max} \sqrt{\mu r \log n},  
+\end{equation}
+where the first inequality holds with high probability conditioned on $\mDelta$, and the second inequality holds with probability at least $1 - O(n^{-5})$. 
+\end{lemma}
+\begin{proof}
+    It follows that 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\mathbf{B}^{\star} \circ \mDelta\right\| &\leq \left\|\mathbf{B}^{\star} \circ \mDelta\right\|_F = \sqrt{\sum_{i=1}^n \sum_{j=1}^n {B^\star_{ij}}^2\Delta_{ij}^2} \leq \min\left\{\|\mDelta\|_{\infty} \|\mBstar\|_F, \|\mBstar\|_{\infty} \|\mDelta\|_F\right\}\\
+        &\lesssim \min\left\{\sigma \kappa^2 \mu r \sqrt{\frac{\log n}{n}} \|\mBstar\|_F, \sigma\sqrt{n r} \|\mBstar\|_{\infty} \right\}.  
+    \end{aligned}
+    \end{equation*}
+    For the other part, we apply Theorem 3.4 in \cite{chen2021spectral} and obtain that 
+    $$
+    \Pr\left\{\|\mBstar \circ \mDelta\| \geq 4\|\mDelta\|_{2,\infty} b_{\max} + t | \mDelta \right\} \leq n \exp\left(-\frac{t^2}{cb_{\max}^2 \|\mDelta\|^2_{\infty}}\right).
+    $$ 
+    Taking $t = C\|\mDelta\|_{\infty} b_{\max}$ for $C$ sufficiently large yields the first inequality in Equation~\eqref{eq:random-B-circ-D}. Applying Corollary \ref{cor:delta_tti} yields the second inequality in Equation~\eqref{eq:random-B-circ-D}. 
+\end{proof}
+
+\begin{lemma} \label{lem:chi-square-op}
+For a symmetric random matrix $\mW \in \R^{n\times n}$ with upper triangular and on-diagonal entries following i.i.d. $\mathcal{N}(0, \sigma^2)$, we have 
+    \begin{equation*}
+\left\|\mathbf{W} \circ \mathbf{W}-\sigma^2 \mathbf{J}\right\| \leq C \sigma^2 \sqrt{n}
+\end{equation*} 
+holds with probability at least $1-O\left(n^{-6}\right)$ for a universal constant $C$ that is sufficiently large.
+\end{lemma}
+\begin{proof}
+    Noting that 
+\begin{equation*}
+    |W_{ij}| \leq 4 \sigma \sqrt{\log n}
+\end{equation*}
+holds with probability at least $1 - O(n^{-8})$, we introduce a truncated copy $\widetilde{\mW}$ given by
+\begin{equation*}
+    \widetilde{W}_{ij} = W_{ij}\indic\left\{|W_{ij}| \leq 4 \sigma \sqrt{\log n}\right\}, \quad 1\leq i, j \leq n.
+\end{equation*}
+Noting that
+\begin{equation*}
+\begin{aligned}
+    \E \widetilde{W}_{ij}^2 &= \sigma^2 - \E W_{ij}^2 \indic\left\{|W_{ij}| > 4 \sigma \sqrt{\log n}\right\} \\
+    &= \sigma^2 - 2\int_{4 \sigma \sqrt{\log n}}^\infty u \Pr \left\{|W_{ij}| > u\right\} du \\
+    %&= \sigma^2 - 2\sigma^2 \int_{4 \sqrt{\log n}}^\infty v \Pr \left\{|W_{ij}|/\sigma > v\right\} dv\\
+    &\geq \sigma^2 - 2\sigma^2 \int_{4 \sqrt{\log n}}^\infty v \cdot \frac{1}{v} \cdot \frac{1}{\sqrt{2\pi}} e^{-v^2/2}dv\\
+    %&= \sigma^2 - 2\sigma^2 \int_{4 \sqrt{\log n}}^\infty \frac{1}{\sqrt{2\pi}} e^{-v^2/2}dv\\
+    &\geq \sigma^2 - 2\sigma^2 \frac{1}{4\sqrt{\log n}} \cdot \frac{1}{2\pi} \frac{1}{n^8} = \sigma^2 - \frac{\sigma^2 }{4n^{8}\sqrt{\log n}}, 
+\end{aligned}
+\end{equation*}
+we have 
+\begin{equation*}
+\begin{aligned}
+    \|\widetilde\mW\circ \widetilde\mW - \sigma^2 \mJ\| &\leq \left\|\widetilde\mW\circ \widetilde\mW - \E \left[\widetilde{\mW} \circ \widetilde{\mW}\right] \right\| + \left\|\E \left[\widetilde{\mW} \circ \widetilde{\mW}\right] - \sigma^2 \mJ\right\|\\
+    &\leq \left\|\widetilde\mW\circ \widetilde\mW - \E \left[\widetilde{\mW} \circ \widetilde{\mW}\right] \right\| + \frac{\sigma^2}{4n^{7}\sqrt{\log n}}. 
+\end{aligned}
+\end{equation*}
+It remains to bound the term $\left\|\widetilde\mW\circ \widetilde\mW - \E \left[\widetilde{\mW} \circ \widetilde{\mW}\right] \right\|$. Towards this end, we have that 
+\begin{equation*}
+    \VAR(\widetilde{W}_{ij}^2) \leq \E \left[ \widetilde{W}_{ij}^4\right] \leq \E \left[ W_{ij}^4\right] = 3 \sigma^4,
+\end{equation*}
+and therefore, by Theorem 3.4 in \cite{chen2021spectral}, 
+\begin{equation*}
+    \Pr\left\{\left\|\widetilde\mW\circ \widetilde\mW - \E \left[\widetilde{\mW} \circ \widetilde{\mW}\right] \right\| \geq 4\sqrt{3n} \sigma^2 + t\right\} \leq n \exp\left(- \frac{t^2}{c\sigma^4 \log^2 n}\right).
+\end{equation*}
+Combining with the fact that 
+\begin{equation*}
+    \Pr\left\{\|\mW\circ\mW - \sigma^2 \mJ\| \neq \left\|\widetilde\mW\circ \widetilde\mW - \sigma^2 \mJ \right\|\right\} \leq O(n^{-6}),
+\end{equation*}
+we have that
+\begin{equation*}
+    \|\mW\circ\mW - \sigma^2 \mJ\| \leq C \sigma^2 \sqrt{n} + C \sigma^2 \log^{3/2} n \leq C \sigma^2 \sqrt{n}
+\end{equation*}
+holds with probability at least $1 - O(n^{-6})$ by choosing a sufficiently large constant $C$. 
+\end{proof}
+}\fi
+
+%\begin{lemma} [Example 2.11 in \cite{wainwright2019high}]
+%\label{lem:chi-sq-concen}
+
+%For $\{Z_l: l \in [k]\} \iid \calN(0,1)$ and any $t \in (0,1)$,
+%\begin{equation*}
+%    \Pr\left(\left|\frac{1}{k} \sum_{j=1}^k Z_j^2 - 1\right| \geq t\right) \leq 2 e^{-kt^2/8}.
+%\end{equation*}
+%For $n$ and $k_n$ such that $k_n^{-1} \log n = o(1)$, taking $t = 7\sqrt{k_n/\log n }$ yields that for sufficiently large $n$, with probability at least $1 - O(n^{-6})$,
+%\begin{equation*}
+%    \left|\sum_{j=1}^{k_n} Z_{k_n}^2 - k_n\right|
+%    \leq 7\sqrt{k_n \log n} .
+%\end{equation*}
+%\end{lemma}
+
+\begin{lemma}[Bernstein's inequality]
+\label{lem:bern-ineq}
+    Let $X_1, X_2, \dots, X_k$ be independent zero-mean random variables such that $|X_i| \leq L$ and $\E X_i^2 \leq \sigma^2$ for all $i \in [k]$.
+Then
+    \begin{equation*}
+        \Pr\left\{\left|\sum_{i=1}^k X_i\right| \geq t\right\} \leq 2 \exp\left(-\frac{t^2/2}{k\sigma^2 + L t / 3}\right) \leq 2 \exp \left(-c \min \left\{ \frac{t^2}{k\sigma^2}, \frac{t}{L}\right\}\right). 
+    \end{equation*}
+    In other words, by choosing a suitable and universal constant $C > 0$, it holds with probability at least $1 - O(n^{-40})$, that
+    \begin{equation*}
+        \left|\sum_{i=1}^k \left(X_i - \E X_i\right)\right| \lesssim \max \left\{\sigma\sqrt{k\log n}, L\log n\right\} .
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    See Theorem 2.8.4 in \cite{vershynin2018HDP}. 
+\end{proof}
+
+\begin{theorem}[Theorem 3.4 in \cite{chen2021spectral}] \label{thm:bernstein}
+For a symmetric random matrix $\mX \in \R^{n \times n}$ whose entries $[X_{i,j}]_{1 \leq i \leq j \leq n}$ are independently generated and obey 
+\begin{equation*} 
+    \E \left[X_{i, j}\right]=0, 
+\quad \text { and } \quad
+\left|X_{i, j}\right| \leq B, \quad 1 \leq i, j \leq n,
+\end{equation*}
+define
+    $$
+    \nu:=\max _i \sum_j \E \left[X_{i, j}^2\right] .
+    $$
+    There exists some universal constant $c>0$ such that for any $t \geq 0$,
+    \begin{equation*}
+        \Pr\{\|\mX\| \geq 4 \sqrt{\nu}+t\} \leq n \exp \left(-\frac{t^2}{c B^2}\right).
+    \end{equation*}
+\end{theorem}
+
+\begin{theorem}[Corollary 3.3 in \cite{chen2021spectral}]\label{thm:matrix:bernstein}
+    Let $\{\mX_i\}_{1\leq i \leq m}$ be a set of independent real random matrices of dimension $n_1 \times n_2$. Suppose that
+\begin{equation*}
+\E\left[\mX_i\right]=\vo, \quad \text { and } \quad\left\|\mX_i\right\| \leq L_0, \quad \text { for all } i
+\end{equation*}
+and set $n:=\max \left\{n_1, n_2\right\}$.
+Define the matrix variance statistic $v$ as 
+\begin{equation*} \begin{aligned}
+\max \left\{\left\|\sum_{i=1}^m \E\left[\left(\mX_i-\E\left[\mX_i\right]\right)\left(\boldsymbol{X}_i-\mathbb{E}\left[\boldsymbol{X}_i\right]\right)^{\top}\right]\right\|, \left\|\sum_{i=1}^m \mathbb{E}\left[\left(\boldsymbol{X}_i-\mathbb{E}\left[\boldsymbol{X}_i\right]\right)^{\top}\left(\boldsymbol{X}_i-\mathbb{E}\left[\boldsymbol{X}_i\right]\right)\right]\right\|\right\}.
+\end{aligned} \end{equation*}
+For any $a \geq 2$, with probability exceeding $1-2 n^{-a+1}$ one has
+\begin{equation*}
+\left\|\sum_{i=1}^m \mX_i\right\| 
+\leq \sqrt{2 a v \log n}+\frac{2 a}{3} L_0 \log n .
+\end{equation*}
+\end{theorem}
+
+\begin{lemma}\label{lem:stoc:order} 
+For two random variables $A$ and $B$, we say that $A$ is stochastically dominated by $B$ ($A \preceq B$) if for all $t \in \R$, 
+$
+\Pr\{B \geq t\} \geq \Pr\{A \geq t\}.
+$
+%That is, $B$ has a higher probability of being larger than $t$ than $A$.
+If $u: \R^n \rightarrow \R$ is a function increasing in each variable and $A_i$ and $B_i$ are independent sets of random variables with $A_i \preceq B_i$ for each $i$, 
+then $u\left(A_1, \ldots, A_n\right) \preceq u\left(B_1, \ldots, B_n\right)$ and in particular $\sum_{i=1}^n A_i \preceq \sum_{i=1}^n B_i$.
+\end{lemma} 
+\begin{proof}
+    See Theorem 3.3.11 in \cite{muller2002comparison}. 
+\end{proof} 
+%\begin{proof}
+%    By Strassen's theorem (see, e.g., Theorem 17.58 in \cite{klenke2013probability}), the stochastic dominance relation $A_i \preceq B_i$ implies that there exists a coupling of $A'_i$ and $B'_i$ such that $A'_i \leq B'_i$ almost surely.
+%    Since $u$ is increasing in each variable and $A_i$ and $B_i$ are independent sets of random variables, we have
+%    \begin{equation*}
+%        u\left(A'_1, \ldots, A'_n\right) \leq u\left(B'_1, \ldots, B'_n\right)
+%    \end{equation*}
+%    almost surely.
+%    Therefore, for any $t \in \R$, we have
+%    \begin{equation*}
+%    \begin{aligned}
+%        \Pr\left\{u\left(A_1, \ldots, A_n\right) \geq t\right\} &= \Pr\left\{u\left(A'_1, \ldots, A'_n\right) \geq t\right\} \leq \Pr\left\{u\left(B'_1, \ldots, B'_n\right) \geq t\right\}\\
+%        &= \Pr\left\{u\left(B_1, \ldots, B_n\right) \geq t\right\}.
+%    \end{aligned}
+%    \end{equation*}
+%    This shows that $u\left(A_1, \ldots, A_n\right) \preceq u\left(B_1, \ldots, B_n\right)$.
+%    Taking $u(x_1, \ldots, x_n) = \sum_{i=1}^n x_i$ gives the desired result $\sum_{i=1}^n A_i \preceq \sum_{i=1}^n B_i$.
+%\end{proof}
+
+\subsection{Linear Algebra Lemmas}
+
+%\begin{lemma}\label{lem:IS-invertible}
+%If $\mS \in \R^{n\times n}$ is a row stochastic matrix and $\mS^2 > 0$ holds entrywise, then $\mI_n + \mS$ is invertible. 
+%\end{lemma}
+%\begin{proof}
+%By the Gershgorin circle theorem, all of $\mS$'s eigenvalues are bounded between $-1$ and $1$. 
+%Thus, all eigenvalues of $\mS^2$ are bounded between $0$ and $1$. 
+%    Noting that $\mS \mathbf{1}_n = \mathbf{1}_n$, we see that $1$ is a eigenvalue of $\mS$. 
+%    Since $\mS^2 > 0$, $\mS$ is irreducible and by the Perron–Frobenius theorem, we have that $1$ is an algebraically simple eigenvalue of $\mS^2$. 
+%    Thus, all eigenvalues of $\mS$ must be strictly larger than $-1$,
+%and it follows that $\mI_n + \mS$ is invertible.  
+%\end{proof}
+
+%\begin{lemma}\label{lem:eigenvalue-IS}
+%Suppose that $\mS \in \R^{n\times n}$ is a row stochastic matrix and $\mI_n + \mS$ is invertible.
+%Then $\mathbf{1}_n$ is an eigenvector of $(\mI_n + \mS)^{-1}$ with eigenvalue $1/2$.
+%\end{lemma}
+%\begin{proof}
+%Since $\mS$ is row stochastic, we have
+%\begin{equation*}
+%    \mS \mathbf{1}_n = \mathbf{1}_n \quad \text{ and } \quad (\mI_n + \mS) \mathbf{1}_n = 2\mathbf{1}_n.
+%\end{equation*}
+%Since $\mI_n + \mS$ is invertible, it follows that
+%\begin{equation*}
+%    (\mI_n + \mS)^{-1} \mathbf{1}_n =  \frac{1}{2} \mathbf{1}_n.
+%\end{equation*}
+%\end{proof}
+
+\begin{theorem}\label{thm:dd:singular:lower}
+For a square matrix $\mA \in \R^{r\times r}$, set $\alpha = \min_{k\in[r]} \left\{|A_{kk}| - \sum_{j\neq k} |A_{kj}|\right\}$ and $\beta = \min_{k\in[r]} \{|A_{kk}| - \sum_{j\neq k} |A_{jk}|\}$.
+If $\mA$ is diagonally dominant both by rows and by columns, then 
+    \begin{equation*}
+        \sigma_r(\mA) \geq \sqrt{\alpha \beta},
+    \end{equation*}
+    where $\sigma_r(\mA)$ is the smallest singular value of $\mA$. 
+\end{theorem}
+\begin{proof}
+See Theorem 1, Corollary 1 and Corollary 2 in \cite{Varah1975lower}. 
+\end{proof}
+
+\begin{lemma}\label{lem:dd:singular:upper}
+For a square matrix $\mA \in \R^{r\times r}$, if $\mA$ is diagonally dominant both by rows and by columns,then 
+\begin{equation*}
+    \|\mA\| \leq 2 \max_{i\in[r]} \left\{|A_{ii}|\right\}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+We have
+\begin{equation*}
+\|\mA\| \leq \sqrt{\max_{1\leq j \leq r} \sum_{i=1}^r |A_{ij}|} \sqrt{\max_{1\leq i \leq r} \sum_{j=1}^r |A_{ij}|} 
+\leq \max_{j \in [r]}\sqrt{2|A_{jj}|} \max_{i \in [r]}\sqrt{2|A_{ii}|} 
+= 2 \max_{i\in[r]} \left\{|A_{ii}|\right\},
+\end{equation*}
+where the first inequality follows from Corollary 2 in \cite{Varah1975lower} and the second inequality follows from the fact that $\mA$ is diagonally dominant both by rows and by columns. 
+\end{proof}
+
+\begin{lemma}\label{lem:square-root-lipschitz}
+For symmetric positive definite matrices $\mA, \mB \in \R^{n\times n}$, suppose that the eigenvalues of $\mA$ and $\mB$ are all greater than $\lambda_{\min} > 0$, then 
+\begin{equation*}
+\|\mA^{1/2} - \mB^{1/2}\| \leq \frac{1}{2\sqrt{\lambda_{\min}}} \|\mA - \mB\|.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+For any unit eigenvector $\vx$ of $\mA^{1/2}-\mB^{1/2}$ with eigenvalue $\lambda$, we have
+\begin{equation*} \begin{aligned}
+\vx^\top \left(\mA - \mB\right) \vx 
+&= \vx^\top \mA^{1/2} \left(\mA^{1/2} - \mB^{1/2}\right) \vx + \vx^\top \mB^{1/2} \left(\mA^{1/2} - \mB^{1/2}\right) \vx \\
+&= \lambda \vx^\top \left(\mA^{1/2} + \mB^{1/2}\right) \vx.
+\end{aligned} \end{equation*}
+Thus, it follows that 
+\begin{equation*}
+\left|\lambda\right| 
+\leq \frac{\left\|\mA - \mB\right\|}{\min_{\vx: \|\vx\|_2=1} \vx^\top \mA^{1/2} \vx + \min_{\vy: \|\vy\|_2=1} \vy^\top \mB^{1/2} \vy} 
+\leq \frac{1}{2\sqrt{\lambda_{\min}}} \left\|\mA - \mB\right\|.
+\end{equation*}
+Taking the maximum on the left hand side over all eigenvalues of $\mA^{1/2} - \mB^{1/2}$ yields the desired bound. 
+\end{proof}

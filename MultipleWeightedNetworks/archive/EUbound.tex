@@ -1,0 +1,89 @@
+\subsection{A more refined bound on $\|\mE_{\ell, \cdot} \mU^\star\|_2$}
+
+To demonstrate that we indeed estimate $\mU^\star$ better, we provide a more careful bound for $\|\mE_{\ell, \cdot} \mU^\star\|_2$. We separate it into two parts based on whether the index $\ell \in [n]$ is from $\I$ or $\I^c$.
+\begin{itemize}
+    \item [] \textbf{Part I.} When $\ell \in \I$, we have
+\begin{equation*}
+\begin{aligned}
+    \|\mE_{\ell, \cdot}\mU^\star\|_{2} &= \frac{1}{2}\left\|\left(\mW_1 + \mW_{2, {\I}^c} + \mDelta_{\I}\right)_{\ell, \cdot} \mU^\star \right\|_2 \\
+    &= \frac{1}{2} \left\|\mW_{1, \ell, \cdot}\mU^\star + (\mM^\star - \mY_1 \mU_1 \mU_1^T)_{\ell, \cdot} \mU^\star \right\|_2 \\
+    &= \frac{1}{2} \left\|\mW_{1, \ell, \cdot}\mU^\star + (\mM^\star - \mY_1 )_{\ell, \cdot} \mU^\star
+    + \left[\mM_1 (\mU^\star - \mU_1 \mH_1)\right]_{\ell, \cdot}\right\|_2\\
+    &\leq \left\| \mW_{1,\ell, \cdot} \mU^\star\right\|_2 + \frac{1}{2}\left\|\mY_1 (\mU^\star - \mU_1 \mH_1)\right\|_{2,\infty}.
+\end{aligned}
+\end{equation*}
+The term $\|\mW_{1, \ell, \cdot} \mU^\star\|_2$ is bounded by
+\begin{equation*}
+    \|\mW_{1, \ell, \cdot} \mU^\star\|_2 \leq \sigma (\sqrt{r} + C\sqrt{\log n})
+\end{equation*}
+with high probability. 
+To control $\|\mY_1(\mU^\star - \mU_1\mH_1)\|_{2,\infty}$, we again use the triangle inequality
+\begin{equation*}
+\begin{aligned}
+    \|\mY_1(\mU^\star - \mU_1\mH_1)\|_{2,\infty} &\leq \|\mW_1(\mU^\star - \mU_1\mH_1)\|_{2,\infty} + \|\mM^\star(\mU^\star - \mU_1\mH_1)\|_{2,\infty}
+\end{aligned}
+\end{equation*}
+For $\|\mM^\star(\mU^\star - \mU_1\mH_1)\|_{2,\infty}$, we bound it by
+\begin{equation*}
+    \|\mM^\star(\mU^\star - \mU_1\mH_1)\|_{2,\infty} \leq 2\kappa\sqrt{\frac{\mu r}{n}} \frac{\|\mW_1\|^2}{|\lambda_r^\star|} \lesssim \sigma^2 \kappa \frac{\sqrt{\mu r n}}{|
+    \lambda_r^\star|}.
+\end{equation*}
+since we have $\|\mW_1\| \leq C\sigma \sqrt{n}$ with high probability. 
+
+For $\|\mW_1(\mU^\star - \mU_1\mH_1)\|_{2,\infty}$, we again use the leave-one-out procedure and it follows that 
+\begin{equation} \label{eq:Mstar-Ustar-U1H1}
+\begin{aligned}
+    \|\mW_{1, \ell, \cdot} (\mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 &\leq \sigma(\sqrt{r} + C\sqrt{\log n}) \|\mU^{(\ell)}\mH^{(\ell)} - \mU^\star\|\\
+    &\lesssim \frac{\sigma^2\sqrt{n}}{|\lambda_r^\star|}(\sqrt{r} + C\sqrt{\log n}). 
+\end{aligned}
+\end{equation}
+and
+\begin{equation*}
+\begin{aligned}
+    \|\mW_1\|\|\mU_1\mH_1 - \mU_1^{(\ell)}\mH_1^{(\ell)} \| &\lesssim \frac{\|\mW_1\|}{|\lambda_r^\star|} \left(\|\mW_{1, \ell, \cdot} (\mU^{(\ell)}\mH^{(\ell)} - \mU^\star)\|_2 + \|\mW_{1, \ell, \cdot} \mU^\star\|_2\right)\\
+    &\quad + \frac{\|\mW_1\|^2}{|\lambda_r^\star|} (\|\mU_1\mH_1 - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2, \infty})\\
+    &\lesssim \frac{\sigma^2 \sqrt{n}}{|\lambda_r^\star|} (\sqrt{r} + C\sqrt{\log n}) (1+\|\mU^{(\ell)}\mH^{(\ell)} - \mU^\star\|) \\
+    &\quad + \frac{\sigma^2 n}{|\lambda_r^\star|} (\|\mU_1\mH_1 - \mU^\star\|_{2, \infty} + \|\mU^\star\|_{2, \infty})\\
+    &\lesssim \frac{\sigma^2 \sqrt{n}}{|\lambda_r^\star|} (\sqrt{r} + C\sqrt{\log n}) + \frac{\sigma^2 n}{|\lambda_r^\star|} \left(\|\mU_1\mH_1 - \mU^\star\|_{2, \infty} + \sqrt{\frac{\mu r}{n}}\right).
+\end{aligned}
+\end{equation*}
+And thus, 
+\begin{equation} \label{eq:W1-Ustar-U1H1}
+\begin{aligned}
+    \|\mW_1(\mU^\star - \mU_1\mH_1)\|_{2, \infty} &\lesssim \frac{\sigma^2 \sqrt{n}}{|\lambda_r^\star|} (\sqrt{r} + C\sqrt{\log n}) + \frac{\sigma^2 \sqrt{n \mu r}}{|\lambda_r^\star|} + \frac{\sigma^2 n}{|\lambda_r^\star|} \|\mU_1\mH_1 - \mU^\star\|_{2, \infty}\\
+    &\lesssim \frac{\sigma^2\sqrt{n\mu r}}{|\lambda_r^\star|} + \frac{\sigma^2 \sqrt{n \log n}}{|\lambda_r^\star|} + \frac{\sigma^2 n}{|\lambda_r^\star|} \|\mU_1\mH_1 - \mU^\star\|_{2, \infty}.
+\end{aligned}    
+\end{equation}
+From Equation (4.118) in \cite{chen2021spectral}, we have that 
+\begin{equation} \label{eq:U1H1-Ustar}
+    \|\mU_1\mH_1 - \mU^\star\|_{2,\infty} \lesssim \sigma\frac{\kappa\sqrt{\mu r} + \sqrt{r \log n}}{|\lambda_r^\star|}, 
+\end{equation}
+Plugging Equation~\eqref{eq:U1H1-Ustar} into the bound in Equation~\eqref{eq:W1-Ustar-U1H1} gives that
+\begin{equation*}
+\begin{aligned}
+    \|\mW_1(\mU^\star - \mU_1\mH_1)\|_{2, \infty} &\lesssim \frac{\sigma^2\sqrt{n\mu r}}{|\lambda_r^\star|} + \frac{\sigma^2 \sqrt{n \log n}}{|\lambda_r^\star|} + \frac{\sigma^3 n}{|\lambda_r^\star|^2} (\kappa\sqrt{\mu r} + \sqrt{r \log n}).
+\end{aligned}
+\end{equation*}
+Combining with Equation~\eqref{eq:Mstar-Ustar-U1H1}, we have
+\begin{equation*}
+\begin{aligned}
+    \|\mM_1(\mU^\star - \mU_1\mH_1)\|_{2,\infty} &\lesssim \sigma^2 \kappa \frac{\sqrt{\mu r n}}{|\lambda_r^\star|} + \frac{\sigma^2 \sqrt{n \log n}}{|\lambda_r^\star|} + \frac{\sigma^3 n}{|\lambda_r^\star|^2} (\kappa\sqrt{\mu r} + \sqrt{r \log n}).
+\end{aligned}
+\end{equation*}
+It follows that 
+\begin{equation} \label{eq:ElUstar}
+    \|\mE_{\ell, \cdot}\mU^\star\|_{2} \leq \sigma (\sqrt{r} + C\sqrt{\log n}) + C\sigma^2 \kappa \frac{\sqrt{\mu r n}}{|\lambda_r^\star|} + C\frac{\sigma^2 \sqrt{n \log n}}{|\lambda_r^\star|} + C\frac{\sigma^3 n}{|\lambda_r^\star|^2} (\kappa\sqrt{\mu r} + \sqrt{r \log n}).
+\end{equation}
+When $|\lambda_r^\star| \gg \sigma \left(\kappa\sqrt{\mu r n / \log n} + r^{1/4}\sqrt{n}\right)$, the dominant term in Equation~\eqref{eq:ElUstar} would be $\sigma \sqrt{\log n}$, which comes solely from the term $\|\mW_{1, \ell, \cdot} \mU^\star\|_2$. Hence, we can write the bound as 
+\begin{equation*}
+    \|\mE_{\ell,\cdot} \mU^\star\|_2 \leq \|\mW_{1, \ell, \cdot} \mU^\star\|_2 + o(\|\mW_{1, \ell, \cdot} \mU^\star\|_2)
+\end{equation*}
+when $\ell \in \I$. 
+\item[] \textbf{Part II.} When $\ell \in \I^c$, it follows that
+\begin{equation*}
+\begin{aligned}
+    \|\mE_{\ell,\cdot} \mU^\star\|_2 = \frac{1}{2}\|(\mW_{1} + \mW_{2, \I^c})_{\ell, \cdot} \mU^\star\|_2.
+\end{aligned}
+\end{equation*}
+In this case, the variance $\sigma$ is reduced by a factor of $1/\sqrt{2}$. 
+\end{itemize}

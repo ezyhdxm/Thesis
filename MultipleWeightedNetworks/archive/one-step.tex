@@ -1,0 +1,250 @@
+\subsection{One-step recovery}
+
+Let $\mathcal{H}_m: \R^{n\times n} \to \R^{n\times n}$ be a hard thresholding operator that keeps the top-$m$ rows and corresponding columns of a matrix and sets the rest to $0$. Let $\mathcal{T}_r: \R^{n\times n} \to \R^{n\times n}$ be another hard-thresholding operator that keeps the top-$r$ singular values of a matrix and sets the rest to $0$.
+
+Assume that 
+\begin{equation*}
+    \mY_1 = \mTheta^\star + \mW_1, \quad \mY_2 = \mTheta^\star + \mB^\star + \mW_2,
+\end{equation*}
+where $\mTheta^\star \in \R^{n\times n}$ is a rank-$r$ matrix, $\mB^\star \in \R^{n\times n}$ is a row-and-column-sparse matrix with $m$ nonzero corresponding rows and columns. $\mW_1$ and $\mW_2$ are symmetric matrices with i.i.d.~off-diagonal entries from $\mathcal{N}(0, \sigma^2)$. We would like to show that the following procedure succeeds in recovering the support of $\mB$ with high probability: 
+\begin{enumerate}
+    %\item $\hat{\mB}^{(0)} \gets \mathcal{H}_m (\mY_2 - \mY_1)$;
+    \item $\hat{\mTheta}^{(0)} \gets \mathcal{T}_r(\mY_1)$;
+    \item $\hat{\mB}^{(1)} = \mathcal{H}_m(\mY_2 - \hat{\mTheta}^{(0)})$.  
+\end{enumerate}
+
+\begin{theorem}
+    Let $\lambda_r^\star$ be the smallest nonzero singular value of $\mTheta^\star$. If $\lambda_r^\star \geq C \sigma \kappa \sqrt{n \log n}$ for some sufficiently large constant $C > 0$, then the following holds with probability at least $1 - O(n^{-5})$:
+    \begin{equation*}
+        \|\hat{\mTheta}^{(0)} - \mTheta^\star\|_{2,\infty} \lesssim \sigma \kappa^2 \sqrt{\mu r} + \sigma \kappa \sqrt{r \log n}. 
+    \end{equation*}
+\end{theorem}
+
+This implies that if $\kappa, \mu, r = O(1)$, then the one-step estimator $\hat{\mB}^{(1)}$ is better than $\mathcal{H}_m(\mY_2 - \mY_1)$. Since 
+\begin{equation*}
+    \mY_2 - \hat{\mTheta}^{(0)} = \mTheta^\star - \hat{\mTheta}^{(0)} + \mB^\star + \mW_2
+\end{equation*}
+and $\|\mTheta^\star - \hat{\mTheta}^{(0)}\|_{2, \infty}$ is very small compared to $\|\mW_2\|_{2, \infty}$. 
+
+To roughly see this, we assume the support of $\mB^\star$ is $I$ and check the asymmetric case. For any $i \in [n]$, 
+\begin{equation*}
+    \begin{aligned}
+        \left\|(\mTheta^\star - \hat{\mTheta}^{(0)} + \mB^\star + \mW_2)_{i, \cdot}\right\|^2_2 &= \|\vw_{i}\|_2^2 + \|\vb^\star_i\|_2^2 + \|\vdelta_i\|_2^2 + 2\vdelta_i^T \vb^\star_i + 2\vw_i^T\vb^\star_i + 2\vdelta_i^T\vw_i.
+    \end{aligned}
+\end{equation*}
+Notice that $\mDelta^{(0)} := \mTheta^\star - \hat{\mTheta}^{(0)}$ is independent of $\mW_2$, we have 
+\begin{equation*}
+    \left|\vdelta_i^T\vw_i\right| \leq C\sigma(\log n)\|\vdelta_i\|_2,
+\end{equation*}
+\begin{equation*}
+    \left|\vdelta_i^T\vb_i^\star\right| \leq \|\vdelta_i\|_2\|\vb_i^\star\|_2  \leq C(\sigma \kappa^2 \sqrt{\mu r} + \sigma \kappa \sqrt{r \log n})\|\vb_i^\star\|_2,
+\end{equation*}
+and
+\begin{equation*}
+    \left|\vw_i^T\vb_i^\star\right| \leq C\sigma (\log n) \|\vb_i^\star\|_2,
+\end{equation*}
+holds with high probability. For any $i \in I$, we have 
+\begin{equation*}
+    \begin{aligned}
+        \left\|(\mTheta^\star - \hat{\mTheta}^{(0)} + \mB^\star + \mW_2)_{i, \cdot}\right\|^2_2 &\geq \sigma^2 n - C\sigma \sqrt{n \log n} + \|\vb_i^\star\|_2^2 - C\sigma^2\kappa\sqrt{r} ( \kappa \sqrt{\mu} +  \sqrt{\log n}) \log n \\
+        & - C\sigma \kappa \sqrt{r} ( \kappa \sqrt{\mu} + \sqrt{\log n})\|\vb_i^\star\|_2 - C\sigma (\log n) \|\vb_i^\star\|_2,
+    \end{aligned}
+\end{equation*}
+and for any $i \in I^c$, we have 
+\begin{equation*}
+    \begin{aligned}
+        \left\|(\mTheta^\star - \hat{\mTheta}^{(0)} + \mB^\star + \mW_2)_{i, \cdot}\right\|^2_2 &\leq \sigma^2 n + C\sigma \sqrt{n \log n}  + C\sigma^2\kappa\sqrt{r} ( \kappa \sqrt{\mu} +  \sqrt{\log n}) \log n \\
+        & + C\sigma \kappa \sqrt{r} ( \kappa \sqrt{\mu} + \sqrt{\log n})\|\vb_i^\star\|_2 + C\sigma (\log n) \|\vb_i^\star\|_2,
+    \end{aligned}
+\end{equation*}
+So we are satisfied with a slightly weaker recovering condition. 
+
+For $\mTheta$, we let 
+\begin{equation*}
+\begin{aligned}
+    \hat{\mTheta}^{(1)} &= \mathcal{T}_r \left(\frac{1}{2}\left(\mY_1 + \mY_2 - \hat{\mB}^{(1)}\right)\right)\\
+    &= \mathcal{T}_r \left(\mTheta^\star + \frac{1}{2}\left(\mB^\star + \mW_1 + \mW_2 - \hat{\mB}^{(1)}\right)\right)\\
+    &= \mathcal{T}_r \left(\mTheta^\star + \frac{1}{2}\left(\mB^\star + \mW_1 + \mW_2 - \mathcal{H}_m(\mY_2 - \hat{\mTheta}^{(0)})\right)\right)\\
+    &= \mathcal{T}_r \left(\mTheta^\star + \frac{1}{2}\left(\mB^\star + \mW_1 + \mW_2 - \mY_{2, I} + \hat{\mTheta}^{(0)}_{I}\right)\right)\\
+    &= \mathcal{T}_r \left(\mTheta^\star + \frac{1}{2}\left(\mB^\star_{I^c} + \mW_1 + \mW_{2, I^c}\right) + \frac{1}{2}\left(\hat{\mTheta}^{(0)}_{I} - \mTheta^\star_{I} \right)\right)\\
+\end{aligned}
+\end{equation*}
+Our goal is to show that $\hat{\mTheta}^{(1)}$ is better than $\hat{\mTheta}^{(0)}$ elementwise, so that if we take a further iteration for $\mB$, we still keep the support recovery property.
+
+We let 
+$$
+\begin{aligned}
+    \mE &= \frac{1}{2}\left(\mB^\star_{I^c} + \mW_1 + \mW_{2, I^c}\right) + \frac{1}{2}\left(\hat{\mTheta}^{(0)}_{I} - \mTheta^\star_{I} \right)\\
+    &:= \frac{1}{2} \mB^\star_{I^c} + \frac{1}{2} \widetilde{\mW} + \frac{1}{2}\mDelta^{(0)}\\
+\end{aligned}
+$$
+and construct a leave-one-out estimates
+$$
+\mTheta^{(\ell)} := \mTheta^\star + \mE^{(\ell)},
+$$
+where $\mE^{(\ell)}$ is the same as $\mE$ except its $\ell$-th row and column consist of all zeros. For now, let us assume that $\mB^\star_{I^c} = \vo$, since it also holds with high probability.
+
+Here we state a few useful inequalities. We let $\|\mA\|_{\infty, \infty} := \max_{i} \sum_{j} |\mA_{ij}|$. Since 
+\begin{equation*}
+    \begin{aligned}
+        \|\mA\|_{2, \infty} = \sup_{\|\vx\|_2 = 1} \|\mA \vx\|_{\infty},
+    \end{aligned}
+\end{equation*}
+and
+\begin{equation*}
+\begin{aligned}
+    \|\mA \vy\|_{\infty} &= \max_{i} \left|\sum_{j} \mA_{ij} \vy_j\right| &\leq \|\vy\|_{\infty} \max_{i} \sum_{j} |\mA_{ij}| = \|\mA\|_{\infty, \infty} \|\vy\|_{\infty},
+\end{aligned}
+\end{equation*}
+it follows that 
+\begin{equation*}
+    \begin{aligned}
+        \|\mA \mB\|_{2, \infty} &= \sup_{\|\vx\|_2 = 1} \|\mA \mB \vx\|_{\infty}\\
+        &\leq \|\mA\|_{\infty, \infty} \sup_{\|\vx\|_2 = 1} \|\mB \vx\|_{\infty} = \|\mA\|_{\infty, \infty} \|\mB\|_{2, \infty}. 
+    \end{aligned}
+\end{equation*}
+
+Let $\mTheta = \mU \mLambda \mU^T$ and $\mTheta^\star = \mU^\star \mLambda^\star {\mU^\star}^T$, $\mH = \mU^T \mU^\star$, we have
+\begin{equation*}
+\begin{aligned}
+        \left\|\mTheta - \mTheta^\star\right\|_{2, \infty} &= \left\|\mU \mLambda \mU^T - \mU^\star \mLambda^\star {\mU^\star}^T\right\|_{2, \infty}\\
+        &\leq \underbrace{\left\|\mU \left(\mLambda - \mH \mLambda^\star \mH^T\right) \mU^T \right\|_{2, \infty}}_{\gamma_1} + \underbrace{\left\| \mU \mH \mLambda^\star \mH^T \mU^T - \mU^\star \mLambda^\star {\mU^\star}^{T}\right\|_{2, \infty}}_{\gamma_2}.
+\end{aligned}
+\end{equation*}
+For $\gamma_1$, we have 
+\begin{equation*}
+    \begin{aligned}
+        \gamma_1 &\leq \|\mU\|_{2, \infty} \left\|\left(\mLambda - \mH \mLambda^\star \mH^T\right) \mU^T\right\|\\
+        &\leq \|\mU\|_{2, \infty} \left\|\mLambda - \mH \mLambda^\star \mH^T\right\|\\
+        &= \left\|\mU \operatorname{sgn}(\mH) \right\|_{2, \infty}  \left\|\mLambda - \mH \mLambda^\star \mH^T\right\|\\
+        &\leq \left(\left\|\mU^\star\right\|_{2,\infty} + \left\|\mU \operatorname{sgn}(\mH) - \mU^\star\right\|_{2,\infty}\right) \left\|\mLambda - \mH \mLambda^\star \mH^T\right\|.
+    \end{aligned}
+\end{equation*}
+For $\gamma_2$ we have
+\begin{equation*}
+    \begin{aligned}
+        \gamma_2 &\leq \left\|(\mU\mH - \mU^\star)\mLambda^\star {\mU^\star}^T\right\|_{2, \infty} + \left\|\mU^\star\mLambda^\star (\mU\mH - \mU^\star)^T\right\|_{2, \infty} + \left\|(\mU\mH - \mU^\star) \mLambda^\star (\mU\mH - \mU^\star)^T\right\|_{2,\infty}\\
+        &\leq \|\mU\mH - \mU^\star\|_{2, \infty} \|\mLambda^\star\| + \|\mU^\star\|_{2,\infty} \|\mLambda^\star\| \|\mU\mH - \mU^\star\| + \|\mU\mH - \mU^\star\|_{2, \infty} \|\mLambda^\star\| \|\mU\mH - \mU^\star\|\\
+        &= \lambda_1^\star \left(\|\mU\mH - \mU^\star\|_{2, \infty} + (\|\mU^\star\|_{2,\infty} + \|\mU\mH - \mU^\star\|_{2, \infty}) \|\sin \mTheta(\mU, \mU^\star)\|\right). 
+    \end{aligned}
+\end{equation*}
+
+Hence, we need to have control over distances between $\mU$ and $\mU^\star$. 
+
+To control $\|\mU\mH - \mU^\star\|_{2, \infty}$, we have 
+\begin{equation*}
+    \begin{aligned}
+        \|\mU\mH - \mU^\star\|_{2, \infty} &= \left\|\mU\mH - \mM^\star\mU^\star (\mLambda^\star)^{-1}\right\|_{2, \infty}\\
+        &\leq \left\|\mU\mH - \mM\mU^\star (\mLambda^\star)^{-1}\right\|_{2, \infty} + \left\|\mE \mU^\star (\mLambda^\star)^{-1}\right\|_{2, \infty}\\
+        &\leq \left\|\mU\mH \mLambda^\star - \mM\mU^\star \right\|_{2, \infty} / \lambda_r^\star + \left\|\mE \mU^\star \right\|_{2, \infty} / \lambda_r^\star.
+    \end{aligned}
+\end{equation*}
+One can show that 
+\begin{equation*}
+    \begin{aligned}
+        \left\|\mU\mH\mLambda^\star - \mM \mU^\star\right\|_{2,\infty} &\leq \left\|\mM(\mU\mH - \mU^\star)\right\|_{2,\infty} + \left\|\mM\mU\mLambda^{-1}\mU^T\mE\mU^\star\right\|_{2,\infty}\\
+        &\leq \left\|\mM(\mU\mH - \mU^\star)\right\|_{2,\infty} + \|\mM\mU\|_{2, \infty} \|\mLambda^{-1}\| \|\mE\|.
+    \end{aligned}
+\end{equation*}
+From here, we need controls over $\|\mE\|$ and $\|\mLambda\|$ to proceed further. 
+
+For $\hat{\mTheta}^{(0)}_{I} - \mTheta^\star_{I}$, we have a crude bound 
+\begin{equation*}
+    \begin{aligned}
+        \left\|\mDelta^{(0)}\right\| &\leq \left\|\hat{\mTheta}^{(0)}_I - \mTheta^\star_I\right\|_F \lesssim \sigma \kappa^2 \mu r \sqrt{m \log n},
+    \end{aligned}
+\end{equation*}
+and it follows that 
+\begin{lemma}
+\label{lem:E:op-norm}
+    \begin{equation*}
+    \max_{\ell} \left\|\mE^{(\ell)}\right\|\leq \|\mE\| \lesssim \sigma \kappa^2 \mu r \sqrt{m \log n} + \sigma \sqrt{n}. 
+\end{equation*}
+\end{lemma}
+\begin{proof}
+By triangular inequality, we have 
+\begin{equation*}
+    \begin{aligned}
+        \|\mE\| \leq \frac{1}{2} \left\|\mDelta^{(0)}\right\| + \frac{1}{2} \left\| \mW_1 + \mW_{2, I^c} \right\|
+    \end{aligned}
+\end{equation*}
+For any index set $J$ that contains $m$ distinct integers chosen from $[n]$, we let 
+$$
+\mW_{J} := \mW_1 + \mW_{2, J^c}
+$$
+and we let $\mathcal{J}$ denote all such set $J$. In addition, we introduce a truncated copy $\widetilde{\mW}_J = [\widetilde{W}_{J,ij}]_{1\leq i,j \leq n}$ defined as 
+\begin{equation*}
+    \begin{aligned}
+        \widetilde{W}_{J,ij} := W_{J,ij} \mathbbm{1} \{|W_{J,ij}| \leq 5\sqrt{2}\sigma \sqrt{\log n}\}, \quad 1\leq i, j\leq n.
+    \end{aligned}
+\end{equation*}
+Since
+$$
+\widetilde{W}_{J, ij} = 
+\begin{cases}
+    (W_{1, ij} + W_{2, ij})\mathbbm{1} \left\{|W_{1,ij} + W_{2, ij}| \leq 5\sqrt{2}\sigma \sqrt{\log n}\right\} & i \in J^c \\
+    W_{1, ij} \mathbbm{1} \left\{|W_{1,ij}| \leq 5\sqrt{2}\sigma \sqrt{\log n}\right\} & i \in J
+\end{cases},
+$$
+we have 
+\begin{equation*}
+\begin{aligned}
+    &~~~~ \Pr\{\widetilde{W}_{J, ij} \neq W_{J,ij}, \text{ for all } J \in \mathcal{J} \} \\
+    &\leq \Pr\left\{ |W_{1,ij} + W_{2, ij}| \geq 5\sqrt{2}\sigma \sqrt{\log n} \right\} + \Pr\left\{ |W_{1, ij}| \geq  5\sqrt{2}\sigma \sqrt{\log n}\right\} \\
+    &\leq 2 \exp \left( -\frac{50}{4} \log n\right) + 2 \exp\left(-\frac{50}{2} \log n\right) = 2 n^{-12.25} + 2 n^{-25} \leq n^{-12}.
+\end{aligned}
+\end{equation*}
+for $n$ sufficiently large. 
+Applying a union bound, we have 
+\begin{equation} \label{eq:union-equal}
+    \Pr\{\widetilde{\mW}_J = \mW_J, \text{ for all } J \in \mathcal{J} \} \geq 1 - n^{-10}.
+\end{equation}
+Let $B = 5\sqrt{2}\sigma\sqrt{\log n}$ and 
+\begin{equation*}
+    \nu := \max_i \sum_{j} \E\left[\widetilde{W}_{J,ij}^2\right] = 2\sigma^2 n,
+\end{equation*}
+for any $J \in \mathcal{J}$, we have 
+\begin{equation*}
+    \Pr\left\{ \left\|\widetilde{\mW}_J\right\| \geq 4\sqrt{\nu} + t \right\} \leq n \exp \left( - \frac{t^2}{cB^2}\right). 
+\end{equation*}
+Hence,
+\begin{equation*}
+\begin{aligned}
+    \Pr\left\{ \max_{J \in \mathcal{J}}\left\|\widetilde{\mW}_J\right\| \geq 4\sqrt{\nu} + t \right\} &\leq \sum_{J \in \mathcal{J}} \Pr\left\{ \left\|\widetilde{\mW}_J\right\| \geq 4\sqrt{\nu} + t \right\} \\
+    &\leq n {n \choose m} \exp \left( - \frac{t^2}{cB^2}\right) \\
+    &\leq n \left(\frac{e n}{m}\right)^m \exp \left( - \frac{t^2}{cB^2}\right) \\
+    &= \exp\left( (m+1) \log n + m - m \log m - \frac{t^2}{cB^2}\right). 
+\end{aligned}
+\end{equation*}
+Set $t = cB\sqrt{(m+9)\log n + m - m\log m } = O(\sigma \sqrt{m}\log n)$, we have 
+$$
+\max_{J \in \mathcal{J}}\left\|\widetilde{\mW}_J\right\| \leq 4\sqrt{2} \sigma \sqrt{n} + O(\sigma \sqrt{m} \log n)
+$$
+holds with probability at least $1 - n^{-8}$. Combining with Equation~\eqref{eq:union-equal}, we have 
+$$
+\|\mW_1 + \mW_{2, I^c}\| \leq \max_{J \in \mathcal{J}} \|\mW_J\| = \max_{J \in \mathcal{J}}\left\|\widetilde{\mW}_J\right\| \leq 4\sqrt{2} \sigma \sqrt{n} + O(\sigma \sqrt{m} \log n)
+$$
+holds with probability at least $1 - O(n^{-8})$. 
+\end{proof}
+
+Noting that for any fixed matrix $\mA \in \R^{n\times d}$,
+\begin{equation*}
+    \begin{aligned}
+        \left\|\mDelta^{(0)}_{\ell, \cdot} \mA\right\|_{2} \leq \|\mA\| \left\|\mDelta^{(0)}_{\ell, \cdot}\right\|_{2} \lesssim \sigma \kappa^2 \mu r \sqrt{\log n} \|\mA\|,
+    \end{aligned}
+\end{equation*}
+we have 
+\begin{equation*}
+    \begin{aligned}
+        \|\mE\mA\|_{2,\infty} &= \frac{1}{2}\left\|\widetilde{\mW} \mA +  \left(\hat{\mTheta}^{(0)}_{I} - \mTheta^\star_{I} \right) \mA\right\|_{2, \infty}\\
+        &\leq \frac{1}{2}\left\|\widetilde{\mW} \mA\right\|_{2,\infty} + \frac{1}{2}\left\|\mDelta^{(0)} \mA\right\|_{2,\infty}\\
+        &\lesssim \sigma \sqrt{\log n} \|\mA\|_F + (B \log n) \|\mA\|_{2, \infty} + \sigma \kappa^2 \mu r \sqrt{\log n} \|\mA\|,
+    \end{aligned}
+\end{equation*}
+
+Under the regime where $\kappa, \mu, r = O(1)$, we have 
+\begin{equation*}
+    \|\mE\mA\|_{2,\infty} \lesssim \sigma \sqrt{\log n} \|\mA\|_F + (B \log n) \|\mA\|_{2, \infty}. 
+\end{equation*}
+
+

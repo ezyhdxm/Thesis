@@ -1,0 +1,29 @@
+\subsection{Proof of Theorem \ref{thm:M-one-step-tti}}
+\begin{proof}
+    Let 
+    \begin{equation*}
+        \mDelta^{(1)} := \frac{G}{G+1} \mM^{(0.5)} + \frac{1}{G+1} \mM^{(0)} - \mM^\star.
+    \end{equation*}
+    Noting that 
+    \begin{equation*}
+        \|\mM^{(0.5)} - \mM^\star\| \leq 2 \|\mE\|
+    \end{equation*}
+    and 
+    \begin{equation*}
+        \|\mM^{(0)} - \mMstar\| \leq 2\|\mW_0\|,
+    \end{equation*}
+    we have 
+    \begin{equation*}
+    \begin{aligned}
+        \left\|\mDelta^{(1)}\right\| &\leq \frac{G}{G+1}\|\mM^{(0.5)} - \mMstar\| + \frac{1}{G+1}\|\mM^{(0)} - \mMstar\| \\
+        &\leq 
+        \frac{2G}{G+1} \|\mE\| + \frac{2}{G+1}\|\mW_0\|
+        \lesssim \sigma \sqrt{\frac{n}{G}},  
+    \end{aligned}
+    \end{equation*}
+    and 
+    \begin{equation*}
+        \left\|\mDelta^{(1)}\right\|_{2,\infty} \lesssim  \frac{\sigma \kappa}{\sqrt{G}}\left(\kappa \sqrt{\mu r}+\sqrt{\log n}+\kappa^2 \mu r \sqrt{\frac{m \log n}{n}}\right) .
+    \end{equation*}
+    Repeating the same proof for Theorem \ref{thm:M-half-step-tti} with $\mE$ replaced by $\mDelta^{(1)}$ yields the desired bound in Equation~\eqref{eq:M-one-step-tti}. We omit the details here.  
+\end{proof}

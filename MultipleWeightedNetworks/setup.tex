@@ -1,0 +1,287 @@
+
+In what follows, we assume that each of the noise matrices $\mWz_s$ for $s \in \calG_0$ in Equation~\eqref{eq:model:calG0} and $\mWo_s$ for $s \in \calG_1$ in Equation~\eqref{eq:model:calG1} 
+%Recall the model defined in Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1},
+%\begin{equation*}
+%    \mYz_s = \mMstar + \mWz_s, \; \text{ for } s \in \calG_0, \quad \text{ and } \quad \mYo_s = \mMstar + \mBstar_s + \mWo_s, \; \text{ for } s \in \calG_1.
+%\end{equation*}
+%Throughout, we assume that each of the noise matrices $\mWz_s$ for $s \in \calG_0$ and the noise matrices $\mWo_s$ for $s \in \calG_1$ 
+satisfy the following.
+\begin{assumption} \label{assump:noise}
+    The noise matrix $\mW \in \R^{n\times n}$ is symmetric, with independent entries $W_{ij}$ for $1\leq i\leq j\leq n$.
+Furthermore, the entries of $\mW$ satisfy 
+    \begin{enumerate}
+    \item {\bf (Heteroscedasticity.)} 
+		For all $i,j \in [n]$, $0 < \sigma_{\min}^2 \leq \E W_{ij}^2 = \sigma^2_{ij} \leq \sigma^2$,
+		for $\sigma^2$ and $\sigma^2_{\min}$ satisfying
+		$\frac{\sigma^2}{\sigma^2_{\min}} = \Theta(1)$.
+    \item {\bf (Boundness.)}
+		For all $1 \le i \le j \le n$, $|W_{ij}| \leq L$ almost surely.
+    \item {\bf (Symmetry about zero.)}
+		For all $1 \le i \le j \le n$, $W_{ij} \eqdist -W_{ij}$.
+    \end{enumerate}
+\end{assumption}
+This assumption is standard in the low-rank matrix estimation literature \citep{chen2021asymmetry,fan2022asymptotic,zhou2025deflated}.
+The lower bound on $\sigma^2_{\min}$ in the heteroscedasticity condition is not required for establishing the upper bounds in our analysis, but is included to facilitate the derivation of minimax lower bounds.
+The boundedness condition on the noise entries can be relaxed to a high-probability bound of the form $\Pr(|W_{ij}| \leq L) \geq 1 - o(n^{-c})$ for some suitably large constant $c > 0$.
+We adopt the deterministic version of this bound for the sake of simplicity.
+The symmetry assumption on the noise distribution is also introduced primarily for convenience, as it simplifies the analysis, but is not essential to the main results.
+
+Additionally, we will need a near-homoscedasticity condition in some scenarios.
+\begin{assumption}[{\bf Near-homoscedasticity}] \label{assump:homoscedastic}
+Let $\mSig = (\sigma^2_{ij})_{1\leq i, j \leq n} \in \R^{n\times n}$. There exists a value $\sigma_0 > 0$ such that $\sigma_0 = \Theta(\sigma)$ and 
+\begin{equation*}
+    \left\|\mSig - \sigma^2_0 \mJ\right\| \leq C \sigma^2 \sqrt{n}. 
+\end{equation*}
+\end{assumption}
+
+\begin{remark}
+Assumption~\ref{assump:homoscedastic} constrains only the \emph{aggregate} behavior of the noise and does not require entrywise homoscedasticity.
+For example, let $\mSig$ be a symmetric random matrix with independent sub-Gaussian entries of scale $\sigma^2$ and mean $\E \Sigma_{ij}=\sigma_0^2$ for some $\sigma_0\asymp\sigma$ (e.g., $\Sigma_{ij}\sim\mathrm{Unif}(0,2)$).
+Then $\E\mSig=\sigma_0^2\mJ$, and a matrix Bernstein inequality yields
+$
+\|\mSig-\sigma_0^2\mJ\|\lesssim \sigma^2\sqrt{n},
+$
+so Assumption~\ref{assump:homoscedastic} holds despite heteroscedastic entries.
+\end{remark}
+
+
+Let $\mMstar\! =\! \mUstar \mLambdastar \mU^{\star \top}$ be the spectral decomposition of $\mMstar$, where $\mLambdastar \!\in\! \R^{r\times r}$ is a diagonal matrix of eigenvalues $\lambdastar_1, \lambdastar_2, \dots, \lambdastar_r$, indexed so that $|\lambdastar_1| \geq |\lambdastar_2| \geq \cdots \geq |\lambdastar_r| > 0$. 
+Denote the condition number of $\mMstar$ as $\kappa \!=\! |\lambdastar_1| / |\lambdastar_r|$.
+For simplicity, we assume $\kappa \!=\! O(1)$ \citep[see][for tools for dealing with $\kappa$ growing]{zhou2025deflated}.
+We define the coherence of $\mUstar$ to be 
+\begin{equation*}
+    \mu = \frac{n}{r} \|\mUstar\|_{2,\infty}^2 \in \left[1, \frac{n}{r}\right],
+\end{equation*}
+and impose the following requirement on $L$ and $\sigma$ introduced in Assumption~\ref{assump:noise}:
+\begin{equation} \label{eq:L-sigma}
+    \sigma \leq L \leq C \sigma \sqrt{\frac{n}{\mu \log n}},
+\end{equation}
+where $C > 0$ is a universal constant.
+We will be primarily interested in the setting where $L$ and $\sigma$ are of the same order up to logarithmic factors, allowing a wider range for $\mu$, but whenever possible, we will extend our results to a more general setting, allowing for $L \gg \sigma$.
+Equation~\eqref{eq:L-sigma} enables us to localize the row-wise estimation error of $\mMstar$ and $\mUstar$ (see the proof of Theorem~\ref{thm:delta_row}).
+Without this assumption, the interplay between high coherence and large magnitude entries can compromise the accuracy of the entire matrix estimation.
+
+Before we discuss our estimation procedure, we must ensure that the model in Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1} is identifiable.
+In particular, the structure of the network-specific node-sparse matrix $\mBstar_s$ requires careful consideration.
+\begin{definition} \label{def:nodesparse}
+    A matrix $\mBstar$ is {\em node-sparse} with sparsity $m \le n$ if there exists a subset of indices $\Istar \subseteq [n]$ with $|\Istar| = m \leq n$, such that
+    \begin{equation} \label{eq:group-sparsity}
+        \begin{aligned}
+            \|\mBstar_{i, \cdot}\|_2 &= \|\mBstar_{\cdot, i}\|_2 > 0, \mbox{ if } i\in \Istar;\\
+            \Bstar_{ij} &= 0, \mbox{ for any } (i, j) \in I_{\star}^c \times I_{\star}^c.
+        \end{aligned}
+    \end{equation}
+    We refer to $\Istar$ as the {\em node-level support} of $\mBstar$, representing the subset of nodes involved in nontrivial perturbations in our treatment group(s).
+\end{definition}
+
+While the classical definition of ``support'' typically refers to the set of nonzero entries, we adopt the term node-level support to highlight the row/column sparsity pattern described in Equation~\eqref{eq:group-sparsity}.
+More generally, for any symmetric matrix $\mB \in \R^{n \times n}$, we will want to refer to its node-level support, as outlined in the following definition.
+\begin{definition}\label{def:IB}
+    For any symmetric matrix $\mB \in \R^{n \times n}$, we define $I_{\mB} \subseteq [n]$ to be the smallest index set such that Equation~\eqref{eq:group-sparsity} holds with $\mB$ in place of $\mBstar$.
+\end{definition}
+
+%This notation is readily extended to Equation~\eqref{eq:model:calG1}:
+For all $s \in \calG_1$, we denote the node support of $\mBstar_s$ by $I_{s, \star}$ and assume $|I_{s, \star}| \leq m_s$.
+An immediate question is whether the node-level support set $\Istar$ of a given $\mBstar$ is well-defined. 
+While we require $\Istar$ to be the smallest such set, this is not sufficient for uniqueness, as multiple sets of the same size could satisfy the condition in Equation~\eqref{eq:group-sparsity}.
+To guarantee identifiability of the node-level support set, we introduce the following assumption.
+
+\begin{assumption} \label{assump:B-identifiable}
+    There exists a subset $I \subset [n]$ with $|I|=m$ such that if $i \in I$, then $\mBstar_{i,\cdot}$ has at least $m+1$ nonzero entries.
+\end{assumption}
+
+We show in Appendix~\ref{apx:Bidentifiable}, that $\Istar$ is uniquely identified under Assumption~\ref{assump:B-identifiable}.
+While Assumption~\ref{assump:B-identifiable} is not a necessary condition for uniqueness of $\Istar$, our goal is not to find the weakest possible conditions for identifiability.
+Rather, we wish to provide a simple assumption that is easily verified for a given $\mBstar$.
+Further, Assumption~\ref{assump:B-identifiable} is not particularly restrictive.
+If a row $\mBstar_{i,\cdot}$ satisfies $\left\|\mBstar_{i,\cdot}\right\|_{0} = O(m)$, then the $i$-th row and column are sparse, reflecting edge-level sparsity.
+While such sparsity might be leveraged to improve estimation accuracy, our focus here is on identifying and modeling node-level effects.
+Thus, we do not pursue additional sparsity assumptions beyond those in Equation~\eqref{eq:group-sparsity}.
+%To solve this consider the following optimization problem
+%Our particular interest would be to
+%\begin{enumerate}
+%    \item Estimate the shared low rank structure $\mMstar$ well;
+%    \item Recover the support of $\mBstar$ with high probability. 
+%\end{enumerate}
+%Before stating our method to estimate $\mMstar$ and $\mBstar_l$, we discuss a few possible choices here.
+%A natural approach is to solve the optimization problem
+%\begin{equation} \label{eq:non-convex-formulation}
+%\begin{aligned}
+%    \arg \min_{\mM, \mB_i} \frac{1}{2} \sum_{1\leq j\leq k \leq n} (Y_{0,jk} &- M_{jk})^2  + \frac{1}{2} \sum_{i=1}^G \sum_{1\leq j\leq k \leq n} (Y_{i,jk} - M_{jk} - B_{i,jk})^2 \\
+%    \text{ s.t. } & \operatorname{rank}(\mM) \leq r \text{ and } |I_i| \leq m,
+%\end{aligned}
+%\end{equation}
+%where $I_i$ is the support of $\mB_i$. This is a nonconvex optimization problem and thus, there is no computationally easy way to solve it exactly. %We explore several other approaches to tackle this problem below.
+%One possible approach is to solve a convex relaxation of Equation~\eqref{eq:non-convex-formulation}.
+%Specializing Equation~\eqref{eq:non-convex-formulation} to the setting where there is one control group and one treatment group, we have
+%\begin{equation} \label{eq:nonconvex-two}
+%    \begin{aligned}
+%    \arg \min_{\mM, \mB} \frac{1}{2} \sum_{1\leq j\leq k \leq n} (Y_{0,jk} &- M_{jk})^2  + \frac{1}{2} \sum_{1\leq j\leq k \leq n} (Y_{1,jk} - M_{jk} - B_{jk})^2 \\
+%    \text{ s.t. } & \operatorname{rank}(\mM) \leq r \text{ and } |I| \leq m.
+%\end{aligned}
+%\end{equation}
+%where $\tau > 0$ and $\lambda > 0$ are tuning parameters. 
+%The rank constraint can be relaxed to a regularization on the nuclear norm of $\mM$ \cite{negahban2011estimation}.
+%One potential way to relax the constraint on the support of $\mB$ is to adopt an overlapping group lasso penalty \cite{obozinski2011group}.
+%Let the loss function between two matrices $\mY$ and $\mM$ be
+%\begin{equation*}
+%    L(\mY, \mM) = \frac{1}{2} \sum_{1\leq j\leq k \leq n} (Y_{0,jk} - M_{jk})^2
+%\end{equation*}
+%Then the convex relaxation of Equation~\eqref{eq:nonconvex-two} is given by
+%\begin{equation}\label{eq:convex-relaxation}
+%\begin{aligned}
+%    \arg \min_{\mM, \mB} &  L(\mY_0, \mM) +  L(\mY_1, \mM + \mB) + \tau \|\mM\|_{*} + \lambda \Omega(\mB),\\
+%    & \text{s.t. }  B_{ij} = v_{ij} + v_{ji}, \text{ for all } i, j\in [n]\\
+%    & ~~~ \Omega(\mB) = \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{i j}^2}. 
+%\end{aligned}
+%\end{equation}
+%One could then (approximately) solve Equation~\eqref{eq:convex-relaxation} using, for example, proximal gradient descent \cite{fithian2018flexible}, where one would iteratively update $\mM$ and $\mB$. 
+
+%Due to the complex structure of the regularization, it is unclear how to derive theoretical properties of the resulting estimators obtained from solving Equation~\eqref{eq:convex-relaxation}.
+%In particular, the existing theory for group lasso requires irrepresentable conditions on the design matrix \cite{bach2008consistency,obozinski2011support}, which is violated in our setting.
+%Indeed, we will show in Section~\ref{subsec:glasso} below that group lasso will fail in some scenarios.
+%Moreover, the soft thresholding effect on the estimated eigenvalues of $\mM$ will not disappear even when $n \to \infty$ \cite{macdonald2022latent}, so it usually requires a refitting step to estimate $\mMstar$.
+
+\subsection{Overview of the Proposed Algorithm}
+
+We now provide an overview of our proposed algorithm, which appears below as Algorithm~\ref{alg:general}.
+This overview also serves as a roadmap for the remainder of the paper.
+Algorithm~\ref{alg:general} relies upon three key subroutines, which we refer to as algorithms $\calA_0, \calA_1$ and $\calA_2$.
+Specifically,
+$\calA_0$ provides an initial estimate of the shared structure $\mMstar$ based on the networks from group $\calG_0$.
+Then, $\calA_1$ produces an estimated node-level support set $\Ihat_s$ for the subject-level perturbation $\mBstar_s$ for each $s \in \calG_1$ using the low-rank estimate from $\calA_0$ and the networks in $\calG_1$.
+Finally, $\calA_2$ refines the initial estimate of the shared structure $\mMstar$ based on these estimates.
+A more detailed discussion of each step of Algorithm~\ref{alg:general} follows.
+
+\paragraph{Spectral initialization.}
+In Step~\ref{alg:general:step:A0} of Algorithm~\ref{alg:general}, we apply subroutine $\calA_0$ to the control group observations $\{\mYz_s\}_{s \in \calG_0}$ to obtain an initial estimate $\mM^{(0)}$ of the shared low-rank structure $\mMstar$.
+%When $|\calG_0| = 1$, 
+We specify algorithm $\calA_0$ to be the standard spectral estimator for low-rank matrices.
+The resulting estimate $\mM^{(0)}$ is itself low-rank and can be factorized as $\mU \mLambda \mU^\top$, so that $\mU$ and $\mLambda$ estimate $\mUstar$ and $\mLambdastar$, respectively.
+%TODO: incorporate/reorg
+Details are provided in Section~\ref{sec:spectral-initialization}.
+
+\paragraph{Restricting to low-coherence rows.}
+In Step~\ref{alg:general:step:select}, we identify a set $\calU \subseteq [n]$ whose corresponding rows in $\mU$ have low coherence. %defined by the condition $\|\mU_{i,\cdot}\|_2 \leq C n^{-1/4}$. 
+See Remark~\ref{rem:nece:assump2} and Appendix~\ref{apx:step2} for the theoretical and empirical necessity of this step.
+%We demonstrate its necessity both theoretically in Remark~\ref{rem:nece:assump2} and emprically in Appendix~\ref{apx:step2}.
+%TODO: talk somewhere about why we restrict to deloc'd. Something like because localized ones are too hard to tell apart from the signal in \mBstar. 
+In Step~\ref{alg:general:step:residual},
+we restrict the observations $\{\mYo_s\}_{s \in \calG_1}$ to $\calU$ and subtract the estimated shared structure $\mM^{(0)}$, yielding residual matrices $\mYtil_s \in \R^{\calU \times \calU}$.
+
+\paragraph{Estimating node-level support.}
+In Step~\ref{alg:general:step:A1}, we apply subroutine $\calA_1$ to the residual matrices to estimate the node-level support $I_{s,\star}$ for each subject $s \in \calG_1$ in the treatment group.
+In Section~\ref{sec:one-step-recovery}, we present an implementation of subroutine $\calA_1$ based on semi-definite programming, which offers both computational efficiency and minimax optimality guarantees.
+%%TODO: find a better home for this later on. I think it is most clear if we keep these paragraphs to just summarizing what we do; no need to reference specific subsections or things like that. Just point to the section where we talk about node-level support (Sec 4?)
+%In Section~\ref{sec:multiple-sdp}, we further demonstrate that the availability of multiple observations in $\calG_1$ is crucial for relaxing the assumptions required to recover the node-level support sets.
+%%TODO: move this into a later spot, maybe when we introduce the subset selection ideas. It feels like we are getting ahead of ourselves here. %YH: Now removed. 
+%As an alternative to SDP, we also consider a method based on the group Lasso penalty. %, described in Section~\ref{subsec:glasso}. 
+%This approach, originally proposed in \cite{mohan2014node} for graphical models exhibiting sparsity patterns similar to ours, can be computationally more efficient than SDP.
+%However, its theoretical justification in prior work was limited. 
+%Specifically, it lacked high-probability guarantees for recovering the support of $\mBstar_s$.
+%We show that because the group Lasso method is a greedy algorithm, it can fail to recover the correct support in certain regimes.
+%In experiments, we show that since the group Lasso method is a greedy algorithm, it fails to recover the correct support in certain regimes where our SDP-based method succeeds.
+
+\paragraph{Refining the shared structure estimate.}
+Finally, in Step~\ref{alg:general:step:A2}, we refine our initial estimate $\mM$ of $\mMstar$.
+For each $s \in \calG_1$, we remove the rows and columns in the estimated node support $\Ihat_s$ from $\mYo_s$, obtaining a refined matrix $\mM_s$. 
+We then apply algorithm $\calA_2$ to the collection $\{\mYz_s\}_{s \in \calG_0}$ and $\{\mM_s\}_{s \in \calG_1}$ to produce the final estimate $\mMhat$.
+Algorithm $\calA_2$ can be viewed as a debiased version of the spectral method initializer, where we make use of multiple observations to improve estimation of $\mMstar$.
+Details are provided in Section~\ref{sec:common-structure}. %TODO: not sure we need this ref here, but I guess if this is an outline/roadmap...
+
+\begin{algorithm}[ht!]
+\caption{General procedure to estimate $\mMstar$ and $\mBstar_l$}
+\label{alg:general}
+\begin{algorithmic}[1]
+\Require{$\{\mYz_{k}\}_{k \in \calG_0}, \{\mYo_{l}\}_{l \in \calG_1}$; Algorithms $\calA_0, \calA_1$ and $\calA_2$.} 
+\Ensure{Estimates $\mMhat$ and $\{\mB_l\}_{l \in \calG_1}$.}
+\State \label{alg:general:step:A0} $\mM^{(0)} = \mUz \mLambdaz \mUzt = \calA_0(\{\mYz_i\}_{i \in \calG_0})$.
+\State \label{alg:general:step:select} Let \vspace{-2mm}
+\begin{equation}\label{eq:calU:define}
+    \calU := \left\{i \in [n] : \|\mUz_{i,\cdot}\|_2 \leq C n^{-1/4} \right\}. 
+\vspace{-1mm}
+\end{equation}
+Without loss of generality, we assume that $\calU = [\ntil]$ for $\ntil \leq n$. 
+\State Construct $\mYtil_l \in \R^{\ntil \times \ntil}$ according to
+	\label{alg:general:step:residual}
+\vspace{-2mm}
+\begin{equation}\label{eq:Ytil:define}
+\Ytil_{l,ij} \gets Y^{(1)}_{l,ij} - M^{(0)}_{ij}, 
+\mbox{ for } \; i,j \in \calU .
+\vspace{-1mm}
+\end{equation} 
+\State \label{alg:general:step:A1} Set $\Ihat_{l}$ to be the estimated node support of $\mBstar_l$ given by $\{\Ihat_{l}\}_{l \in \calG_1} \gets \calA_1(\{\mYtil_l\}_{l\in \calG_1})$ %$\{\mB_{l}\}_{l \in \calG_1} \gets \calA_1\left(\left\{\mYtil_l\right\}_{l\in \calG_1}\right)$ and let $\Ihat_{l}$ be the estimated node support. 
+\State Set rows and columns in the node support $\Ihat_{l}$ from $\mYo_l$ to $0$; construct $\mM_{\!l}$ according to
+\vspace{-2mm}
+\begin{equation*} 
+    M_{l,ij} := Y^{(1)}_{l,ij} \mathbbm{1} \{(i,j) \in \Ihat^c_{l} \times \Ihat^c_{l}\}
+    %\begin{cases}
+    %    Y^{(1)}_{l,ij} & \mbox{ if } (i,j) \in \Ihat^c_{l} \times \Ihat^c_{l}, \\ 
+    %    0 & \mbox{ otherwise }.
+    %\end{cases}
+\vspace{-1mm}
+\end{equation*}
+\State \label{alg:general:step:A2}
+Set $\mMhat \gets \calA_2(\{\mYz_k\}_{k\in\calG_0}, \{\mM_l\}_{l \in \calG_1})$. 
+\end{algorithmic}
+\end{algorithm}
+
+%Let $\calU := \left\{(i,j) \in [n] \times [n] : \sqrt{n}\max\left\{\|\mU_{i,\cdot}\|_2, \|\mU_{j,\cdot}\|_2\right\}\lesssim n^{1/4} \right\}$, we introduce 
+%\begin{equation*}
+%    \Wtilde_{ij} = \begin{cases}
+%        W_{1,ij} & \mbox{ if }  (i,j) \in \calU\\
+%        W_{1,ij} - W_{0,ij} & \mbox{ otherwise }
+%    \end{cases}
+%\end{equation*}
+%and 
+%\begin{equation*}
+%    \Deltatil_{ij} = \begin{cases}
+%        \Delta_{ij} & \mbox{ if }  (i,j) \in \calU\\
+%        0 & \mbox{ otherwise }
+%    \end{cases}. 
+%\end{equation*}
+%This way, we have
+%\begin{equation*}
+%    \mY^{(1)} = \mBstar + \mDeltatil + \mWtil. 
+%\end{equation*}
+
+The following is an informal statement of our main result, which provides a high-level overview of the theoretical guarantees of Algorithm~\ref{alg:general}.
+
+\noindent\textbf{Theorem (Informal)}
+{\em
+Under suitable conditions on the noise matrices and the model parameters in
+Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1}, Algorithm~\ref{alg:general}
+enjoys the following guarantees:}
+	\vspace{-1mm}
+\begin{enumerate}
+    \item \textbf{(Spectral initialization)}
+	{\em
+    The spectral initialization procedure $\calA_0$ in Step~\ref{alg:general:step:A0}
+    produces an estimator $\mM^{(0)}$ that recovers $\mM^\star$ at the minimax-optimal
+    rate in the $\ell_{2,\infty}$ norm. }
+	\vspace{-1mm}
+    \item \textbf{(Support recovery)}
+	{\em
+    The support recovery procedure $\calA_1$ in Step~\ref{alg:general:step:A1}
+    returns an estimate $\widehat I_s$ of the node-level support $I_{s,\star}$ for
+    each $s \in \calG_1$, and exactly recovers the true support with high probability
+    under near-minimal signal-to-noise ratio (SNR) conditions.}
+	\vspace{-1mm}
+    \item \textbf{(Debiased refinement)}
+	{\em
+    The procedure $\calA_2$ in Step~\ref{alg:general:step:A2}
+    yields near-minimax optimal estimates of $\mU^\star$ in the row-wise
+    $\ell_{2,\infty}$ norm and of $\mM^\star$ in the elementwise $\ell_\infty$ norm.
+	}
+\end{enumerate}
+
+%\end{theorem}
+Theoretical results for the spectral initialization are presented in Theorem~\ref{thm:delta_row} %and~\ref{thm:Mstar:2-infty:minimax} 
+in Section~\ref{sec:spectral-initialization}.
+Guarantees for support recovery are established in Theorems~\ref{thm:sdp:L1-bound} and~\ref{thm:sdp:multiple}.
+%, with variants and further discussion in the Appendix. % \ref{thm:trunc:sdp},  %while the related lower bounds are provided in Theorems~\ref{thm:symmetric:minimax} and~\ref{thm:sdp-minimax} in Section~\ref{sec:one-step-recovery}. 
+For the debiased refinement procedure, upper bounds are given in %Theorems~\ref{thm:improved:linear-form-bound}, 
+Theorems~\ref{thm:eigenspace:l2infty} and~\ref{thm:improved:entrywise}
+%and a minimax lower bound is presented in Theorem~\ref{thm:rank1:linfty:minimax}, 
+in Section~\ref{sec:common-structure}.
+Further discussion and related results, as well as minimax lower bounds, are given in the Appendix.

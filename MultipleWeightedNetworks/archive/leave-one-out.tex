@@ -1,0 +1,68 @@
+%% THIS PART IS DONE FOR GENERAL G.
+%\section{Details of Leave-one-out Analysis}
+%\subsection{A Decomposition for $\|\mU\mH - \mU^\star\|_{2, \infty}$}
+%\label{sec:UH-Ustar-decomp}
+%Our goal is to decompose the term
+%\begin{equation*}
+%    \|\mU \mH - \mU^\star\|_{2, \infty},
+%\end{equation*}
+%into a few terms that are relatively easy to control, 
+%where $\mH = \mU^T\mU^\star$. 
+
+%By triangle inequality, 
+%\begin{equation*}
+%    \|\mM(\mU\mH - \mU^\star)\|_{2, \infty} \leq \|\mM^\star(\mU\mH - \mU^\star)\|_{2, \infty} + \|\mE(\mU\mH - \mU^\star)\|_{2, \infty}.
+%\end{equation*}
+%It is straight forward to control $\|\mM^\star(\mU\mH - \mU^\star)\|_{2, \infty}$ by
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mM^\star(\mU\mH - \mU^\star)\|_{2, \infty} &= \|\mU^\star\mLambda^\star{\mU^\star}^T(\mU\mH - \mU^\star)\|_{2, \infty} \\
+%    &\leq \|\mU^\star\|_{2,\infty}\|\mLambda^\star\|\|{\mU^\star}^T(\mU\mH - \mU^\star)\| \\
+%    &\leq \sqrt{\frac{\mu r}{n}} |\lambda_1^\star| \|\sin \mTheta\|^2 \leq 2\sqrt{\frac{\mu r}{n}} \kappa f_1^2 / |\lambda_r^\star|\\
+%    &\lesssim \kappa\sqrt{\frac{\mu r}{n \log n}} f_1.
+%\end{aligned}
+%\end{equation*}
+
+
+%% THIS PART IS DONE FOR GENERAL G.
+\subsection{Bounding $\|\mE(\mU\mH - \mU^\star)\|_{2,\infty}$.}
+\label{sec:leave-one-out key}
+
+We start with a useful lemma first. 
+Applying the techniques developed in \cite{chen2021spectral}, we have Lemma \ref{lem:W-UH-Ustar} that controls the term $\|\mW(\mU\mH - \mUstar)\|_{2,\infty}$. 
+\begin{lemma} \label{lem:W-UH-Ustar}
+    \begin{equation} \label{eq:W-UH-Ustar}
+        \|\mW(\mU\mH - \mUstar)\|_{2, \infty} \lesssim \frac{\sigma^2 n}{G\left|\lambda_r^{\star}\right|}\left\|\mU \mH-\mUstar\right\|_{2, \infty}+\frac{\sigma^2 \sqrt{n}(\sqrt{\mu r}+C \sqrt{\log n})}{G\left|\lambda_r^{\star}\right|} .
+    \end{equation}
+\end{lemma}
+
+We dedicate the following part to show an intermediate result that relates the term $\|\mE(\mU\mH - \mU^\star)\|_{2,\infty}$ to $\|\mU\mH - \mUstar\|_{2,\infty}$.
+
+\begin{lemma} \label{lem:E-UH-Ustar}
+    Assuming that $|\lambda_r^\star| > Cf_1$ for a sufficiently large constant $C$ and $|\lambda_r^\star| \gg \sigma\kappa^2\mu r \sqrt{\log n /G}$, where $f_1$ is given in Equation~\eqref{eq:error-op bound}, we have 
+    \begin{equation} \label{eq:E-UH-Ustar:final}
+        \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} \lesssim %\sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|} + \frac{f_1^2}{|\lambda_r^\star|} \|\mU\mH - \mU^\star\|_{2,\infty}.
+        \frac{\sigma^2 n}{G\left|\lambda_r^{\star}\right|}\left\|\mU \mH-\mUstar\right\|_{2, \infty}+\frac{\sigma^2 \sqrt{n}}{G\left|\lambda_r^{\star}\right|}\left(\sqrt{\mu r}+C \sqrt{\log n} + \frac{\kappa^2 \sqrt{\mu r\log n}}{\sqrt{G}}\right). 
+    \end{equation}
+\end{lemma}
+
+\begin{proof}
+For the ease of notation, we let $\mW = \sum_{i=1}^G \mW_{i, I^c_{i, \star}} / G$. By triangle inequality, we have
+\begin{equation*}
+    \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} \leq \left\|\mW(\mU\mH - \mU^\star)\right\|_{2,\infty} + \frac{1}{G} \left\|\sum_{i=1}^G \mDelta_{I_i, \star}(\mU\mH - \mU^\star)\right\|_{2,\infty}. 
+\end{equation*}
+
+The second term can be controlled in a straightforward manner. By Assumption \ref{assump:disjoint}, each entry of $\mDelta$ appears at most twice in the summation $\sum_{i=1}^G \mDelta_{I_i, \star}$. Thus, 
+\begin{equation} \label{eq:D-UH-Ustar}
+\begin{aligned}
+    \left\|\sum_{i=1}^G \mDelta_{I_i, \star}(\mU\mH - \mU^\star)\right\|_{2,\infty} &\leq \left\|\sum_{i=1}^G \mDelta_{I_i, \star}\right\|_{2,\infty} \left\|\mU\mH - \mU^\star\right\|\\
+    &\leq 2\|\mDelta_{\I}\|_{2,\infty} \left\|\mU\mH - \mU^\star\right\|\\
+    &\lesssim \frac{\|\mE\|}{|\lambda_r^\star|} \|\mDelta\|_{2, \infty} \lesssim \frac{\sigma^2 \sqrt{\mu r n \log n}}{\sqrt{G} |\lambda_r^\star|} \kappa^2 . 
+\end{aligned}
+\end{equation}
+Combining Equation~\eqref{eq:D-UH-Ustar} with Equation~\eqref{eq:W-UH-Ustar} in Lemma \ref{lem:W-UH-Ustar}, it follows that
+\begin{equation*}
+    \|\mE(\mU\mH - \mU^\star)\|_{2,\infty} \leq \frac{\sigma^2 n}{G\left|\lambda_r^{\star}\right|}\left\|\mU \mH-\mUstar\right\|_{2, \infty}+\frac{\sigma^2 \sqrt{n}(\sqrt{\mu r}+C \sqrt{\log n})}{G\left|\lambda_r^{\star}\right|} + \frac{\sigma^2 \kappa^2 \sqrt{\mu r n \log n}}{G^{3/2}  |\lambda_r^\star|} .
+\end{equation*}
+\end{proof}
+

@@ -1,0 +1,46 @@
+
+
+To verify the performance of the truncated SDP numerically, we consider a heavy-tailed noise setting where the entries of the noise matrix are drawn i.i.d.~according to a $t_4$ distribution rescaled to have unit variance.
+The noise matrix $\mW$ and signal matrix $\mBstar$ are otherwise generated as in the previous experiments as described in Section~\ref{sec:recovering-Bstar:experiments}.  
+We set the node support size $|\Istar|$ to $m = \lceil 2\log n \rceil$ and compare the performance of the vanilla SDP estimator with the truncated version that clips extreme entries, as described in Section~\ref{apx:truncated-sdp}.  
+As shown in Table~\ref{tab:exp4}, the truncated SDP reliably recovers $\Istar$, in agreement with the theoretical guarantees established in Theorem~\ref{thm:trunc:sdp}. 
+Specifically, truncated SDP achieves exact support recovery under heavy-tailed noise when the signal-to-noise ratio exceeds the exact recovery threshold $\Theta(n^{1/4} \log^{1/4} n)$ defined in Remark~\ref{rem:mle-snr}. 
+In contrast, the vanilla SDP fails under this setting, with its FNR diverging to 1 as $n$ increases.
+This behavior also aligns with Theorem~\ref{thm:sdp:L1-bound}, which indicates that when the noise magnitude $L$ significantly exceeds its standard deviation $\sigma$, the vanilla SDP requires a substantially higher SNR to achieve support recovery.
+
+%Consider a symmetric noise matrix with entries following a scaled $t_4$ distribution with unit variance. 
+%We perform both vanilla SDP and truncated SDP on the observed matrix. 
+%Figure~\ref{fig:exp4} displays the results.
+%While truncated SDP consistently recover $\Istar$, vanilla SDP suffer from the heavy-tailed noise. 
+%Its estimation error rate diverges to $1$ as $n$ grows. 
+
+\begin{table}[t]
+\centering
+\caption{False negative rate for support recovery as a function of sample size $n$.
+Entries report the empirical mean with standard deviation in parentheses over repeated trials, comparing the Vanilla SDP and Truncated SDP estimators.}
+\label{tab:exp4}
+\begin{tabular}{c|cc @{\hspace{1.6em}} c|cc}
+\toprule
+$n$ & Vanilla SDP & Truncated SDP & $n$ & Vanilla SDP & Truncated SDP \\
+\midrule
+200  & 0.380 (0.140) & 0.010 (0.031) & 2200 & 0.780 (0.105) & 0.000 (0.000) \\
+700  & 0.551 (0.128) & 0.000 (0.000) & 2700 & 0.849 (0.096) & 0.000 (0.000) \\
+1200 & 0.679 (0.109) & 0.000 (0.000) & 3200 & 0.917 (0.058) & 0.000 (0.000) \\
+1700 & 0.743 (0.148) & 0.000 (0.000) & 3700 & 0.902 (0.067) & 0.000 (0.000) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=0.65\textwidth]{code/exp4plot.png} 
+%    \caption{False negative rate of recovering $\Istar$ under scaled $t_4$-distributed noise as a function of sample size $n$ (log scale). 
+%    The plot compares two methods: vanilla SDP (blue) and truncated SDP (orange). 
+    %Each curve represents the average error over 30 independent trials, and the shaded region for vanilla SDP indicates 95\% bootstrap confidence intervals.
+    %The error for the vanilla method increases with $n$, while the truncated method maintains low and stable error across all sample sizes. 
+%}
+%    \label{fig:exp4}
+%\end{figure}

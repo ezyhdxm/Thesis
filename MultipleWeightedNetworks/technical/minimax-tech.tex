@@ -1,0 +1,369 @@
+%\begin{lemma} \label{lem:asymmetric-minimax}
+%    If $m < n/3$, then when $n$ is sufficiently large, there exists a prior over $\mathcal{B}_S(b, n, m)$ and a universal constant $C > 0$, such that 
+%    \begin{equation*}
+%        \inf_{\vetahat} \E \E_\mB \left[\|\veta - \vetahat\|_\rmH \right] \geq \max_{m' \in (0, m]} \left(\frac{m'}{4} f_n(C b^4/\sigma^4, m') -4 m^{\prime} \exp \left(-\frac{\left(m-m^{\prime}\right)^2}{2 m}\right) \right), %\left\{m / 2 - \frac{m^2}{4 n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3 m^2}{4 n}, \frac{1}{2}-\frac{1}{4 n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3}{4 n}\right\}.
+%    \end{equation*}
+%    where for $a \in \R$, $f_n(a, m')$ is given by
+%    \begin{equation*}
+%        f_n(a, m') := 3-\frac{m^{\prime}}{n}\left(\exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\}+\exp \left(\frac{a}{\log n}-C n\right)+e^{\frac{C a}{n}}\right)
+%    \end{equation*}
+%    for some universal constant $C > 0$.
+%\end{lemma}
+
+%In this section, we provide a proof of Theorem~\ref{thm:symmetric:minimax}, along with the proof of Corollaries~\ref{cor:minimax-recoverable} and~\ref{thm:multiple:minimax-recoverable}.
+%Several supporting technical lemmas are deferred to Section~\ref{subsec:symmetric:minimax:technical}.
+
+%\subsection{Proof of Theorem \ref{thm:symmetric:minimax}}
+%\label{apx:proof:thm:symmetric:minimax}
+
+
+
+%\subsection{Proof of Corollary~\ref{cor:minimax-recoverable}}
+%\label{sec:proof:cor:minimax-recoverable}
+
+
+%\subsection{Proof of Theorem~\ref{thm:multiple:minimax-recoverable}}
+%\label{subsec:multiple:minimax-recoverable}
+
+
+
+\subsection{Technical Lemmas for Minimax Support Recovery} 
+\label{subsec:symmetric:minimax:technical}
+
+\begin{lemma}\label{lem:minimax:technical}
+Let $\mYtil_{\ell} = \mB + \mW_{\ell}$ for $\ell \in [N]$,
+where $\mB \in \calB_S(b, n, m)$ and $\mW_{\ell}$ are symmetric matrices with $W_{\ell, ij} \iid \calN(0, \sigma^2)$ for all $1 \leq i \leq j \leq n$ and $\ell \in [N]$.
+Define the set of sparse binary vectors with at most $m$ non-zero entries as
+\begin{equation*}
+    \Theta(n, m) = \left\{\vzeta \in \{0,1\}^n : \|\vzeta\|_0 \leq m\right\}.
+\end{equation*}
+Let $\pi$ denote the product measure of $n$ independent Bernoulli distributions with shared parameter $m'/n$, for some real number $m' \in (0, m]$, 
+and let $\pi_{\Theta}$ be the conditional distribution of $\pi$ restricted to $\Theta(n, m)$, i.e., for any subset $E \subset \{0, 1\}^n$,
+\begin{equation*}
+\pi_\Theta(E)
+= \frac{\pi(E \cap \{\vzeta \in \Theta(n, m)\})}{\pi(\vzeta \in \Theta(n, m))}. 
+\end{equation*}
+Let $\veta \in \{0,1\}^n$ be the binary indicator vector defined as
+\begin{equation*}
+    \eta_i = \indic\{ i \in I_{\mB} \}, \quad i \in [n]. 
+\end{equation*}
+Then for any $\vetahat \in \R^n$ that is a measurable function of $(\mYtil_{1},\mYtil_2, \dots, \mYtil_{N})$, 
+\begin{equation} \label{eq:independent-lower-bound}
+\inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_{\rmH}
+\geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH
+	- 4m'\exp\left(-\frac{(m-m')^2}{2m}\right).
+%m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
+\end{equation}
+%In particular, taking $m' = m - (3/2) \sqrt{m \log m}$ yields that 
+%\begin{equation*}
+%    \inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_\rmH \geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH - 4m^{-1/8}, %m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
+%\end{equation*}
+%and taking $m' = 1$ yields that 
+%\begin{equation*}
+%    \inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_\rmH \geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH - 4\exp\left(-\frac{(m-1)^2}{2m}\right).
+%\end{equation*}
+\end{lemma}
+\begin{proof}
+The result follows from a minor adaptation of Theorem 1.1 in \cite{butucea2018hamming}. 
+Details are omitted for the sake of space.
+\end{proof}
+
+\begin{lemma} \label{lem:likelihood:second-moment}
+Consider $\vy = \vtheta + \vw$, where $\vw \sim \calN(0, \sigma^2 \mI_k)$ and we test the two hypotheses 
+\begin{equation*}
+    H_0: \vtheta = \mathbf{0} \quad \text{ v.s. } \quad
+    H_1: \vtheta \sim \Unif\left(b \bbS^{k-1}\right).
+\end{equation*}
+Let $f_i$ be the probability density function of $\vy$ under hypothesis $H_i$ for $i=0,1$ and let $L(\vy)=f_1(\vy) / f_0(\vy)$ denote the likelihood ratio. Then for some universal constant $C$, 
+\begin{equation*}
+\E_0 L^2 \leq \exp \left\{\frac{C b^4}{k \sigma^4}\right\}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+The likelihood ratio is given by
+\begin{equation*} \begin{aligned}
+L &= \frac{f_1(\vy)}{f_0(\vy)}
+= \frac{\E_{\vtheta \sim \Unif(b\bbS^{k-1})}
+	\exp \left\{-\frac{1}{2 \sigma^2}\left\|\vy-\vtheta \right\|^2\right\}}
+	{\exp \left\{-\frac{1}{2 \sigma^2}\|\vy\|^2\right\}} \\
+%&= \E_{\vtheta \sim \Unif(b\bbS^{k-1})}
+%\exp \left\{-\frac{1}{2 \sigma^2}\left\|\vtheta \right\|^2 
+%		+ \frac{1}{\sigma^2} \vy^\top\vtheta \right\}\\
+&= \exp \left\{-\frac{b^2}{2 \sigma^2}\right\}
+	\E_{\vtheta \sim \Unif(b\bbS^{k-1})} 
+		\exp\left\{\frac{1}{\sigma^2} \vy^\top\vtheta\right\}.
+\end{aligned} \end{equation*}
+%To compute the second moment of $L$ under the null hypothesis, we have
+Therefore, 
+\begin{equation*} \begin{aligned}
+\E_0 L^2 &= \E_0\left[ \exp \left\{-\frac{b^2}{ \sigma^2}\right\}\E_{\vtheta \sim \Unif(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^\top\vtheta\right\}\right) \E_{\tilde\vtheta \sim \Unif(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^\top\tilde\vtheta\right\}\right) \right]\\
+    &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_0 \left[ 
+ \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\}\right].
+\end{aligned}
+\end{equation*}
+By Fubini's Theorem and properties of the Gaussian moment generating function, %it follows that
+\begin{equation*}
+    \begin{aligned}
+        \E_0 L^2 &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ 
+   \E_0 \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\}\right]\\
+   %&= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{ 
+%\frac{\|\vtheta+\tilde{\vtheta}\|_2^2}{2\sigma^2} \right\} \right]\\
+%&= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{ \frac{b^2}{\sigma^2} + 
+%\frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right]\\
+&= \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{
+\frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right] = \E_{\vv, \tilde{\vv} \sim \Unif(\bbS^{k-1})} \left[ \exp\left\{
+\frac{b^2\vv^\top\tilde{\vv}}{\sigma^2} \right\} \right].
+\end{aligned} \end{equation*}
+Denote $\vx = \sqrt{k} \vv$, where $\vv \sim \Unif(\bbS^{k-1})$. 
+By Theorem 3.4.6 in \cite{vershynin2018HDP}, $\vx \sim \Unif(\sqrt{k}\bbS^{k-1})$ is a sub-Gaussian random vector with sub-Gaussian norm bounded by a constant.
+Hence, fixing $\tilde{\vv} \in \bbS^{k-1}$, by the property of the moment generating functions of sub-Gaussian random variables, we have
+\begin{equation*} \begin{aligned}
+\E_{\vx \sim \Unif(\sqrt{k}\bbS^{k-1})} \left[ 
+	\exp\left\{ \frac{b^2\vx^\top \tilde{\vv} }{\sqrt{k} \sigma^2} \right\} 
+	\right]
+&\leq \exp\left\{\frac{b^4\|\tilde\vv\|^2_2C^2}{2k\sigma^4}\right\}
+= \exp\left\{\frac{C b^4}{k\sigma^4}\right\},
+\end{aligned}
+\end{equation*}
+where the last equality follows from the fact that $\|\tilde\vv\|^2_2 = 1$ since $\tilde\vv \in \bbS^{k-1}$.
+Noting the right hand side does not depend on $\tilde\vv$, we have 
+\begin{equation*}
+    \E_0 L^2 \leq \exp\left\{\frac{C b^4}{k\sigma^4}\right\} ,
+\end{equation*}
+as we set out to show.
+\end{proof}
+
+
+
+
+\begin{lemma} \label{lem:likelihood:second-moment:beta}
+Consider $\vy = \vtheta + \vw$, where $\vw \sim \calN(0, \sigma^2 \mI_k)$ and we test the two hypotheses 
+\begin{equation*}
+    H_0: \vtheta =\mathbf{0} \quad \text{ v.s. } \quad 
+    H_1: \vtheta \sim \beta \Unif\left(\{\pm 1\}^k \right).
+\end{equation*}
+Let $f_i$ be the probability density of $\vy$ under hypothesis $H_i$ for $i=0,1$ and let $L(\vy)=f_1(\vy) / f_0(\vy)$ denote the likelihood ratio. Then for some universal constant $C$, 
+\begin{equation*}
+\E_0 L^2 \leq \exp \left\{\frac{\beta^4 C^2}{2 k \sigma^4}\right\}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+    Following the same proof of Lemma \ref{lem:likelihood:second-moment}, we have that 
+    \begin{equation*}
+    \begin{aligned}
+        L &= \frac{\E_{\vtheta \sim \beta \Unif(\{\pm 1\}^k)} \exp\{-\frac{1}{2\sigma^2} \|\vy - \vtheta\|^2 \}}{\exp\{-\frac{1}{2\sigma^2} \|\vy\|^2\} }\\
+        &= \exp\left\{-\frac{k\beta^2}{2\sigma^2}\right\}\E_{\vtheta \sim \beta \Unif(\{\pm 1\}^k)} \exp\left\{ \frac{1}{\sigma^2} \vy^\top \vtheta \right\}
+    \end{aligned}
+    \end{equation*}
+    and
+    \begin{equation*}
+    \begin{aligned}
+        \E_0 L^2 = \exp\left\{ -\frac{k\beta^2}{\sigma^2} \right\} \E_0\left[ \E_{\vtheta, \tilde{\vtheta} \sim \beta\Unif(\{\pm 1\}^k)} \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\} \right].
+    \end{aligned}
+    \end{equation*}
+    Interchanging the order of the expectation and using properties of the Gaussian moment generating function, we have 
+    \begin{equation*}
+    \begin{aligned}
+        \E_0 L^2 %&= \exp\left\{ -\frac{k\beta^2}{\sigma^2} \right\} \E_{\vtheta, \tilde{\vtheta} \sim \beta\Unif(\{\pm 1\}^k)} \left[ \E_0 \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\} \right]\\
+        &= \exp\left\{ -\frac{k\beta^2}{\sigma^2} \right\} \E_{\vtheta, \tilde{\vtheta} \sim \beta\Unif(\{\pm 1\}^k)} \left[ \exp \left\{\frac{\|\vtheta+\tilde{\vtheta}\|_2^2}{2\sigma^2}\right\} \right]\\
+        &= \E_{\vtheta, \tilde{\vtheta} \sim \beta\Unif(\{\pm 1\}^k)} \left[ \exp\left\{
+\frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right].
+    \end{aligned}
+    \end{equation*}
+    By Lemma 3.4.2 in \cite{vershynin2018HDP}, $\vtheta$ is a sub-Gaussian vector with sub-Gaussian norm bounded by $C\beta$ for some constant $C > 0$. Fixing $\tilde{\vtheta}$, we have that the sub-Gaussian norm of $\vtheta^\top\tilde{\vtheta}$ is bounded by $C\beta^2\sqrt{k}$. By the property of the moment generating functions of sub-Gaussian random variables, it follows that
+    \begin{equation*}
+        \E_{\vtheta \sim \beta\Unif(\{\pm 1\}^k)} \left[ \exp\left\{
+\frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right] \leq \exp\left(\frac{C\beta^4 k}{\sigma^4}\right).
+    \end{equation*}
+    Noting that the right hand side does not depend on $\tilde{\vtheta}$, we have 
+    \begin{equation*}
+        \E_0 L^2 \leq \exp \left(\frac{C\beta^4 k}{\sigma^4}\right),
+    \end{equation*}
+completing the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:minimax:risk}
+Consider a random vector $\vy \in \R^k$ and a random variable $\eta \in \{0,1\}$ such that $\eta \sim \pi_0$, where $\pi_0$ is a Bernoulli distributions with parameter $m'/n$. 
+Assume that when $\eta = 0$, $\vy \sim \calN(0, \sigma^2 \mI_k)$
+and when $\eta = 1$, $\vy \eqdist  \vtheta + \vw$, where $\vtheta \sim \Unif(b\bbS^{k-1})$ and $\vw \sim \calN(0, \sigma^2 \mI_k)$.
+Suppose that 
+\begin{equation} \label{eq:x:in:range}
+    \frac{4m'}{n}-\frac{{m^{\prime}}^2}{n^2}
+\exp\left\{ \frac{b^4 C^2}{k \sigma^4}\right\} -\frac{3 {m^{\prime}}^2}{n^2} \in [0, 1],
+\end{equation}
+then
+\begin{equation*}
+\inf_{T \in [0,1]} \E_{\pi_0}\E_{\eta}\left[\left|T(\vy) - \eta\right| \right]
+\geq \frac{m'}{n}-\frac{{m^{\prime}}^2}{4 n^2}
+\exp\left\{ \frac{b^4 C^2}{k \sigma^4}\right\} -\frac{3 {m^{\prime}}^2}{4 n^2},
+\end{equation*}
+where the infimum is taken over all test functions $T(\vy) \in [0,1]$ that is a
+measurable function of $\vy$.
+\end{lemma}
+\begin{proof}
+By the definition of $\pi_0$, we can write the risk of $T$ as
+\begin{equation*} \begin{aligned}
+R(T) = 
+    \E_{\pi_0} \E_\eta |T(\vy) - \eta|  &= %\sum_{j=1}^n \E_{\vb_j} |\eta_j - \hat\eta_j|\\
+    %&= {n \choose m}^{-1} \sum_{I: |I| = m} \left( \sum_{j \in I} \E_{a} |1 - \hat\eta_j| + \sum_{j \in I^c} \E_{0} |0 - \hat\eta_j|\right)\\
+    \frac{m'}{n} \E_1(1 - T(\vy)) + \frac{n - m'}{n} \E_0 T(\vy) .
+\end{aligned} \end{equation*}
+Consider the simple versus simple hypothesis testing problem
+\begin{equation*}
+H_0 : \vtheta = \vo \quad \text{ vs. } \quad 
+H_1: \vtheta \sim \Unif (b \bbS^{k-1}),
+\end{equation*}
+with a prior distribution $\Pr[H_0] = 1 - m'/n$ and $\Pr[H_1] = m'/n$.
+From the Bayesian version of the Neyman-Pearson Lemma, the optimal test $T^\star$ is given by 
+\begin{equation*}
+T^\star(\vy)
+= \indic \left\{
+	\frac{(m'/n) f_1(\vy)}{\left(1 - m'/n \right) f_0(\vy)} > 1
+	\right\}, 
+\end{equation*}
+where $f_i$ is the probability density function of $\vy$ under hypothesis $H_i$ for $i = 0, 1$. 
+Let $\alpha = m'/n$ and denote the likelihood ratio as $L(\vy) =  f_1(\vy) / f_0(\vy)$.
+Then the minimum risk can be written as 
+\begin{equation*} \begin{aligned}
+    R(T^\star) &= \alpha + (1 - \alpha) \E_0 T^\star - \alpha \E_1 T^\star
+    %&= \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} [\alpha f_1 - (1-\alpha)f_0] d\vy\\
+    = \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} \frac{\alpha f_1 - (1-\alpha)f_0}{(1-\alpha) f_0} \cdot (1 - \alpha) f_0 d\vy\\
+    &= \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} \left(\alpha L - (1 - \alpha)\right) \cdot f_0 d\vy
+\end{aligned} \end{equation*}
+Noting that 
+\begin{equation*} \begin{aligned}
+\int \alpha f_1  - (1-\alpha)f_0 d\vy
+%&= \int_{\frac{\alpha}{1-\alpha}L > 1} \alpha f_1 - (1-\alpha)f_0  d\vy + \int_{\frac{\alpha}{1-\alpha}L < 1} \alpha f_1 - (1-\alpha)f_0 d\vy\\
+    &= 2\alpha - 1,
+\end{aligned} \end{equation*}
+and 
+\begin{equation*}
+\begin{aligned}
+    \E_0 \left|\alpha L - (1 - \alpha)\right| &= \int_{\frac{\alpha}{1-\alpha}L > 1} \alpha f_1 - (1-\alpha)f_0 d\vy - \int_{\frac{\alpha}{1-\alpha}L < 1} \alpha f_1 - (1-\alpha)f_0 d\vy,
+\end{aligned}
+\end{equation*}
+it follows that 
+\begin{equation*} \begin{aligned}
+R(T^\star)
+&= \alpha - \frac{1}{2}(2\alpha - 1 
+	+ \E_0 \left|\alpha L - (1 - \alpha)\right|)=\frac{1}{2} - \frac{1}{2}\E_0 \left|\alpha L - (1 - \alpha)\right|. 
+\end{aligned} \end{equation*}
+Applying Jensen's inequality,
+\begin{equation} \label{eq:minimax:middle-step}
+\begin{aligned}
+R(T^\star)
+&\geq \frac{1}{2}
+	- \frac{1}{2} \sqrt{\E_0 \left(\alpha L - (1 - \alpha)\right)^2}\\
+&= \frac{1}{2} - \frac{1}{2} \sqrt{\alpha^2 \E_0 L^2 
+	- 2(1-\alpha) \alpha \E_0 L + (1-\alpha)^2}.
+\end{aligned} \end{equation}
+Combining Equation~\eqref{eq:minimax:middle-step} with Lemma \ref{lem:likelihood:second-moment}, we have
+\begin{equation*}
+\begin{aligned}
+R(T^\star)
+&\geq \frac{1}{2}
+  - \frac{1}{2} \sqrt{\alpha^2 \exp\left( \frac{b^4 C^2}{k\sigma^4}\right) 
+  - 2(1-\alpha)\alpha + (1-\alpha)^2}\\
+&= \frac{1}{2}
+  - \frac{1}{2}\sqrt{1 + \frac{{m^\prime}^2}{n^2}
+		\exp\left\{ \frac{b^4 C^2}{k\sigma^4}\right\}
+  - \frac{4{m^\prime}}{n} + \frac{3{m^\prime}^2}{n^2}}
+\end{aligned} \end{equation*}
+Since $1 - \sqrt{1 - x} \geq x/2$ for $x \in [0,1]$, under Equation~\eqref{eq:x:in:range} 
+we have
+\begin{equation*}
+\inf_{T \in [0,1]} R(T)
+\ge R(T^\star)
+\geq \frac{1}{4} \left(\frac{4m'}{n}
+	- \frac{{m^\prime}^2}{n^2} \exp\left( \frac{b^4 C^2}{k\sigma^4}\right) 
+	- \frac{3{m^\prime}^2}{n^2}\right),
+\end{equation*}
+which completes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:minimax:risk:beta}
+Consider a random vector $\vy \in \R^k$ and a random variable $\eta \in \{0,1\}$ such that $\eta \sim \pi_0$, where $\pi_0$ is a Bernoulli distributions with parameter $m'/n$.
+Assume that we have $\vy \sim \calN(0, \sigma^2 \mI_k)$ when $\eta = 0$ and when $\eta = 1$ we have $\vy \eqdist \vtheta + \vw$, where $\vtheta \sim \beta\Unif(\{\pm 1\}^k)$ and $\vw \sim \calN(0, \sigma^2 \mI_k)$.
+Suppose that 
+\begin{equation*}
+    \frac{4m'}{n}
+	-\frac{{m^{\prime}}^2}{n^2}
+		\exp \left\{ \frac{C \beta^4 k}{\sigma^4}\right\}
+	-\frac{3 {m^{\prime}}^2}{n^2} \in [0,1], 
+\end{equation*}
+then
+\begin{equation*}
+\inf_{T\in [0,1]} \E_{\pi_0}\E_{\eta} \left[ \left|T(\vy) - \eta\right| \right]
+\geq \frac{m'}{n}
+	-\frac{{m^{\prime}}^2}{4 n^2}
+		\exp \left\{ \frac{C \beta^4 k}{\sigma^4}\right\}
+	-\frac{3 {m^{\prime}}^2}{4 n^2}.  
+\end{equation*}
+\end{lemma}
+\begin{proof}
+The result follows from the same argument as in the proof of Lemma~\ref{lem:minimax:risk}, and thus we omit the details.
+\end{proof}
+
+\begin{lemma} \label{lem:exp-expect-binom}
+For $a > 0$ and a random variable $k$ such that $k-1 \sim \Binom(n-1, m'/n)$ for $3m' < n$, it follows that for $n$ sufficiently large,
+\begin{equation*}
+\E e^{\frac{a}{k}}
+\leq \exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\} 
+	+ \exp \left\{ \frac{a}{\log n}-C n\right\}
+	+ e^{\frac{C a}{n}},
+\end{equation*}
+where $C > 0$ is a universal constant that does not depend on $a, n$ or $m'$. 
+\end{lemma}
+\begin{proof} 
+Letting $\mu_k = \E (k-1)$, we have that 
+\begin{equation} \label{eq:exp-expect-upper-1}
+\begin{aligned}
+\E\left[ e^\frac{a}{k} \right]
+&= \E\left[ \exp\left\{ \frac{a}{k}\right\} \indic \{k-1 \leq \log n\}\right]
+ + \E\left[ \exp\left\{\frac{a}{k}\right\} 
+		\indic\{\log n \leq k-1 \leq (1-\delta) \mu_k\}\right]\\
+    &~~~~~~ + \E\left[ \exp\left\{ \frac{a}{k}\right\}
+		\indic\{k-1 \geq (1-\delta) \mu_k\}\right]\\
+&\leq e^a \underbrace{\Pr\left(k-1 \leq \log n\right)}_{P_1} 
+	+ e^{\frac{a}{1+\log n}}
+	\underbrace{\Pr\left(k-1 \leq (1-\delta) \mu_k\right)}_{P_2}
+	+ e^{\frac{a}{(1-\delta) \mu_k + 1}}.
+\end{aligned} \end{equation}
+
+To bound $P_1$, let $X = \sum_{j\neq i} \eta_j$ and observe that $X \sim \Binom(n-1, m'/n)$.
+It follows that 
+\begin{equation*}
+\begin{aligned}
+    P_1 &= \Pr\left(X \geq n-1-\log n\right)
+    \leq e^{-\frac{n-1}{n} m'} \left(\frac{e (n-1)m'/n }{n - 1 -\log n}\right)^{n-1-\log n},
+\end{aligned} \end{equation*}
+where the inequality follows from Chernoff's inequality for large deviations \citep[see Theorem 2.3.1 in][]{vershynin2018HDP}.
+For suitably large $n$, we have $n-1-\log n > en/3$, and it follows that
+\begin{equation} \label{eq:P1-upper-2}
+\begin{aligned}
+P_1
+&\leq e^{-\frac{n-1}{n} m'} \left(\frac{e m'}{n - 1 -\log n}\right)^{n-1-\log n}
+\leq \left(\frac{3m'}{n}\right)^{2n/3} = \exp\left\{- \frac{2n}{3}\log\left(\frac{n}{3m'}\right)\right\}.
+\end{aligned}
+\end{equation}
+
+To bound $P_2$, since $k-1 \sim \Binom(n-1, 1-m'/n)$, Chernoff's inequality for small deviations \citep[see Exercise 2.3.5 in][]{vershynin2018HDP} yields that
+\begin{equation} \label{eq:P2-upper}
+\begin{aligned}
+P_2
+&\leq e^{-\frac{\mu_k \delta^2}{2}} 
+= \exp\left\{-\frac{\delta^2}{2} \left(n-1 - \frac{(n-1)m'}{n}\right)\right\} \leq e^{-\delta^2 n / 6},
+\end{aligned} \end{equation}
+where the second inequality holds for $n > 2$ by our assumption that $m' < n/3$.
+
+Applying Equations~\eqref{eq:P1-upper-2} and \eqref{eq:P2-upper} to Equation~\eqref{eq:exp-expect-upper-1} and taking $\delta = 1/2$,
+\begin{equation*} \begin{aligned}
+\E\left[ e^\frac{a}{k} \right]
+&\leq \exp\left\{a - \frac{2n}{3} \log \left(\frac{n}{3m'}\right)\right\} 
+    + \exp\left\{\frac{a}{1+\log n} -Cn\right\} + e^{\frac{2a}{n-(n-1)m'/n}} \\
+&\leq \exp\left\{a - Cn \log \left(\frac{n}{3m'}\right)\right\}
+	+ \exp\left\{ \frac{a}{\log n} - Cn\right\} + e^{\frac{Ca}{n}},
+\end{aligned} \end{equation*}
+where $C > 0$ is a universal constant that does not depend on $n$ and $m'$ as long as $n$ is sufficiently large (and again using our assumption that $n > 3m'$).
+\end{proof}
+

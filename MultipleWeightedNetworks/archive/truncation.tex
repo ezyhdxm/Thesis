@@ -1,0 +1,40 @@
+\subsection{Truncation operator}
+A key step for establishing convergence results for the sparse components is to show that the truncation operator is nearly non-expansive. We define $\mathcal{H}_k(\cdot) : \R^{n\times n} \to \R^{n\times n}$ to be a hard thresholding operator that keeps the largest $k$ rows setting other rows to zero. Denote $\mB' = \mathcal{H}_k(\mB)$. Let the row support of $\mB^*$ to be $\sI^*$, the row support of $\mB$ to be $\sI$ and the row support of $\mB'$ to be $\sI'$. We let $\mB = \mB' + \mB''$, and the row support of $\mB''$ is $\sI''$. Noting that we have $\|\mB\|_F^2 = \|\mB'\|_F^2 + \|\mB''\|_F^2$. Hence, we have
+\begin{equation*}
+    \|\mB' - \mB^*\|_F^2 - \|\mB - \mB^*\|_F^2 = \|\mB'\|_F^2 - 2\inner{\mB', \mB^*} - \|\mB\|_F^2 + 2 \inner{\mB, \mB^*} = 2\inner{\mB'', \mB^*} - \|\mB''\|_F^2.  
+\end{equation*}
+If the right hand side is no larger than $0$, then we already have the non-expansive property. From now on, we will discuss the case when $2\inner{\mB'', \mB^*} - \|\mB''\|_F^2 > 0$. 
+
+Let $\sI^* \cap \sI' = \sI^*_1$ and $\sI^* \cap \sI'' = \sI_{2}^*$. We also denote $\mB_1^* = (\mB)_{\sI_1^*}$, $\mB_2^* = (\mB)_{\sI_2^*}$, $\mB'_{*} = (\mB')_{\sI_1^*}$ and $\mB''_{*} = (\mB'')_{\sI_2^*}$. We have $\inner{\mB'', \mB^*} = \inner{\mB''_*, \mB_2^*}$ and
+\begin{equation*}
+    2\inner{\mB'', \mB^*} - \|\mB''\|_F^2 = 2\inner{\mB''_*, \mB_2^*} - \|\mB''\|_F^2 \leq 2\inner{\mB''_*, \mB_2^*} - \|\mB''_*\|_F^2 \leq 2 \|\mB''_*\|_F\|\mB_2^*\|_F - \|\mB''_*\|_F^2.
+\end{equation*}
+
+Let $|\sI_2^*| = k_2^* \geq 1$, $k^* = |\sI^*|$ and $b''_{\max} = \|\mB''_*\|_{2, \infty}$. Then we have $\|\mB''_*\|_F = m b''_{\max}$ for some $m \in [1, \sqrt{k_2^*}]$.  In terms of $\|\mB''_*\|_F$, $2 \|\mB''_*\|_F\|\mB_2^*\|_F - \|\mB''_*\|_F^2 = -b_{\max}''^2 (m^2 - 2m  \|\mB_2^*\|_F/b_{\max}'')$ is maximized in the following three cases.
+\begin{itemize}
+    \item \textbf{Case 1:} if $\|\mB_2^*\|_F \leq b''_{\max}$, then $m = 1$;
+    \item \textbf{Case 2:} if $b''_{\max} < \|\mB_2^*\|_F < \sqrt{k^*_2} b''_{\max}$, then $m = \|\mB_2^*\|_F/b''_{\max}$;
+    \item \textbf{Case 3:} if $\|\mB_2^*\|_F \geq \sqrt{k^*_2} b''_{\max}$, then $m = \sqrt{k^*_2}$. 
+\end{itemize}
+
+
+\textbf{Case 1:} If $\|\mB_2^*\|_F \leq b''_{\max}$, then 
+\begin{equation*}
+    \begin{aligned}
+        2\inner{\mB'', \mB^*} - \|\mB''\|_F^2 \leq b_{\max}''^2. 
+    \end{aligned}
+\end{equation*}
+Denote $b'_{\min}$ as the smallest row-wise $\ell_2$ norm of $\mB_*'$, which implies that $b_{\min}' \geq b''_{\max}$. Since $(\sI_1^*)^c = \sI' - (\sI^* - \sI^*_2)$ We have 
+\begin{equation*}
+\begin{aligned}
+    \|\mB - \mB^*\|_F^2 &= \|\mB' - \mB^*_1\|_F^2 + \|\mB'' - \mB^*_2\|_F^2\\
+    &= \|\mB'_{*} - \mB_1^*\|_F^2 + \|\mB'_{(\sI_1^*)^c}\|_F^2 + \|\mB^*_2\|_F^2 - (2\inner{\mB'', \mB^*} - \|\mB''\|_F^2)\\
+    &\geq \|\mB'_{(\sI_1^*)^c}\|_F^2 - b_{\max}''^2 \geq (k - k^* + k_2^*) b_{\min}'^2 -  b''_{\max}.
+\end{aligned}
+\end{equation*}
+It follows that 
+\begin{equation*}
+    \begin{aligned}
+        \frac{\|\mB' - \mB^*\|_F^2 - \|\mB - \mB^*\|_F^2}{\|\mB - \mB^*\|_F^2} \leq \frac{b''^2_{\max}}{(k - k^* + k_2^*) b_{\min}'^2 -  b''_{\max}} \leq \frac{1}{k - k^*}. 
+    \end{aligned}
+\end{equation*}

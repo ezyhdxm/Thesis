@@ -1,0 +1,23 @@
+\subsection{Necessary conditions}
+    An important implication of Lemma~\ref{lem:unique} is that as we decreasing the value of the tuning parameter $\lambda$, we select some indexes from $[n]$. 
+    Once we select an index, it will remain being selected until all constraints in Equation~\eqref{eq:node-glasso-kkt2-ineq} becomes equality constraints. 
+    If we want to select $m$ indexes from $[n]$, where $m < n$, then almost surely, at each breaking point $\lambda_k$, there is exactly one index entering $E_2(\lambda_k)$.  
+    %TODO: show this in the future.
+    Therefore, solving the optimization problem in Equation~\eqref{eq:node-glasso} is equivalent to specifying an order according to which indexes from $[n]$ are selected. 
+    Here, we are going to provide a necessary condition under which the group lasso method achieves support recovery. 
+    Without loss of generality, we assume that $\|\vtheta_{i}\|_2 > 0$ for $i \in [m]$ and $\|\vtheta_i\|_2 = 0$ for $i \in [m]^c$. 
+    Assuming that the first $m-1$ selected groups are correct. Now for the $m$th group to be selected correctly, there must exist a $\lambda$ such that $\|\vy_m\|_2^2 \geq \lambda^2$, and 
+    $$
+    \max_{j\in[m]^c} \sum_{k=m+1}^n y_{kj}^2 = \max_{j\in[m]^c} \sum_{k=m+1}^n w_{kj}^2\leq \lambda^2. 
+    $$
+    %We denote the sub-Gaussian norm as $\|\cdot\|_{\psi_2}$, which is defined as 
+    %\begin{equation*}
+    %    \|X\|_{\psi_2}=\inf \left\{t>0: \mathbb{E} \exp \left(X^2 / t^2\right) \leq 2\right\}
+    %\end{equation*}
+    %for any random variable $X \in \R$. Assuming that $y_{kj}$ are independent sub-Gaussian random variables such that $\|y_{kj}\|_{\psi_2} \leq K$ for some $K > 1$, $\E y_{kj}^2 = \sigma^2$ for $m<k<j\leq n$. 
+    One issue is that 
+    %TODO: show that $\E \max_{j\in[m]^c} \sum_{k=m+1}^n y_{kj}^2 = n + C\sqrt{n\log n}$.
+    For $\vy_m$, we have
+    \begin{equation*}
+        \|\vy_m\|_2^2 = \|\vtheta_m\|_2^2 + \|\vw_m\|_2^2 + 2\vtheta_m^T \vw_m,
+    \end{equation*}

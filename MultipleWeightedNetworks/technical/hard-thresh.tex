@@ -1,0 +1,52 @@
+\begin{proof}
+%Define $\mDelta = \mMstar - \mM^{(0)}$. 
+Let $\calH_m$ denote the hard-thresholding operator that selects the $m$ rows (i.e., groups) of a symmetric matrix with the largest $\ell_2$ norms.
+Formally, for any matrix $\mA \in \Sym(n)$, let $S \subseteq [n]$ be the index set of the $m$ largest values of $\|\mA_{i, \cdot}\|_2$ for $i \in [n]$. 
+Then, 
+\begin{equation}\label{eq:hard-thresh:define}
+    [\calH_m(\mA)]_{ij} := \begin{cases}
+        A_{i j}, & \text { if } i \in S \text{ or } j \in S\\ 
+        0, & \text { otherwise } .
+    \end{cases}
+\end{equation}
+The hard-thresholding estimator arises from applying the hard-thresholding operator, defined in Equation~\eqref{eq:hard-thresh:define}, to the entries of the matrix 
+\begin{equation*}
+    \mYtil = \mB^\star + \mDeltatil + \mWtilo, 
+\end{equation*}
+where $\mYtil$ is the output from Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}. 
+As before, we assume without loss of generality that the selected index set is $\calU = [n]$ and $\Istar = [m]$. 
+Let $\mYtil = (y_{ij})_{1\leq i, j \leq n}$. 
+
+The hard-thresholding estimator selects the $m$ rows of $\mYtil$ with the largest row-wise $\ell_2$ norms. 
+Therefore, to show it recovers the node support $\Istar$, it suffices to show that with high probability,
+\begin{equation*}
+\min _{i \in[m]} \sum_{j=1}^n y_{i j}^2>\max _{\ell \in[m]^c} \sum_{j=1}^n y_{\ell j}^2.
+\end{equation*}
+
+By Equation~\eqref{eq:all-y-lower} in Lemma~\ref{lem:portmanteau}, we have that with probability at least $1 - O(n^{-6})$,
+\begin{equation*} \begin{aligned}
+    \sum_{j=1}^n y_{ij}^2
+    %\|\mDelta_{j, \cdot}\|_2^2 + \|\mB_{j,\cdot}^\star\|_2^2 + \|\mW_{1, j, \cdot}\|_2^2 - 2\left|\mDelta_{j,\cdot}^T\mB_{j,\cdot}^\star\right| - 2\left|\mW_{1, j, \cdot}^T\mDelta_{j,\cdot}\right| - 2\left|\mW_{1, j, \cdot}^T\mB_{j,\cdot}^\star\right| \\
+    &\geq \left\|\mBstar_{i, \cdot}\right\|_2^2+n\sigma^2 -C\sigma^2 \sqrt{n\log n} - C\sigma \|\mBstar_{i,\cdot}\|_{2} \cdot n^{1/4} \log^{1/4} n ,
+\end{aligned} \end{equation*}
+holds for all $i \in [m]$.
+Similarly, by Equation~\eqref{eq:all-y-upper} in Lemma~\ref{lem:portmanteau}, it also holds with probability at least $1 - O(n^{-6})$ that 
+\begin{equation*} \begin{aligned}
+    \sum_{j=1}^n y_{\ell j}^2 &\leq \left\|\mBstar_{\ell, \cdot}\right\|_2^2+n\sigma^2 +C\sigma^2 \sqrt{n\log n} + C\sigma \|\mBstar_{\ell,\cdot}\|_{2} \cdot n^{1/4} \log^{1/4} n ,
+\end{aligned} \end{equation*}
+for all $\ell \in [m]^c$.
+Under the assumptions of Theorem~\ref{thm:glaso-sufficient-crude}, 
+particularly the signal strength and separation conditions, we have
+\begin{equation*}
+    \min_{i \in [m]} \left\|\mBstar_{i,\cdot}\right\|_2^2 \geq \max_{\ell \in [m]^c} \left\|\mBstar_{\ell, \cdot}\right\|_2^2 + C\sigma^2 \sqrt{n \log n},
+\end{equation*}
+for some sufficiently large constant $C > 0$.
+%It is then straightforward to verify that under the same set of assumptions given in Theorem \ref{thm:glaso-sufficient-crude}, with probability at least $1 - O(n^{-5})$, we have 
+It then follows that  
+\begin{equation}  \label{eq:hard-thresh:success}
+    \min_{i \in [m]} \sum_{j=1}^n y_{ij}^2 > \max_{\ell \in [m]^c} \sum_{j=1}^n y_{\ell j}^2,
+\end{equation}
+with probability at least $1 - O(n^{-6})$.
+Equation~\eqref{eq:hard-thresh:success} implies the top-$m$ hard-thresholding rule will select the first $m$ indices with high probability, and thus, correctly recovers the true support $\Istar$. 
+\end{proof}
+

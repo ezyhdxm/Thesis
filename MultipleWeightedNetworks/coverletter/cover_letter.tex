@@ -1,0 +1,68 @@
+\documentclass[9pt]{letter}
+\usepackage{jhuams-ltr}
+\usepackage{graphicx}
+\usepackage{fullpage}
+\pdfminorversion=4 
+\signature{Hao Yan \\ University of Wisconsin}
+\setlength{\parindent}{1cm} % Default is 15pt.
+
+\begin{document}
+\pagenumbering{gobble}% Remove page numbers (and reset to 1)
+\vspace{-5cm}
+\name{Hao Yan}
+\position{PhD Candidate}
+\address{Department of Statistics\\University of Wisconsin-Madison}
+%\telephone{(410) 516 7195 }
+%\fax{(607) 255 8803}
+\email{hyan84@wisc.edu}
+\begin{letter}
+    {}
+
+    \vspace{-4cm}
+
+    \date{\today}
+
+    \vspace{-1cm}
+
+    \opening{To whom it may concern,}
+
+    It is my pleasure to submit, on behalf of myself and my co-author Keith Levin, our paper titled ``Estimating Multiple Weighted Networks with Node-Sparse Differences and Shared Low-Rank Structure'' for consideration for publication in the Journal of Machine Learning Research. We expect that this paper will be of interest to the readership of JMLR owing to its methodological developments for multiple-network analysis.
+
+    Our paper describes a problem arising in the active area of multiple-network data analysis. In particular, we consider modeling a collection of networks defined on a common set of nodes, where networks arise from different groups or conditions.
+We propose a model in which each network is expressed as the sum of a shared low-rank structure and a node-sparse matrix that captures the differences between conditions.
+This formulation is motivated by practical scenarios, such as in connectomics, where most nodes in a network share a global connectivity structure while few exhibit condition-specific deviations in their behavior.
+We develop a multi-stage estimation procedure for the problem and establish that it achieves minimax-optimal estimation and successfully recovers the support of the node-sparse signal component.
+Our results also include an analysis of how the availability of multiple networks can improve estimation accuracy compared to single-network settings, which may be of independent interest.
+
+We acknowledge that this paper is lengthy.
+The main text is 20 pages.
+The full text is 108 pages, owing to the breadth of our results and because we have erred on the side of detailed proofs in the appendix, for ease of verification by reviewers.
+If this is a burden, we are happy to work with an AE to find a solution (e.g., compressing the technical arguments). 
+
+    Among the action editors, Edo Airoldi,
+	Christophe Giraud,
+	Michael Mahoney
+	and
+	Ji Zhu would be especially well-suited to handle our submission.
+	Possible reviewers include 
+	David Choi,
+	Chao Gao,
+	Ali Shojaie,
+	Yi Yu,
+	and 
+	Yunpeng Zhao.
+	This work has not been previously submitted elsewhere, my co-author is aware of this submission, and we have no conflicts of interest to report.
+
+{\bf Keywords:} multiple networks, semidefinite programming, low-rank matrix estimation, group Lasso, subspace estimation
+
+    %\bigskip
+
+    My sincere thanks for your time, \vspace{-1mm}\\
+	\vspace{-4mm}
+    \indent \includegraphics[width=4cm]{hysig.png}\\
+    \indent Hao Yan \\
+    \indent PhD Candidate \\
+    \indent Department of Statistics\\
+    \indent University of Wisconsin-Madison
+\end{letter}
+\end{document}

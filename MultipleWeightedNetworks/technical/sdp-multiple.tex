@@ -1,0 +1,235 @@
+\subsection{Multiple SDP: Proof of Theorem~\ref{thm:sdp:multiple}}
+\label{sec:proof:sdp:multiple}
+
+\begin{proof}
+The proof follows the same structure as that of Theorem~\ref{thm:trunc:sdp}. 
+We highlight the key differences, omitting some details.
+We remind the reader that $\mYtil_1$ and $\mYtil_2$ are residual matrices introduced in Equation~\eqref{eq:Ytil:define}.
+The matrix $\mDeltatil$ represents the estimation error matrix $\mDelta$ restricted to rows and columns indexed by $\calU$.
+The matrices $\mWtilo_1$ and $\mWtilo_2$ are the noise matrices restricted to the same index set.
+Following the discussion at the beginning of Section~\ref{sec:one-step-recovery}, the results are obtained under $\calU = [n]$ without loss of generality.
+Under this notation, we have the following decomposition:
+\begin{equation*}
+    \mYtil_l = \mBstar + \mWtilo_l + \mDeltatil, \quad l = 1,2.
+\end{equation*}
+All of the following analysis will be conditioned on the event 
+\begin{equation*}
+\left\{\|\mDeltatil\|_{\F} \leq C\sigma \sqrt{n r} \right\}
+\cap
+\left\{ \|\mDeltatil\| \leq C\sigma \sqrt{n} \right\}
+\cap
+\left\{ \|\mDeltatil\|_{\infty}
+	\leq \frac{C \sigma \mutil^{1/2} r(\mutil \vee \log n)^{1/2}}{\sqrt{n}}
+\right\}.
+\end{equation*} 
+One can then use a high probability bound obtained in Theorem~\ref{thm:delta_row} to show that the above event holds with the desired probability. 
+
+We follow the same four steps as in Theorem~\ref{thm:trunc:sdp}.
+The first step is to extend the results in Lemmas~\ref{lem:key-lower} and~\ref{lem:Grothendieck:bound}.
+The second step extends Lemma~\ref{lem:S1:bound} to the current noise setting, while the third step adapts Lemma~\ref{lem:S2:bound} to the current setting.
+The final step is to extend the result to the case where $\mBstar$ follows a more general form given in Equation~\eqref{eq:B-more-and-more-general}.
+
+\paragraph{Step 1: Basic Inequality and Grothendieck's Inequality.}
+By the optimality of $\mZhat$,
+\begin{equation} \label{eq:Ctil:basic}
+    \left\langle \mZhat - \mZstar, \mCtil \right\rangle \leq 0.
+\end{equation}
+Letting $\mCtil^{(1)} = (\mBstar + \mWtilo_1) \circ (\mBstar + \mWtilo_2)$, we have 
+\begin{equation*}
+    \E \mCtil^{(1)} = \mBstar \circ \mBstar = \beta^2 \left[\mJ - \begin{pmatrix}
+        \mJ_1 & \\
+        & \mJ_2
+    \end{pmatrix}\right]
+\end{equation*}
+and it follows from Equation~\eqref{eq:Ctil:basic} that
+\begin{equation*}
+\left\langle \mZhat - \mZstar, \mCtil - \E \mCtil^{(1)} \right\rangle 
+\leq \left\langle \mZstar - \mZhat, \E \mCtil^{(1)} \right\rangle 
+= \beta^2 \left\langle\mZhat, \begin{pmatrix}
+    \mJ_1 & \\
+        & \mJ_2    
+    \end{pmatrix} - \mJ
+        \right\rangle. 
+\end{equation*}
+Thus, following the same argument as in Theorem~\ref{lem:key-lower}, we have 
+\begin{equation*}
+    \|\mZhat - \mZstar\|_1 \leq \frac{5}{2\beta^2} \langle \mZstar - \mZhat, \mCtil - \E \mCtil^{(1)} \rangle. 
+\end{equation*}
+Expanding $\mCtil$ in the right hand side of the above display gives 
+\begin{equation*}
+    \|\mZhat - \mZstar\|_1 \leq \frac{5}{2\beta^2} \langle \mZstar - \mZhat, \mCtil^{(1)} - \E \mCtil^{(1)} + \mDeltatil \circ \mWtilo_2 + \mDeltatil \circ \mWtilo_1 + 2\mBstar \circ \mDeltatil + \mDeltatil \circ \mDeltatil\rangle.
+\end{equation*}
+Among the terms at the right hand side of the above display, we focus on bounding the leading term 
+\begin{equation*}
+\langle \mZhat - \mZstar, \mCtil^{(1)} - \E \mCtil^{(1)}\rangle.
+\end{equation*}
+The other terms can be handled in the same manner as in Lemmas~\ref{lem:key-lower} and~\ref{lem:Grothendieck:bound}, and thus details are omitted.
+To control the leading term, it boils down to bounding 
+\begin{equation*}
+\left\langle \mZhat - \mZstar, \mWtilo_1 \circ \mWtilo_2 \right\rangle 
+\leq 2 c_0 \max_{\vx, \vy \{\pm 1\}^n }
+	\left|\sum_{i,j} \Wtilo_{1,ij} \Wtilo_{2,ij} x_i y_j\right|,
+\end{equation*}
+where we use Grothendieck's inequality. %as stated in Theorem 3.5.1 in \cite{vershynin2018HDP}.  
+Letting $X_{ij} = \Wtilo_{1,ij} \Wtilo_{2,ij} x_i y_j$ for $i,j \in [n]$, we have
+\begin{equation*}
+    |X_{ij}| \leq L^2, \quad \text{and} \quad \E X_{ij}^2 = \sigma_{1,ij}^2 \sigma_{2,ij}^2 \leq \sigma^4.  
+\end{equation*}
+Applying Bernstein's inequality in Lemma~\ref{lem:bern-ineq}, it holds for all $t \leq n^2 \sigma^4 / L^2$ that 
+\begin{equation*}
+\Pr\left[\left| \sum_{1\leq i\leq j\leq n} X_{ij}\right| \geq t\right] 
+\leq 2 \exp\left(-c \min\left\{\frac{t^2}{n^2 \sigma^4}, 
+			\frac{t}{L^2}\right\}\right) 
+= 2\exp \left\{ - \frac{c t^2}{\sigma^4 n^2}\right\} .
+\end{equation*}
+Applying the union bound and following the same proof as Lemma~\ref{lem:Grothendieck:bound}, with probability at least $1 - O(n^{-10})$,
+\begin{equation*} 
+\max_{\vx, \vy \in \{\pm 1\}^n}
+\left|\sum_{1\leq i \leq j\leq n} X_{ij}\right| 
+\lesssim \sigma^2 n^{3/2} .
+\end{equation*}
+Combining all the results and following the same argument as in Lemmas~\ref{lem:key-lower} and~\ref{lem:Grothendieck:bound}, we have
+\begin{equation*}
+\left\|\mZhat - \mZstar\right\|_1 
+\lesssim \frac{\sigma^2 n^{3/2}}{\beta^2} 
+	+ \frac{\sigma r^{1/2} n^{3/2}}{\beta}.  
+\end{equation*}
+
+\paragraph{Step 2: Control of $\calP_{T}$.}
+
+Let 
+\begin{equation*}
+    \Stil_1 = \left\langle \mZstar - \mZhat, \calP_{T}\left(\mCtil - \E\mCtil^{(1)}\right)\right\rangle
+\end{equation*}
+and define $\mXitil = \mW_1 \circ \mW_2$.
+We follow the proof of Lemma~\ref{lem:S1:bound}, with the difference that we need to bound 
+\begin{equation*}
+\Stil_{10}=\left\langle\mZhat - \mZstar, \calP_{T}\left(\mXitil 
+	+ \mXitil^\top\right)\right\rangle
+\end{equation*}
+instead of $\mXitil$ being $\mWtilo \circ \mWtilo$.
+Following the same argument as in Lemma~\ref{lem:S1:bound}, we let
+\begin{equation*}
+    X_{j} := \left|\sum_{k=m+1}^n \xitil_{kj}\right|
+\end{equation*}
+for $j \in [n]$. The key quantity to control is the sum of order statistics
+\begin{equation*}
+    \sum_{j=1}^{\lceil \varepsilon_0 / K \rceil} X_{(j)},
+\end{equation*}
+where $\varepsilon_0 := \|\mZhat - \mZstar\|_1$.
+To apply Lemma~\ref{lem:order-statistics-bound}, we note that the variance and magnitude parameters are given by
+\begin{equation*}
+\nu_{\xitil} 
+\lesssim n \sigma^4, \quad \text{and} \quad L_{\xitil}^2 \lesssim L^2,
+\end{equation*}
+which implies that with probability at least $1 - O(n^{-40})$,
+\begin{equation*}
+\sum_{j=1}^{\lceil \varepsilon_0 / K \rceil} X_{(j)} 
+\lesssim \frac{\varepsilon_0}{n} 
+\max\left\{ \sigma^2 \sqrt{n \log \left(\frac{n^2}{\varepsilon_0}\right)}, 
+    	L^2 \log \left(\frac{n^2}{\varepsilon_0}\right) \right\} .
+\end{equation*}
+The remaining terms in $\Stil_1$ follow similarly to Lemma~\ref{lem:S1:bound}, leading to
+\begin{equation*}
+|\Stil_1|
+\lesssim 
+\varepsilon_0 \left( \sigma^2 \sqrt{\frac{\log (n^2/\varepsilon_0)}{n}} 
++ \frac{L^2}{n} \log \left(\frac{n^2}{\varepsilon_0}\right) 
++ \sigma \beta \sqrt{\frac{r (\mutil \vee \log n)}{n}}\right). 
+\end{equation*}
+Under the setting where $\mutil r^{3/2} \leq c n \beta^2 / \sigma^2$, 
+it follows that 
+\begin{equation*}
+\beta^2 \left\|\mZhat - \mZstar\right\|_1 
+\lesssim \varepsilon_0 \left( \sigma^2 \sqrt{\frac{\log(n^2/\varepsilon_0)}{n}}
+	+ \frac{L^2}{n} \log \left(\frac{n^2}{\varepsilon_0}\right)\right),
+\end{equation*}
+which implies that
+    %\begin{equation*}
+    %    \beta^2 \lesssim \max\left\{\sigma^2 \sqrt{\frac{\log(n^2/\varepsilon_0)}{n}}, \frac{L^2}{n} \log\left(\frac{n^2}{\varepsilon_0}\right)\right\}
+    %\end{equation*}
+\begin{equation*}
+\left\|\mZhat - \mZstar\right\|_1 
+\lesssim n^2 \max\left\{ \exp\left(-\frac{n \beta^2}{L^2}\right), 
+		\exp\left(-\frac{n \beta^4}{\sigma^4}\right)\right\}. 
+\end{equation*}
+
+\paragraph{Step 3: Control of $\calP_{T^{\perp}}$.}
+
+Define 
+\begin{equation*}
+\Stil_2
+= \left\langle \calP_{T^{\perp}}\left(\mZstar - \mZhat\right), 
+			\mCtil - \E \mCtil^{(1)} \right\rangle.
+\end{equation*}
+We follow the same argument as in Lemma~\ref{lem:S2:bound}, the key difference being that we need to bound the term 
+\begin{equation*}
+        \|\mWtilo_1 \circ \mWtilo_2\|
+\end{equation*}
+instead of $\|\mWtilo \circ \mWtilo\|$.
+Since 
+\begin{equation*}
+\left|\Wtilo_{1,ij} \Wtilo_{2,ij}\right| \leq L^2, \quad \text{and} \quad 
+\sum_{j} \left(\Wtilo_{1,ij} \Wtilo_{2,ij}\right)^2 \leq \sigma^4 n,
+\end{equation*}
+the matrix Bernstein inequality in Theorem~\ref{thm:matrix:bernstein} yields 
+\begin{equation*}
+    \|\mWtilo_1 \circ \mWtilo_2\| \lesssim \sigma^2 \sqrt{n} + L^2 \sqrt{\log n}.
+\end{equation*}
+By the same argument as in the proof of Lemma~\ref{lem:S2:bound}, we have 
+\begin{equation*}
+\left\|\mCtil - \E \mCtil^{(1)}\right\|
+\lesssim \sigma^2 \mutil^{1/2} r^{3/2} (\mutil \vee \log n)^{1/2} 
++ \sigma^2 \sqrt{n} + L^2 \sqrt{\log n}
+\end{equation*}
+and 
+\begin{equation*} \begin{aligned}
+|\Stil_2| &\leq \tr\left(\calP_{T^\perp}(\mZhat)\right) 
+	\left\|\mCtil - \E \mCtil^{(1)}\right\|
+\leq \frac{\|\mCtil - \E \mCtil^{(1)}\|}{K}
+		\|\mZhat - \mZstar\|_1 \\
+&\lesssim 
+\|\mZhat - \mZstar\|_1\
+  \left(\frac{\sigma^2 \mutil^{1/2} r^{3/2} (\mutil\vee\log n)^{1/2}}{n} 
++ \frac{\sigma^2}{\sqrt{n}} + \frac{L^2 \sqrt{\log n}}{n}\right).  
+\end{aligned} \end{equation*}
+
+\paragraph{Step 4: Heterogeneous Signal.}
+Our final step is to extend the previous results to the case where $\mBstar$ follows Equation~\eqref{eq:B-more-and-more-general}. 
+For all $i,j \in [n]$, 
+let 
+\begin{equation*}
+\Ctil_{ij} 
+= \left(\Wtilo_{1,ij} + \Deltatil_{ij} 
++ \Bstar_{ij}\right) \left(\Wtilo_{2,ij} + \Deltatil_{ij} + \Bstar_{ij}\right)
+\end{equation*}
+and 
+\begin{equation*}
+\Ctil^{(0)}_{ij}
+= \left(\Wtilo_{1,ij} + \Deltatil_{ij} + B^{(0)}_{ij}\right) 
+	\left(\Wtilo_{2,ij} + \Deltatil_{ij} + B^{(0)}_{ij}\right),
+\end{equation*}
+where $\mB^{(0)}$ follows Equation~\eqref{eq:B-more-general}. 
+By construction of $\mBstar$, we have 
+\begin{equation} \label{eq:increase:Bstar}
+    \Deltatil_{ij} + \Bstar_{ij} \geq \Deltatil_{ij} + B^{(0)}_{ij}
+\end{equation}
+for all $1\leq i,j \leq n$.
+Let 
+\begin{equation*}
+\Theta_{ij} := \Deltatil_{ij} + \Bstar_{ij} \quad \text{and} \quad
+\Theta_{ij}^{(0)} := \Deltatil_{ij} + B^{(0)}_{ij}.
+\end{equation*}
+Our goal is then to show that for any $t \in \R$, 
+\begin{equation*}
+\Pr\left[\left(\Wtilo_{1,ij}+\Theta_{ij}\right)
+		\left(\Wtilo_{2,ij}+\Theta_{ij}\right) \geq t\right]
+\geq
+\Pr\left[\left(\Wtilo_{1,ij}+\Theta^{(0)}_{ij}\right)
+		\left(\Wtilo_{2,ij}+\Theta^{(0)}_{ij}\right) \geq t\right].
+\end{equation*}
+Let $B_{k, ij} := \Wtilo_{k,ij} + \Theta_{ij}$ and $A_{k, ij} := \Wtilo_{k,ij} + \Theta^{(0)}_{ij}$. 
+By Equation~\eqref{eq:increase:Bstar}, we have $A_{k,ij} \preceq B_{k,ij}$ for $k = 1,2$.
+By Lemma~\ref{lem:stoc:order}, it follows that $A_{1,ij} A_{2,ij} \preceq B_{1,ij} B_{2,ij}$. 
+The remainder of the argument follows the same argument as in the proof of Theorem~\ref{thm:sdp:L1-bound}, and so details are omitted.
+\end{proof}

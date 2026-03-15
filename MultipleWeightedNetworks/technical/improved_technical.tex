@@ -1,0 +1,60 @@
+
+The following are results related to \cite{yan2025improved}, which we reproduce here for ease of reference.
+
+\begin{lemma}[Neumann Expansion]\label{lem:neumann}
+Consider $\mM$ given in Equation~\eqref{eq:M:asym}. Let $\vu_l$ and $\lambda_l$ be the $l$-th leading right eigenvector and the $l$-th leading eigenvalue of $\mM$, respectively. If $\|\mH\| < \left|\lambdastar_l\right|$, then one has
+    \begin{equation*}
+        \vu_l=\sum_{j=1}^r \frac{\lambda_j^{\star}}{\lambda_l}\left(\vu_j^{\star \top} \vu_l\right)\left\{\sum_{s=0}^{\infty} \frac{1}{\lambda_l^s} \mH^s \vu_j^{\star}\right\} .
+    \end{equation*}
+\end{lemma}
+\begin{proof}
+    See Lemma 1 in \cite{cheng2021tackling}. 
+\end{proof}
+
+\begin{theorem}[Theorem 3 in \cite{yan2025improved}]\label{thm:yan:main}
+%Consider an asymmetric matrix $\mH \in \R^{n\times n}$ with independent entries satisfying Assumption~\ref{assump:1} and the assumption in Equation~\eqref{eq:B-sigma-bound}. %there exists a universal constant $C_1 \leq 4$ such that
+    %For any fixed vector $\vx, \vy \in \R^{n}$ %satisfying $\|\vx\|_{0} \leq N_x$, $\|\vy\|_{0} \leq N_y$ and $\|\vx\|_{\infty} \leq e N_x^{-1/2}$, $\|\vy\|_{\infty} \leq e N_y^{-1/2}$, 
+Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries satisfying Assumption~\ref{assump:noise} and the bound in Equation~\eqref{eq:L-sigma}, for any fixed unit vectors $\vx$ and $\vy \in \R^n$, it holds with probability at least $1 - \tilde{O}(n^{-40})$ that for all integers $k$ satisfying $2 \leq k \leq 20\log n$,
+\begin{equation} \label{eq:main-bound}
+\begin{aligned}
+    &\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim c_2^k (\log n)^{2}
+    %&\max\Biggl\{\! (\sigma^2 n\log^3 \! n)^{k/2} \sqrt{\frac{1}{n}},  (B\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\}
+    \max\Biggl\{\! \sqrt{ \frac{ (\sigma^2 n\log^3 \! n)^{k} }{n}},  (L\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\} .
+\end{aligned} \end{equation}
+\end{theorem}
+
+\begin{theorem}[Theorem 6 in \cite{yan2025improved}]\label{thm:linear-form-rank-r}
+ For a rank-$r$ symmetric matrix $\mMstar \in \R^{n\times n}$ with coherence parameter $\mu$,
+ define $\kappa := \lambdastar_{\max} / \lambdastar_{\min}$, where $\lambdastar_{\max}$ and  $\lambdastar_{\min}$ are the largest and smallest eigenvalues of $\mMstar$ in magnitude, respectively.
+ Suppose the noise matrix $\mH$ obeys Assumption~\ref{assump:noise}, and assume the existence of some sufficiently large constant $C_2 \geq 0$ such that
+ \begin{equation} \label{eq:lambdastar-max} 
+     %\kappa^{-1} \lambdastar_{\max} 
+     \lambdastar_{\min} 
+     \geq C_2 \max \left\{\sigma \sqrt{n \log^{3} n}, L \log^3 n\right\} .
+ \end{equation}
+ Then for any fixed unit vector $\va\in\R^n$ and for any $l \in [r]$, with probability at least $1 - O(r n^{-20})$,
+ \begin{equation} \label{eq:master:rank-r}
+    \begin{aligned}
+        &\left|\va^\top \vu_l - \sum_{j=1}^r \frac{\lambdastar_j \vustart_j \vu_l}{\lambda_l} \va^\top \vustar\right| \lesssim \sqrt{\frac{\kappa^2 r \log^4 n}{n}} 
+        \max\Bigg\{\frac{\mu^{\frac{1}{2}} L \log^3 n}{\lambdastar_{\min}} \|\va\|_{\infty}, \frac{\sigma \sqrt{n \log ^3 n}}{\lambdastar_{\min}} \Bigg\}.
+    \end{aligned}
+    \end{equation}
+\end{theorem}
+
+\begin{theorem}\label{thm:eigenvalue:rank-r}
+    Suppose that the noise parameters defined in Assumption~\ref{assump:noise} satisfy
+    \begin{equation*}
+    \begin{aligned}
+        &\delta^\star_l \geq
+        c_3 r^2 \! \max\!\left\{\! \frac{\kappa \mu L\! \log ^5\! n}{n}, \kappa \sigma \log^{7/2} \right\}
+    \end{aligned}
+    \end{equation*}
+    and $\lambdastar_{\min}$ satisfies condition~\eqref{eq:lambdastar-max} for some sufficiently large constants $c_3 > 0$ and $C_2 > 0$. 
+    Then given any $l \in [r]$, with probability $1 - O(r^2 n^{-20})$, the eigenvalue $\lambda_l$ is real-valued, and
+    \begin{equation}\label{eq:eigenvalue-rank-r}
+    \begin{aligned}
+        |\lambda_l - \lambdastar_l| \leq
+        c_3 r^2\max\Bigg\{\frac{\kappa \mu L \log ^5 n}{n}, \kappa \sigma \log^{7/2} n\Bigg\}.
+    \end{aligned}
+    \end{equation}
+\end{theorem}

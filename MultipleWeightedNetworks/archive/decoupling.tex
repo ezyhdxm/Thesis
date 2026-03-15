@@ -1,0 +1,163 @@
+\section{Introduction}
+\subsection{Decoupling effect on nodes from effect on edges}
+
+We rewrite our model in matrix notations
+$$
+g(\mP_{ks}) = \mTheta_0 + \mTheta_k + \mTheta_{ks}.
+$$
+One approach to study the effect of the factor $D$ on the networks is to directly impose structural assumptions on $\mTheta_0$, $\mTheta_k$ and $\mTheta_{ks}$ and estimate them accordingly. An issue is that the result is unlikely to be interpretable. Imagine that we already have our estimation $\widehat{\mTheta}_k$, it might contain many nonzero entries. We will not be satisfied with the convenient explanation that $D$ simply impacts a lot of edges, as this explanation does not imply any insightful scientific finding. It is also unclear how to use $\widehat{\mTheta}_k$ directly to obtain a meaningful interpretation of the effect of $D$ on nodes. Of course, we can be lazy and make up our mind that we are only interested in edge effects, and so to make the model interpretable, we assume that $\mTheta_k$ is sparse. 
+
+A more suitable approach would be to adopt a latent space model. One way of understand a latent space model is that it tells a story of how a network is generated based on the nodal features. From a different perspective, we might interpret a latent space model as a way to quantify how much connectivity in a network can be solely explained by nodal features. 
+
+Hence, we assume that each node is associated with a latent position, and rewrite our model as 
+$$
+g(\mP_{ks, ij}) = \kappa(\vx_{ki}, \vx_{kj}) + \mS_{0, ij} + \mS_{k, ij} + \mTheta_{ks, ij},
+$$
+where $\mS_0$ and $\mS_k$ are sparse matrices that corresponds to effect on edges that cannot be solely explained by nodal features, $\mTheta_{ks}$ corresponds to variations between subjects. Since we are not particularly interested in how each subject different from each other, we might treat $\mTheta_{ks, ij}$ as a nuisance parameter and model it either as a random effect or a low-rank matrix. $\kappa$ is some function that quantify how a pair of nodes interacts. If we use an inner product model, then the model can be written as 
+$$
+g(\mP_{ks}) = \mX_{k}\mX_{k}^T + \mS_{0} + \mS_{k} + \mTheta_{ks}.
+$$
+To quantify the effect of $D$ on nodes, we decompose $\mX_k$ as 
+$$
+\mX_k = \mY_0 + \mY_k.
+$$
+Now $\mY_k$ quantifies how much $D$ impacts each node. Of course, we would not expect that we can estimate the effect of $D$ on all the nodes equally well. Our focus would be to identify the nodes that are most significantly influenced by $D$. Hence, we assume that $\mY_k$ is \emph{row-sparse} or approximately row-sparse.  
+One may worry about identifiability, as for any orthogonal $\mW \in \Od$, $\mX_k \mW \mW^T \mX_k^T = \mX_k \mX_k^T$. This is not a issue since by the observation that
+$$
+(\mY_0 + \mY_k) \mW = \mY_0 \mW + \mY_k \mW,
+$$
+$\mY_k\mW$ still preserve the same row-sparse pattern.
+
+Now the model is given by
+$$
+\begin{aligned}
+    g(\mP_{ks}) &= (\mY_{0} + \mY_{k})(\mY_{0} + \mY_{k})^T + \mS_{0} + \mS_{k} + \mTheta_{ks}\\
+    &= \mY_{0}\mY_{0}^T + ( \mY_{k}\mY_{0}^T + \mY_{0}\mY_{k}^T + \mY_{k}\mY_{k}^T) + \mS_{0} + \mS_{k} + \mTheta_{ks}\\
+    &= \mTheta_0 + \mTheta_k + \mS_{0} + \mS_{k} + \mTheta_{ks},
+\end{aligned}
+$$
+where $\mTheta_0 = \mY_{0}\mY_{0}^T$ and $\mTheta_k = \mY_{k}\mY_{0}^T + \mY_{0}\mY_{k}^T + \mY_{k}\mY_{k}^T$. Notice that $\mTheta_0$ is a low-rank matrix and $\mTheta_k$ has a special sparsity pattern, that is, it is all zero except a few rows and columns which share the same indices. If the $i$th row of $\mTheta_k$ is nonzero, then its $i$th column is also nonzero and they have the same values. We may name this type of sparsity as \emph{node sparsity}. 
+
+There might be identifiability issue between $\mTheta_0$ and $\mTheta_k$. Usually, one level of our factor $D$ would be a control. Without loss of generality, we assume that $D = 0, 1, \ldots, K$ where $D=0$ is the control level. In this case, we let 
+$$
+g(\mP_{ks}) = \mTheta_k + \mS_{k} + \mTheta_{ks},
+$$
+and require that all $\mTheta_{k} - \mTheta_{0}$ for $1\leq k \leq K$ have the node sparsity pattern. 
+
+Now for 
+\begin{equation}
+\label{eq:node-sparse}
+    g(\mP_{ks}) = \mTheta_k + \mS_{k} + \mTheta_{ks},
+\end{equation}
+we need to make $\mTheta_k$ and $\mTheta_{ks}$ identifiable. We do not intend to put too much effort into modelling $\mTheta_{ks}$, as it is more like a nuisance parameter, so we simply require that $\sum_{s=1}^{N_k} \mTheta_{ks} = 0$. Now if 
+$$
+\mTheta_k + \mTheta_{ks} = \Tilde{\mTheta}_k + \Tilde{\mTheta}_{ks},
+$$
+sum over $s$ on both sides and we have 
+$$
+    \mTheta_k = \Tilde{\mTheta}_k,
+$$
+and hence $\mTheta_k$ and $\mTheta_{ks}$ are identifiable. 
+From our previous discussion, if we treat $\mTheta_{ks}$ as a fixed effect, we also assume $\mTheta_{ks}$ to be low-rank. 
+
+Another problem is how to identify $\mS_k$. If $\mS_k$ is both sparse and low-rank, it seems that there is no hope in separate them from $\mTheta_k$. Let us first work with a simpler case where we have 
+$$
+g(\mP_{k}) = \mTheta_k + \mS_{0},
+$$
+where $\operatorname{rank}(\mTheta_k)\leq r$. We have to assume that $\mTheta_k$ satisfy some incoherence conditions, which usually is a mild assumption if the latent positions are generated from some distribution. From \cite{candes2011robust}, if we know $g(\mP_k)$, then $\mTheta_k$ and $\mS_0$ are identifiable with high probability, where the probability is over the support of $\mS_0$. For the moment, let us assume that under some conditions, we can separate $\mTheta_k$ and $\mS_0$ uniquely. Back to the case 
+in Equation~\eqref{eq:node-sparse}, if $\mTheta_k + \mTheta_{sk}$ is incoherence, then with high probability, $\mTheta_k + \mTheta_{sk}$ and $\mS_k$ are identifiable. 
+
+To sum up the discussion above, we propose to study the model
+\begin{align}
+    g(\mP_{ks}) = \mTheta_k + \mS_k + \mTheta_{ks},
+\end{align}
+such that $\mTheta_k$ and $\mTheta_{sk}$ are low-rank and satisfy some incoherence assumptions. We further require that
+$$
+\sum_{s=1}^K \mTheta_{ks} = 0,
+$$
+and 
+$\mTheta_{k} - \mTheta_{0}$ are all \emph{node sparse} for $1\leq k \leq K$. 
+$\mS_0$ and $\mS_k-\mS_0$ are sparse and defined in a way so that they are identifiable. 
+
+When all parts are identifiable, one way to estimate the parameters is to solve the convex constraint optimization problem
+\begin{equation}
+\begin{aligned}
+    \min_{\mTheta_k, \mS_k, \mTheta_{ks}} \sum_{k=0}^K \sum_{s=1}^{N_k} \mathcal{L}(\mP_{ks}; \mA_{ks}) + &\lambda_0 \sum_{k=0}^K\|\mTheta_k\|_{*} + \lambda_1 \sum_{k=0}^K \Omega(\mTheta_k - \mTheta_{0}) + \lambda_2 \sum_{k=1}^K \sum_{s=1}^{N_k}\|\mTheta_{ks}\|_{*} + \\
+    &\lambda_3 \sum_{k=0}^K \|\mS_k\|_1 + \lambda_4 \sum_{k=1}^K \|\mS_k - \mS_{0}\|_1\\
+    \text{s.t. }& \sum_{s=1}^{N_k} \mTheta_{ks} = 0, \quad \forall k \in [K]\cup \{0\},
+\end{aligned}
+\end{equation}
+where $\Omega(\cdot)$ is the row-column overlapping norm proposed in \cite{mohan2014node}. 
+
+This might seem to be an overly complicated problem. We can first look at a simpler problem in Equation~\eqref{eq:simpler-model} 
+\begin{equation}
+\label{eq:simpler-model}
+\begin{aligned}
+    \min_{\mTheta_k, \mTheta_{ks}} \sum_{k=0}^K \sum_{s=1}^{N_k} \mathcal{L}(\mP_{ks}; \mA_{ks}) + &\lambda_0 \sum_{k=0}^K \|\mTheta_k\|_{*} + \lambda_1 \sum_{k=1}^K \Omega(\mTheta_k - \mTheta_{0}) + \lambda_2 \sum_{k=0}^K \sum_{s=1}^{N_k}\|\mTheta_{ks}\|_{*} \\
+    \text{s.t. }& \sum_{s=1}^{N_k} \mTheta_{ks} = 0, \quad \forall k \in [K]\cup \{0\},
+\end{aligned}
+\end{equation}
+and then decide whether it is necessary to pursue a more complicated model. 
+
+\subsection{ADMM}
+
+We look at how to optimize Equation~\eqref{eq:simpler-model} when both $K=1$ and $s=1$. Then the optimization problem becomes
+\begin{equation}
+\label{eq:simpler-simpler-model}
+\begin{aligned}
+    \min_{\mTheta_0, \mTheta_1, \mV} \mathcal{L}(\mP_{0}; \mA_{0}) + \mathcal{L}(\mP_{1}; \mA_{1}) + &\lambda_0 (\|\mTheta_0\|_{*} + \|\mTheta_1\|_{*}) + \lambda_1 \sum_{j=1}^n \|\mV_j\|_2, \\
+    \text{s.t. }& \mV + \mV^T = \mTheta_1 - \mTheta_0.
+\end{aligned}
+\end{equation}
+
+To solve Equation~\eqref{eq:simpler-simpler-model}, we first rewrite it as
+\begin{equation}
+\begin{aligned}
+    \mathcal{L}(\mP_{0}; \mA_{0}) + \mathcal{L}(\mP_{1}; \mA_{1}) + &\lambda_0 (\|\mZ_0\|_{*} + \|\mZ_1\|_{*}) + \lambda_1 \sum_{j=1}^n \|\mV_j\|_2, \\
+    \text{s.t. }& \mV + \mW = \mTheta_1 - \mTheta_0, \\
+    & \mV = \mW^T, \\
+    & \mZ_1 = \mTheta_1, \;  \mZ_0 = \mTheta_0\\
+\end{aligned}
+\end{equation}
+and then use ADMM
+\begin{equation}
+\label{eq:simpler-simpler-ADMM}
+\begin{aligned}
+    &\mathcal{L}(h(\mTheta_0); \mA_{0}) + \mathcal{L}(h(\mTheta_1); \mA_{1}) + \lambda_0 (\|\mZ_0\|_{*} + \|\mZ_1\|_{*}) + \lambda_1 \sum_{j=1}^n \|\mV_j\|_2 \\
+    +\; &\langle \mDelta_1, \mV + \mW - \mTheta_1 + \mTheta_0 \rangle
+    + \langle \mDelta_2, \mV - \mW^T \rangle 
+    + \langle \mDelta_3, \mZ_0 - \mTheta_0 \rangle + \langle \mDelta_4, \mZ_1 - \mTheta_1 \rangle \\
+    +\; &\frac{\rho}{2} \|\mV + \mW - \mTheta_1 + \mTheta_0\|_F^2 + \frac{\rho}{2} \|\mV - \mW^T\|_F^2 + \frac{\rho}{2} \|\mZ_0 - \mTheta_0\|_F^2 + \frac{\rho}{2} \|\mZ_1 - \mTheta_1\|_F^2.
+\end{aligned}
+\end{equation}
+Define 
+$$
+\mathscr{T}_q(\mY, \lambda)=\underset{\mX}{\operatorname{argmin}}\left\{\frac{1}{2}\|\mX-\mY\|_F^2+\lambda \sum_{j=1}^n\left\|\mX_j\right\|_q\right\}.
+$$
+When $q=2$, we have 
+$$
+\mathscr{T}_2(\mY, \lambda)_j = \left(1 - \frac{\lambda}{\|\mY_j\|}\right)_{+}\mY_j, \quad j \in [n].
+$$
+We update the parameters iteratively by the following procedure:
+\begin{algorithm}
+\caption{ADMM one-step update}\label{alg:admm-simpler-simpler}
+\begin{algorithmic}
+\State $\mTheta_0^{(t+1)} \gets \mTheta_0^{(t)} - \eta_1(\mA_0 - h(\mTheta_0^{(t)}) + \mDelta_1^{(t)} - \mDelta_3^{(t)} + \rho(\mV^{(t)}+\mW^{(t)}-\mTheta_1^{(t)}+\mTheta_0^{(t)}) + \rho(\mTheta_0^{(t)} - \mZ_0^{(t)}))$
+
+\State $\mTheta_1^{(t+1)} \gets \mTheta_1^{(t)} - \eta_2(\mA_1 - h(\mTheta_1^{(t)}) - \mDelta_1^{(t)} - \mDelta_4^{(t)} - \rho(\mV^{(t)}+\mW^{(t)}-\mTheta_1^{(t)}+\mTheta_0^{(t+1)}) + \rho(\mTheta_1^{(t)} - \mZ_1^{(t)}))$
+
+\State $\mZ_0^{(t+1)} \gets \mathcal{S}_{\lambda_0/\rho}\left(\mTheta_0^{(t+1)} - \frac{1}{\rho} \mDelta_3^{(t)}\right) $, $\quad \mZ_1^{(t+1)} \gets \mathcal{S}_{\lambda_0/\rho}\left(\mTheta_1^{(t+1)} - \frac{1}{\rho} \mDelta_4^{(t)}\right) $
+
+\State $\mV^{(t+1)} \gets \mathscr{T}_2\left(\frac{1}{2}(\mTheta_1^{(t+1)} - \mTheta_0^{(t+1)} + {\mW^{(t)}}^T - \mW^{(t)})-\frac{1}{2\rho}(\mDelta_1^{(t)} + \mDelta_2^{(t)}), \frac{\lambda_1}{2\rho}\right)$
+
+\State $\mW^{(t+1)} \gets \frac{1}{2}\left(\mTheta_1^{(t+1)} - \mTheta_0^{(t+1)} - \mV^{(t+1)} + {\mV^{(t+1)}}^T\right) + \frac{1}{2\rho} \left(\mDelta_1^{(t)} - {\mDelta_2^{(t)}}^T\right)$
+
+\State $\mDelta_1^{(t+1)} \gets \mDelta_1^{(t)} + \rho \left(\mV^{(t+1)} + \mW^{(t+1)} - \mTheta_1^{(t+1)} + \mTheta_0^{(t+1)}\right)$
+
+\State $\mDelta_2^{(t+1)} \gets \mDelta_2^{(t)} + \rho \left(\mV^{(t+1)} - {\mW^{(t+1)}}^T\right)$
+
+\State $\mDelta_3^{(t+1)} \gets \mDelta_3^{(t)} + \rho (\mZ_0^{(t+1)} - \mTheta_0^{(t+1)})$
+
+\State $\mDelta_4^{(t+1)} \gets \mDelta_4^{(t)} + \rho (\mZ_1^{(t+1)} - \mTheta_1^{(t+1)})$
+\end{algorithmic}
+\end{algorithm}

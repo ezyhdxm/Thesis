@@ -1,0 +1,36 @@
+\subsection{SDP Lower Bound} \label{apx:thm:sdp-minimax}
+
+Building on the results established for the general minimax support recovery, we now state and prove a minimax result over a restricted class of parameters suited for SDP. 
+Recall 
+\begin{equation*}
+    \calB'_S(\beta, n, m) := \left\{\mB \in \Sym(n):
+    |I_{\mB}| \leq m,~
+    \begin{array}{cc}
+    |B_{ij}| \geq \beta, & \forall i \in I_{\mB}, j\in I_{\mB}^c \\
+        B_{i j}=0, & \forall i, j \in I_{\mB}^c
+    \end{array}\right\}.
+\end{equation*}
+\begin{theorem}\label{thm:sdp-minimax}
+Suppose we observe $N \geq 1$ independent samples of the form
+\begin{equation*}
+    \mYtil_{\ell} = \mBstar + \mW_{\ell}, ~~~\ell=1,2,\dots,N,
+\end{equation*}
+where $\mW_{\ell}$ are independent symmetric noise matrices with i.i.d. entries $W_{\ell, ij}$ drawn from $\calN(0,\sigma^2)$.
+Then there exists a universal constant $C>0$ such that for sufficiently large $n$ and any $m^{\prime} \in[1, m]$ with $m<n / 3$, if
+\begin{equation*}
+\beta
+< C \sigma n^{-1 / 4} \log^{1 / 4} \frac{ n }{ 3 m^{\prime} } ,
+\end{equation*}
+then
+\begin{equation*}
+    \inf _{\hat{\boldsymbol{\eta}} \in[0,1]^n} \sup _{\mBstar \in \calB'_S(\beta, n, m)} \mathbb{E}_{\mBstar}\|\boldsymbol{\eta}-\hat{\boldsymbol{\eta}}\|_\rmH \geq 4 m^{\prime}\left[\frac{1}{8}-\exp \left(-\frac{\left(m-m^{\prime}\right)^2}{2 m}\right)\right].
+\end{equation*}
+\end{theorem}
+\begin{proof}
+The result follows by an adaptation of the proof techniques from Theorems~\ref{thm:symmetric:minimax} and~\ref{thm:multiple:minimax-recoverable}, with the key modification being that we apply Lemma~\ref{lem:likelihood:second-moment:beta} in place of Lemma~\ref{lem:likelihood:second-moment}, and Lemma~\ref{lem:minimax:risk:beta} in place of Lemma~\ref{lem:minimax:risk}.
+The essential change occurs in the construction of the prior over $\mB$.
+Specifically, in the computation of the likelihood ratio as in Equation~\eqref{eq:likelihood:ratio:multiple}, 
+we replace the uniform distribution on the sphere $\Unif(b\bbS^{k-1})$ with the uniform distribution over the discrete hypercube $\Unif(\beta\{\pm 1\}^{k})$, 
+reflecting the entrywise lower-bound condition in $\calB'_S(\beta, n, m)$.
+The remainder of the argument proceeds identically, and thus details are omitted.
+\end{proof}

@@ -1,0 +1,162 @@
+\section{ANOVA for networks}
+Assume that there is a binary factor $D=1, 2$ and accordingly we observe two groups of undirected networks with symmetric adjacency matrices $\mA_{11}, \mA_{12}, \ldots, \mA_{1N_1}$ and $\mA_{21}, \mA_{22}, \ldots, \mA_{2N_2}$. One example would be that $\{\mA_{ks}\}$ represents brain networks collected from $N = N_1+N_2$ subjects, and $D$ indicates whether each subjects have certain disease or not.   
+Assume that the expectation of the adjacency matrices is $\mP_{ks}$ and $g$ is some link function, for example, $g = \Phi^{-1}$ where $\Phi$ is the CDF of the standard normal distribution. 
+
+\subsection{Network mixed effect through the lens of experiment design}
+
+To make connections with classic mixed effect models, we use the language from experiment design. Our experiment unit is an edge, and there are two treatments: which pair of vertices is assigned for the edge and whether the subject is healthy or not. For now, let us assume a direct graph with self loop. We denote the edge effect as $\bar{b}_{ij}$ and the health effect as $d_k$ for $k=1$ and $2$. They each have a degree of freedom $n^2 - 1$ and $1$. The interaction between edge and health is denoted as $(d\bar{b})_{ijk}$ and it has a degree of freedom $n^2-1$. So if we do not take the differences between subjects into account, then the model of the connection probability matrix is given by
+$$
+g(\mP_{i, j, k, s}) = \mu + d_k + \bar{b}_{ij} + (d\bar{b})_{ijk}+\bar\varepsilon_{ijks}.
+$$
+The total degree of freedom is $Nn^2$, so the error degree of freedom is $(N-2)n^2$.
+For identifiability, we require sums over any index are 0.
+
+One might be attempted to separate pure vertex effects from edge effects and decompose $\bar b_{ij}$ into
+$$
+\bar{b}_{ij} = u_i + v_j + (uv)_{ij}. 
+$$
+It seems that $u_i$ represents a sender vertex effect, $v_j$ represents a receiver vertex effect and $(uv)_{ij}$ represents their interactions. To be more clear, our treatments would be sender vertices, receiver vertices and health status. The vertex effects have $2n-2$ degree of freedom, and their interactions have $(n-1)^2$ degree of freedom. Similarly, we decompose the interaction between edge and health into 
+$$
+(d\bar{b})_{ijk} = (ud)_{ik} + (vd)_{jk} + (uvd)_{ijk}.
+$$
+Treat subjects as blocks, this is a split plot design and a classic formulation would be
+$$
+g(\mP_{i,j,k,s}) = \mu + d_k + \eta_{s(k)} + u_i + v_j + (uv)_{ij} + (ud)_{ik} + (vd)_{jk} + (uvd)_{ijk} + \bar\varepsilon_{s(ijk)},
+$$
+where $\eta_{s(k)}$ is a whole plot error, and $\bar\varepsilon_{s(ijk)}$ is a subplot error. There are $n^2(N_1 + N_2)$ total degree of freedoms, assuming $N_1$ subjects receives $d_1$ and $N_2$ subjects receives $d_2$. A Hasse diagram of the design is shown in Figure \ref{fig:hasse-directed}. 
+
+
+\begin{figure}[ht]
+  \centering
+\begin{tikzpicture}
+
+    \node (mu) at (15,0) {$\mu_{1}^1$};
+    \node (D) at (13,-1.25) {$D_1^2$};
+    \node (U) at (15,-1.25) {$U_{n-1}^n$};
+    \node (V) at (17, -1.25) {$V_{n-1}^n$};
+    \node (eta) at (12, -2.5) {$(\eta)_{N-2}^N$};
+    \node (DU) at (14, -2.5) {$DU_{n-1}^{2n}$};
+    \node (DV) at (15.5, -2.5) {$DV_{n-1}^{2n}$};
+    \node (UV) at (17, -2.5) {$UV_{(n-1)^2}^{n^2}$};
+    \node (DUV) at (15.5, -3.75) {$DUV_{(n-1)^2}^{2n^2}$};
+    \node (E) at (14.5, -5.25) {$(E)_{n^2(N-2) - N}^{n^2N}$};
+    \draw (mu) -- (D);
+    \draw (mu) -- (U);
+    \draw (mu) -- (V);
+    \draw (D) -- (eta);
+    \draw (D) -- (DU);
+    \draw (D) -- (DV);
+    \draw (U) -- (DU);
+    \draw (U) -- (UV);
+    \draw (V) -- (DV);
+    \draw (V) -- (UV);
+    \draw (DU) -- (DUV);
+    \draw (DV) -- (DUV);
+    \draw (UV) -- (DUV);
+    \draw (eta) -- (E);
+    \draw (DUV) -- (E);
+\end{tikzpicture}
+\caption{A Hasse diagram of the design where networks are directed with self loops.}
+\label{fig:hasse-directed}
+\end{figure}
+
+When our network are undirected, there is no distinction between a sender and a receiver. Still allowing self loops, we change the formulation to be
+$$
+g(\mP_{i,j,k,s}) = \mu + d_k + \eta_{s(k)} + v_i + v_j + (vv)_{ij} + (vd)_{ik} + (vd)_{jk} + (vvd)_{ijk} + \bar\varepsilon_{s(ijk)},
+$$
+and the Hasse diagram becomes Figure \ref{fig:hasse-undirected}. Since the interactions between vertices have $n(n-1)/2$ degree of freedom and $n(n+1)/2$ parameters, we impose the sum-to-zero constraint and require 
+$$
+\sum_{i=1}^n (vv)_{ij} = 0, \quad \forall j\in[n]. 
+$$
+Similar requirement is imposed on $(dvv)_{ij}$. 
+\begin{figure}[ht]
+  \centering
+\begin{tikzpicture}
+
+    \node (mu) at (14,0) {$\mu_{1}^1$};
+    \node (D) at (13,-1.5) {$D_1^2$};
+    \node (U) at (15,-1.5) {$V_{n-1}^n$};
+    \node (eta) at (12, -3) {$(\eta)_{N-2}^N$};
+    \node (DV) at (14.5, -3) {$DV_{n-1}^{2n}$};
+    \node (VV) at (16.5, -3) {$VV_{\frac{1}{2}n(n-1)}^{\frac{1}{2}n(n+1)}$};
+    \node (DVV) at (15.5, -4.5) {$DVV_{\frac{1}{2}n(n+1)}^{n(n+1)}$};
+    \node (E) at (14.5, -6) {$(E)_{\left(\frac{1}{2}n(n+1) - 1\right)(N-2)}^{\frac{1}{2}n(n+1)N}$};
+    \draw (mu) -- (D);
+    \draw (mu) -- (U);
+    \draw (D) -- (eta);
+    \draw (D) -- (DV);
+    \draw (U) -- (VV);
+    \draw (U) -- (DV);
+    \draw (U) -- (VV);
+    \draw (DV) -- (DVV);
+    \draw (VV) -- (DVV);
+    \draw (eta) -- (E);
+    \draw (DVV) -- (E);
+\end{tikzpicture}
+\caption{A Hasse diagram of the design where networks are undirected with self loops.}
+\label{fig:hasse-undirected}
+\end{figure}
+
+Finally, we remove self loops and the Hasse diagram becomes Figure \ref{fig:hasse-undirected}. The identifiability issue in $(vv)_{ij}$ is resolved by further requiring $(vv)_{ii} = 0$ for all $i \in [n]$. And this leads to the mode in Equation~\eqref{eq:simple-mixed-network}.
+
+\begin{figure}[ht]
+  \centering
+\begin{tikzpicture}
+
+    \node (mu) at (14,0) {$\mu_{1}^1$};
+    \node (D) at (13,-1.5) {$D_1^2$};
+    \node (U) at (15,-1.5) {$V_{n-1}^n$};
+    \node (eta) at (12, -3) {$(\eta)_{N-2}^N$};
+    \node (DV) at (14.5, -3) {$DV_{n-1}^{2n}$};
+    \node (VV) at (16.5, -3) {$VV_{\frac{1}{2}n(n-3)}^{\frac{1}{2}n(n-1)}$};
+    \node (DVV) at (15.5, -4.5) {$DVV_{\frac{1}{2}n(n-3)}^{n(n-1)}$};
+    \node (E) at (14.5, -6) {$(E)_{\left(\frac{1}{2}n(n-1) - 1\right)(N-2)}^{\frac{1}{2}n(n-1)N}$};
+    \draw (mu) -- (D);
+    \draw (mu) -- (U);
+    \draw (D) -- (eta);
+    \draw (D) -- (DV);
+    \draw (U) -- (VV);
+    \draw (U) -- (DV);
+    \draw (U) -- (VV);
+    \draw (DV) -- (DVV);
+    \draw (VV) -- (DVV);
+    \draw (eta) -- (E);
+    \draw (DVV) -- (E);
+\end{tikzpicture}
+\caption{A Hasse diagram of the design where networks are undirected without self loops.}
+\label{fig:hasse-undirected-no_loop}
+\end{figure}
+
+\begin{equation}
+\begin{aligned}
+    \label{eq:simple-mixed-network}
+    &g(\mP_{i,j,k,s}) = \mu + d_k + \eta_{s(k)} + v_i + v_j + (vv)_{ij} + (vd)_{ik} + (vd)_{jk} + (vvd)_{ijk} + \bar\varepsilon_{ijs(k)},\\
+    \text{s.t.}& \sum_{k=1}^2 d_k = 0, \quad \sum_{i=1}^n v_i = 0, \quad \eta_{s(k)} \sim \mathcal{N}(0, \sigma_{\eta}^2), \bar{\varepsilon}_{ijs(k)} \sim \mathcal{N}(0, \sigma_{\bar{\varepsilon}}^2)\\
+    &\sum_{l=1}^n (vd)_{lk} = 0, \; \sum_{l=1}^2 (vd)_{il} = 0, \quad \text{for all } i \in [n], k=1,2\\
+    &\sum_{l=1}^n (vv)_{lj} = 0, \; (vv)_{ij} = (vv)_{ji}, 
+    \; (vv)_{ii} = 0, \quad \text{for all } i, j \in [n],\\
+    &\sum_{l=1}^n (vvd)_{ljk} = 0, \; \sum_{l=1}^2 (vvd)_{ijl} = 0, \; (vvd)_{ijk} = (vvd)_{jik}, 
+    \; (vvd)_{ii} = 0, \quad \text{for all } i, j \in [n], k=1,2.
+\end{aligned}
+\end{equation}
+
+From a network's perspective, there is usually a structure over the vertex interaction matrix $\mB_{0, ij} = (vv)_{ij}$. For example, if vertex $i$ interacts with vertices $j$ and $k$, then $j$ and $k$ are also likely to interact with each other. We may assume that $\mB_0$ is a low-rank matrix with rank $r$. This reduces the degree of freedoms of $\mB$ to $n(r-2) - \frac{1}{2}r(r-1)$, since specifying a $\R^{n\times r}$ orthonormal matrix requires $nr - \frac{r(r+1)}{2}$ parameters, specifying the singular values takes $r$ parameters, and satisfying the constraints imposed by the design reduces $2n$ parameters. We might also want to impose certain assumptions on $\mB_{k, ij} = (vvd)_{ijk}$, for example, require $\mB_k$ to be sparse. 
+
+The philosophy behind treating $\eta$ and $\varepsilon$ as random is that the subjects are only a small sample of the entire human population, if we care about the variation at a population level, then we model them as random. However, if we are particularly interested in studying these particular subjects, then we can model them as fixed.   
+
+Let us look at the model closer. If we ignore all the interactions between vertices and subject effects, the model becomes
+$$
+    g(\mP_{i,j,k,s}) = \mu + d_k +  v_i + v_j.\\
+$$
+The vertex effect is essentially a degree correction. It only considers whether there is a change in degree in the $i$th vertex. In the setting of networks, it is not sufficient to serve as a criterion to say that if $v_i = 0$, then the $i$th vertex is no different from some sort of an ``average baseline'' vertex, since the $i$th vertex may redistribute its degree in a completely different manner. If we have no particular interest in testing differences in node degrees, then my personal view is to view $v_i+v_j+(vv)_{ij}$ as a whole, since essentially, it is hard to separate a ``pure'' vertex effect from a edge effect. If we want to perform node level inference, a more promising approach is to adopt a latent space model. 
+
+Again, we are back to the model
+$$
+g(\mP_{i,j,k,s}) = \mu + d_k + \eta_{s(k)} + (\bar{b})_{ij} + (\bar{b}d)_{ijk} + \bar\varepsilon_{s(ijk)}.
+$$
+If we are not particularly interested in node degree, then we might just absorb the intercept terms into the matrices and obtain
+$$
+g(\mP_{i,j,k,s}) = (\bar{b})_{ij} + (\bar{b}d)_{ijk} + \bar\varepsilon_{ijks}.
+$$
+Before we proceed with this model, we should be aware that there is another line of highly related work done in the graphical lasso literature.
+

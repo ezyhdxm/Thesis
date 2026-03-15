@@ -1,0 +1,109 @@
+\section{A different approach}
+We follow the proof in \cite{zhang2023generalized} here. Let $\mTheta = \mU \mV^T$, $\mM = [\mU; \mV] \in \R^{2n\times r}$, $\widetilde{\mM} = [\mU; -\mV]$. For any loss function $\ell(\mTheta, \tB) = \ell(\mU\mV^T, \tB)$, we let
+\begin{equation*}
+    \Tilde{\ell}(\mM, \tB) = \ell(\mU\mV^T, \tB) + \frac{1}{8} \|\mU^T\mU - \mV^T\mV\|_F^2.
+\end{equation*}
+
+Following the algorithm in \cite{zhang2023generalized}, for the iteration step $t$, we will set 
+\begin{equation*}
+\begin{aligned}
+    \mU^{(t+1)} &= \mU^{(t)} - \delta \nabla_{\mU} \ell(\mTheta^{(t)}, \tB^{(t)}) - \frac{1}{2} \delta \mU^{(t)} (\mU^{(t)^T}\mU^{(t)} - \mV^{(t)^T}\mV^{(t)}),\\
+    \mV^{(t+1)} &= \mV^{(t)} - \delta \nabla_{\mV} \ell(\mTheta^{(t)}, \tB^{(t)}) - \frac{1}{2} \delta \mV^{(t)} (\mU^{(t)^T}\mU^{(t)} - \mV^{(t)^T}\mV^{(t)}). 
+\end{aligned}
+\end{equation*}
+For a matrix $\mM \in \R^{2n\times r}$, we let $\mH = \mM - \mM^* \mGamma$ for $\mGamma = \min_{\mGamma \in \mathbb{O}_r}\|\mM - \mM^* \mGamma\|_F$. We also let $d(\mM_1, \mM_2) := \min_{\mGamma \in \mathbb{O}_r}\|\mM_1 - \mM_2 \mGamma\|_F.$
+Denote $\mM^{(t)} = [\mU^{(t)}; \mV^{(t)}]$ and $\mH^{(t)} = \mM^{(t)} - \mM^* \mGamma^{(t)}$. We have
+\begin{equation*}
+\begin{aligned}
+    d^2(\mM^{(t+1)}, \mM^*) &\leq \|\mM^{(t+1)} - \mM^*\mGamma^{(t)}\|_F^2\\
+    &= \|\mM^{(t)} - \delta\nabla_{\mM} \Tilde{\ell}(\mM^{(t)}, \tB^{(t)}) - \mM^*\mGamma\|_F^2\\
+    &= d^2(\mM^{(t)}, \mM^*) - 2\delta \inner{\nabla_{\mM} \Tilde{\ell}(\mM^{(t)}, \tB^{(t)}), \mH^{(t)}} + \delta^2 \|\nabla_{\mM} \Tilde{\ell}(\mM^{(t)}, \tB^{(t)})\|_F^2. 
+\end{aligned}
+\end{equation*}
+
+\textbf{Step 1.} We will show a lower bound for $\inner{\nabla_\mM \Tilde{\ell}(\mM, \tB), \mH}$, where $\mH = \mM - \mM^* \mGamma$ for $\mGamma = \min_{\mGamma \in \mathbb{O}_r}\|\mM - \mM^* \mGamma\|_F$. We have the decomposition
+\begin{equation*}
+    \inner{\nabla_\mM \Tilde{\ell}(\mM, \tB), \mH} = \underbrace{\inner{\nabla_\mU \ell(\mTheta, \tB), \mH_{\mU}} + \inner{\nabla_\mV \ell(\mTheta, \tB), \mH_{\mV}}}_{I_1} + \underbrace{\frac{1}{2} \inner{\widetilde{\mM}\widetilde{\mM}^T \mM, \mH}}_{I_2},
+\end{equation*}
+where $\mH_\mU$ and $\mH_\mV$ denote the top $n\times r$ and bottom $n \times r$ sub-matrices of $\mH$, respectively. 
+
+The term $I_1$ can be further decompose as 
+\begin{equation*}
+    \begin{aligned}
+        I_1 &= \underbrace{\inner{\nabla_{\mTheta} \ell(\mTheta^*, \tB^*), \mTheta - \mTheta^* + \mH_{\mU} \mH_{\mV}^T}}_{I_{11}}\\
+        &+ \underbrace{\inner{\nabla_{\mTheta} \ell(\mTheta^*, \tB) - \nabla_{\mTheta} \ell(\mTheta^*, \tB^*), \mTheta - \mTheta^* + \mH_{\mU} \mH_{\mV}^T}}_{I_{12}}\\
+        &+ \underbrace{\inner{\nabla_{\mTheta} \ell(\mTheta, \tB) - \nabla_{\mTheta} \ell(\mTheta^*, \tB), \mTheta - \mTheta^* + \mH_{\mU} \mH_{\mV}^T}}_{I_{13}}.
+    \end{aligned}
+\end{equation*}
+Considering the term $I_{11}$, we have 
+\begin{equation*}
+\begin{aligned}
+    |I_{11}| &\leq \left\|\nabla_{\mTheta} \ell(\mTheta^*, \tB^*)\right\| \left(\sqrt{2r} \|\mTheta - \mTheta^*\|_F + \frac{\sqrt{r}}{2} \|\mH\|_F^2\right)\\
+    &\leq \sqrt{\frac{r}{N}}\left\|\sum_{i=1}^N \mW_i\right\| \left(4\sqrt{2}\cdot\frac{\sqrt{N}}{4} \|\mTheta - \mTheta^*\|_F + 2\cdot\frac{\sqrt{N}}{4} \|\mH\|_F^2\right)\\
+    &\leq \frac{9r}{N} \left\|\sum_{i=1}^N \mW_i\right\|^2 + \frac{N}{16}\|\mTheta - \mTheta^*\|_F^2 + \frac{N}{16} \|\mH\|_F^4
+\end{aligned}
+\end{equation*}
+For $I_{12}$, we have
+\begin{equation*}
+    \begin{aligned}
+    |I_{12}| &= \left|\inner{\nabla_{\mTheta} \ell(\mTheta^*, \tB) - \nabla_{\mTheta} \ell(\mTheta^*, \tB^*), \mTheta - \mTheta^* + \mH_{\mU} \mH_{\mV}^T}\right|\\
+    &\leq  \left\|\sum_{i=2}^N (\mB_i - \mB_i^*)\right\|_F \left\|\mTheta - \mTheta^* + \mH_{\mU} \mH_{\mV}^T\right\|_F\\
+    &\leq \left\|\sum_{i=2}^N (\mB_i - \mB_i^*)\right\|_F \left\|\mTheta - \mTheta^*\right\|_F +  \frac{1}{2}\left\|\sum_{i=2}^N (\mB_i - \mB_i^*)\right\|_F\|\mH\|_F^2\\
+    &\leq \left(1+\frac{4}{N}\right) \left\|\sum_{i=2}^N (\mB_i - \mB_i^*)\right\|_F^2 + \frac{N}{16} \|\mTheta - \mTheta^*\|_F^2 + \frac{1}{16} \|\mH\|_F^4
+\end{aligned}
+\end{equation*}
+For $I_{13}$, we have
+\begin{equation*}
+\begin{aligned}
+    I_{13} &= N\|\mTheta - \mTheta^*\|_F^2 + N\inner{\mTheta - \mTheta^*, \mH_{\mU} \mH_{\mV}^T}\\
+    &\geq \frac{N}{2} \|\mTheta - \mTheta^*\|_F^2 - \frac{N}{8} \|\mH\|_F^4. 
+\end{aligned}
+\end{equation*}
+
+For $I_2$, we have
+\begin{equation*}
+    \begin{aligned}
+        I_2 &\geq \frac{1}{4} \|\widetilde{\mM}^T\mM\|_F^2 - \frac{1}{4} \|\mH\|_F^4\\
+    \end{aligned}
+\end{equation*}
+
+Combining the bounds, we have 
+\begin{equation*}
+\begin{aligned}
+    \inner{\nabla_\mM \Tilde{\ell}(\mM, \tB), \mH} &\geq \frac{3N}{8} \|\mTheta - \mTheta^*\|_F^2 + \frac{1}{4} \|\widetilde{\mM}^T\mM\|_F^2 - \left(\frac{3N}{16} + \frac{5}{16}\right) \|\mH\|_F^4\\
+    &- \left(1+\frac{4}{N}\right) \left\|\sum_{i=2}^N (\mB_i - \mB_i^*)\right\|_F^2 - \frac{9r}{N} \left\|\sum_{i=1}^N \mW_i\right\|^2.
+\end{aligned}
+\end{equation*}
+
+\textbf{Step 2.} Our next step will provide a upper bound for $\|\nabla_\mM \Tilde{\ell}(\mM, \tB)\|_F^2$.
+By definition, we have 
+\begin{equation*}
+\begin{aligned}
+    \|\nabla_\mM \Tilde{\ell}(\mM, \tB)\|_F^2 &\leq 2 \|\nabla_\mU \ell(\mTheta, \tB)\|_F^2 + 2 \|\nabla_\mV \ell(\mTheta, \tB)\|_F^2 + \|\mU^T\mU - \mV^T\mV\|_F^2 \cdot \|\mM\|_2^2\\
+    &= 2 \|\nabla_{\mTheta} \ell(\mTheta, \tB) \mV\|_F^2 + 2 \|\nabla_{\mTheta} \ell(\mTheta, \tB) \mU\|_F^2 + \|\mU^T\mU - \mV^T\mV\|_F^2 \cdot \|\mM\|_2^2.
+\end{aligned} 
+\end{equation*}
+For $\|\nabla_{\mTheta} \ell(\mTheta, \tB) \mV\|_F^2$, we have
+\begin{equation*}
+    \begin{aligned}
+        \|\nabla_{\mTheta} \ell(\mTheta, \tB) \mV\|_F^2 &\leq  3\|(\nabla_{\mTheta} \ell(\mTheta, \tB) - \nabla_{\mTheta} \ell(\mTheta^*, \tB)) \mV\|_F^2 \\
+        &+ 3\|(\nabla_{\mTheta} \ell(\mTheta^*, \tB) - \nabla_{\mTheta} \ell(\mTheta^*, \tB^*))\mV\|_F^2 + 3\|\nabla_{\mTheta} \ell(\mTheta^*, \tB^*) \mV\|_F^2\\
+        &= 3N^2 \|(\mTheta - \mTheta^*) \mV\|_F^2 + 3 \left\|\sum_{i=2}^N \mB_i \mV\right\|_F^2 + 3\left\|\sum_{i=1}^N \mW_i \mV\right\|_F^2\\
+        &\leq 3N^2 \|(\mTheta - \mTheta^*) \|_F^2 \|\mV\|^2 + 3 \left\|\sum_{i=2}^N \mB_i \right\|_F^2 \|\mV\|^2 + 3\left\|\sum_{i=1}^N \mW_i \right\|_F^2 \|\mV\|_2^2. 
+    \end{aligned}
+\end{equation*}
+Similarly, 
+\begin{equation*}
+    \begin{aligned}
+        \|\nabla_{\mTheta} \ell(\mTheta, \tB) \mU\|_F^2 &\leq 3 \left(N^2 \|(\mTheta - \mTheta^*) \|_F^2 + \left\|\sum_{i=2}^N \mB_i \right\|_F^2  + \left\|\sum_{i=1}^N \mW_i \right\|_F^2\right) \|\mU\|_2^2. 
+    \end{aligned}
+\end{equation*}
+It follows that 
+\begin{equation*}
+\begin{aligned}
+    \|\nabla_\mM \Tilde{\ell}(\mM, \tB)\|_F^2 &\leq 12 \left(N^2 \|(\mTheta - \mTheta^*) \|_F^2 + \left\|\sum_{i=2}^N \mB_i \right\|_F^2 + \left\|\sum_{i=1}^N \mW_i \right\|_F^2 \right) \|\mM\|^2\\
+    &+ \|\mU^T\mU-\mV^T\mV\|_F^2 \|\mM\|^2.
+\end{aligned}
+\end{equation*}
+
+\textbf{Step 3.} Combining results from previous steps, we have 

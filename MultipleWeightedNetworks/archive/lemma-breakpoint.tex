@@ -1,0 +1,47 @@
+\begin{lemma}
+    For any $\lambda \geq 0$, we can almost surely partition the index set $[n]$ into $\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda) \cup (\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda))^c$ uniquely, such that 
+    $$
+\sum_{j \in \mathcal{A}(\lambda)^c \cup\{i\}} \frac{y_{i j}^2}{\left(\alpha_i+\lambda\right)^2}+\sum_{j \in\mathcal{A}(\lambda) } \frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda\right)^2}=1, \quad \text { for } i \in \mathcal{A}(\lambda),
+$$
+$$
+\sum_{k \in \mathcal{A}(\lambda)}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{k i}^2+\sum_{k \in \mathcal{A}(\lambda)^c} y_{k i}^2 = \lambda^2, \quad \text { if } i \in \mathcal{B}(\lambda),
+$$
+and
+\begin{equation} \label{eq:comp-A-B}
+    \sum_{k \in \mathcal{A}(\lambda)}\left(\frac{\lambda}{\alpha_k+\lambda}\right)^2 y_{k i}^2+\sum_{k \in \mathcal{A}(\lambda)^c} y_{k i}^2 < \lambda^2, \quad \text { if } i \in (\mathcal{A}(\lambda)\cup \mathcal{B}(\lambda))^c \text {. }
+\end{equation}
+\end{lemma}
+\begin{proof}
+    For $\lambda > \max_{i\in[n]} \|\vy_i\|_2$, the only solution is $\alpha_i(\lambda) = 0$ for all $i \in [n]$. Hence, we can take $\mathcal{A}(\lambda) = \mathcal{B}(\lambda) = \emptyset$ and the decomposition is unique. This implies that when $|\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda)| = 0$, the decomposition is unique. Assuming that when $|\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda)| \leq k$ for some integer $k \geq 0$, the decomposition is unique. Also assuming that at $\lambda = \lambda_k$ we have $|\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda)| \geq k$ and for $\lambda < \lambda_k$, $|\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda)| < k$. Decreasing the value of $\lambda$, by Lemma~\ref{lem:decrease} and continuity of Equation~\eqref{eq:comp-A-B}, for $\lambda \in (\lambda_k - \delta, \lambda_k)$, $\mathcal{B}(\lambda) = \emptyset$ and $(\mathcal{A}(\lambda) \cup \mathcal{B}(\lambda))^c$ remains unchanged. The decomposition remains unique. When $\lambda = \lambda_k - \delta$, some inequality constraints become active, and we denote them as $\mathcal{B}(\lambda)$. By Lemma~\ref{lem:at-break}, we $\ldots$.
+\end{proof}
+
+\begin{lemma} \label{lem:at-break}
+    At a break point, any solution to Equation~\eqref{eq:kkt} gives the same $\valpha(\lambda)$. Hence, $\valpha(\lambda)$ is unique for any $\lambda \geq 0$. 
+\end{lemma}
+
+\begin{proof}
+
+For any $\lambda_0 \geq 0$, we can partition the indices $[n]$ of any solution to Equation~\eqref{eq:kkt} into $\mathcal{A}(\lambda_0) \cup \mathcal{B}(\lambda_0) \cup (\mathcal{A}(\lambda_0) \cup \mathcal{B}(\lambda_0))^c$ such that
+$$
+\sum_{j \in S_{\mathcal{G}}^c \cup\{i\}} \frac{y_{i j}^2}{\left(\alpha_i+\lambda_0\right)^2}+\sum_{j \in S_{\mathcal{G}}} \frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda_0\right)^2}=1, \quad \text { for } i \in \mathcal{A}(\lambda_0),
+$$
+$$
+\sum_{k \in S_{\mathcal{G}}}\left(\frac{\lambda_0}{\alpha_k+\lambda_0}\right)^2 y_{k i}^2+\sum_{k \in S_{\mathcal{G}}^c} y_{k i}^2 = \lambda_0^2, \quad \text { if } i \in \mathcal{B}(\lambda_0),
+$$
+and
+$$
+\sum_{k \in S_{\mathcal{G}}}\left(\frac{\lambda_0}{\alpha_k+\lambda_0}\right)^2 y_{k i}^2+\sum_{k \in S_{\mathcal{G}}^c} y_{k i}^2 < \lambda_0^2, \quad \text { if } i \in (\mathcal{A}(\lambda_0)\cup \mathcal{B}(\lambda_0))^c \text {. }
+$$
+If $\mathcal{B}(\lambda_0)$ is empty, then we have shown the uniqueness of $\alpha_i(\lambda_0)$ in the proof of Lemma~\ref{lem:decrease} for $i \in \mathcal{A}(\lambda_0)$. For $i \in \mathcal{A}(\lambda_0)^c$, the solution is uniquely given by $\alpha_i(\lambda_0) = 0$. For the moment, we claim that such partition is unique. Hence, when $\mathcal{B}(\lambda_0)$ is empty, the solution is unique. If $\mathcal{B}(\lambda_0)$ is not empty,
+denote $\mathcal{A}(\lambda_0)\cup \mathcal{B}(\lambda_0)$ as $S_{\mathcal{G}'}$, we notice that the first two equations can be rewritten as
+\begin{equation}
+\label{eq:gsup-kkt2}
+    \sum_{j \in (S_{\mathcal{G}'})^c \cup\{i\}} \frac{y_{i j}^2}{\left(\alpha_i+\lambda_0\right)^2}+\sum_{j \in S_{\mathcal{G'}}} \frac{y_{i j}^2}{\left(\alpha_i+\alpha_j+\lambda_0\right)^2}=1, \quad \text { for } i \in S_{\mathcal{G'}},
+\end{equation}
+where we introduce the notion $\alpha_j = 0$ for $j \in \mathcal{B}(\lambda_0)$. And similarly, the inequality can be equivalently written as 
+$$
+\sum_{k \in S_{\mathcal{G'}}}\left(\frac{\lambda_0}{\alpha_k+\lambda_0}\right)^2 y_{k i}^2+\sum_{k \in S_{\mathcal{G'}}^c} y_{k i}^2 < \lambda_0^2, \quad \text { if } i \in  S_{\mathcal{G'}}^c \text {. }
+$$
+Follow the same proof as the proof of Lemma \ref{lem:decrease}, we see that the solution to Equation~\eqref{eq:gsup-kkt2} for $\lambda_0$ is unique and it agrees with the solution that only considers the nonzero $\alpha_i$. 
+From our previous discussion, we see that the solution is continuous with respect to $\lambda$ when $\lambda < \lambda_0$ and $\lambda > \lambda_0$. When $\lambda = \lambda_0$, the solutions on both sides agree with each other. Hence, they are continuous with respect to $\lambda$.
+\end{proof}

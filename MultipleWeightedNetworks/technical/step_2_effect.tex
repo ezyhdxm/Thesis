@@ -1,0 +1,48 @@
+
+We examine the necessity of Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}.  
+Suppose we observe $\mY^{(0)}$ and $\mY^{(1)}$ as in Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1}, respectively.  
+We vary the coherence parameter $\mu$ according to
+\begin{equation*}
+\mu \in \left\{\log n, \sqrt{n / \log n}, \sqrt{n} \log n, n^{3/4} \right\}
+\end{equation*}
+and let $n$ range from $500$ to $7500$ in increments of $500$.  
+We fix the rank at $r = 3$ and the eigenvalues of $\mMstar$ are set to $\lambdastar_i = 3\sqrt{n} + (3-i)\log n$ for $i = 1, 2, 3$.
+We estimate $\mMstar$ using the spectral initializer $\mM^{(0)}$ on $\mY^{(0)}$, and form the residual matrix $\widetilde{\mY} = \mY^{(1)} - \mM^{(0)}$.  
+We then apply both the SDP and group Lasso methods to $\widetilde{\mY}$, with $m = 10$.  
+
+Figure~\ref{fig:exp1} shows the results of this experiment.
+Inspecting the figure, a clear phase transition can be seen to occur near $\mu = \sqrt{n}$.  
+When $\mu \ll \sqrt{n}$, both the SDP and group Lasso methods successfully recover the support $\Istar$, and they perform quite similarly, as indicated by the overlapping curves and markers.
+On the other hand, when $\mu \gg \sqrt{n}$, the FNRs increase with $n$, indicating a breakdown in support recovery under high coherence. 
+This observation is in accordance with Theorem~\ref{thm:delta_row}, which states that when $\mu \gg \sqrt{n}$, the rowwise estimation error for high-coherence rows exceeds $\Theta(n^{1/4}\log^{1/4} n)$.
+In this regime, the signal strength $\sigma_B = \Theta(\sigma n^{-1/4} \log^{1/4} n)$ is insufficient for accurate recovery of $\Istar$. 
+These results highlight the importance of Step~\ref{alg:general:step:select}, which removes high-coherence rows prior to applying the spectral initializer. 
+
+%First, we examine the necessity of Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}. 
+%We have two observations $\mY^{(0)}$ and $\mY^{(1)}$, where $\mY^{(0)}$ is from $\calG_0$ and $\mY^{(1)}$ is from $\calG_1$ following Equations~\eqref{eq:model:calG0} and~\eqref{eq:model:calG1}.
+%We generate the symmetric noise matrices $\mW^{(0)}$ and $\mW^{(1)}$ with independent entries on-and-above-diagonal from $\calN(0,1)$. 
+%We generate $\mMstar$ with coherence level 
+%$$
+%\mu \in \left\{\log n, \sqrt{n / \log n}, \sqrt{n} \log n, n^{3/4}\right\}.
+%$$ 
+%We vary $n$ from $500$ to $7500$ by increments of $500$.
+%The rank of $\mMstar$ is set to be $r = 3$. 
+%We set the eigenvalues of $\mMstar$ to be $\lambda_{i} = 3\sqrt{n} + (3-i) \log n$ for $i = 1,2,3$. 
+%We use the spectral initilizer $\mM^{(0)}$ to estimate $\mMstar$ from $\mY^{(0)}$, and obtain the residual matrix $\mYtil = \mY^{(1)} - \mM^{(0)}$. 
+%We set $m = 10$. 
+%The nonzero entries of $\mBstar$ are generated i.i.d.~from $\calN(0, \sigma^2_B)$, where $\sigma_B = 2n^{-1/4}\log^{1/4}n$. 
+%We then perform SDP and group Lasso on the residual matrix $\mYtil$. 
+
+%The results is presented in Figure~\ref{fig:exp1}. 
+%We see that without performing Step~\ref{alg:general:step:select} in Algorithm~\ref%{alg:general}, there is a phase transition near $\mu = \sqrt{n}$. 
+%When $\mu \ll n^{1/2}$, both SDP and group Lasso can consistently recover $\Istar$, while when $\mu \gg n^{1/2}$, the error rate increases as $n$ grows for both methods. 
+%This result shows that removing the high coherence rows is necessary for using the spectral initializer $\mM^{(0)}$ to remove the impact of $\mMstar$. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\textwidth]{code/exp1plot_modified.png}
+    \caption{False negative rate of $\Istar$ without Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}, across different coherence levels $\mu$.
+    Each curve corresponds to a different rate of the coherence parameter $\mu$, with solid lines for SDP and dashed lines for group Lasso.}
+    %When $\mu \ll \sqrt{n}$ (e.g., $\mu = \log n$), both methods achieve low error. However, when $\mu \gg \sqrt{n}$ (e.g., $\mu = n^{3/4}$), estimation error increases with $n$, particularly for group Lasso, indicating the necessity of removing high-coherence rows before applying the spectral initializer. Shaded bands represent 95\% bootstrap confidence intervals.}
+    \label{fig:exp1}
+\end{figure}

@@ -1,0 +1,30 @@
+Figure~\ref{fig:exp5:3} presents additional results for larger minimum eigenvalue $\lambdastar_{\min} = 3\sqrt{n}$ under higher coherence levels $\mu = n^{4/5}$ and $\mu = n^{5/6}$.
+The observations align with those discussed in Section~\ref{sec:estimating-Mstar:experiments}.
+We note that the estimators $\mU \mPsihat$ and $\mMhat_2$ are likely suboptimal in terms of the leading constant in their error bounds. This inefficiency arises because they do not fully exploit the information available from all four observations: two copies are primarily used for estimation, while the remaining two are incorporated only as a correction term. It might be possible to improve the efficiency by combining the spectral estimator with $\mU \mPsihat$ and $\mMhat_2$, which we leave for the future work.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[t]{0.5\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{code/exp5plotU_split_lam1.png}
+        \caption{$\ell_{2,\infty}$ error of $\mU^\star$.}
+        \label{fig:exp5U3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{code/exp5plotM_split_lam1.png}
+        \caption{$\ell_{\infty}$ error of $\mM^\star$.}
+        \label{fig:exp5M3}
+    \end{subfigure}
+    \caption{
+    Estimation error under varying coherence $\mu$.
+    Left panels correspond to $\mu = n^{4/5}$ and right panels to $\mu = n^{5/6}$.
+    \textbf{(a)} compares $\mU \mPsihat$ (blue), $\mUhat$ (orange), and the spectral estimator $\widehat{\mU}_{\mathrm{spec}}$ (green).
+    \textbf{(b)} compares $\mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ (blue), $\mUhat \mLambda \mUhat^\top$ (orange), and $\widehat{\mM}_{\mathrm{spec}}$ (green).
+    }
+    \label{fig:exp5:3}
+\end{figure}
+
+
+

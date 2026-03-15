@@ -1,0 +1,450 @@
+
+Recall that to estimate the linear form $\va^\top \vustar_l$, we use the estimator in Equation~\eqref{eq:linear-form:est}, adapted from \cite{cheng2021tackling}.
+Our analysis builds on a combination of techniques from \cite{yan2025improved} and \cite{cheng2021tackling},
+and improves the original results in \cite{cheng2021tackling} in terms of the dependence on the coherence parameter $\mub$ of $\mMstar$ (see Equation~\eqref{eq:mub:define} for the reason to use the notation $\mub$ rather than $\mu$).
+
+Before presenting the formal result, we provide some intuition behind the estimator.
+By the standard Neumann expansion (see Lemma~\ref{lem:neumann} in Appendix~\ref{sec:improved}),
+we have
+\begin{equation} \label{eq:neumann}
+    \vu_l = \sum_{j=1}^r \frac{\lambdastar_j}{\lambda_l} \left(\vustart_j \vu_l\right) \vustar_j + \sum_{j=1}^r \frac{\lambdastar_j}{\lambda_l} \left(\vustart_j \vu_l\right) \left\{\sum_{s=1}^\infty \frac{1}{\lambda_l^s} \mH^s \vustar_j\right\}.
+\end{equation}
+From Theorem~\ref{thm:eigenvalue:rank-r} in Appendix~\ref{sec:improved}, we know that $\lambda_l \approx \lambdastar_l$.
+Therefore, when the condition number $\kappa$ obeys $\kappa = O(1)$, it follows that
+\begin{equation*}
+    \vu_l \approx \sum_{j=1}^r \frac{\lambdastar_j}{\lambdastar_l} \left(\vustart_j \vu_l\right) \vustar_j + \sum_{j=1}^r O(1) \cdot \left\{\sum_{s=1}^\infty \frac{1}{\lambda_l^s} \mH^s \vustar_j\right\}.
+\end{equation*}
+Moreover, Theorem~\ref{thm:yan:main} refines this expansion and gives the sharper bound
+\begin{equation}\label{eq:first-order-approx}
+    \vu_l \approx \sum_{j=1}^r \frac{\lambdastar_j}{\lambdastar_l} \left(\vustart_j \vu_l\right) \vustar_j + \Otilde\left(\frac{\sigma}{\lambdastar_{\min}}\right),
+\end{equation}
+where $\Otilde( \cdot )$ denotes that we are suppressing logarithmic factors.
+This indicates that $\vu_l$ is well-approximated to first order by a linear combination of the true eigenvectors $\{\vustar_j\}_{j \in [r]}$.
+This accurate first-order expansion guides the development of methods to perform bias-correction when estimating the linear form $\va^\top \vu_l$.
+
+\begin{theorem}\label{thm:eigenvec:l2}
+Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}. 
+Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower} and $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}.
+Then
+\begin{enumerate}
+    \item ($\ell_2$-perturbation) It holds with probability at least $1 - O(n^{-17})$ that for all $l \in [r]$,
+    \begin{equation}\label{eq:l2:perturb:norm}                                  
+    \min \left\{\|\vu_l \pm \vustar_l\|_2\right\} \lesssim \kappa \frac{\sigma\sqrt{n \log n}}{\lambdastar_{\min}} + \frac{\sigma}{\left(\delta^\star_l\right)} \kappa^2 r \log^{7/2} n ,
+    \end{equation}
+    \begin{equation}\label{eq:l2:perturb:inner:diff}
+        \left|\vustart_k \vu_l\right| \lesssim \frac{\sigma \sqrt{\kappa^4 r \log^7 n}}{\delta^\star_l},
+    \end{equation}
+    and
+    \begin{equation}\label{eq:l2:perturb:inner:same}
+        \left|\vustart_l \vu_l\right| \geq 1 - O\left( \frac{ \sigma^2_{\max} \kappa^4 r^2 \log^7 n}{\left(\delta^\star_l\right)^2} + \frac{\kappa^2 \sigma^2_{\max} n \log n}{\left(\lambdastar_{\min}\right)^2}\right);
+    \end{equation}
+    \item (perturbation of linear forms) For any fixed vector $\va$ with $\|\va\|_2 = 1$ and any $l \in [r]$, with probability at least $1 - O(n^{-17})$, we have
+\begin{equation}\label{eq:naive:linear-form} 
+    \begin{aligned}                                                                     \min \left|\va^\top \! \left(\vu_l \pm \vustar_l\right)\right|                  &\lesssim %\frac{\sigma_{\min} \kappa r^2}{\lambdastar_{\min}} + \sigma_{\max} \kappa^2 r \max_{k \neq l} \frac{\left|\va^\top \vustar_k\right|}{\left|\lambdastar_l - \lambdastar_k\right|} + \frac{\sigma^2_{\max} \kappa^4 r^2}{\left(\delta_l^\star\right)^2} \left|\va^\top \vustar_l\right| + \frac{\sigma^2_{\max} \kappa^4 n}{(\lambdastar_{\max})^2} \left|\va^\top \vustar_l\right|
+	\sigma_{\max } \sqrt{\kappa^2 r \log^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
+        &~~~~~~+\left(\frac{\sigma_{\max }^2 \kappa^4 r^2 \log ^7 n}{\left(\delta_l^{\star}\right)^2}+\frac{\kappa^2 \sigma_{\max }^2 n \log n}{\left(\lambda_{\min }^{\star}\right)^2}\right) \left|\va^\top \vustar_l\right|.
+    \end{aligned}
+    \end{equation}
+\item ($\ell_\infty$-perturbation) For any $l \in [r]$, with probability at least $1 - O(n^{-17})$, we have
+    \begin{equation}\label{eq:naive:entrywise}
+    \begin{aligned}
+    \min \left\|\vu_l \pm \vustar_l\right\|_{\infty} 
+    &\lesssim \sigma_{\max } \sqrt{\kappa^2 r \log^7 n}
+        \left\{\frac{1}{\lambda_{\min }^{\star}}
+        +\frac{\kappa r }{\delta^\star_l}\sqrt{\frac{\mub}{n}}\right\} \\
+    &~~~~~~+ \left(\frac{\sigma_{\max }^2 \kappa^4 r^2 \log ^7 n}{\left(\deltastar_l \right)^2}+\frac{\kappa^2 \sigma_{\max }^2 n \log n}{\left(\lambda_{\min }^{\star}\right)^2}\right) \sqrt{\frac{\mub}{n}}.
+    \end{aligned}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+By Theorem~\ref{thm:eigenvec:l2}, we have the approximation
+\begin{equation*}
+    \vustart_k \vu_l \approx \tilde{O}\left(\frac{\sigma}{\left|\lambdastar_l - \lambdastar_k\right|}\right)
+\end{equation*}
+for $k \neq l$. 
+In addition, ignoring the terms involving eigengaps, we also have
+\begin{equation*}
+    \vustart_l \vu_l \approx 1 - \tilde{O}\left(\frac{\sigma^2 n}{\left(\lambdastar_{\min}\right)^2}\right).
+\end{equation*}
+We observe that these approximations resemble the asymptotic behavior seen in the BBP phase transition limit \citep{Florent2011eigenvalues}.
+Unfortunately, deriving the precise limiting form in our setting is challenging due to the heteroscedasticity in the variance structure of $\mH$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eigenvec:l2}]
+The result largely follows from adapting results in \cite{cheng2021tackling} and using new concentration results introduced in \cite{yan2025improved}.
+We will establish the three main results of Theorem~\ref{thm:eigenvec:l2}, namely $\ell_2$-perturbation, perturbation of linear forms and $\ell_\infty$-perturbation, in sequence.
+We will only provide some key steps in the proof, and refer the reader to \cite{cheng2021tackling} for more details.
+We remind the reader that $\mH$ is an asymetric noise matrix given in Equation~\eqref{eq:M:asym}, $\lambda_l$ and $\vu_l$ are the $l$-th eigenvalue and eigenvector of $\mM$, respectively, as given in Equation~\eqref{eq:left-right-eigenvc}.
+
+\paragraph{$\ell_2$-perturbation.}
+By Equations (83) and (84) in \cite{cheng2021tackling}, we have
+\begin{equation} \label{eq:l2:I}
+\sqrt{1 - \sum_{k=1}^r \left|\vustart_k \vu_l\right|^2} 
+\leq \left\|\vu_l - \sum_{k=1}^r \frac{\lambdastar_k \vustart_k \vu_l}{\lambda_l} \vustar_k\right\|_2 \leq \frac{8\kappa}{3} \frac{\|\mH\|}{\lambdastar_{\min}}.
+\end{equation}
+The orthonormality of $\{\vustar_i\}_{i\in[r]}$ implies that
+\begin{equation*} %\label{eq:l2:II}
+\vustart_k \vu_l 
+= \left(1 - \lambdastar_k/\lambda_l\right)^{-1} \vustart_k \left(\vu_l - \sum_{i=1}^r \frac{\vustart_i \vu_l}{\lambda_l / \lambdastar_i} \vustar_i\right).
+\end{equation*}
+Taking $\va = \vustar_k$ in Theorem~\ref{thm:linear-form-rank-r}, with probability at least $1-O(n^{-17})$, we have for all $k \neq l$,
+\begin{equation} \label{eq:l2:III}
+\begin{aligned}
+    \left|\vustart_k \vu_l\right| &\lesssim \left|1 - \lambdastar_k/\lambda_l\right|^{-1} \sqrt{\frac{\kappa^2 r \log^4 n}{n}} \max\left\{\frac{\mub^{1/2} L \log^3 n}{\lambdastar_{\min}} \|\vustar_k\|_{\infty}, \left(\frac{\sigma \sqrt{n \log^3 n}}{\lambdastar_{\min}}\right)^{k_0}\right\}\\
+    %&\lesssim \left|1 - \lambdastar_k/\lambda_l\right|^{-1} \sqrt{\frac{\kappa^2 r \log^4 n}{n}} \max\left\{\frac{\mut L r^{1/2} \log^3 n}{\lambdastar_{\min} \sqrt{n}}, \left(\frac{\sigma \sqrt{n \log^3 n}}{\lambdastar_{\min}}\right)^{k_0}\right\}\\
+    &\lesssim \left|1 - \lambdastar_k/\lambda_l\right|^{-1} \frac{\sigma \sqrt{\kappa^2 r \log^7 n}}{\lambdastar_{\min}} \lesssim \frac{\sigma \sqrt{\kappa^4 r \log^7 n}}{\delta^\star_l},
+\end{aligned}
+\end{equation}
+which yields the bound in \eqref{eq:l2:perturb:inner:diff}.
+Putting the above in Equations~\eqref{eq:l2:I} and~\eqref{eq:l2:III} together (which are improved results of Equation (84) and (89) in \cite{cheng2021tackling}), we obtain the bound in Equation~\eqref{eq:l2:perturb:norm} (see details in Equation (90) in \cite{cheng2021tackling}).
+The bound in Equation~\eqref{eq:l2:perturb:inner:same} then follows from the identity $\left|\vustart_l \vu_l\right| =1-\frac{1}{2} \min \left\{\left\|\vu_l \pm \vustar_l \right\|_2^2\right\}$.
+
+\paragraph{Perturbation of linear forms.}
+By the triangle inequality,
+\begin{equation} \label{eq:IV}
+\left|\boldsymbol{a}^{\top}\left(\vu_l
+        -\frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l} \vustar_l \right)
+\right|
+\leq
+\left|\boldsymbol{a}^{\top}\left(\vu_l-\sum_{k=1}^r \frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k} \vustar_k \right)\right|
++\sum_{k \neq l, k=1}^r\left|\frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k}
+\left(\boldsymbol{a}^{\top} \vustar_k \right)\right| .
+\end{equation}
+Applying Theorem~\ref{thm:linear-form-rank-r} to the first term in the above display, with probability at least $1-O(n^{-17})$, we have for all $k \neq l$,
+\begin{equation} \label{eq:first-term}
+    \left|\boldsymbol{a}^{\top}\left(\boldsymbol{u}_l-\sum_{k=1}^r \frac{\boldsymbol{u}_k^{\star \top} \boldsymbol{u}_l}{\lambda_l / \lambda_k^{\star}} \boldsymbol{u}_k^{\star}\right)\right| \lesssim \frac{\sigma\sqrt{\kappa^2 r \log^7 n}}{\lambdastar_{\min}}.
+\end{equation}
+By Equation~\eqref{eq:l2:perturb:inner:diff},
+\begin{equation} \label{eq:inner:diff:over:ev}
+\left|\frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k}\right|
+\lesssim \frac{\sigma}{\left|\lambdastar_l-\lambdastar_k\right|}
+                \sqrt{\kappa^4 r \log^7 n},
+\end{equation}
+and it follows that the second term in Equation~\eqref{eq:IV} is bounded as
+\begin{equation*}
+    \sum_{k\neq l, k=1}^r \left|\frac{\boldsymbol{u}_k^{\star \top} \boldsymbol{u}_l}{\lambda_l / \lambda_k^{\star}}(\va^\top \vustar_k)\right| \lesssim \sigma r \sqrt{\kappa^4 r \log^7 n} \left\{ \max_{k: k\neq l} \frac{\va^\top \vustar_k}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|} \right\}
+\end{equation*}
+Combining the bound in the above display and Equation~\eqref{eq:first-term} with Equation~\eqref{eq:IV}, it follows that
+\begin{equation} \label{eq:first:order:bound}
+\left|\boldsymbol{a}^{\top}
+\left(\vu_l-\frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l}\vustar_l \right)
+\right| 
+\lesssim \sigma \sqrt{\kappa^2 r \log^7 n}
+\left\{\frac{1}{\lambdastar_{\min }}
+        +\kappa r \max_{k: k \neq l} 
+        \frac{\left|\boldsymbol{a}^{\top} \vustar_k\right|}
+        {\left|\lambdastar_l-\lambdastar_k\right|}\right\} .
+\end{equation}
+Since
+\begin{equation*}
+\min \left|1 \pm \frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l}\right|
+\lesssim \frac{\kappa r^2 \sigma \sqrt{ \log n}}{\lambdastar_{\min}}
++\frac{\sigma^2 \kappa^4 r^2 \log ^7 n}{\left(\delta_l^{\star}\right)^2}
++\frac{\kappa^2 \sigma^2 n \log n}{\left(\lambdastar_{\min }\right)^2},
+\end{equation*}
+we have
+\begin{equation*} \begin{aligned}
+    \min \left|\boldsymbol{a}^{\top}\left(\boldsymbol{u}_l \pm \boldsymbol{u}_l^{\star}\right)\right| &\leq \left|\boldsymbol{a}^{\top}\left(\boldsymbol{u}_l-\frac{\boldsymbol{u}_l^{\star \top} \boldsymbol{u}_l}{\lambda_l / \lambda_l^{\star}} \boldsymbol{u}_l^{\star}\right)\right|+\min \left|1 \pm \frac{\boldsymbol{u}_l^{\star \top} \boldsymbol{u}_l}{\lambda_l / \lambda_l^{\star}}\right| \cdot\left|\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| \\
+    &\lesssim \sigma \sqrt{\kappa^2 r \log^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
+    &+\left(\frac{\sigma^2 \kappa^4 r^2 \log ^7 n}{\left(\delta_l^{\star}\right)^2}+\frac{\kappa^2 \sigma^2 n \log n}{\left(\lambda_{\min }^{\star}\right)^2}\right) \left|\va^\top \vustar_l\right|
+\end{aligned} \end{equation*}
+which completes the proof of Equation~\eqref{eq:naive:linear-form}.
+
+\paragraph{$\ell_\infty$-perturbation.}
+Setting $\va$ to the standard bases yields the bound in \eqref{eq:naive:entrywise}, which completes the proof.
+\end{proof}
+
+%\label{sec:proof:thm:improved:linear-form-bound}
+
+Using a similar argument to Theorem~\ref{thm:eigenvec:l2}, we have the following improved linear form estimate. We establish its optimality in Appendix~\ref{apx:subsec:common:linform:minimax}. 
+
+\begin{theorem}\label{thm:improved:linear-form-bound}
+Consider the model in Equation~\eqref{eq:M:asym}.
+Suppose that the noise matrix $\mH$ has independent entries satisfying
+Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
+Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower},
+$\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}, and that
+$\kappa = O(1)$ and $r = O(1)$.
+
+Then for any $l \in [r]$, the improved estimator in
+Equation~\eqref{eq:linear-form:est} obeys
+\begin{equation*} %\label{eq:improved:linear-form-bound}
+\min \left|\widehat{u}_{\va, l} \pm \va^{\top} \vustar_l \right|
+\lesssim
+\left\{ \frac{1}{\lambda_{\min }^{\star}}
+  + \max _{k: k \neq l} \frac{\left|\va^{\top} \vustar_k \right|}
+                        {\left|\lambdastar_l-\lambdastar_k\right|}
+\right\} \sqrt{ \sigma^2 \log^7 n }
++ \left|\va^{\top} \vustar_l \right|
+        \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2},
+\end{equation*}
+with probability at least $1 - O(n^{-17})$.
+\end{theorem}
+\begin{proof}
+%From Equation~\eqref{eq:first-order-approx}, we see that the eigenvectors of $\mM$ are linear combinations of the ground truth eigenvectors of $\mMstar$ plus some small perturbation, which are in general biased.
+We remind the reader that $\vw_l$ is the $l$-th left eigenvector of $\mM$ given in Equation~\eqref{eq:left-right-eigenvc}, and they satisfy the same results as stated in Theorem~\ref{thm:eigenvec:l2} since one can repeat the proof on $\mM^\top$ to obtain the same bounds.
+By Equation (101) in \cite{cheng2021tackling} (and also viewing from Equation~\eqref{eq:first-order-approx}), the square of $\uhat_{\va, l}$ defined in Equation~\eqref{eq:linear-form:est} is given by
+\begin{equation}\label{eq:square:linear-form}
+\left|\frac{\left(\boldsymbol{a}^{\top} \vustar_l \cdot 
+        \frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l} +\gamma_1\right)
+        \left(\boldsymbol{a}^{\top} \vustar_l \cdot 
+        \frac{\vustart_l \boldsymbol{w}_l}{\lambda_l / \lambdastar_l}
+        +\gamma_2\right)}
+        {\frac{\vustart_l \boldsymbol{w}_l}{\lambda_l / \lambdastar_l} \cdot
+        \frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l}+\gamma_3}\right|,
+\end{equation}
+where
+\begin{equation} \label{eq:delta123}
+\gamma_1 := \va^\top \left( \vu_l - \frac{\vustart_l \vu_l}{\lambda_l / \lambdastar_l} \vustar_l\right), \quad 
+\gamma_2 := \va^\top \left( \vw_l - \frac{\vustart_l \vw_l}{\lambda_l / \lambdastar_l} \vustar_l\right), \quad
+\gamma_3 := \calU_1 + \calU_2
+\end{equation}
+and the quantities $\calU_1$ and $\calU_2$ are given by
+\begin{equation*} \begin{aligned}
+    \calU_1 &:= \sum_{k: k\neq l} \frac{\vustart_k \vw_l}{\lambda_l / \lambdastar_k} \cdot \frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k} ~\text{ and } \\
+    \calU_2 &:= \sum_{k_1=1}^r \sum_{k_2 = 1}^r \sum_{s_1, s_2: s_1 + s_2 \geq 1} \frac{\vustart_{k_1} \vw_l}{\lambda_l / \lambdastar_{k_1}} \cdot \frac{\vustart_{k_2} \vu_l}{\lambda_l / \lambdastar_{k_2}} \cdot \frac{\vustart_{k_1} \mH^{s_1 + s_2} \vustar_{k_2}}{\lambda_l^{s_1 + s_2}}. 
+\end{aligned} \end{equation*}
+
+We will bound $\gamma_1$, $\gamma_2$ and $\gamma_3$ separately, and then combine the results to obtain the desired bound in Equation~\eqref{eq:improved:linear-form-bound}.
+
+For $\gamma_1$ and $\gamma_2$, it follows from Equation~\eqref{eq:first:order:bound} that with probability at least $1 - O(n^{-17})$,
+\begin{equation} \label{eq:delta1:delta2}
+\max\left\{ \left|\gamma_1\right|, \left|\gamma_2\right| \right\}
+\lesssim \sigma \sqrt{\kappa^2 r \log ^7 n}
+\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \vustar_k\right|}{\left|\lambdastar_l-\lambdastar_k\right|}\right\} .
+\end{equation}
+
+To bound $\gamma_3$, we bound $\calU_1$ and $\calU_2$ separately.
+For $|\calU_1|$, it follows from Equation~\eqref{eq:inner:diff:over:ev} that with probability at least $1 - O(n^{-17})$,
+\begin{equation} \label{eq:calU1:bound} 
+|\calU_1| \lesssim r \left(\frac{\sigma}{\delta^\star_l} \sqrt{\kappa^4 r \log^7 n}\right)^2. 
+\end{equation}
+For $|\calU_2|$, using Theorem~\ref{thm:eigenvalue:rank-r} and the naive bound that for all $k_1,k_2,l \in [r]$ the inner products $|\vustart_{k_1} \vw_l|$ and $|\vustart_{k_1} \vu_l|$ are upper bounded by $1$, with probability at least $1 - O(n^{-17})$,
+we have
+\begin{equation*} \begin{aligned}
+\left|\calU_2\right| 
+&\lesssim \sum_{k_1=1}^r \sum_{k_2=1}^r \sum_{s_1,s_2:s_1+s_2\geq 1} \frac{1}{\left|\lambdastar_l/\lambdastar_{k_1}\cdot \lambdastar_l / \lambdastar_{k_2}\right|} \left|\frac{\vustart_{k_1} \boldsymbol{H}^{s_1+s_2} \vustar_{k_2}}{\left(\lambda_l^{\star} / 2\right)^{s_1+s_2}}\right| .
+\end{aligned} \end{equation*}
+Recalling the definition of $\kappa = \lambdastar_{\max} / \lambdastar_{\min}$, it follows that
+\begin{equation*} \begin{aligned}
+\left|\calU_2\right| 
+    &\leq \kappa^2 r^2 \sum_{s_1, s_2: s_1+s_2 \geq 1}\left(\frac{2}{\lambda_{\min }^{\star}}\right)^{s_1+s_2}\left|\boldsymbol{u}_{k_1}^{\star \top} \boldsymbol{H}^{s_1+s_2} \vustar_{k_2} \right| \\
+    &= \kappa^2 r^2 \sum_{s=1}^\infty \sum_{s_1, s_2: s_1+s_2 = s}\left(\frac{2}{\lambda_{\min }^{\star}}\right)^{s}\left|\boldsymbol{u}_{k_1}^{\star \top} \boldsymbol{H}^{s} \boldsymbol{u}_{k_2}^{\star}\right| .
+\end{aligned} \end{equation*}
+Applying the na\"{i}ve bound $s \le 2^s$,
+\begin{equation*}
+\left|\calU_2\right| 
+\leq
+\kappa^2 r^2 \sum_{s=1}^\infty \left(\frac{4}{\lambda_{\min }^{\star}}\right)^{s}\left|\boldsymbol{u}_{k_1}^{\star \top} \boldsymbol{H}^{s} \boldsymbol{u}_{k_2}^{\star}\right| .
+\end{equation*}
+Applying Lemma~\ref{lem:inf:series:bound},
+\begin{equation*}
+\left|\calU_2\right| 
+\lesssim \frac{\sigma\kappa^2 r^2\sqrt{\log^7 n}}{\lambdastar_{\min}}.
+\end{equation*}
+Applying this and Equation~\eqref{eq:calU1:bound} to bound
+\begin{equation*}
+\left| \gamma_3 \right| \le \left| \calU_1 \right| + \left| \calU_2 \right|,
+\end{equation*}
+we obtain that with probability at least $1 - O(n^{-17})$,
+\begin{equation} \label{eq:delta3}
+\left|\gamma_3\right| 
+\lesssim
+\frac{\sigma^2 \kappa^4 r^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} 
++ \frac{\sigma\kappa^2 r^2\sqrt{\log^7 n}}{\lambdastar_{\min}}. 
+\end{equation}
+
+Before applying the bounds on $\gamma_1$, $\gamma_2$ and $\gamma_3$ to Equation~\eqref{eq:square:linear-form}, we simplify the proof by following the same strategy as in \cite{cheng2021tackling} to analyze two cases separately, based on the magnitude of $\va^\top \vustar_l$.
+\begin{itemize}
+    \item[(a)] When $\left|\va^\top \vustar_l\right| \leq \max\{|\gamma_1|, |\gamma_2|\}$, it follows from Equation (108) in \cite{cheng2021tackling} that
+    \begin{equation*}
+        \left(\widehat{u}_{\boldsymbol{a}, l}\right)^2 \lesssim \left(\max \left\{\left|\gamma_1\right|,\left|\gamma_2\right|\right\}\right)^2 
+    \end{equation*}
+    and we have
+    \begin{equation} \label{eq:case-a-linear-form}
+        \min \left|\widehat{u}_{\boldsymbol{a}, l} \pm \boldsymbol{a}^{\top} \vustar_l\right| \leq\left|\widehat{u}_{\boldsymbol{a}, l}\right|+\left|\boldsymbol{a}^{\top} \vustar_l\right|
+\lesssim \max \left\{\left|\gamma_1\right|,\left|\gamma_2\right|\right\}
+    \end{equation}
+    which can then be combined with Equation~\eqref{eq:delta1:delta2}.
+\item[(b)] Otherwise, repeating Equation (111) in \cite{cheng2021tackling} and replacing their upper bounds on $|\gamma_1|, |\gamma_2|$ and $|\gamma_3|$ with the refined bounds given in Equation~\eqref{eq:delta1:delta2} and Equation~\eqref{eq:delta3}, we have
+\begin{equation*}
+\begin{aligned}
+    &\left| \frac{(\va^\top \vu_l) (\va^\top \vw_l)}{\vu^\top_l \vw_l} - \left(\va^\top\vustar_l\right)^2\right| \\
+    &~~\lesssim \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| \max \left\{\left|\gamma_1\right|,\left|\gamma_2\right|\right\}+\left(\max \left\{\left|\gamma_1\right|,\left|\gamma_2\right|\right\}\right)^2+\left(\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right)^2\left|\gamma_3\right|}{\left(\frac{1}{2}\right)^2-\frac{1}{8}} \\
+    &~~\lesssim \left|\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| \sigma \sqrt{\kappa^2 r \log ^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
+    &\quad+ \left(\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right)^2 \left(\frac{\sigma^2 \kappa^4 r^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} + \frac{\sigma\kappa^2 r^2\sqrt{\log^7 n}}{\lambdastar_{\min}}\right).
+\end{aligned} 
+\end{equation*}
+Taking the above display into Equation (113) in \cite{cheng2021tackling} yields that
+\begin{equation*}
+\begin{aligned}
+    \min \left|\widehat{u}_{\boldsymbol{a}, l} \pm \boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| &\leq \frac{\left|\frac{\left(\boldsymbol{a}^{\top} \boldsymbol{u}_l\right)\left(\boldsymbol{a}^{\top} \boldsymbol{w}_l\right)}{\boldsymbol{u}_l^{\top} \boldsymbol{w}_l}-\left(\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right)^2\right|}{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right|}\\
+    &\lesssim  \sigma \sqrt{\kappa^2 r \log ^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
+    &~~~~~~+ \left(\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right) \left(\frac{\sigma^2 \kappa^4 r^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} + \frac{\sigma\kappa^2 r^2\sqrt{\log^7 n}}{\lambdastar_{\min}}\right). 
+\end{aligned}
+\end{equation*}
+Under the assumption $\kappa r = O(1)$, it follows that 
+\begin{equation} \label{eq:above-bound}
+    \min \left|\widehat{u}_{\boldsymbol{a}, l} \pm \boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| \lesssim \sigma \sqrt{\log^7 n} \left\{\frac{1}{\lambda_{\min }^{\star}}+ \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} + \left|\boldsymbol{a}^{\top} \boldsymbol{u}_l^{\star}\right| \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2}.
+\end{equation}
+\end{itemize}
+Taking the maximum over Equation~\eqref{eq:above-bound} and Equation~\eqref{eq:case-a-linear-form} to cover the two cases, we obtain the bound in Equation~\eqref{eq:improved:linear-form-bound}.
+\end{proof}
+
+%TODO: might want to reorganize the order of these next few results.
+
+\begin{lemma}\label{lem:inf:series:bound}
+For any unit vector $\va$, under the same assumptions as Theorem~\ref{thm:improved:linear-form-bound}, with probability at least $1 - O(n^{-17})$, for the asymmetric noise matrix $\mH$ given in Equation~\eqref{eq:M:asym}, we have
+\begin{equation}\label{eq:the-sum}
+\max_{j \in [r]} \sum_{s=1}^\infty \frac{\left|\va^\top \mH^s \vustar_j\right|}{|\lambda_l|^s} 
+%\lesssim \max\left\{\frac{L \log^5 n}{\lambdastar_{\min}} \sqrt{\frac{\mu}{n}} \|\va\|_{\infty}, \frac{\sigma \sqrt{\log^7 n}}{\lambdastar_{\min}}\right\}
+\lesssim \frac{\sigma \sqrt{\log^7 n}}{\lambdastar_{\min}}. 
+\end{equation}
+\end{lemma}
+\begin{proof}
+We break the sum on the left hand side of Equation~\eqref{eq:the-sum} into two parts.
+For $s \geq 20\log n$, we have
+\begin{equation*} 
+\sum_{s\geq 20\log n} \frac{\left|\va^\top \mH^s \vustar_j\right|}{|\lambda_l|^s} \leq \sum_{s\geq 20\log n} \frac{\|\mH\|^s}{|\lambda_l|^s}.
+\end{equation*}
+By Theorem~\ref{thm:eigenvalue:rank-r}, we have
+\begin{equation*}
+    \|\mH\| \leq \frac{|\lambda_l|}{3} \quad \text{and} \quad \frac{1}{2} \leq\left|\frac{\lambda_l}{\lambda_l^{\star}}\right| \leq 2,
+\end{equation*}
+and it follows that
+\begin{equation} \label{eq:part-I}
+\begin{aligned}
+    \sum_{s\geq 20\log n} \frac{\left|\va^\top \mH^s \vustar_j\right|}{|\lambda_l|^s}  &\leq \sum_{s\geq 20\log n} \frac{\|\mH\|^s}{|\lambda_l|^s} \\
+    &\lesssim \frac{\|\mH\|}{\lambdastar_{\min}} \sum_{s\geq 20\log n - 1} \left(\frac{1}{3}\right)^s \\
+    &\lesssim \frac{1}{\lambdastar_{\min}} \max\left\{L \log n, \sigma \sqrt{n \log n}\right\} \cdot n^{-10}. 
+\end{aligned}
+\end{equation}
+
+On the other hand, for $s \leq 20\log n$, Theorem~\ref{thm:yan:main} implies
+\begin{equation} \label{eq:part-II}
+\begin{aligned}
+\sum_{s=1}^{20\log n} \frac{\left|\va^\top \mH^s \vustar_j\right|}{|\lambda_l|^s}
+&\lesssim \max\left\{ \frac{L \log^5 n}{|\lambda_l|} \sqrt{\frac{\mub}{n}} \|\va\|_{\infty}, \frac{\sigma \sqrt{\log^7 n}}{|\lambda_l|} \right\}\\
+&\lesssim \max\left\{ \frac{L \log^5 n}{|\lambdastar_{\min}|} \sqrt{\frac{\mub}{n}} \|\va\|_{\infty}, \frac{\sigma \sqrt{\log^7 n}}{|\lambdastar_{\min}|} \right\},
+\end{aligned}
+\end{equation}
+Adding the two parts in equations~\eqref{eq:part-I} and~\eqref{eq:part-II} together and using the assumption on the growth rate of $L$ and $\sigma$ in Equation~\eqref{eq:L-sigma} completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:single:eigenspace}
+Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
+Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower}, $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower} and $\kappa r = O(1)$.
+Then for any $l \in [r]$, the improved estimator in Equation~\eqref{eq:linear-form:est} satisfies
+\begin{equation} \label{eq:improved:infty:eigenvec:bound}
+\min \|\vuhat_{l} \pm \vustar_l\|_{\infty}
+\lesssim 
+\sigma \left\{\frac{1}{\lambda_{\min }^{\star}} 
+    + \frac{\sqrt{\mub/n}}{\delta^\star_l}\right\} \sqrt{\log^7 n}
++ \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2}
+        \sqrt{\frac{\mub}{n}}
+\end{equation}
+with probability at least $1 - O(n^{-16})$, where $\vuhat_l$ is given by
+\begin{equation}\label{eq:vuhat:def}
+\uhat_{l,i} := \sgn{u_{l, i}} \left|\uhat_{\ve_i, l}\right|, \quad i \in [n]. 
+\end{equation}
+More generally, writing
+\begin{equation*}%\label{eq:mUhat}
+    \mUhat := \left(\vuhat_1, \vuhat_2, \dots, \vuhat_r\right),
+\end{equation*}
+we have that with probability at least $1 - O(n^{-16})$,
+\begin{equation*}%\label{eq:improved:tti:eigenspace:bound}
+\min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r), \\s_l \in \{-1,1\}, \; l \in [r]}}
+\left\|\mUhat \mS - \mUstar\right\|_{2,\infty} 
+\lesssim \sigma \left\{\frac{1}{\lambda_{\min }^{\star}}+ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}\right\} \sqrt{ \log^7 n } .
++ \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} \sqrt{\frac{\mub}{n}}.
+\end{equation*}
+\end{corollary}
+\begin{proof}
+%The proof follows from Theorem~\ref{thm:improved:linear-form-bound} and auxiliary results established in Appendix~\ref{apx:subsec:common:linform}.
+The bound in Equation~\eqref{eq:improved:tti:eigenspace:bound} follows directly from Equation~\eqref{eq:improved:linear-form-bound}.
+To estabish Equation~\eqref{eq:improved:infty:eigenvec:bound}, suppose that Equations~\eqref{eq:naive:linear-form} and~\eqref{eq:improved:linear-form-bound} hold for all $\va = \ve_1, \ve_2, \cdots, \ve_n$, which is the case with probability at least $1 - O(n^{-16})$ by Theorems~\ref{thm:eigenvec:l2} and~\ref{thm:improved:linear-form-bound}.
+Then, for each $l \in [r]$, we take $\va = \ve_i$ in Equation~\eqref{eq:naive:linear-form}, there is a binary sign $s \in \{\pm 1\}$ such that
+\begin{equation*} \begin{aligned}
+\left|u_{l,i} - s u^\star_{l,i}\right| 
+&\leq C \sigma \sqrt{\log^7 n} \left( \frac{1}{\lambdastar_{\min}} 
+        + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right) + \frac{1}{2} \left|u^\star_{l,i}\right|. 
+\end{aligned} \end{equation*}
+Define the index set
+\begin{equation*}
+    \calA = \left\{i \in [n] : |u^\star_{l,i}| \leq C \sigma \sqrt{\log^7 n} \left(\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right) \right\}  .
+\end{equation*}
+Recalling the definition of $\uhat_{l,i}$ given in Equation~\eqref{eq:vuhat:def} and applying the triangle inequality, we have
+\begin{equation*} \begin{aligned}
+    \max_{i \in \calA} \left|\uhat_{l,i} - s u^\star_{l,i}\right| 
+    &= \max_{i \in \calA} \left|\sgn{u_{l,i}} \left|\uhat_{\ve_i,l}\right| - s u^\star_{l,i}\right| \\
+    &\leq \max_{i \in \calA} \left|\sgn{u_{l,i}} \left|\uhat_{\ve_i,l}\right| - \sgn{u_{l,i}} \left|u^\star_{l,i}\right|\right| + 2\max_{i \in \calA} |u^\star_{i,l}| .
+\end{aligned} \end{equation*}
+Applying the definition of $\calA$ and Equation~\eqref{eq:improved:linear-form-bound}, it follows that
+\begin{equation} \label{eq:bound:I}
+\begin{aligned}
+    \max_{i \in \calA} \left|\uhat_{l,i} - s u^\star_{l,i}\right| 
+    &\leq C \sigma \sqrt{\log^7 n} \left\{\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right\}.
+\end{aligned}
+\end{equation}
+
+
+For $i \in \calA^c$, we have
+\begin{equation*}
+    \left|u_{l,i} - s u^\star_{l,i}\right| \leq \frac{3}{4} |u^\star_{l,i}|,
+\end{equation*}
+which implies that
+\begin{equation*}
+    \sgn{u_{l,i}} = s\sgn{u^\star_{l,i}}, \quad \text{for all } i \in \calA^c.
+\end{equation*}
+It follows that
+\begin{equation*}
+\begin{aligned}
+    \max_{i \in \calA^c} \left|\uhat_{l,i} - s u^\star_{l,i}\right| &= \max_{i \in \calA^c} \left|s\sgn{u^\star_{l,i}} \left|\uhat_{\ve_i,l}\right| - s u^\star_{l,i}\right|\\
+    &= \max_{i \in \calA^c} \left|\left|\uhat_{\ve_i,l}\right| - \left|u^\star_{l,i}\right|\right|\\
+    &\leq C \sigma \sqrt{\log^7 n} \left\{\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right\} + \frac{C|u^\star_{l,i}| \sigma^2 \log^7 n}{\left(\deltastar_{l}\right)^2},
+\end{aligned} 
+\end{equation*}
+where the inequality follows from taking $\va = \ve_i$ for $i \in \calA^c$ in Equation~\eqref{eq:improved:linear-form-bound}.
+Combining Equation~\eqref{eq:bound:I} with the above display yields the desired bound in Equation~\eqref{eq:improved:infty:eigenvec:bound}.
+\end{proof}
+
+\begin{corollary}\label{cor:single:entrywise}
+Let $\mMhat := \mUhat \mLambda \mUhat^\top$, where $\mUhat$ is given by Equation~\eqref{eq:mUhat} and $\mLambda$ is the diagonal matrix of eigenvalues of the observed matrix $\mM$ given by Equation~\eqref{eq:M:asym}.
+Suppose that $\kappa r = O(1)$.
+Under the same assumptions as Theorem~\ref{thm:eigenvec:l2}, it holds with probability at least $1 - O(n^{-16})$ that
+\begin{equation*}
+\|\mMhat - \mMstar\|_{\infty}
+\lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}}
++ \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}}{\delta^\star_{\min}}
+        \frac{\mub}{n}.
+\end{equation*}
+\end{corollary}
+\begin{proof}
+Recall that $\mUhat$ is defined in Equation~\eqref{eq:mUhat} with its entries defined in Equation~\eqref{eq:vuhat:def}.
+Let $\mS = \diag\left(s_1, s_2, \cdots, s_r\right)$ be a diagonal matrix, where for all $l \in [r]$,
+\begin{equation*}
+    \|s_l \vuhat_{l} - \vustar_l\|_{\infty} = \min \left\{\left\|\vuhat_{l} \pm \vustar_l\right\|_{\infty}\right\}, \; s_{l} \in \{1, -1\}.
+\end{equation*}
+By the triangle inequality and basic properties of the norm,
+\begin{equation*}
+\begin{aligned}
+    \left\|\mUhat \mLambda \mUhat^\top - \mUstar \mLambdastar \mUstart\right\|_{\infty} &\leq \left\|\mUhat \mS \left(\mLambda - \mLambdastar\right) \mS^\top \mUhat^\top\right\|_{\infty} + \left\|\mUhat \mS \mLambdastar \mS^\top \mUhat^\top - \mUstar \mLambdastar \mUstart\right\|_{\infty}\\
+    &\leq \left\|\mUhat \mS \left(\mLambda - \mLambdastar\right) \mS^\top \mUhat^\top\right\|_{\infty} + \left\|(\mUhat \mS - \mUstar)\mLambdastar \mUstart\right\|_{\infty} \\
+    &~~~+ \left\| \mUhat \mS \mLambdastar \left(\mUhat \mS - \mUstar\right)^\top\right\|_{\infty}\\
+    &\leq \left\|\mUhat\right\|_{2,\infty}^2 \left\|\mLambda - \mLambdastar\right\| + 2 \left\|\mUhat \mS - \mUstar\right\|_{2,\infty} \left\|\mLambdastar\right\| \left\|\mUstar\right\|_{2, \infty}. 
+\end{aligned}
+\end{equation*}
+Applying Corollary~\ref{cor:single:eigenspace} and Theorem~\ref{thm:eigenvalue:rank-r} to the above diplay, it holds with probability at least $1 - O(n^{-16})$ that
+\begin{equation*}
+\begin{aligned}
+\left\|\mUhat \mLambda \mUhat^\top - \mUstar \mLambdastar \mUstart\right\|_{\infty} &\lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}} +  \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}} {\delta^\star_{\min}} \frac{\mub}{n} ,
+\end{aligned}
+\end{equation*}
+as desired.
+\end{proof}
+
+
+
+

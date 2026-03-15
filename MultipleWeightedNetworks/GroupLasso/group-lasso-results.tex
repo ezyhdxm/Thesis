@@ -1,0 +1,189 @@
+
+%TODO: clean up refs in the below and maybe reorder this and its surrounding sections.
+
+While semidefinite programming offers a principled framework for exact and partial recovery of the support set $\Istar$, it can be computationally intensive for large-scale problems.
+Using a general-purpose interior-point method to exactly solve the SDP in Equation~\eqref{eq:prime:sdp} requires a per-iteration runtime complexity of $O(n^6)$ \citep{vandenberghe2005interior}.  
+Faster implementations exist, but they still require at least $O(n^4)$ runtime complexity per iteration in our setting \citep{jiang2020faster}.
+As discussed earlier in Section~\ref{sec:setup}, 
+an alternative and potentially more scalable approach is to exploit the sparsity structure of $\mBstar$ through a structured penalization framework.
+In particular, 
+the overlapping group Lasso has been widely used in the network analysis literature, including applications in graphical model selection \citep{mohan2014node}, network regression \citep{kessler2022prediction}, and classification \citep{relion2019network}.
+On the theoretical side, \cite{mohan2014node} provided sufficient conditions under which the overlapping group Lasso yields node-sparse solutions, though without guarantees on support recovery. 
+\cite{relion2019network} later established high-probability support recovery guarantees under the irrepresentability condition, which unfortunately does not hold in our setting.
+
+To formulate the overlapping group Lasso, for each $i \in [n]$,
+we define the $i$-th group to be the collection of parameters 
+\begin{equation*}
+\{B_{ij} : j \in [n]\} \cup \{B_{ji} : j \in [n]\},
+\end{equation*}
+resulting in $n$ overlapping groups. 
+Each parameter appears in two groups, and we maintain the symmetry of $\mB$ via the reparameterization $B_{ij} = v_{ij} + v_{ji}$ for all $i, j \in [n]$.
+Applied to an observed matrix $\mY = [y_{ij}]_{1\leq i,j \leq n}$, the overlapping group Lasso solves the following convex optimization problem:
+\begin{equation} \label{eq:node-glasso}
+   % \begin{aligned}
+   %     &\min_{\mB \in \Sym(n)} \frac{1}{2} \sum_{1\leq i \leq j\leq n} (y_{ij} - B_{ij})^2 + \lambda \Omega(\mB)\\
+   %     = & \min_{\mV \in \R^{n\times n}}\frac{1}{2} \sum_{1\leq i \leq j\leq n} (y_{ij} - v_{ij} - v_{ji})^2 + \lambda \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{ij}^2},
+   % \end{aligned}
+\min_{\mV \in \R^{n\times n}}
+\frac{1}{2} \sum_{1\leq i \leq j\leq n} (y_{ij} - v_{ij} - v_{ji})^2
++ \lambda \Omega( \mB ),
+\end{equation} 
+where $\lambda \geq 0$ is the regularization parameter, $\Omega(\mB)$ is the group Lasso penalty defined as
+\begin{equation*}
+    \Omega(\mB) := \sum_{i=1}^n \sqrt{\sum_{j=1}^n v_{ij}^2}.
+\end{equation*}
+This formulation has a natural interpretation: each $v_{ij}$ can be viewed as the contribution of node $i$ to edge $(i, j)$. 
+Defining
+\begin{equation} \label{eq:alpha-def}
+\alpha_i := \sqrt{\sum_{j=1}^n v_{ij}^2} \quad \text{for } i \in [n],
+\end{equation}
+the group Lasso selects the $i$-th group if and only if $\alpha_i > 0$.
+To solve the optimization problem in Equation~\eqref{eq:node-glasso}, 
+following \citet{mohan2014node},
+we adopt an approach based on the alternating direction method of multipliers approach  \citep[see][for a comprehensive review]{boyd2011distributed}.
+Details are provided in Algorithm~\ref{alg:admm-glasso} in Appendix~\ref{sec:glasso}.
+
+We also extend the theoretical analysis of the overlapping group Lasso in our setting. 
+A particularly useful structural property that we establish is the existence of a stable solution path:
+\begin{center}
+     \textit{If $\alpha_i>0$ for some penalty parameter $\lambda_0$, then $\alpha_i>0$ for all $\lambda < \lambda_0$.}
+\end{center}
+In other words, the overlapping group Lasso behaves like a greedy procedure: 
+once a node enters the model (i.e., its group is selected), it remains active as the regularization strength $\lambda$ decreases.
+A formal statement and proof of this property can be found in Lemma~\ref{lem:unique} in Appendix~\ref{sec:glasso}.
+While not central to our main goal of establishing exact recovery guarantees for $\Istar$, 
+this result provides insight into the behavior of group Lasso estimators and may guide practical strategies for algorithm choice. %From Equation~\eqref{eq:node-glasso-kkt2-ineq}, we see that group Lasso will shrink the entries corresponding to selected groups, while keeping the other entries intact. %In this sense, it serves as a compromise between hard-thresholding and forward selection. 
+
+%As discussed in the previous subsection, we are interested in understand whether group Lasso works and how it performs in the heterogeneous regime. From Lemma \ref{lem:grad-bound}, 
+
+Rather than analyzing the full solution path of the group Lasso estimator,
+we focus on its performance near the exact recovery threshold.
+Specifically, Theorem~\ref{thm:glaso-sufficient-crude} shows that under Gaussian noise and appropriate conditions on the signal strength and sparsity, the group Lasso achieves exact support recovery with high probability.
+A proof is given in Appendix~\ref{sec:proof-thm-glaso-sufficient-crude}.
+
+\begin{theorem} \label{thm:glaso-sufficient-crude}
+Let $\mYtil$ be the symmetric matrix obtained from Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general},
+where the data-generating model follows Equation~\eqref{eq:model:calG1} with signal matrix $\mBstar$ and noise matrix $\mWo$. 
+Assume that $\mWo$ is a symmetric noise matrix with entries $(W^{(1)}_{ij})_{1\leq i\leq j\leq n}$ drawn i.i.d.~from $\calN(0, \sigma^2)$.
+Suppose that $n > 3m$, $\kappa^2 \sqrt{\mut r} = O(n^{1/4} \log^{-1/4} n)$, and that
+\begin{equation} \label{eq:growth-condition-Bstar} \begin{aligned}
+\max_{i \in [m]} \|\mBstar_{i, \cdot} \|_2
+&\asymp \min_{i\in [m]} \|\mBstar_{i, \cdot} \|_2
+= \Theta(\sigma n^{1/4} \log^{1/4} n), \\
+\max _{i \in[m]^c} \left(\sum_{k=1}^m B_{i k}^{\star 2}\right)^{1/2}
+&= O(\sigma n^{1/4} \log^{1/4} n) ~~~\text{ and } \\
+\min_{i\in [m]} \|\mBstar_{i, \cdot} \|_2^2
+&\geq \max_{\ell \in [m]^c} \sum_{k=1}^{m} B_{\ell k}^{\star 2}
+	+ C\sigma^2 \sqrt{n \log n}
+\end{aligned} \end{equation}
+for some suitably large constant $C > 0$.
+Then, for sufficiently large $n$, there exists a regularization parameter $\lambda > 0$ such that the group Lasso estimator in Equation~\eqref{eq:node-glasso},
+when applied to $\mYtil$, selects exactly the true support set $\Istar$ with probability at least $1 - O(n^{-6})$.
+    %Applying the group Lasso in Equation~\eqref{eq:node-glasso} to $\mYtil$.
+    %Then for $n$ sufficiently large, there exists a $\lambda$ such that group Lasso selects all and only the groups from $\Istar$ with probability at least $1 - O(n^{-5})$. 
+\end{theorem}
+%Theorem~\ref{thm:glaso-sufficient-crude} identifies a regime where the group Lasso approach will succeed with high probability. 
+%Moreover, it achieves exact support recovery at the minimax exact recovery threshold introduced in Remark~\ref{rem:mle-snr}.
+Theorem~\ref{thm:glaso-sufficient-crude} characterizes a parameter regime in which group Lasso succeeds with high probability. 
+Notably, this regime coincides with the minimax exact recovery threshold described in Remark~\ref{rem:mle-snr}, highlighting the near-optimality of the method.
+Interestingly, under the same set of conditions, a much simpler procedure, namely top-$m$ hard thresholding, also achieves exact support recovery.
+Theorem~\ref{thm:hard-thresh-suffice} formalizes this observation.
+Its proof is given in Appendix~\ref{sec:hard-thresh-suffice}. 
+
+\begin{theorem}\label{thm:hard-thresh-suffice}
+Under the same set of conditions as Theorem \ref{thm:glaso-sufficient-crude}, 
+the hard thresholding method selects all and only groups from $\Istar$ with probability at least $1 - O(n^{-6})$. 
+\end{theorem}
+
+%Similar to Corollary \ref{cor:glass}, let $\vetahat_{m} \in \{0,1\}^{n}$ be given by 
+%\begin{equation*}
+%    \hat{\eta}_{m, i} = 
+%    \begin{cases}
+%        1 & \text{if the } i\text{th group is selected by } H_m(\mY_1 - \mM^{(0)}), \\
+%        0 & \text{otherwise}, 
+%    \end{cases}
+%\end{equation*}
+%for all $i \in [n]$, and we have 
+%\begin{corollary} \label{cor:hard}
+%    If for some $0 < \varepsilon_n < 1$, we have that $\kappa^4 \mu r \log n / \varepsilon_n=O(\sqrt{n \log n})$ and $\max _{\ell \in[m]^c}\{\|\mBstar_{\ell,\cdot} \|_2^2\}=O\left(\sigma^2 \sqrt{n \log n}\right)$, then as long as there exists a constant $C$ sufficiently large that 
+%    \begin{equation*}
+%        \min _{j \in[m]}\left\|\mBstar_{j, \cdot} \right\|_2^2 \geq C \sigma^2 \sqrt{n \log n},
+%    \end{equation*}
+%    then 
+%    \begin{equation*}
+%        \E_{\mBstar} \|\veta^\star - \vetahat_{m}\|_{\rmH} \lesssim n^{-4}. 
+%    \end{equation*}
+%\end{corollary}
+
+%Two quantities largely determine the success or failure of procedures in recovering the support $\Istar$.
+%We define
+%\begin{equation} \label{eq:def:gammaeta}
+%    \gamma := \max_{j \in [m]} \frac{\|\mBstar_{j,\cdot}\|_{\infty}}{\|\mBstar_{j,\cdot}\|_{2}},
+%~~~\text{ and }
+%    \eta := \frac{\max_{j\in[m]} \|\mBstar_{j, \cdot}\|_2}{\min_{\ell\in[m]} \|\mBstar_{\ell, \cdot}\|_2}.
+%\end{equation}
+%The regime we are interested in satisfies that 
+%\begin{equation*}
+%\sigma (n\log n)^{1/4} \lesssim \min_{j\in[m]} \|\mBstar_{j, \cdot}\|_2 \leq \max_{j\in[m]} %\|\mBstar_{j, \cdot}\|_2 \ll \sigma\sqrt{n}. 
+%\end{equation*}
+%Therefore,
+%\begin{equation*}
+%    1 \leq \eta \ll \left(\frac{n}{\log n}\right)^{1/4}.
+%\end{equation*}
+%In addition, we also require that $m\gamma^2 = O(1)$. 
+%For $j \in [m]^c$, we have 
+%\begin{equation*}
+%\begin{aligned}
+%    \|\mBstar_{j,\cdot}\|_2^2 &= \sum_{k=1}^m {\mBstar_{jk}}^2 = \sum_{k=1}^m \frac{{\mBstar_{jk}}^2}{\|\mBstar_{k,\cdot}\|_2^2} \cdot \|\mBstar_{k,\cdot}\|_2^2
+%    \leq m\eta^{2}\gamma^2 \min_{k\in[m]} \|\mBstar_{k,\cdot}\|_2^2. 
+%\end{aligned}
+%\end{equation*}
+
+%If $m\eta^2 \gamma^2 = o(1)$, then for a sufficiently large $n$, we can recover $\Istar$ with probability at least $1 - O(n^{-5})$ as long as there exists $0 < \varepsilon_n < 1$ such that 
+%\begin{equation*}
+%    (1 - \varepsilon_n)\min_{j\in[m]} \|\mBstar_{j,\cdot}\|^2_2 \geq 14 \sigma^2 \sqrt{n \log n} + \frac{C}{\varepsilon_n} \sigma^2 \kappa^4 \mu r \log n. 
+%\end{equation*}
+
+%However, when $m\eta^2 \gamma^2 = o(1)$ is violated, the above procedure might fail. 
+
+%\subsubsection{Failure of Group Lasso}
+
+While the preceding results demonstrate that both the group Lasso and hard thresholding can successfully recover the true support under suitable conditions, 
+their inherently greedy nature makes them vulnerable in more challenging regimes. 
+The following result formalizes a specific setting in which both methods provably fail to achieve exact support recovery.
+The proof is given in Appendix~\ref{sec:proof:failure}.
+
+\begin{theorem} \label{thm:failure}
+Consider a signal-plus-noise model of the form
+\begin{equation*}
+    \mY = \mB + \mW,
+\end{equation*}
+where $\mW$ is a symmetric matrix with i.i.d.~$\calN(0, \sigma^2)$ entries on and above diagonal. 
+Let the true node support be $\Istar = [m]$, and define the signal matrix $\mB$ with entries
+\begin{equation}\label{eq:Bstar:gl:fail}
+    B_{ij} = \begin{cases}
+        0 & \text{ if } i, j \in [m] \text{ or } i, j \in [m]^c; \\
+        \beta_1 & \text{ if } i = m+1, j \in [m] \text{ or } i \in [m], j=m+1\\
+        \beta_2 & \text{ if } i \in [m], j \in [m+1]^c \text{ or } j \in [m], i \in [m+1]^c,
+    \end{cases}
+\end{equation}
+where $\beta_2 = C \sigma n^{-1/4}\log^{1/4} n$ for some constant $C$ sufficiently large.
+Then, both the group Lasso and the top-$m$ hard-thresholding approach fail to recover the true support $\Istar$ with high probability whenever
+\begin{equation*}
+    \beta_1 \geq C\sigma \frac{(n\log n)^{1/4}}{\sqrt{m}}
+\end{equation*}
+for some constant $C$ sufficiently large.
+\end{theorem}
+
+\begin{remark}
+When $\beta_1 = \Theta(\sigma)$, 
+Theorem~\ref{thm:failure} implies that the group Lasso and hard thresholding methods fail to exactly recover the support $\Istar$ when the sparsity level satisfies $m = \Omega(\sqrt{n})$.
+Together with Theorems~\ref{thm:glaso-sufficient-crude} and~\ref{thm:hard-thresh-suffice},
+this highlights a nuanced landscape: 
+although these methods can succeed under favorable signal-to-noise and sparsity conditions, 
+their effectiveness is fundamentally constrained by their greedy selection procedure.
+Compared to semidefinite programming (SDP), group Lasso and hard thresholding offer computational advantages. 
+However, due to the NP-hardness of the underlying problem, their effective regime is fundamentally restricted.
+It is plausible that analogous failure modes may arise in related models, such as the graphical Lasso, and a more thorough investigation into such phenomena is a promising direction for future research.
+\end{remark}
+    

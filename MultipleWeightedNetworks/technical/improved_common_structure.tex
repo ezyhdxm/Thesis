@@ -1,0 +1,368 @@
+
+In this section, we prove the upper bounds on eigenspace and entrywise estimation of the low rank component $\mMstar$ obtained in Section~\ref{sec:common-structure}.
+We begin by proving Theorems~\ref{thm:eigenspace:l2infty} and~\ref{thm:improved:entrywise}.
+We then prove a pair of supporting results in Theorems~\ref{thm:eigenvec:l2} and \ref{thm:improved:linear-form-bound} and Corollaries~\ref{cor:single:eigenspace} and~\ref{cor:single:entrywise}. 
+
+\subsection{Proof of Theorem~\ref{thm:eigenspace:l2infty}}
+\label{sec:proof:thm:eigenspace:l2infty}
+
+\begin{proof}
+By the first order approximation in Equation~\eqref{eq:first-order-approx}, we have 
+\begin{equation*}
+\begin{aligned}
+     \mU &= \mUstar \mLambdastar \mUstar^\top \mU \mLambda^{-1} + \mE %= \mMstar \mU \left(\mLambdastar\right)^{-1} + \tilde{O}\left(\frac{\sigma}{\lambda_{\min }^{\star}}\right)
+     = \mUstar \mR \mSig \mGamma^\top + \mE,
+\end{aligned}
+\end{equation*}
+where $\mE \in \R^{n\times r}$ is given by 
+\begin{equation} \label{eq:E:define} 
+E_{i\ell} 
+= \sum_{j=1}^r \frac{\lambda_j^{\star}}{\lambda_\ell}\left(\boldsymbol{u}_j^{\star \top} \boldsymbol{u}_\ell\right)
+  \sum_{s=1}^{\infty} \frac{\ve_{i}^\top \boldsymbol{H}^s \boldsymbol{u}_j^{\star}}{\lambda_\ell^s}
+\end{equation}
+and $\mR \mSig \mGamma^\top$ is the singular value decomposition of 
+\begin{equation} \label{eq:Q:define}
+    \mQ := \mLambdastar \mUstart \mU \mLambda^{-1}. 
+\end{equation}
+
+Let 
+\begin{equation} \label{eq:Gsymm:def}
+    \mG_{\symm} := \frac{1}{2}\left(\mG + \mG^\top\right)
+\end{equation}
+and
+\begin{equation} \label{eq:Gsymm:spec:def}
+    \mG_{\symm} = \mGammahat_{\symm} \mSighat^{-2}_{\symm} \mGammahat_{\symm}^\top
+\end{equation}
+be the spectral decomposition of $\mG_{\symm}$. 
+Our proof proceeds in four steps.
+In Step 1, we show that $\mG^{-1}$ is close to $\mGamma \mSig^2 \mGamma^\top$ under the operator norm. 
+Denote the singular value of $\mG^{-1}$ as $\mSighat^{2}$. 
+To show that $\mSighat$ is close to $\mSig$ under the operator norm, 
+we provide an lower bound on $\mSig$ in Step 2.
+In Step 3, we then symmetrize $\mG$ to get $\mG_{\symm}$ and show that $\mG_{\symm}$ can produce a bias-corrected matrix $\mPsi$ in Step 3.
+In Step 4, we obtain the bound in Equation~\eqref{eq:eigenspace:l2infty}.
+Some technical details are left to the end of the proof, after these four steps.
+
+\paragraph{Step 1: Bounding $\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\|$.}
+
+By the definition of $\mG$ in Equation~\eqref{eq:G:defin}, we have
+\begin{equation*} \begin{aligned}
+\mG^{-1}
+&= \mLambda^{-1} \mU^\top \mM^{(1)} \mM^{(2)\top} \mU \mLambda^{-1} \\
+&= \mLambda^{-1} \mU^\top \left[\mUstar \left(\mLambdastar\right)^2 \mUstart 
+	+ \mMstar \mW^{(2)} + \mW^{(1)} \mMstar 
+	+ \mW^{(1)} \mW^{(2)}\right] \mU \mLambda^{-1}\\
+&= \mQ^\top \mQ + \mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1} + \mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}, 
+\end{aligned} \end{equation*}
+where $\mQ$ is defined in Equation~\eqref{eq:Q:define}.
+Defining
+\begin{equation*}
+\mE_1 = \mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1}
+~\text{ and }~
+\mE_2 = \mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1},  
+\end{equation*} 
+%\begin{equation*} \begin{aligned}
+%    &= \mGamma \mSig^2 \mGamma^{\top} + \underbrace{\mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1}}_{\mE_1} + \underbrace{\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}}_{\mE_2}.  
+%\end{aligned} \end{equation*}
+and rearranging, we have
+\begin{equation*}
+\mG^{-1} - \mGamma \mSig^2 \mGamma^{\top} = \mE_1 + \mE_2,
+\end{equation*}
+where $\mQ^\top \mQ = \mGamma \mSig^2 \mGamma^{\top}$ follows from the SVD of $\mQ$ given by $\mQ = \mR \mSig \mGamma^\top$.  
+
+Thus, to bound $\| \mG^{-1} - \mGamma \mSig^2 \mGamma^{\top} \|$, it will suffice to control the operator norms of $\mE_1$ and $\mE_2$. 
+By the triangle inequality, 
+\begin{equation*}
+\|\mE_1\| \leq \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mMstar \mU \mLambda^{-1}\right\| + \left\|\mLambda^{-1} \mU^\top  \mMstar \mW^{(2)} \mU \mLambda^{-1}\right\|.
+\end{equation*}
+It suffices to control the first term in the above display, as we can handle the other term in exactly the same manner. 
+Taking the spectral decomposition of $\mMstar$, we have
+\begin{equation} \label{eq:LUHULUUL}
+\begin{aligned}
+     \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mMstar \mU \mLambda^{-1}\right\| &=
+    \left\|\mLambda^{-1}\mU^\top \mW^{(1)} \mUstar \mLambdastar \mUstart \mU\mLambda^{-1}\right\| \\
+    &\leq \left\|\mLambda^{-1}\right\|^2 \left\|\mU^\top \mW^{(1)} \mUstar\right\| \left\|\mLambdastar\right\| \left\|\mUstart \mU\right\|.
+\end{aligned}
+\end{equation}
+
+To bound $\| \mE_2 \|$, we note that by submultiplicativity of the norm,
+\begin{equation} \label{eq:LUH1H2UL}
+\| \mE_2 \|
+%\leq \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}\right\|
+\leq 
+\left\|\mLambda^{-1}\right\|^2 
+\left\|\mU^\top \mW^{(1)} \mW^{(2)} \mU \right\|.
+\end{equation}
+We show below that with probability at least $1 - O(n^{-17})$,
+\begin{equation}\label{eq:UH1Ustar}
+\left\|\mU^\top \mW^{(1)\top} \mUstar\right\| \lesssim \sigma \sqrt{r \log n}
+\end{equation}
+and 
+\begin{equation}\label{eq:UWWU}
+\left\|\mU^\top \mW^{(1)} \mW^{(2)\top} \mU\right\| \lesssim \sigma^2 \sqrt{r n \log n} .
+\end{equation}
+Therefore, applying Equation~\eqref{eq:UH1Ustar} to Equation~\eqref{eq:LUHULUUL} yields
+\begin{equation*}
+\left\|\mLambda^{-1}\mU^\top \mW^{(1)\top} \mUstar \mLambdastar \mUstart \mU\mLambda^{-1}\right\| 
+\lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}} 
+\end{equation*}
+and applying Equation~\eqref{eq:UWWU} in Equation~\eqref{eq:LUH1H2UL} yields
+\begin{equation*}
+\left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2) \top} \mU \mLambda^{-1}\right\|
+\lesssim \frac{\sigma^2 \sqrt{r n \log n}}{\left(\lambdastar_{\min}\right)^2}. 
+\end{equation*}
+It follows from the above two displays that 
+\begin{equation}\label{eq:Ginv:op}
+    \left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\right\| \leq \|\mE_1\| + \|\mE_2\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\end{equation}
+Additionally, denote the singular values of $\mG^{-1}$ as $\mSighat^2$, we have by Weyl's inequality, 
+\begin{equation}\label{eq:Sighat2:op}
+    \left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\end{equation}
+
+\paragraph{Step 2: Upper and lower bounds on singular values of $\mQ$.}
+
+To obtain an upper bound on $\|\mSighat - \mSig\|$, we need to provide a lower bound on the singular values of $\mQ$.
+By Theorem~\ref{thm:eigenvec:l2}, proved below,
+\begin{equation*}
+    |Q_{kk}| = \left|\frac{\lambdastar_k}{\lambda_k} \vustart_k \vu_k\right| \geq 1 - O\left(\frac{\sigma^2 \kappa^4 r^2 \log^7 n}{\left(\delta^\star_k\right)^2} + \frac{\kappa^2 \sigma^2 n \log n}{\left(\lambdastar_{\min}\right)^2}\right)
+\end{equation*}
+and for any $k \neq \ell$, we have
+\begin{equation*}
+    \sum_{\ell \neq k} \left| Q_{k\ell} \right| = \sum_{\ell\neq k} \left|\frac{\lambdastar_k}{\lambda_\ell} \vustart_k \vu_\ell\right| \lesssim \sum_{\ell \neq k} \frac{\sigma \kappa^3 \sqrt{r \log^7 n}}{\delta^\star_{\ell}}.
+\end{equation*}
+%\begin{equation*}
+%    \sum_{\ell \neq k} \left| Q_{\ell k} \right| = \sum_{\ell\neq k} \left|\frac{\lambdastar_\ell}{\lambda_k} \vustart_\ell \vu_k\right| \lesssim \sum_{\ell \neq k} \frac{\sigma \kappa^3 \sqrt{r \log^7 n}}{\delta^\star_{k}} .
+%\end{equation*}
+Thus, for $\delta^\star_{\ell} \gg \sigma \kappa^3 r\sqrt{r \log^7 n}$ and $n$ sufficiently large, we have
+\begin{equation*}
+\min_{k \in [r]} ~ \min \left\{\left|Q_{kk}\right| - \sum_{\ell \neq k} \left| Q_{\ell k} \right|, ~ \left|Q_{kk}\right| - \sum_{\ell \neq k} \left| Q_{k \ell} \right| \right\} \geq \frac{1}{2},
+\end{equation*}
+and thus by Theorem~\ref{thm:dd:singular:lower}, the smallest singular value of $\mQ$ is lower-bounded as
+\begin{equation}\label{eq:lower:srQ}
+    \sigma_r(\mQ) \geq \frac{1}{2}
+\end{equation}
+when $n$ is sufficiently large. 
+Thus, we have 
+\begin{equation} \label{eq:sig-diff} 
+\begin{aligned}
+    \left\|\mSighat - \mSig\right\| &= \left\|\mSighat + \mSig\right\|^{-1} \left\|\mSighat^2 - \mSig^2\right\|\\
+    &\leq \left\|\mSig\right\|^{-1} \left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}},
+\end{aligned}
+\end{equation} 
+where the first inequality follows from the fact that both $\mSighat$ and $\mSig$ are nonnegative diagonal matrices and the last inequality combines Equations~\eqref{eq:Sighat2:op} and~\eqref{eq:lower:srQ}.
+Additionally, we can also obtain an upper bound on $\|\mSig\|$. 
+By Lemma~\ref{lem:dd:singular:upper}, we have
+\begin{equation*} \begin{aligned}
+\|\mQ\| &\leq 2\max_{k\in[r]}\{|Q_{kk}|\} = 2\max_{k\in[r]}\left\{\left|\frac{\lambdastar_k}{\lambda_k} \vustart_k \vu_k \right|\right\} \\
+    &\leq 2 \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k} \|\vustar_k\|_2 \|\vu_k\|_2 \right|\right\} = 2 \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k}\right|\right\}. 
+\end{aligned} \end{equation*}
+By Theorem~\ref{thm:eigenvalue:rank-r}, when $n$ is sufficiently large, we have
+\begin{equation*}
+    \frac{1}{2} \leq \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k}\right|\right\} \leq 2.
+\end{equation*}
+Thus, it follows that for $n$ sufficiently large,
+\begin{equation}\label{eq:upper:srQ}
+    \|\mSig\| = \|\mQ\| \leq 4. 
+\end{equation}
+%Denote the principle angles between $\mGamma$ and $\mGammahat$ as a diagonal matrix $\mTheta$. 
+%We have
+%\begin{equation*}
+%    \left\|\mGamma^\top \mGammahat\right\| = \|\cos\mTheta\| = \sqrt{1 - \|\sin \mTheta\|^2}. 
+%\end{equation*}
+%By Wedin's $\sin\Theta$ theorem and Equation~\eqref{eq:lower:srQ}, we have
+%\begin{equation*}
+%    \|\sin\mTheta\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}},
+%\end{equation*}
+%and thus,
+%\begin{equation*}
+%    \left\|\mGamma^\top \mGammahat\right\| \geq \sqrt{1 - \frac{\sigma^2 \kappa^2 r \log n}{\left(\lambdastar_{\min}\right)^2}}.
+%\end{equation*}
+Combining the fact that $\|\mA^{-1}-\mB^{-1}\| \leq \|\mA^{-1}\|\|\mA-\mB\|\|\mB^{-1}\|$ with Equations~\eqref{eq:lower:srQ},~\eqref{eq:Ginv:op} and~\eqref{eq:Sighat2:op}, we have
+\begin{equation}\label{eq:G:op}
+\begin{aligned}
+    \left\|\mG - \mGamma \mSig^{-2} \mGamma^\top\right\| &\lesssim \left\|\mSighat^{-2}\right\| \left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top \right\|\left\|\mSig^{-2}\right\| 
+    \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}. 
+\end{aligned}
+\end{equation}
+
+\paragraph{Step 3: Bounds on $\mG_{\symm}$ and $\mPsihat$.}
+
+Recall the definition of $\mG_{\symm}$ in Equation~\eqref{eq:Gsymm:def}.
+By the triangle inequality, it follows from Equation~\eqref{eq:G:op} that
+\begin{equation} \label{eq:Gsymm:op}
+    \left\|\mG_{\symm} - \mGamma \mSig^{-2} \mGamma^\top\right\| = \left\|\frac{1}{2}(\mG+\mG^\top) - \mGamma \mSig^{-2} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\end{equation}
+Combining the above display with Weyl's inequality, we have 
+\begin{equation*}
+\left\|\mSighat^{-2}_{\symm} - \mSig^{-2}\right\| 
+\leq \left\|\mG_{\symm} - \mGamma \mSig^{-2} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\end{equation*}
+It is straightforward to see that $\mG_{\symm}$ is a positive semidefinite matrix as its eigenvalues are nonnegative combining the above display with the upper bound in Equation~\eqref{eq:upper:srQ}.
+Taking the matrix square root of $\mG_{\symm}$ given by
+\begin{equation*}
+    \mPsihat = \mGammahat_{\symm} \mSighat^{-1}_{\symm} \mGammahat_{\symm}^\top,
+\end{equation*}
+it follows from Lemma~\ref{lem:square-root-lipschitz} and Equation~\eqref{eq:Gsymm:op} that
+\begin{equation}\label{eq:Gsymm:sqrt:op}
+    \left\|\mPsihat - \mGamma \mSig^{-1} \mGamma^\top\right\| \lesssim \left\|\mG_{\symm} - \mGamma \mSig^{-2} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\end{equation}
+%Therefore, since the operator norm is unitarily invariant, we recall the definition of $\mPsihat$ in Equation~\eqref{eq:Psihat:def} and have 
+%\begin{equation} \label{eq:Psihat:op}
+%\begin{aligned}
+%    \left\|\mPsihat - \mGamma \mSig^{-1} \mGamma^\top \mGammahat_{\symm}\right\| &=
+%    \left\| \mGammahat_{\symm} \mSighat^{-1}_{\symm} - \mGamma \mSig^{-1} \mGamma^\top \mGammahat_{\symm} \right\| \\
+%    &= \left\|\mG_{\symm}^{1/2} - \mGamma \mSig^{-1} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}},
+%\end{aligned}
+%\end{equation}
+%where the last inequality follows from Equation~\eqref{eq:Gsymm:sqrt:op}. 
+%Let $\mOhat := \mGamma^\top \mGammahat_{\symm}$, which is an orthonormal matrix in $\R^{r\times r}$.  
+
+\paragraph{Step 4: Bounding the $\ell_{2,\infty}$ norm.}
+Now consider the bias-corrected estimator $\mU \mPsihat$, we have 
+\begin{equation} \label{eq:UhatPsihat:bound} \begin{aligned} 
+    \left\|\mU \mPsihat - \mUstar \mR \mGamma^\top\right\|_{2,\infty} 
+    &\leq \left\|\mUstar \mR \mSig \mGamma^\top \mPsihat - \mUstar \mR \mGamma^\top\right\|_{2,\infty}  + \|\mE \mPsihat\|_{2,\infty}\\
+    &= \left\|\mUstar \mR \mSig \mGamma^\top \left(\mPsihat - \mGamma \mSig^{-1} \mGamma^\top\right)\right\|_{2,\infty} +  \|\mE \mPsihat\|_{2,\infty}
+\end{aligned} \end{equation} 
+For the first right-hand term, it follows from Equation~\eqref{eq:Gsymm:sqrt:op} that 
+\begin{equation} \label{eq:firsttermbound}\begin{aligned}
+    \left\|\mUstar \mR \mSig \mGamma^\top \left(\mPsihat - \mGamma \mSig^{-1} \mGamma^\top\right)\right\|_{2,\infty} &\leq \left\|\mUstar \right\|_{2,\infty} \left\|\mR \mSig \mGamma^\top\right\| \left\|\mPsihat - \mGamma \mSig^{-1} \mGamma^\top\right\|\\
+    &\leq \sqrt{\frac{\mub r}{n}} \left\|\mSig\right\| \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}} \lesssim \frac{\sigma \kappa r \sqrt{\log n}}{\lambdastar_{\min}} \sqrt{\frac{\mub}{n}},
+\end{aligned} \end{equation}
+where the last inequality follows from Equation~\eqref{eq:upper:srQ}. 
+
+For the second right-hand term in Equation~\eqref{eq:UhatPsihat:bound}, recall the definition of $\mE$ in Equation~\eqref{eq:E:define}, we have for all $i \in [n]$ and $l \in [r]$,
+\begin{equation} \label{eq:Eil:entry:bound}
+\begin{aligned}
+    |E_{il}| &\leq \left(\sum_{j=1}^r \frac{\left|\lambda_j^{\star}\right|}{\left|\lambda_l\right|}\left|\boldsymbol{u}_j^{\star \top} \boldsymbol{u}_l\right|\right)\left\{\max _{j \in [r]} \sum_{s=1}^{\infty} \frac{1}{\left|\lambda_l\right|^s}\left|\ve_i^{\top} \boldsymbol{H}^s \boldsymbol{u}_j^{\star}\right|\right\}\\
+    &\stackrel{(i)}{\lesssim} \kappa \sqrt{r} \left\{\max _{j \in [r]} \sum_{s=1}^{\infty} \frac{1}{\left|\lambda_l\right|^s}\left|\ve_i^{\top} \boldsymbol{H}^s \boldsymbol{u}_j^{\star}\right|\right\} \stackrel{(ii)}{\lesssim} \frac{\sigma \kappa \sqrt{r \log^7 n}}{\lambdastar_{\min}}, 
+\end{aligned}
+\end{equation}
+where inequality $(i)$ follows from Equation (50) in \cite{chen2021asymmetry} and inequality $(ii)$ follows from Lemma~\ref{lem:inf:series:bound}. 
+We obtain that with probability at least $1 - O(n^{-17})$, 
+\begin{equation*}
+\begin{aligned}
+\|\mE \mPsihat\|_{2,\infty} &\leq \left\|\mE\right\|_{2,\infty} \left\|\mPsihat\right\| \lesssim \frac{\sigma \kappa r\sqrt{\log^7 n}}{\lambdastar_{\min}},
+\end{aligned}
+\end{equation*}
+where the second inequality follows from Equation~\eqref{eq:Eil:entry:bound}. 
+Noting that $\mR \mGamma^\top \in \bbO_{r}$, we conclude that 
+\begin{equation*}
+    \min_{\mO \in \bbO_r} \left\|\mU \mPsihat - \mUstar \mO\right\|_{2,\infty} \leq \left\|\mU \mPsihat - \mUstar \mR \mGamma^\top\right\|_{2,\infty} \lesssim \frac{\sigma \kappa r\sqrt{ \log^7 n}}{\lambdastar_{\min}},
+\end{equation*}
+obtaining the desired bound.
+
+\paragraph{Supporting technical bounds.}
+It remains for us to return to the bounds in Equations~\eqref{eq:UH1Ustar}  and~\eqref{eq:UWWU}. 
+To bound the term $\|\mU^\top \mW^{(1)\top} \mUstar\|$, we instead consider bounding $\|\mU^\top \mHtilde \mUstar\|$ for any $\mHtilde$ that satisfies the same assumptions as $\mH$. 
+The reason is that for any symmetric random matrix $\mW$, we can decompose $\mW = \mH_1 + \mH_2$, where $\mH_1$ contains the upper-triangular entries of $\mW$, and $\mH_2$ contains the strict lower-triangular entries of $\mW$. Both $\mH_1$ and $\mH_2$ satisfy the same set of assumptions as $\mH$ and one can use triangle inequality to control bounds involving $\mW$. 
+Thus, it suffices to bound $\mHtilde$. 
+
+To bound $\|\mU^\top \mHtilde \mUstar\|$, the idea here is to express $\mU^\top \mHtilde \mUstar$ as a sum of independent matrices and apply the matrix Bernstein inequality stated in Theorem~\ref{thm:matrix:bernstein}. 
+Noting that 
+\begin{equation*}
+    \mHtilde = \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \ve_i \ve_j^\top,
+\end{equation*}
+we have
+\begin{equation*}
+\begin{aligned}
+    \mU^\top \mHtilde \mUstar &= \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \mU^\top_{i,\cdot} \mU^{\star}_{j,\cdot} =: \sum_{i=1}^n \sum_{j=1}^n \mZ_{ij}. 
+\end{aligned}
+\end{equation*}
+Since
+\begin{equation*}
+    \E \left[\mZ_{ij} \mZ^\top_{ij} \right] = \sigma^2_{ij} \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mU^{\star}_{j,\cdot}\right\|_2^2, \quad \E \left[\mZ^\top_{ij} \mZ_{ij} \right] = \sigma^2_{ij} \mU^{\star\top}_{j,\cdot} \mU^\star_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2 ,
+\end{equation*}
+we have
+\begin{equation} \label{eq:ZZtop}
+\begin{aligned}
+    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right] &\preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mU^{\star}_{j,\cdot}\right\|_2^2 \\
+    &= \sigma^2 \sum_{i=1}^n \mU_{i,\cdot}^\top \mU_{i,\cdot} \sum_{j=1}^n \left\|\mU^{\star}_{j,\cdot}\right\|_2^2 = r \sigma^2 \mU^\top \mU 
+\end{aligned}
+\end{equation}
+and
+\begin{equation}\label{eq:ZtopZ} 
+\begin{aligned}
+    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right] &\preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^{\star\top}_{j,\cdot} \mU^{\star}_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2
+    = \sigma^2 \mUstart \mUstar \left\|\mU\right\|^2_{\F} = r \sigma^2 \mI,
+\end{aligned}
+\end{equation}
+where the last equality follows from the fact that $\mU$ has unit norm columns as $\vu_1, \vu_2, \cdots, \vu_r$ are unit eigenvectors of $\mM$ as given in Equation~\eqref{eq:left-right-eigenvc}. 
+Thus, combining Equations~\eqref{eq:ZZtop} and~\eqref{eq:ZtopZ},
+\begin{equation*}
+    v:= \max \left\{\left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right]\right\|, \left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right]\right\|\right\} \lesssim \sigma^2 r.
+\end{equation*}
+Additionally, we have
+\begin{equation*}
+    \max_{i,j} \left\|\mZ_{ij}\right\| \lesssim \frac{L \mub r}{n} =: L_0. 
+\end{equation*}
+By matrix Bernstein inequality given in Theorem~\ref{thm:matrix:bernstein}, it follows that 
+\begin{equation*}
+    \left\|\mU^\top \mHtilde \mUstar\right\| \lesssim \sigma \sqrt{r \log n} + L_0 \log n \lesssim \sigma \sqrt{r \log n},
+\end{equation*}
+holds with probability at least $1 - O(n^{-17})$ when choosing sufficiently large constants in the bound, completing the proof of Equation~\eqref{eq:UH1Ustar}. 
+
+To control the other term $\|\mU^\top \mW^{(1)} \mW^{(2)} \mU\|$ in Equation~\eqref{eq:UWWU}, let us first fix 
+\begin{equation} \label{eq:W2U}
+    \mA := \mW^{(2)} \mU \in \R^{n \times r}.
+\end{equation}
+Similar to the previous case, we decompose $\mW^{(1)}$ into two copies with independent entries. Without loss of generality, we denote one copy to be $\mH^{(1)}$ and only bound $\|\mU^\top \mH^{(1)} \mA\|$.
+Set 
+\begin{equation*}
+    \mZ_{ij} = H^{(1)}_{ij} \mU_{i,\cdot}^\top \mA_{j,\cdot}, \text{ for all } i,j \in [n]. 
+\end{equation*}
+It follows that 
+\begin{equation*}
+    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right] \preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mA_{j,\cdot}\right\|_2^2 = \sigma^2 \|\mA\|_{\F}^2 \mU^\top \mU 
+\end{equation*}
+and
+\begin{equation*}
+    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right] \preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mA^{\top}_{j,\cdot} \mA_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2 = \sigma^2 \left\|\mU\right\|^2_{\F} \mA^\top \mA.
+\end{equation*}
+Therefore, we have
+\begin{equation*}
+\begin{aligned}
+    v &:= \max \left\{\left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right]\right\|, \left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right]\right\|\right\} \\
+    &\leq \sigma^2 \max\left\{\|\mA\|_{\F}^2 \|\mU\|^2, \|\mA\|^2 \|\mU\|_{\F}^2\right\}
+\end{aligned}
+\end{equation*}
+and 
+\begin{equation*}
+    \max_{i,j} \|\mZ_{ij}\| \leq L \sqrt{\frac{\mub r}{n}} \left\|\mA\right\|_{2,\infty}
+\end{equation*}
+Thus, conditioned on $\mW^{(2)}$, it follows from the matrix Bernstein inequality given in Theorem~\ref{thm:matrix:bernstein} that 
+\begin{equation*}
+    \left\|\mU^\top \mW^{(1)} \mW^{(2) \top} \mU\right\| \lesssim \sigma \sqrt{\log n} \max\left\{\|\mA\|_{\F} \|\mU\|, \|\mA\| \|\mU\|_{\F}\right\} + L \sqrt{\frac{\mub r}{n}} \left\|\mA\right\|_{2,\infty} \log n .
+\end{equation*}
+holds with probability at least $1 - O(n^{-17})$. 
+Now turning our attention to controlling $\mA$ as given in Equation~\eqref{eq:W2U}, we have
+\begin{equation*}
+    \left\|\mA\right\| \leq \|\mW^{(2)}\|\|\mU\| \lesssim \sigma \sqrt{n}, \quad \|\mA\|_{\F} \leq \sqrt{r} \|\mA\| \lesssim \sigma \sqrt{r n}.
+\end{equation*}
+For $\|\mA\|_{2,\infty}$, 
+\begin{equation*}
+    \|\mA\|_{2,\infty} = \max_{\ell \in [n]} \|\mW^{(2)}_{\ell, \cdot} \mU \|_2 \leq \sqrt{r} \max_{\ell \in [n]} \max_{k \in [r]} |\mW^{(2)}_{\ell, \cdot} \vu_{k}|.
+\end{equation*}
+Since
+\begin{equation*}
+    \sum_{i=1}^n \E \left(W_{\ell i} U_{i k}\right)^2 \leq \sum_{i=1}^n U_{i \ell}^2 \sigma^2 = \|\vu_{\ell}\|^2 \sigma^2 = \sigma^2
+ \quad \text{and} \quad
+ \left|W_{\ell i} U_{i k}\right| \leq |U_{i k}| L \lesssim L\sqrt{\frac{\mub r}{n}}, 
+\end{equation*}
+applying Bernstein's inequality as in Lemma~\ref{lem:bern-ineq} yields for all $\ell \in [n]$
+\begin{equation*}
+    \left\|\mW^{(2)}_{\ell, \cdot} \mU \right\|_2 \lesssim \sigma \sqrt{r \log n} + L r\sqrt{\frac{\mub}{n}} \lesssim \sigma r \sqrt{r \log n},
+\end{equation*}
+holds with probability at least $1 - O(n^{-17})$ and it follows that 
+\begin{equation*}
+    \|\mA\|_{2,\infty} \lesssim \sigma r \sqrt{r \log n}.
+\end{equation*}
+Hence, we obtain
+\begin{equation*}
+    \|\mU^\top \mW^{(1)} \mW^{(2) \top} \mU\| \lesssim \sigma^2 \sqrt{r n \log n},
+\end{equation*}
+holds with probability at least $1 - O(n^{-17})$,
+which establishes Equation~\eqref{eq:UWWU} and completes the proof.
+\end{proof}
+

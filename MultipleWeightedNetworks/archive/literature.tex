@@ -1,0 +1,54 @@
+\section{Multiplex networks}
+\subsection{Omnibus Embedding}
+\begin{definition}[Omnibus embedding]
+Let $\mathbf{A}^{(1)}, \mathbf{A}^{(2)}, \ldots, \mathbf{A}^{(m)} \in \mathbb{R}^{n \times n}$ be (possibly weighted) adjacency matrices of a collection of $m$ undirected graphs. We define the $m n$-by- $m n$ omnibus matrix of $\mathbf{A}^{(1)}, \mathbf{A}^{(2)}, \ldots, \mathbf{A}^{(m)}$ by
+$$
+\mathbf{M}=\left[\begin{array}{cccc}
+\mathbf{A}^{(1)} & \frac{1}{2}\left(\mathbf{A}^{(1)}+\mathbf{A}^{(2)}\right) & \ldots & \frac{1}{2}\left(\mathbf{A}^{(1)}+\mathbf{A}^{(m)}\right) \\
+\frac{1}{2}\left(\mathbf{A}^{(2)}+\mathbf{A}^{(1)}\right) & \mathbf{A}^{(2)} & \ldots & \frac{1}{2}\left(\mathbf{A}^{(2)}+\mathbf{A}^{(m)}\right) \\
+\vdots & \vdots & \ddots & \vdots \\
+\frac{1}{2}\left(\mathbf{A}^{(m)}+\mathbf{A}^{(1)}\right) & \frac{1}{2}\left(\mathbf{A}^{(m)}+\mathbf{A}^{(2)}\right) & \ldots & \mathbf{A}^{(m)}
+\end{array}\right]
+$$
+and the $d$-dimensional omnibus embedding of $\mathbf{A}^{(1)}, \mathbf{A}^{(2)}, \ldots, \mathbf{A}^{(m)}$ is the adjacency spectral embedding of M:
+$$
+\operatorname{OMNI}\left(\mathbf{A}^{(1)}, \mathbf{A}^{(2)}, \ldots, \mathbf{A}^{(m)}, d\right)=\operatorname{ASE}(\mathbf{M}, d)
+$$
+\end{definition}
+
+
+\subsection{Eigen-Scaling Random Dot Product Graph}
+
+\begin{definition}
+    Let $F$ be a distribution over $\mathbb{R}^d$ with the property that for all $\mathbf{x}, \vy \in \operatorname{supp}(F)$ that $\mathbf{x}^T \vy \in$ $[0,1]$. If $F$ satisfies these properties we say $F$ is a d-dimensional inner production distribution. We say $F$ induces a diagonal weighting space, $\mathcal{C}_F$, where $\mathcal{C}_F$ is given by
+$$
+\mathcal{C}_F=\left\{\mathbf{C} \in \mathbb{R}_{\geq 0}^{d \times d}: \mathbf{C} \text { is diagonal }, \mathbf{x}^T \mathbf{C y} \in[0,1], \forall \mathbf{x}, \vy \in \operatorname{supp}(F)\right\}
+$$
+\end{definition}
+
+\begin{definition}
+    Let $F$ be a $d$-dimensional inner product distribution such that for $\vy \sim F$ the second moment matrix $\Delta=\mathbb{E}\left[\vy \vy^T\right] \in \mathbb{R}^{d \times d}$ is diagonal and full rank. Let $\mathbf{X}_1, \ldots, \mathbf{X}_n \stackrel{i . i . d .}{\sim} F$ and organize these vectors in the rows of the matrix $\mathbf{X}=\left[\mathbf{X}_1, \mathbf{X}_2, \ldots, \mathbf{X}_n\right]^T$. Let $\mathbf{C}^{(1)}, \ldots, \mathbf{C}^{(m)} \in \mathcal{C}_F$ with the property that $\min _{i \in[d]} \max _{g \in[m]} \mathbf{C}_{i i}^{(g)}>0$. We say that the vertex-aligned, random adjacency matrices $\left\{\mathbf{A}^{(g)}\right\}_{g=1}^m$ are distributed according to the Eigen-Scaling Random Dot Product Graph and write $\left(\left\{\mathbf{A}^{(g)}\right\}_{g=1}^m, \mathbf{X}\right) \sim$ $\operatorname{ESRDPG}\left(F, n,\left\{\mathbf{C}^{(g)}\right\}_{g=1}^m\right)$ if
+$$
+\mathbb{P}\left[\mathbf{A}^{(1)}, \mathbf{A}^{(2)}, \ldots, \mathbf{A}^{(m)} \mid \mathbf{X}\right]=\prod_{g=1}^m \prod_{i<j}\left(\mathbf{X}_i^T \mathbf{C}^{(g)} \mathbf{X}_j\right)^{\mathbf{A}_{i j}^{(g)}}\left(1-\mathbf{X}_i^T \mathbf{C}^{(g)} \mathbf{X}_j\right)^{1-\mathbf{A}_{i j}^{(g)}}
+$$
+\end{definition}
+
+\subsection{MultiNeSS}
+
+In the study of multiplex networks, \cite{macdonald2022latent} assumes that networks are generated from the GRDPG model and the latent positions matrix of each network is a concatenation of a shared common latent positions matrix and an individual latent positions matrix. The identifiability issue of their model is complicated. The authors propose to estimate the latent space by minimizing a convex relaxation of the likelihood. The optimization problem is solved by blockwise proximal gradient descent algorithm. 
+
+\cite{arroyo2021inference} assumes that the adjacency matrices of the collection of random networks share a common invariant subspace in expectation. This is an extension to the \emph{multilayer stochastic blockmodel} \citep{holland1983stochastic, lei2022bias}. They propose the \emph{multiple adjacency spectral embedding} method to estimate the connection probability matrices. 
+
+\section{Networks with auxiliary information}
+
+In some scenarios, there are covariates associated with each network. \cite{macdonald2022latent} works with the case where each network is indexed by a continuous variable. They adopt the RDPG model and assume that the latent position matrix changes smoothly in the continuous variable. They use B-spline to estimate the process of latent positions. The optimization problem is solved by gradient descent and the tuning parameters are selected through a network GCV criterion. 
+
+\cite{zhang2023generalized} proposes a generalized matrix response regression model, assuming the intercept matrix is low rank and the effect of covariates is sparse. They propose an alternating gradient descent method for parameter estimation. 
+
+
+
+\section{Mixed effects models}
+
+\cite{hoff2005bilinear} proposes a generalized linear mixed model for a single network, where the connection probability between a pair of nodes depends linearly on the fixed effect of the edge covariates and an edge level random effect through a link function. The random effects are assume to be normally distributed and admit third order dependence. \cite{hoff2005bilinear} uses a Bayesian approach to estimate the model parameters.  
+
+\cite{westveld2011mixed_effects} extends the setting in \cite{hoff2005bilinear} to longitudinal data on a single network, and model the temporal dependence of the random effects via a VAR(1) model. 

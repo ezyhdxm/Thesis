@@ -1,0 +1,128 @@
+\documentclass[twoside,11pt]{article}
+\usepackage{jmlr2e}
+
+\usepackage[T1]{fontenc}
+\usepackage{pifont}
+
+%\usepackage{showkeys}
+
+\usepackage{amsmath}
+%\usepackage[font=footnotesize]{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{mathrsfs}
+%\usepackage{subcaption}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumerate}
+%\usepackage{enumitem} 
+%\usepackage{enumitem-zref} 
+\usepackage[dvipsnames]{xcolor}
+%\usepackage{subfig} 
+\usepackage{tikz}
+\usepackage{pgf}
+\usetikzlibrary{arrows, positioning, patterns, patterns.meta}
+\usepackage{tikz-cd}
+\usepackage{bbm}
+%\bibpunct{(}{)}{;}{a}{}{,}
+\usepackage{stackengine}
+%\usepackage{mathabx}
+\usepackage{subcaption}
+
+\usepackage{lastpage}
+\jmlrheading{}{2026}{1-\pageref{LastPage}}{6/26; Revised }{}{21-0000}{Yan and Levin}
+
+% Short headings should be running head and authors last names
+
+\ShortHeadings{Estimating Multiple Weighted Networks}{Yan and Levin}
+\firstpageno{1}
+
+\begin{document}
+
+\title{Estimating Multiple Weighted Networks with Node-Sparse Differences and Shared Low-Rank Structure}
+
+\author{\name Hao Yan \email hyan84@wisc.edu \\
+       \addr Department of Statistics\\
+       University of Wisconsin--Madison\\
+       Madison, WI 53706, USA
+       \AND
+       \name Keith D. Levin \email kdlevin@wisc.edu \\
+       \addr Department of Statistics\\
+       University of Wisconsin--Madison\\
+       Madison, WI 53706, USA}
+
+\editor{My editor}
+
+\maketitle
+
+\begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
+We study the problem of modeling multiple symmetric, weighted networks defined on a common set of nodes, where networks are observed from different groups or conditions.
+We propose a model in which each network is expressed as the sum of a low-rank structure shared across conditions and a node-sparse matrix that captures the differences between conditions.
+This formulation is motivated by practical scenarios, such as in connectomics, where most nodes share a global connectivity structure while a few exhibit condition-specific changes in behavior.
+We develop a multi-stage estimation procedure that combines a spectral initialization step, semidefinite programming for support recovery, and a debiased refinement step for low-rank estimation.
+We establish minimax-optimal guarantees for recovering the shared low-rank component under the row-wise $\ell_{2,\infty}$ norm and elementwise $\ell_{\infty}$ norm, as well as for detecting node-level perturbations under various signal-to-noise regimes. 
+We demonstrate that the availability of multiple networks can significantly enhance estimation accuracy compared to single-network settings.
+%Additionally, we show that commonly-used methods such as group Lasso may provably fail to recover the sparse structure in this setting, a result which might be of independent interest.
+\end{abstract}
+
+\begin{keywords} 
+multiple networks, 
+low-rank matrix estimation, 
+subspace estimation,
+semidefinite programming
+\end{keywords}
+
+%\input{one-step}
+
+%\input{literature}
+
+%\input{anova}
+%\input{decoupling}
+%\section{A model for sparse vertex effects}
+%\input{sparse-vertex}
+
+%\section{Theory}
+%\input{glasso}
+
+\input{header} % Macros.
+
+\section{Introduction} \label{sec:intro}
+\input{introduction}
+
+\section{Setup and Model Assumptions} \label{sec:setup}
+\input{setup}
+
+\section{Spectral Initialization} \label{sec:spectral-initialization}
+\input{spectral_init.tex}
+
+\section{\texorpdfstring{Recovery of the Differences $\mBstar$}{Recovery of the Differences B*}}
+\label{sec:one-step-recovery}
+\input{node-sparse/one-step-recovery}
+%\input{node-sparse/general-recovery}
+%\input{node-sparse/multiple-minimax-test}
+%\input{one-step-recovery-threshold}
+
+\section{Estimating the Common Structure} \label{sec:common-structure}
+\input{low-rank/new-leave-one-out}
+%\input{general-loo}
+%\input{node-sparse/bernoulli}
+
+\section{Numerical Results} \label{sec:experiments}
+\input{experiments}
+
+\section{Discussion} \label{sec:discussion}
+\input{discussion}
+
+\newpage
+
+\appendix
+
+\input{technical/technical}
+
+%\input{asymmetric}
+
+\vskip 0.2in
+\bibliography{bib}
+
+\end{document}
+

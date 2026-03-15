@@ -1,0 +1,50 @@
+\subsection{Proofs of Theorem~\ref{thm:sdp:L1-bound}}
+
+The argument combines the deterministic reduction of Lemma~\ref{lem:key-lower} with the probabilistic bounds on $S_1$ and $S_2$ from Lemmas~\ref{lem:S1:bound} and~\ref{lem:S2:bound}.
+Because the analysis of the inner product in Lemma~\ref{lem:key-lower} relies on the structure of $\mBstar$, we treat the homogeneous case~\eqref{eq:B-more-general} and the heterogeneous case~\eqref{eq:B-more-and-more-general} separately.
+
+\subsubsection{Homogeneous Signal}
+\label{subsec:thm:sdp:L1-bound}
+ 
+\begin{proof}
+Define the events $\calE_1$ to be
+\begin{equation*}
+\left\{\|\mDelta\|_{\F} \! \leq \! C\sigma \sqrt{n r} \right\}
+\cap
+\left\{ \|\mDelta\|_{\infty}
+	\leq \frac{C\sigma \mut^{1/2} r (\mut \!\vee\! \log n)^{1/2}}{\sqrt{n}}
+\right\}
+\cap
+\left\{ \|\mDelta\|_{2,\infty} \!\leq\! 
+	C \sigma r^{1/2}\! \left(\mut \!\vee\! \log n\right)^{1/2}\right\},
+\end{equation*}
+and
+$
+    \calE_2 = \left\{\|\mDelta\| \!\leq\! C\sigma \sqrt{n}\right\}.
+$
+We first condition on the event $\calE_1 \cap \calE_2$. 
+Let $\varepsilon_0 := \|\mZhat - \mZstar\|_1$ and recall the definitions of $S_1$ and $S_2$ from Equations~\eqref{eq:S1:define} and~\eqref{eq:S2:define}, respectively.
+Combining Lemmas \ref{lem:key-lower}, \ref{lem:S2:bound} and \ref{lem:S1:bound}, 
+\begin{equation*} \begin{aligned}
+\varepsilon_0\beta^2 &\lesssim |S_1| + |S_2| \\
+&\lesssim \sigma \varepsilon_0 \left(\beta \sqrt{\frac{r(\mut \vee \log n)}{n}} + L \sqrt{\frac{\log n^2/\varepsilon_0}{n}}\right)
+    +  \sigma \varepsilon_0 \left(\frac{\sigma \mut^{1/2} r^{3/2} \left(\mut \vee \log n\right)^{1/2}}{n} + \frac{L}{\sqrt{n}}\right).
+\end{aligned}
+\end{equation*}
+
+If $\varepsilon_0 = 0$, then the bound in Equation~\eqref{eq:tau-bound} holds trivially, so we focus on $\{\varepsilon_0 \geq 0\}$. 
+Dividing both sides by $\varepsilon_0$ yields %and rearranging, we obtain
+\begin{equation} \label{eq:tau-bound0}
+\beta^2 \lesssim \sigma \left(\beta \sqrt{\frac{r(\mut \vee \log n)}{n}} + L \sqrt{\frac{\log n^2/\varepsilon_0}{n}}\right) + \frac{\sigma^2 \mut^{1/2} r^{3/2} \left(\mut \vee \log n\right)^{1/2}}{n}.
+\end{equation}
+When $\mut \leq \log n$, the last term is absorbed by the others. 
+If $\mut > \log n$, to ensure the bound is non-trivial, we require that
+$
+c\beta > \sigma \sqrt{\mut r / n}$ and $\sigma^2 \mut r^{3/2} / n \leq c \beta^2
+$
+for a sufficiently small constant $c$, which is implied by the assumption $\mut r^{3/2} \leq c n \beta^2 / \sigma^2$.
+Applying these bounds to Equation~\eqref{eq:tau-bound0} and solving for $\varepsilon_0$ yields the claimed exponential bound in Equation~\eqref{eq:tau-bound}.
+Standard low-rank perturbation arguments imply that
+$\Pr(\calE_1 \cap \calE_2) \ge 1 - O(n^{-6})$ for $C$ sufficiently large. 
+Combining this with the high-probability bounds in Lemmas~\ref{lem:S1:bound} and~\ref{lem:S2:bound} completes the proof.
+\end{proof}

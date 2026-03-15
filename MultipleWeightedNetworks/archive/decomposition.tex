@@ -1,0 +1,29 @@
+\subsection{Unique decomposition}
+     
+    For the ground truth $\mB$, we would like to know whether it has a unique decomposition by solving the optimization problem 
+    \begin{equation}\label{eq:theta-decomposition}
+        \min_{\mV \in \R^{n\times n}} \frac{1}{2} \sum_{1\leq i< j\leq n}(b_{ij} - v_{ij} - v_{ji})^2 + \lambda \sum_{i=1}^n \|\vv_i\|_2.
+    \end{equation}
+    Noting that if $\vtheta_i = 0$ for some $i \in [m]$, then in the optimal solution, we must have $v_{ij} = v_{ji} = 0$ for $j \in [n]$, since 
+    \begin{equation*}
+        \frac{1}{2}\sum_{j=1}^n (v_{ij} + v_{ji})^2 + \lambda \sum_{j=1}^n \|\vv_j\|_2 \geq \lambda \sum_{j\neq i} \sqrt{\sum_{k\neq i} v_{jk}^2}.
+    \end{equation*}
+    Therefore, we can exclude such rows and columns of all zeros from $\mB$ and focus on the case where all rows and columns of $\mB$ are nonzero. 
+    By Lemma 6 in \cite{Obozinski2011grouplasso}, we have for any $\mB$,
+    \begin{equation} \label{eq:third-variation}
+    \begin{aligned}
+        \Omega(\mB) &= \frac{1}{2} \min_{\vlambda \in \R_{+}^n} \left(\sum_{1\leq i<j\leq n} \frac{b_{ij}^2}{\lambda_i+\lambda_j} + \sum_{i=1}^n \lambda_i\right) \\
+        &= \frac{1}{2} \min_{\vlambda \in \R_{+}^n} \left(\sum_{1\leq i<j\leq m} \frac{b_{ij}^2}{\lambda_i+\lambda_j} + \sum_{i=1}^m \sum_{j=m+1}^{n}\frac{b_{ij}^2}{\lambda_i+\lambda_j} + \sum_{i=1}^n \lambda_i\right). \\
+    \end{aligned}
+    \end{equation}
+    In order to have a unique solution to Equation~\eqref{eq:theta-decomposition}, we want the Hessian of Equation~\eqref{eq:third-variation} with respect to $\vlambda$ to be positive definite. Denote the Hessian to be $\mH(\vlambda)$, we have 
+    \begin{equation}
+    \mH(\vlambda)_{ij} = 
+    \begin{cases}
+        \frac{b_{ij}^2}{(\lambda_i + \lambda_j)^3} &\text{ if } i \in [m] \text{ or } j \in [m], i \neq j;\\
+        0 &\text{ if } i, j \in [m]^c;\\
+        \sum_{k=1}^{n} \frac{b_{ik}^2}{(\lambda_i + \lambda_k)^3} &\text{ if } i\in [m],  i = j;\\
+        \sum_{k=1}^m \frac{b_{ik}^2}{(\lambda_i+\lambda_k)^3} &\text{ if } i\in [m]^c,  i = j.\\
+    \end{cases}
+    \end{equation}
+We observe that $\mH(\vlambda)$ is a diagonally dominant matrix. We may as well assume that $\mH(\vlambda)$ is irreducible, otherwise, we can place it into block upper-triangular form by simultaneous row/column permutations. Since $\mH(\vlambda)$ is symmetric, the resulting matrix would be a block diagonal matrix, and the determinant of $\mH(\lambda)$ is given by the product of all irreducible components. 

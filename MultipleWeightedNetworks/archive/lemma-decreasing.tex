@@ -1,0 +1,85 @@
+\begin{lemma}
+\label{lem:decrease}
+    For a given $\lambda > 0$, assume that the activated set is given by $S_{\gsup} \subset [n]$. For all $i \in \gsup$, Equation~\eqref{eq:gsup-kkt} almost surely defines functions $\alpha_i(\lambda)$, and they are decreasing in $\lambda$.
+\end{lemma}
+\begin{proof}
+    Assuming that $|\gsup| = m$, we write $\valpha = (\alpha_1, \ldots, \alpha_m)$ and let $$
+    F_i(\valpha, \lambda) = \sum_{j \in \gsup^c \cup \{i\}} \frac{y_{ij}^2}{(\alpha_i+ \lambda)^2}  + \sum_{j \in \gsup} \frac{y_{ij}^2}{(\alpha_i + \alpha_j + \lambda)^2} - 1, \quad \text{for } i\in \gsup.
+    $$
+    Since for every $\lambda \geq 0$, the convex optimization problem in Equation~\eqref{eq:overlap-lasso-problem} always has at least one solution, it implies that Equation~\eqref{eq:gsup-kkt} always has at least one solution. For a given $\lambda_0$, we pick one solution $\valpha_0$ such that 
+    $$
+    F_i(\valpha_0, \lambda_0) = 0, \quad \text{for } i\in \gsup
+    $$
+    holds. The partial derivatives of $F_i$ with respect to $\valpha$ at $(\valpha_0, \lambda_0)$ are given by
+    $$
+    \frac{\partial F_i}{\partial\alpha_j}(\valpha_0, \lambda_0) = -2 \frac{y_{ij}^2}{(\alpha_{0, i} + \alpha_{0, j} + \lambda_0)^3} =: -2 a_{ij}(\lambda_0) \quad \text{for } j \in \gsup, j\neq i,
+    $$
+    and
+    $$
+    \frac{\partial F_i}{\partial\alpha_i}(\valpha_0, \lambda_0) = - 2\sum_{j \in \gsup^c \cup \{i\}} \frac{y_{ij}^2}{(\alpha_{0,i}+ \lambda_0)^3}  - 2\sum_{j \in \gsup} \frac{y_{ij}^2}{(\alpha_{0,i} + \alpha_{0,j} + \lambda_0)^3} =: -2\left(a_{ii}(\lambda_0) + \sum_{j\neq i} a_{ij}(\lambda_0)\right).
+    $$
+    When it is clear from the context, we omit the dependence of $a_{ij}$ on $\lambda$ and simply write $a_{ij} = a_{ij}(\lambda)$. 
+    Therefore, the Jacobian matrix at $(\valpha_0, \lambda_0)$ with respect to $\valpha$ is given by
+    $$
+    \frac{\partial\mF}{\partial \valpha}(\valpha_0, \lambda_0) = -2 \begin{pmatrix}
+        \sum_{j=1}^m a_{1j} & a_{12} &  \ldots & a_{1m} \\
+        a_{21} & \sum_{j=1}^m a_{2j} & \ldots & a_{2m} \\
+        & \ldots & & \\
+        a_{m1} & a_{m2} & \ldots & \sum_{j=1}^m a_{2j}
+    \end{pmatrix}.
+    $$
+    By definition, $\frac{\partial\mF}{\partial \valpha}(\valpha_0, \lambda_0)$ is symmetric. It is also a strictly diagonally dominant matrix if $a_{ii} > 0$. Since 
+    $$
+    a_{ii} = \sum_{j \in \gsup^c \cup \{i\}} \frac{y_{ij}^2}{(\alpha_{0,i}+ \lambda_0)^3},
+    $$
+    if for some $j \in \gsup^c \cup \{i\}$ we have $y_{ij} \neq 0$, then $a_{ii} > 0$. Thus, $\frac{\partial\mF}{\partial \valpha}(\valpha_0, \lambda_0)$ is strictly diagonally dominant almost surely. As a direct result, it is invertible by Gershgorin circle theorem. Thus, by implicit function theorem, Equation~\eqref{eq:gsup-kkt} uniquely defines $m$ continuously differentiable function $\alpha_i: U_i \to \R_+$, where $U_i$ is a neighborhood of $\lambda_0$. Their derivatives in $\lambda$ are given by
+    \begin{equation}
+        \label{eq:derivative-lambda}
+        \frac{d \valpha}{d \lambda}(\lambda) = -\left[\frac{\partial\mF}{\partial \valpha}(\valpha(\lambda), \lambda)\right]^{-1} \frac{\partial\mF}{\partial \lambda}(\valpha(\lambda), \lambda), 
+    \end{equation}
+    where we have 
+    $$
+    \frac{\partial F_i}{\partial \lambda}(\valpha, \lambda) = \frac{\partial F_i}{\partial\alpha_i}(\valpha, \lambda) = -2\sum_{j=1}^m a_{ij}(\lambda).
+    $$
+    To show that $\frac{\partial \alpha_i}{\partial \lambda}>0$ holds for all $i\in \gsup$, we define that 
+    $$
+    \mD = \begin{pmatrix}
+        \sum_{j=1}^m a_{1j} & & & \\
+        & \sum_{j=1}^m a_{2j} & & \\
+        & & \ddots & \\
+        & & & \sum_{j=1}^m a_{mj}
+    \end{pmatrix}
+    $$
+    and 
+    $$
+    \mS = \begin{pmatrix}
+        0 & \frac{a_{12}}{\sum_{j=1}^m a_{1j}} &  \ldots & \frac{a_{1m}}{\sum_{j=1}^m a_{1j}} \\
+        \frac{a_{21}}{\sum_{j=1}^m a_{2j}} & 0 & \ldots & \frac{a_{2m}}{\sum_{j=1}^m a_{2j}} \\
+        & \ldots & & \\
+        \frac{a_{m1}}{\sum_{j=1}^m a_{mj}} & \frac{a_{m2}}{\sum_{j=1}^m a_{mj}} & \ldots & 0
+    \end{pmatrix},
+    $$
+    so that 
+    $$
+    \frac{\partial\mF}{\partial \valpha} = -2 \mD (\mI + \mS). 
+    $$
+    Thus, $\left[\frac{\partial\mF}{\partial \valpha}(\valpha(\lambda), \lambda)\right]^{-1} = -\frac{1}{2}(\mI + \mS)^{-1} \mD^{-1}$. 
+    Again, by Gershgorin circle theorem, all eigenvalues of $\mS$ are strictly less than 1, and we have $\lim_{k\to\infty} \mS^{k} = 0$. It yields that 
+    $$
+    \begin{aligned}
+        (\mI + \mS)^{-1} &= \sum_{k=0}^\infty (-1)^k\mS^k\\
+        &= \sum_{k=0}^{\infty} \mS^{k}(\mI - \mS). 
+    \end{aligned}
+    $$
+    Putting everything into Equation~\eqref{eq:derivative-lambda}, we obtain
+    $$
+    \begin{aligned}
+        \frac{d \valpha}{d \lambda} &= \frac{1}{2}(\mI + \mS)^{-1} \mD^{-1} \frac{\partial\mF}{\partial \lambda}(\valpha(\lambda), \lambda)\\
+        &= -\sum_{k=0}^{\infty} \mS^{k}(\mI - \mS) \vone_m\\
+        &= -\sum_{k=0}^{\infty} \mS^{k}
+            \left(\frac{a_{11}}{\sum_{j=1}^m a_{1j}}, \frac{a_{22}}{\sum_{j=1}^m a_{2j}},\ldots, \frac{a_{mm}}{\sum_{j=1}^m a_{mj}}\right)^T
+        &< 0,
+    \end{aligned}
+    $$
+    where the last inequality follows from the observation that $\sum_{j=1}^m \mS_{ij} < 1$ for all $i \in [m]$ and $\mS^k > 0$ holds entrywise. Now since for any $\lambda \in \R$, we can repeat the previous process and obtain a unique function $\valpha(\lambda)$ in a neighborhood of $\lambda$, we can glue the neighborhoods together and extend the domain of $\valpha(\lambda)$ to $\R_+$. The extended functions $\alpha_i(\lambda)$ are still decreasing in $\lambda$, and we complete the proof.
+\end{proof}

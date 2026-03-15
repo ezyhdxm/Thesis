@@ -1,0 +1,43 @@
+ Under the same assumptions, we would select from $[m]$ with probability at least $1 - O(n^{-5})$ in the first step. Assuming that the first $k$-steps select indexes $i_1, i_2, \ldots, i_k$ from $[m]$ correctly, we let $J_k = \{i_1, i_2, \ldots, i_k\}$ be the set of indexes currently selected and we would select the $(k+1)$th index based on the largest group of $(\mM_1 - \mM^{(0)})_{J_k^c}$. For the ease of notation, we omit the subscript $J_k^c$. The analysis is very similar. The norm of the $i$th group of $(\mM_1 - \mM^{(0)})_{J_k^c}$ is given by 
+\begin{equation*}
+    \|\vdelta_{i} + \vb^\star_{i} + \vw_{1,i}\|_2^2 = \|\vdelta_{i}\|_2^2 + \|\vb^\star_{i}\|_2^2 + \|\vw_{1, i}\|_2^2 + 2\vdelta_{i}^T \vw_{1, i} + 2{\vb^\star_{i}}^T \vw_{1, i} + 2 {\vb^\star_{i}}^T\vdelta_{i}. 
+\end{equation*}
+Following the same derivation, we have for all $i \in [m]^c$, it holds with probability ar least $1 - O(n^{-5})$ that 
+\begin{equation*}
+    \|\vdelta_{i} + \vb^\star_{i} + \vw_{1,i}\|_2^2 \leq \frac{C}{\varepsilon} \sigma^2 \kappa^4 \mu r \log n + \left(1+\frac{\varepsilon}{2}\right)\left\|\vb_{J_k^c, i}^\star\right\|_2^2 + \sigma^2 (n-k) + 7\sigma^2 \sqrt{(n-k)\log (n-k)}
+\end{equation*}
+and for $i \in [m] \cap J_k^c$, it holds with probability at least $1 - O(n^{-5})$ that 
+\begin{equation*}
+    \|\vdelta_{i} + \vb^\star_{i} + \vw_{1,i}\|_2^2 \geq \left(1-\frac{\varepsilon}{2}\right)\left\|\vb_{J_k^c, i}^\star\right\|_2^2 + \sigma^2 (n-k) - 7\sigma^2 \sqrt{(n-k)\log (n-k)} - \frac{C}{\varepsilon} \sigma^2 \kappa^4 \mu r \log n.
+\end{equation*}
+For $j \in [m]^c$, it follows that 
+\begin{equation*}
+\begin{aligned}
+    \left\|\vb_{J_k^c, j}^\star\right\|_2^2 &= \sum_{i \in [m] \cap J_k^c} {\mB^\star_{ij}}^2 = \sum_{i \in [m] \cap J_k^c} \frac{{\mB^\star_{ij}}^2}{\|\vb^\star_{i}\|_2^2} \cdot \|\vb^\star_{i}\|_2^2 \\
+    &\leq (m - k) \gamma^2 \max_{i \in [m]\cap J_k^c} \|\vb^\star_{i}\|_2^2 \\
+    &\leq m \gamma^2 \max_{i \in [m]\cap J_k^c} \|\vb^\star_{i}\|_2^2.
+\end{aligned}
+\end{equation*}
+Since for $i \in [m] \cap J_k^c$, 
+\begin{equation*}
+\begin{aligned}
+    \|\vb_{J_k^c, i}^{\star}\|_2^2 \geq \sum_{\ell=1}^n {\vb_{i\ell}^\star}^2 - m \|\vb_i^\star\|_{\infty}^2 = \left(1 - m\gamma^2\right) \|\vb_i^\star\|_2^2,
+\end{aligned}
+\end{equation*}
+we have for $j \in [m]^c$, 
+\begin{equation*}
+    \left\|\vb_{J_k^c, j}^\star\right\|_2^2 \leq \frac{m \gamma^2}{1 -  m \gamma^2}\max_{i \in [m]\cap J_k^c} \left\|\vb^\star_{J_k^c, i}\right\|_2^2. 
+\end{equation*}
+Under this setting, if $m\gamma^2 \leq c_0 / (1+c_0)$ for a constant $0 < c_0 < 1$ sufficiently small, then we have
+\begin{equation*}
+    \max_{j \in [m]^c}\left\|\vb_{J_k^c, j}^\star\right\|_2^2 \leq c_0 \max_{i \in [m]\cap J_k^c} \left\|\vb^\star_{J_k^c, i}\right\|_2^2,
+\end{equation*}
+and we will be able to recover $I^\star$ successfully with probability at least $1 - O(n^{-5})$, as long as 
+\begin{equation*}
+    \left(1 - c_0 - \varepsilon\right)\max_{i\in[m]\cap J_k^c} \left\|\vb_{J_k^c, i}^\star\right\|_2^2 \geq 14 \sigma^2 \sqrt{(n-k) \log (n-k)} + \frac{C}{\varepsilon} \sigma^2 \kappa^4 \mu r \log n.
+\end{equation*}
+It would also suffice to have 
+\begin{equation*}
+    \left(1 - c_0 - \varepsilon\right)(1 - m\gamma^2) \max_{i \in [m]} \|\vb_i^\star\|_2^2 \geq 14 \sigma^2 \sqrt{n \log n} + \frac{C}{\varepsilon} \sigma^2 \kappa^4 \mu r \log n. 
+\end{equation*}
+Hence, using a forward selection approach enables us to handle the case where $m \eta^2 \gamma^2$ is large. However, when $m\gamma^2$ is close to 1, the forward selection approach is going to fail. 

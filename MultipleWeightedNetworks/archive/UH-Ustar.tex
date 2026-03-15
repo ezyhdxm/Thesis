@@ -1,0 +1,147 @@
+\subsection{Bounding $\|\mU\mH - \mU^\star\|_{2, \infty}$ }
+We proceed to bound $\|\mU\mH - \mU^\star\|_{2, \infty}$.
+\begin{lemma}
+    If $|\lambda_r^\star| \gtrsim \sigma \kappa \sqrt{n\log n}$, then it holds with probability at least $1 - O(n^{-5})$ that 
+    \begin{equation} \label{eq:UH-Ustar-final}
+        \|\mU \mH - \mU^\star\|_{2,\infty} %\lesssim \kappa \sqrt{\frac{\mu r}{n}} \frac{f_1}{|\lambda_r^\star|} + \frac{\sigma (\sqrt{r} + \sqrt{\log n})}{|\lambda_r^\star|} + \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|^2}
+        \lesssim \frac{\sigma}{\sqrt{G}|\lambda_r^\star|}  \left( \kappa\sqrt{\mu r} + \sqrt{\log n} + \kappa^2 \mu r \sqrt{\frac{m \log n}{n}} \right).
+    \end{equation}
+\end{lemma}
+\begin{proof}
+Starting with the first-order approximation
+\begin{equation*}
+    \mUstar = \mM^\star \mUstar (\mLambda^\star)^{-1}, 
+\end{equation*}
+we observe that we have the following deterministic result
+\begin{equation} \label{eq:UH-Ustar-first-step}
+\begin{aligned}
+    \|\mU\mH - \mU^\star\|_{2, \infty} &= \|\mU\mH - \mM^\star \mU^\star (\mLambda^\star)^{-1} \|_{2, \infty} \\
+    &\leq \|\mU\mH - \mM \mU^\star (\mLambda^\star)^{-1} \|_{2, \infty} + \|\mE\mU^\star(\mLambda^\star)^{-1}\|_{2,\infty}\\
+    &\leq \|\mU\mH\mLambda^\star - \mM \mU^\star\|_{2,\infty} / \lambda_r^\star + \|\mE\mU^\star\|_{2,\infty} / \lambda_r^\star
+\end{aligned}
+\end{equation}
+%For $f_2 (\mU^\star)$, we have a crude bound and a finer bound. Here, we use the crude bound 
+%\begin{equation*}
+%    f_2(\mA) \lesssim \sigma \kappa^2 \mu r \sqrt{\frac{\log n}{G}} \|\mA\|
+%\end{equation*}
+%which gives us $f_2(\mU^\star) \lesssim \sigma \kappa^2 \mu r \sqrt{\log n / G}$. 
+To control the term $\|\mU\mH\mLambda^\star - \mM \mU^\star\|_{2,\infty}$, it follows from Equation~(4.126) in \cite{chen2021spectral} that the following deterministic result holds
+\begin{equation} \label{eq:UHL-MU}
+    \|\mU\mH\mLambda^\star - \mM \mU^\star\|_{2,\infty} \leq \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + \|\mM\mU\mLambda^{-1}\mU^T\mE\mU^\star\|_{2,\infty}.
+\end{equation} 
+To control $\|\mM\mU\mLambda^{-1}\mU^T\mE\mU^\star\|_{2,\infty}$, 
+we first notice that for $\|\mM\mU\|_{2,\infty}$, 
+\begin{equation*}
+    \begin{aligned}
+        \|\mM\mU\|_{2,\infty} &\leq 2\|\mM\mU\mH\|_{2,\infty} \leq 2\|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + 2 \|\mM\mU^\star\|_{2,\infty} \\
+        &\leq 2\|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + 2\|\mM^\star \mU^\star\|_{2, \infty} + 2 \|\mE\mU^\star\|_{2,\infty} \\
+        %&\leq 2\|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + 2|\lambda_1^\star| \|\mU^\star\|_{2,\infty} + 2f_2(\mU^\star)/|\lambda_r^\star|.
+    \end{aligned}
+\end{equation*}
+it follows that as long as $|\lambda_r^\star| \gg \|\mE\|$, 
+\begin{equation} \label{eq:MULUEU}
+\begin{aligned}
+    \|\mM\mU\mLambda^{-1}\mU^T\mE\mU^\star\|_{2,\infty} &\leq \|\mM\mU\|_{2, \infty} \|\mLambda^{-1}\| \|\mE\|
+    \leq 2\|\mM\mU\|_{2, \infty} \|\mE\|/|\lambda_r^\star|\\
+    &\leq \frac{4\|\mE\|}{|\lambda_r^\star|} \left(\|\mM(\mU\mH - \mU^\star)\|_{2,\infty} + \|\mM^\star \mU^\star\|_{2, \infty} + \|\mE\mU^\star\|_{2,\infty}\right)
+\end{aligned}
+\end{equation}
+Combining Equation \eqref{eq:UH-Ustar-first-step}-\eqref{eq:MULUEU} together produces that 
+\begin{equation}\label{eq:UH-Ustar-decomp1}
+\begin{aligned}
+    \|\mU\mH - \mU^\star\|_{2,\infty} &\leq \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right) \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} / |\lambda_r^\star| \\
+    &\quad + \frac{4\|\mE\|}{|\lambda_r^\star|^2}\|\mM^\star\mU^\star\|_{2,\infty} + \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right) \|\mE\mU^\star\|_{2, \infty} / |\lambda_r^\star| \\
+    &=: \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right) \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} / |\lambda_r^\star| + \alpha_1.
+\end{aligned}
+\end{equation}
+%We left the details in Section \ref{sec:UH-Ustar-decomp}. 
+Furthermore, by the triangle inequality and inequalities of the two-to-infinity norm, we have 
+\begin{equation*}
+\begin{aligned}
+    \|\mM(\mU\mH - \mU^\star)\|_{2,\infty} &\leq \|\mM^\star(\mU\mH - \mU^\star)\|_{2,\infty} + \|\mE(\mU\mH - \mU^\star)\|_{2,\infty}\\
+    &\leq \|\mU^\star\|_{2,\infty} \|\mLambda^\star\| \|\sin\mTheta\|^2 + \|\mE(\mU\mH - \mU^\star)\|_{2,\infty},
+\end{aligned}
+\end{equation*}
+it follows that 
+\begin{equation*}
+\begin{aligned}
+    \|\mU\mH - \mU^\star\|_{2,\infty} &\leq \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right)\|\mU^\star\|_{2,\infty} \|\mLambda^\star\| \|\sin\mTheta\|^2 / |\lambda_r^\star| + \alpha_1 \\
+    &\quad + \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right)\|\mE(\mU\mH - \mU^\star)\|_{2,\infty} / |\lambda_r^\star|\\
+    &=: \alpha_2 + \alpha_1 + \left(1 + \frac{4\|\mE\|}{|\lambda_r^\star|}\right)\|\mE(\mU\mH - \mU^\star)\|_{2,\infty} / |\lambda_r^\star|.
+\end{aligned}
+\end{equation*}
+
+Under the event $\|\mE\| \lesssim \sigma\sqrt{n /G}$ and the assumption that $|\lambda_r^\star| \gtrsim \sigma\sqrt{n\log n / G}$, we have that for $n$ sufficiently large,  
+\begin{equation*}
+    \|\mU\mH - \mU^\star\|_{2,\infty} \leq \alpha_2 + \alpha_1 + 2\|\mE(\mU\mH - \mU^\star)\|_{2,\infty} / |\lambda_r^\star|.
+\end{equation*}
+For $\alpha_1$, we have 
+\begin{equation*}
+\begin{aligned}
+    \alpha_1 &= \frac{4\|\mE\|}{|\lambda_r^\star|^2} \|\mM^\star \mU^\star\|_{2,\infty} + \left(1+\frac{4\|\mE\|}{|\lambda_r^\star|}\right) \|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|\\
+    &\leq 4\frac{\|\mE\|}{|\lambda_r^\star|} \kappa\sqrt{\frac{\mu r}{n}} + 2\|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|
+    %&\lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} + \|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|.
+\end{aligned}
+\end{equation*}
+For $\alpha_2$, we have 
+\begin{equation*}
+\begin{aligned}
+    \alpha_2 &= \left(1+\frac{4\|\mE\|}{|\lambda_r^\star|}\right) \|\mU^\star\|_{2,\infty} \|\mLambda^\star\| \|\sin \mTheta\|^2 / |\lambda_r^\star|
+    \lesssim \kappa\sqrt{\frac{\mu r}{n}} \frac{\|\mE\|^2}{|\lambda_r^\star|^2}.
+    %\lesssim \frac{\sigma^2\kappa\sqrt{\mu r}}{G |\lambda_r^\star|^2}
+\end{aligned}
+\end{equation*}
+Combining $\alpha_1$ and $\alpha_2$ together yields that 
+\begin{equation*}
+\begin{aligned}
+    \alpha_1 + \alpha_2 %&\leq \frac{C\|\mE\|}{|\lambda_r^\star|} \kappa\sqrt{\frac{\mu r}{n}} + 2\|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|\\
+    &\leq \frac{C\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} + 2\|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|. 
+\end{aligned}
+\end{equation*}
+The term $\|\mE(\mU\mH - \mU^\star)\|_{2,\infty}$ is controlled in Lemma \ref{lem:E-UH-Ustar} in Section \ref{sec:leave-one-out key}. From the bound in Equation~\eqref{eq:E-UH-Ustar:final}, we have 
+\begin{equation*}
+\begin{aligned}
+    \|\mU\mH - \mU^\star\|_{2,\infty} &\lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} %C\kappa\sqrt{\frac{\mu r}{n}}\frac{f_1}{|\lambda_r^\star|}  
+    + \|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star| \\
+    %&\quad + C \sigma \kappa^2\mu r 
+        %\sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|^2} + C\frac{f_3^2}{|\lambda_r^\star|^2}\|\mU\mH - \mU^\star\|_{2, \infty}. 
+    &\quad + \frac{\sigma^2 n}{G\left|\lambda_r^{\star}\right|^2}\left\|\mathbf{U H}-\mathbf{U}^{\star}\right\|_{2, \infty}+\frac{\sigma^2 \sqrt{n}}{G\left|\lambda_r^{\star}\right|^2}\left(\sqrt{\mu r}+ \sqrt{\log n}+\frac{\kappa^2 \sqrt{\mu r \log n}}{\sqrt{G}}\right) .
+\end{aligned}
+\end{equation*}
+Assuming that $|\lambda_r^\star| \gg \sigma \sqrt{n/G}$, we can rearrange the terms and obtain that 
+\begin{equation}\label{eq:UH-Ustar-mid}
+\begin{aligned}
+    \|\mU\mH - \mU^\star\|_{2,\infty} &\lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} %C\kappa\sqrt{\frac{\mu r}{n}}\frac{f_1}{|\lambda_r^\star|}  
+    + \|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|
+    %&\quad + C \sigma \kappa^2\mu r 
+        %\sqrt{\frac{\log n}{G}} \frac{f_1}{|\lambda_r^\star|^2} + C\frac{f_3^2}{|\lambda_r^\star|^2}\|\mU\mH - \mU^\star\|_{2, \infty}. 
+    +\frac{\sigma^2 \sqrt{n\log n}}{G\left|\lambda_r^{\star}\right|^2}\left(1 +\kappa^2 \sqrt{\frac{\mu r }{G}}\right) .
+        %&\lesssim \sigma\left(\frac{\kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{n}} + \frac{\sigma \kappa^2\mu r}{|\lambda_r^\star|^2}
+        %\sqrt{\frac{\log n}{G}}\right) \left( \sqrt{\frac{n}{G}} + \kappa^2 \mu r \frac{\sqrt{m \log n}}{G}\right) \\
+        %&\quad + \frac{\sigma (\sqrt{r} + \sqrt{\log n})}{|\lambda_r^\star|}.\\
+\end{aligned}
+\end{equation}
+Further assuming that $|\lambda_r^\star| \gtrsim \sigma \kappa \sqrt{n \log n / G}$, we can simplify Equation~\eqref{eq:UH-Ustar-mid} to 
+\begin{equation} \label{eq:UH-Ustar-simplified}
+    \|\mU\mH - \mU^\star\|_{2,\infty} \lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} + \|\mE\mU^\star\|_{2,\infty} / |\lambda_r^\star|.
+\end{equation}
+Since 
+\begin{equation*}
+    \mE = \frac{1}{G} \sum_{i=1}^G \left(\mW_{i, I_{i,\star}^c} + \mDelta_{I_{i, \star}}\right) =: \mW + \frac{1}{G} \sum_{i=1}^G \mDelta_{I_i, \star}, 
+\end{equation*}
+by Lemma \ref{lem:DU-bound} and \ref{lem:crude-l2-multiplication}, we have 
+\begin{equation}\label{eq:EUstar-tti}
+\begin{aligned}
+    \|\mE\mUstar\|_{2,\infty} &\leq \|\mW\mUstar\|_{2,\infty} + \frac{1}{G}\max _{\ell \in[n]}\left\|\left(\sum_{i=1}^G \mDelta_{I_{i, \star}}\right)_{\ell, \cdot} \mUstar\right\|_2 \\
+    &\lesssim \frac{\sigma^2 \sqrt{n}(\kappa \sqrt{\mu r}+\sqrt{\log n})}{G\left|\lambda_r^{\star}\right|}+\sigma \kappa^2 \mu r \sqrt{\frac{m \log n}{Gn}} + \frac{\sigma}{\sqrt{G}}(\sqrt{r} + \sqrt{\log n}). 
+\end{aligned}
+\end{equation}
+Therefore, putting Equation~\eqref{eq:EUstar-tti} into Equation~\eqref{eq:UH-Ustar-simplified} and assuming that $|\lambda_r^\star| \gtrsim \sigma \kappa \sqrt{n \log n / G}$ yields that
+\begin{equation*}
+\begin{aligned}
+    \|\mU\mH - \mUstar\|_{2,\infty} &\lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} + \frac{\sigma^2 \sqrt{n}(\kappa \sqrt{\mu r}+\sqrt{\log n})}{G\left|\lambda_r^{\star}\right|^2}+\frac{\sigma \kappa^2 \mu r}{|\lambda_r^\star|} \sqrt{\frac{m \log n}{Gn}} + \frac{\sigma}{|\lambda_r^\star|}\sqrt{\frac{\log n}{G}}\\
+    %&\lesssim \frac{\sigma \kappa}{|\lambda_r^\star|} \sqrt{\frac{\mu r}{G}} + \frac{\sigma}{|\lambda_r^\star|}\sqrt{\frac{\log n}{G}} + \frac{\sigma \kappa^2 \mu r}{|\lambda_r^\star|} \sqrt{\frac{m \log n}{Gn}}\\
+    &\lesssim \frac{\sigma}{\sqrt{G}|\lambda_r^\star|}  \left( \kappa\sqrt{\mu r} + \sqrt{\log n} + \kappa^2 \mu r \sqrt{\frac{m \log n}{n}} \right). 
+\end{aligned}
+\end{equation*}
+\end{proof}
