@@ -1,2 +1,174 @@
-Use this appendix chapter for extended proofs, technical arguments, and additional
-experiments moved out of the multiple weighted networks chapter.
+% ============================================================
+%  Appendix for Chapter 4 — Multiple Weighted Networks
+% ============================================================
+\label{app:ch4}
+
+This appendix collects proof sketches and supporting results for
+Chapter~4.
+The local macros defined at the top of
+\texttt{05-multiple-networks.tex} remain in scope here.
+
+\section*{A.1\; Proof Sketch of Theorem~\ref{thm:ch4:spectral}
+         (Spectral Initialization)}
+
+The argument adapts Corollary~4.3 of \citet{chen2021spectral}
+to the bounded, heteroscedastic noise of
+Assumption~\ref{assump:ch4:noise}.
+Applying the first-order eigenvector perturbation expansion gives
+\[
+  \mUz \mH \approx \mUstar({\mUstar}^\top \mUz \mH) + \mU_\perp
+  ({\mU_\perp}^\top \mUz \mH),
+\]
+where the second term is controlled by a matrix Bernstein
+inequality of Chapter~3 (Theorem~\ref{thm:ch3:moment}).
+The key step is bounding $\|\mWz_{\ell,\cdot}\mUstar\|_2$ for each
+row~$\ell$.
+Bernstein's inequality yields
+\[
+  \|\mWz_{\ell,\cdot}\mUstar\|_2
+  \lesssim \sigma\sqrt{r\log n} + L\|\mUstar\|_\infty\sqrt{r\log n}.
+\]
+The $L$-$\sigma$ condition in Equation~\eqref{eq:ch4:L-sigma} ensures
+$L\|\mUstar\|_\infty \leq C\sigma$, so both terms are of order
+$\sigma\sqrt{r\log n}$.
+This produces the additive $\sigma\sqrt{r\log n}$ floor in the
+row-wise bound, while the leading $\sigma\sqrt{n}\|\mUstar_{\ell,\cdot}\|_2$
+term arises from the direct interaction of noise with the $\ell$-th
+eigenvector row.
+
+\section*{A.2\; Necessity of Assumption~\ref{assump:ch4:homoscedastic}
+         in the Single-Observation Case}
+\label{rem:ch4:nece:assump2}
+
+Consider testing
+$\mathcal{H}_0: \vy = \vb + \vw_1$ versus
+$\mathcal{H}_1: \vy = \vw_2$,
+where $\vb \sim \mathcal{N}(0,\sigma^2\mI_n)$,
+$\vw_1 \sim \mathcal{N}(0,\sigma^2\mI_n)$, and
+$\vw_2 \sim \mathcal{N}(0,2\sigma^2\mI_n)$ are independent.
+The distributions of $\vy$ under $\mathcal{H}_0$ and $\mathcal{H}_1$
+are identical ($\mathcal{N}(0,2\sigma^2\mI_n)$), so no test can
+distinguish them.
+This example shows that when Assumption~\ref{assump:ch4:homoscedastic}
+fails, $\mBstar$ and an inflated noise matrix are statistically
+indistinguishable from a single observation.
+Theorem~\ref{thm:ch4:sdp:multiple} shows that two independent observations
+resolve this issue by using the cross-product $\mYtil_1 \circ \mYtil_2$,
+whose expectation is $\mBstar \circ \mBstar$ and thus avoids the
+variance-inflation confound.
+
+\section*{A.3\; Proof Sketch of Theorem~\ref{thm:ch4:sdp:single}
+         (SDP $\ell_1$ Bound)}
+
+The proof follows \citet{hajek2016achieving}.
+Let $\mE = \mZhat - \mZstar$ be the error matrix.
+Using the optimality of $\mZhat$ and the KKT conditions of the SDP,
+one shows that any feasible direction $\mE$ satisfies
+$\langle \mCsdp, \mE\rangle \geq 0$.
+Expanding $\mCsdp = \mBstar \circ \mBstar + \text{(noise terms)}$,
+the signal contribution is
+$\langle\mBstar \circ \mBstar, \mZstar - \mZhat\rangle
+\geq \beta^2 n\|\mZhat - \mZstar\|_1$
+(using the structure of $\mZstar$ and the block constant form of
+$\mBstar$).
+The estimation-error contribution $\langle\mDeltatil \circ \mDeltatil
++ 2\mBstar \circ \mDeltatil, \mE\rangle$ is bounded using the
+row-wise bound from Theorem~\ref{thm:ch4:spectral} together with
+the restricted-coherence parameter $\mut \lesssim n^{1/2}$.
+The noise term $\langle \mWtilo \circ \mWtilo + 2\mBstar \circ
+\mWtilo, \mE\rangle$ is handled via a matrix Grothendieck inequality;
+the near-isotropic condition (Assumption~\ref{assump:ch4:homoscedastic})
+is needed here to control the bias from $\mWtilo \circ \mWtilo$.
+Combining these bounds yields Equation~\eqref{eq:ch4:sdp:L1:bound}.
+
+For the heterogeneous case, a stochastic dominance argument
+(enabled by Assumption~\ref{assump:ch4:mono}) shows that increasing
+any off-support entry of $|\mBstar|$ only improves the SDP objective,
+reducing the problem to the homogeneous analysis.
+
+\section*{A.4\; Proof Sketch of Theorem~\ref{thm:ch4:sdp:multiple}
+         (Multiple Observations)}
+
+With the bilinear cost $\widetilde{\mCsdp} = \mYtil_1 \circ \mYtil_2$,
+the signal term in the SDP analysis becomes
+$\langle \E\widetilde{\mCsdp}, \mZstar - \mZhat\rangle
+= \langle\mBstar \circ \mBstar, \mZstar - \mZhat\rangle$.
+By independence of $\mYtil_1$ and $\mYtil_2$, the cross-noise term
+$\langle\mWtilo_1 \circ \mWtilo_2, \mE\rangle$ has expectation zero,
+so near-homoscedasticity (Assumption~\ref{assump:ch4:homoscedastic})
+is no longer required.
+The remaining noise terms are bounded using sub-Gaussian concentration
+(Lemma~4.1 of \citealt{chen2021spectral}) applied entrywise, yielding
+the two exponential terms in the theorem.
+
+\section*{A.5\; Proof Sketch of Theorem~\ref{thm:ch4:eigenspace}
+         ($\ell_{2,\infty}$ Eigenspace Estimate)}
+
+The proof is structured in four steps following the technical
+appendix of the source paper
+(\texttt{MultipleWeightedNetworks/technical/improved\_common\_structure.tex}).
+Let $\mF := \mLambdastar{\mUstar}^\top\mU\mLambda^{-1}$ (using $\mF$
+to avoid conflict with the local $\mQ$ macro of Chapter~2), with
+SVD $\mF = \mR\boldsymbol{\Sigma}_F\mGamma^\top$.
+
+\begin{enumerate}
+  \item \textbf{Bound $\|\mG^{-1} - \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top\|$.}
+    Expanding $\mG^{-1} = \mLambda^{-1}\mU^\top\mM^{(1)}\mM^{(2)}\mU\mLambda^{-1}$
+    and using $\mF^{\top}\mF = \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top$,
+    the error decomposes into signal-noise cross terms $\mE_1$ and
+    noise-noise terms $\mE_2$.
+    Controlling $\|\mU^\top\mW^{(1)}\mUstar\| \lesssim \sigma\sqrt{r\log n}$
+    and $\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\| \lesssim \sigma^2\sqrt{rn\log n}$
+    via the matrix Bernstein inequality of Chapter~3 gives
+    $\|\mG^{-1} - \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top\|
+    \lesssim \sigma\kappa\sqrt{r\log n}/\lambdastar_{\min}$.
+  \item \textbf{Lower bound on singular values of $\mF$.}
+    Using a supporting lemma (see the source paper),
+    the diagonal entries $|F_{kk}| \geq 1/2$ and off-diagonal
+    entries $\sum_{\ell \neq k}|F_{k\ell}|$ are small under
+    Assumption~\ref{assump:ch4:eigengap}, so the smallest
+    singular value of $\mF$ is at least $1/2$.
+  \item \textbf{Bound $\|\mPsihat - \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\|$.}
+    By steps~1--2 and the Lipschitz property of the matrix square root,
+    $\|\mPsihat - \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\|
+    \lesssim \sigma\kappa\sqrt{r\log n}/\lambdastar_{\min}$.
+  \item \textbf{$\ell_{2,\infty}$ bound.}
+    Writing $\mU = \mUstar\mR\boldsymbol{\Sigma}_{F}\mGamma^\top + \mE$
+    and applying $\mPsihat$ gives
+    \[
+      \|\mU\mPsihat - \mUstar\mR\mGamma^\top\|_{2,\infty}
+      \leq \|\mUstar\|_{2,\infty}\|\mPsihat -
+           \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\| +
+           \|\mE\mPsihat\|_{2,\infty},
+    \]
+    both of which are bounded by
+    $\sigma\kappa r\sqrt{\log^7 n}/\lambdastar_{\min}$ using steps~1--3
+    and the entrywise bounds on $\mE$ from the Neumann series expansion.
+\end{enumerate}
+
+\section*{A.6\; Proof Sketch of Theorem~\ref{thm:ch4:support:minimax}
+         (Minimax Support Recovery)}
+
+The lower bound follows a Fano / hypothesis testing reduction.
+Construct a Varshamov-Gilbert $\varepsilon$-packing of $\{0,1\}^n$
+with at most $m$ ones and Hamming distance at least $m/4$.
+For each codeword $\omega$, define a hypothesis with support $I_\omega$
+and constant signal strength $\beta$.
+The KL divergence between any pair of hypotheses scales as
+$n\beta^4/(\sigma^2 L^2)$; when $\SNR_\beta <
+cn^{-1/4}\log^{1/4}n$, Fano's lemma gives
+the stated error lower bound.
+The partial recovery threshold follows from a similar argument with
+a smaller packing.
+
+\section*{A.7\; Identifiability of the Node-Level Support}
+\label{apx:Bidentifiable}
+
+Under Assumption~\ref{assump:ch4:identifiable}, suppose two subsets
+$I$ and $I'$ of size $m$ both satisfy Definition~\ref{def:ch4:nodesparse}.
+If $I \neq I'$, there exists $i \in I \setminus I'$.
+Row $i$ of $\mBstar$ is nonzero (since $i \in I$), so its support
+has at least $m+1$ entries in $I^c$; but all $j \in I^c \supseteq I'^c$
+have $B^\star_{ij} = 0$ by the assumption that $I'$ is also a valid
+support, a contradiction.
+Hence $\Istar$ is uniquely identified.

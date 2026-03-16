@@ -1,2 +1,90 @@
-Use this appendix chapter for technical lemmas, proof details, and additional
-simulation material moved out of the NeurIPS-based chapter.
+\label{app:ch2}
+
+This appendix collects proof sketches and supporting arguments for all results
+in Chapter~2. In each section, the key ideas are presented; complete details
+follow the arguments in the original paper \citep{YanLev2024}.
+
+\section{Proof of Lemma~\ref{lem:ch2:tight}}
+\label{app:ch2:tight}
+
+Let $s = \lceil n/\mu \rceil$ and set $\vustar = s^{-1/2}\sum_{i=1}^s \ve_i$,
+so that $\|\vustar\|_\infty = s^{-1/2}$ and $\mu(\vustar) \asymp \mu$.
+Under Assumption~\ref{assump:ch2:gauss}, the BBP transition gives
+$\langle\vu, \vustar\rangle^2 \to 1 - \theta^{-2}$ almost surely with
+$\theta = \lim |\lambdastar|/(\sigma\sqrt{n})$. Writing $\alpha =
+\langle\vu, \vustar\rangle$, the first entry of $\vustar$ satisfies
+$u^\star_1 = s^{-1/2}$ while $u_1 \to \alpha s^{-1/2}$ asymptotically.
+Hence
+\[
+  \dinf{\vu}{\vustar}
+  \geq |u^\star_1 - u_1|
+  \to s^{-1/2}(1-\alpha)
+  \geq \frac{s^{-1/2}}{2\theta^2}
+  = \frac{\sigma^2\sqrt{n\mu}}{2\sqrt{2}\,|\lambdastar|^2},
+\]
+where the last inequality uses $1 - \sqrt{1-x} \geq x/2$ for $x \in [0,1]$.
+\qed
+
+\section{Proof of Lemma~\ref{lem:ch2:positive}}
+\label{app:ch2:positive}
+
+For $\vv \in \bbS^{n-1}$, partition $[n]$ into dyadic magnitude buckets
+$\mathcal{D}_j = \{i : (\log n)^{-j/2} \leq |v_i| < (\log n)^{-(j-1)/2}\}$
+for $j = 1, \ldots, L$ with $L = \log(2n)/\log\log n$. Since
+$\|\vv\|_2^2 = 1$, by pigeonhole some bucket $\mathcal{D}_{j^\star}$
+satisfies $\sum_{i\in\mathcal{D}_{j^\star}} v_i^2 \geq 1/L \geq 1/\log^2 n$
+for large $n$. Setting $\alpha_0 = (\log n)^{-j^\star/2}$ and $I_{\alpha_0}
+= \mathcal{D}_{j^\star}$, one verifies both bounds in
+Equation~\eqref{eq:ch2:Ibound}. \qed
+
+\section{Proof of Theorem~\ref{thm:ch2:rank-one}}
+\label{app:ch2:rankone}
+
+Conditioning on $\hat{I} = I_{\alpha_0}$ (high-probability event under
+Assumptions~\ref{assump:ch2:gap}--\ref{assump:ch2:lambda}), the error
+splits into two parts. For indices $j \notin I_{\alpha_0}$ with small
+$|u^\star_j|$, the spectral bound gives $|u_j - u^\star_j| \lesssim
+\sigma(\log n)^{5/2}/|\lambdastar|$. For $j \in I_{\alpha_0}$, the
+column-sum estimate $\hat{v}_j$ aggregates $|\hat{I}|$ entries, each
+with signal $\lambdastar \alpha_0^2$ against noise of order $\sigma$,
+achieving the same rate via a signal-to-noise argument. Taking the
+maximum over all $j$ gives Equation~\eqref{eq:ch2:upper-bound}. \qed
+
+\section{Proof of Lemma~\ref{lem:ch2:packing} and Theorem~\ref{thm:ch2:minimax}}
+\label{app:ch2:packing}
+
+The packing lower bound constructs an explicit packing of the row-sparse
+sub-manifold $\mathbb{K}_s \subset \mathbb{K}_{r,\mu}$ (matrices with zero
+rows for indices $> s = \lfloor n/\mu\rfloor$). On $\mathbb{K}_s$, the
+$\ell_{2,\infty}$ distance satisfies $\dtti{\mUhat}{\mUstar} \geq
+s^{-1/2}\|\mUhat\boldsymbol{\Gamma} - \mUstar\|_{\mathrm{F}}$ for the
+optimal $\boldsymbol{\Gamma}$. Controlling the Frobenius packing number of
+the $r$-dimensional Stiefel manifold on $s$ rows (via \citealp{pajor1998metric})
+and translating to $\dtti{\cdot}{\cdot}$ yields
+Equation~\eqref{eq:ch2:packing-lower}.
+
+Theorem~\ref{thm:ch2:minimax} then follows by the Yang--Barron method
+\citep{yang1999information}: constructing a $\delta$-separated hypothesis
+class from the packing, bounding KL divergences using the Gaussian structure
+of Assumption~\ref{assump:ch2:gauss}, and applying Fano's inequality. \qed
+
+\section{Additional Numerical Results}
+\label{app:ch2:numerics}
+
+Figures~\ref{fig:app:ch2:lap}--\ref{fig:app:ch2:rankr3} extend the
+simulations in Section~\ref{sec:ch2:numerics} to Laplace and Rademacher
+noise and to rank-$r = 3$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\linewidth]{neurips2024/figs/bern_lap_ec.png}
+  \caption{$\ell_\infty$ error with Laplace noise (rank-one, Bernoulli signal).}
+  \label{fig:app:ch2:lap}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\linewidth]{neurips2024/figs/rank_3_combined_ec.png}
+  \caption{$\ell_{2,\infty}$ error for rank-$r=3$ estimation (combined noise types).}
+  \label{fig:app:ch2:rankr3}
+\end{figure}
