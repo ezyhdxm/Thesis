@@ -179,13 +179,27 @@ subspace error is measured through the two-to-infinity distance
   = \inf_{\mH \in \bbO(r)} \|\mUhat \mH - \mUstar\|_{2,\infty}.
 \]
 When a chapter studies individual eigenvectors rather than an entire eigenspace, the
-analogous entrywise metric is written as $\dinf{\vuhat}{\vustar}$. Coherence is used
-for the extent to which a latent direction or subspace concentrates on a small set of
-coordinates, with chapter-specific definitions stated when needed. The multiple-network
-chapter and the task-vector chapter introduce additional objects tailored to their
-applications, but they retain this general convention that shared latent structure is
-written with starred population quantities and estimated embeddings with hatted
-quantities.
+analogous entrywise metric is
+\[
+  \dinf{\vuhat}{\vustar}
+  = \min_{s \in \{+1,-1\}} \|s\,\vuhat - \vustar\|_{\infty}.
+\]
+The noise matrix is generically denoted $\mW$ (or $\mH$ in contexts that emphasize
+heteroscedasticity); the noise magnitude bound $L = \sup_{i,j}|W_{ij}|$ and the
+variance proxy $\sigma^2 = \sup_{i,j}\mathrm{Var}(W_{ij})$ are used consistently
+across chapters.
+
+Coherence quantifies the extent to which a latent direction or subspace concentrates
+on a small set of coordinates. Two related definitions appear in this dissertation:
+Chapters~2 and~4 use the rowwise coherence $\mu = (n/r)\|\mUstar\|_{2,\infty}^2$,
+while Chapter~3 uses the entrywise coherence $\mu_0 = n\|\mUstar\|_\infty^2$.
+In the rank-one case these coincide; in general $\mu \leq \mu_0 \leq r\mu$.
+Each chapter states its convention explicitly.
+
+The multiple-network chapter and the task-vector chapter introduce additional objects
+tailored to their applications, but they retain the general convention that shared
+latent structure is written with starred population quantities and estimated embeddings
+with hatted quantities.
 
 \section{Missing Pieces in the Literature}
 
@@ -198,6 +212,7 @@ even in problems where the scientifically meaningful object is inherently local 
 coordinate-wise. In many applications, one cares not only whether an estimated
 eigenspace is globally close to its target, but which coordinates are unstable, which
 rows are difficult to recover, and how error is distributed across the latent object.
+Chapters~2 and~3 address this gap.
 
 \paragraph{Coherence as barrier or artifact.}
 Coherence appears throughout fine-grained perturbation theory, yet its statistical role
@@ -205,13 +220,17 @@ is not fully understood. Some coherence dependence seems unavoidable, but in oth
 regimes it may reflect the limitations of standard estimators or proof strategies
 rather than a genuine impossibility. Distinguishing these two possibilities is
 important both for theory and for methodology.
+Chapter~2 constructs an estimator that eliminates coherence from the leading error term
+and proves a minimax lower bound showing this is optimal; Chapter~3 clarifies the
+role of coherence under heteroscedastic noise.
 
 \paragraph{Related latent structures with localized heterogeneity.}
 The theory of low-rank latent structure is much more mature for a single matrix than
 for several related observations with structured differences. Existing models for
 multiple networks or related datasets often assume that variation is global, smooth, or
 low-rank. Less is known about how to estimate shared latent structure when departures
-are localized to a small subset of nodes or coordinates.
+are localized to a small subset of nodes or coordinates. Chapter~4 develops a framework
+for this setting.
 
 \paragraph{A gap between statistical latent-structure theory and learned representations.}
 The statistical literature on latent spaces and the empirical literature on learned
@@ -219,6 +238,7 @@ representations have largely developed in parallel. The former offers precise no
 of perturbation, identifiability, and local error, whereas the latter offers rich
 empirical phenomena but a less settled conceptual language. Connecting these
 literatures through a common view of latent geometry remains an open challenge.
+Chapter~5 takes a first step toward bridging this gap.
 
 \section{Research Questions and Contributions}
 
@@ -257,31 +277,25 @@ These gaps motivate three broad research questions.
 
 Taken together, these contributions move from fine-grained perturbation theory, to
 joint latent estimation across related observations, to empirical interpretation of
-latent directions in learned systems.
-
-\section{Unifying Perspective}
-
-This progression is not merely a sequence of topics, but a sequence of increasingly
-rich settings in which latent geometry must be recovered and interpreted.
-
-The chapters of this dissertation are connected by more than the fact that they all
-involve matrices. In each case, the central object is a latent geometric structure that
-is useful only insofar as its behavior can be characterized precisely. For the
-spectral-theory chapters, that means understanding local error, coherence effects, and
-the geometry of estimated eigenspaces. For the multiple-network chapter, that means
-separating shared latent structure from localized departures. For the task-vector
-chapter, that means asking whether directions in a learned latent space support stable
-empirical interpretation. The common thread is that latent embeddings are not just
-representations to be computed; they are statistical objects to be studied.
+latent directions in learned systems. The chapters are connected by more than the fact
+that they all involve matrices: in each case, the central object is a latent geometric
+structure that is useful only insofar as its behavior can be characterized precisely.
+For the spectral-theory chapters, that means understanding local error, coherence
+effects, and the geometry of estimated eigenspaces. For the multiple-network chapter,
+that means separating shared latent structure from localized departures. For the
+task-vector chapter, that means asking whether directions in a learned latent space
+support stable empirical interpretation. The common thread is that latent embeddings are
+not just representations to be computed; they are statistical objects to be studied.
 
 \section{Roadmap}
 
 With these questions and themes in view, the remainder of the dissertation is
 organized as follows.
 
-Chapter 1 closes with the shared notation and setup that will be reused throughout the
-dissertation. Chapters 2 and 3 develop fine-grained theory for spectral estimation in
-low-rank models. Chapter 4 studies estimation in multiple weighted networks with
-shared latent structure and node-level differences. Chapter 5 turns to empirical
-interpretation through task vectors in transformer models. Chapter 6 concludes with
-broader implications and future directions.
+Chapters~2 and~3 develop fine-grained theory for spectral estimation in
+low-rank signal-plus-noise models: the former constructs a coherence-free estimator
+and proves matching minimax lower bounds, while the latter shows that coherence
+dependence can be reduced under heteroscedastic noise. Chapter~4 studies estimation in
+multiple weighted networks with shared latent structure and node-level differences.
+Chapter~5 turns to empirical interpretation through task vectors in transformer models.
+Chapter~6 concludes with broader implications and future directions.

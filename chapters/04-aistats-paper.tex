@@ -16,15 +16,15 @@ under the entrywise metric is a genuine limitation of that estimator, not a
 minimax barrier, in the above-BBP regime. It also showed, through the BBP
 argument, that eliminating coherence dependence in that setting relies
 heavily on the homoscedastic structure of the Gaussian Wigner model: equal
-noise variances allow the column-sum aggregation in Algorithm~\ref{alg:ch2:rank-one}
+noise variances allow the column-sum aggregation in Algorithm~\ref{alg:ch2:rank-one} (Chapter~2)
 to suppress noise uniformly. This chapter asks whether coherence-free bounds
 are achievable in the strictly more general setting where noise entry variances
 can differ---the heteroscedastic regime---and if so, what mechanism enables
 them. The answer turns out to be a new concentration inequality for bilinear
 forms $\vx^\top\mH^k\vy$ of powers of the noise matrix, which precisely
-separates the role of the noise magnitude $B$ from the noise standard deviation
+separates the role of the noise magnitude $L$ from the noise standard deviation
 $\sigma$. Under this concentration result, coherence appears only in the
-$B$-term but not in the $\sigma$-term: when $B = \widetilde{O}(\sigma)$, all
+$L$-term but not in the $\sigma$-term: when $L = \widetilde{O}(\sigma)$, all
 coherence dependence can be eliminated, explaining and generalizing the
 phenomenon of Chapter~2. The concentration inequality is established via two
 technical tools---a combinatorial graphical moment argument and a novel unit
@@ -37,33 +37,32 @@ directly to the multiple-observation setting of Chapter~4.
 %% --------------------------------------------------------------------------
 
 \paragraph{Coherence in the heteroscedastic setting.}
-The model studied in this chapter is the asymmetric signal-plus-noise model
-\begin{equation}
+The model studied in this chapter is the signal-plus-noise model
+\[
   \mM = \mMstar + \mH,
-  \label{eq:ch3:model-preview}
-\end{equation}
-where $\mMstar$ is a rank-$r$ symmetric signal and $\mH$ is an asymmetric
-noise matrix with independent entries that need not be identically distributed.
+\]
+where $\mMstar$ is a rank-$r$ symmetric signal and $\mH$ is a
+noise matrix with independent (but not necessarily identically distributed) entries.
 This is the natural generalization of Chapter~2's spiked Wigner model: it
 encompasses matrix completion (where unobserved entries contribute zero noise),
 sparse network models (where edge probabilities vary), and heteroskedastic
 factor models. The key parameters are $\sigma^2 = \sup_{i,j}\mathrm{Var}(H_{ij})$
-(variance upper bound) and $B = \sup_{i,j}|H_{ij}|$ (magnitude upper bound).
+(variance upper bound) and $L = \sup_{i,j}|H_{ij}|$ (magnitude upper bound).
 
 Classical perturbation bounds for eigenvalues and eigenvectors under such
-models depend on the coherence $\mu$ through terms like $\sqrt{\mu/n}$. The
+models depend on the coherence $\mu_0$ through terms like $\sqrt{\mu_0/n}$. The
 paper of \citet{chen2021asymmetry}, which gives some of the sharpest available
 entrywise and eigenvalue bounds in this setting, derives an eigenvalue bound
 of the form
 \begin{equation}
   |\lambda - \lambdastar|
   \;\lesssim\;
-  \max\!\bigl\{\sigma\sqrt{n\log n},\, B\log n\bigr\}\sqrt{\frac{\mu}{n}},
+  \max\!\bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}\sqrt{\frac{\mu_0}{n}},
   \label{eq:ch3:old-bound}
 \end{equation}
-and conjectures that the $\sqrt{\mu/n}$ factor may be improvable
+and conjectures that the $\sqrt{\mu_0/n}$ factor may be improvable
 \citep{bhardwaj2024matrix}. The central question of this chapter is:
-\emph{Under what conditions on $B$ and $\sigma$ can the $\mu$-dependence in
+\emph{Under what conditions on $L$ and $\sigma$ can the $\mu_0$-dependence in
 Equation~\eqref{eq:ch3:old-bound} be eliminated?}
 
 \paragraph{Two key technical tools.}
@@ -75,17 +74,17 @@ vectors $\vx,\vy$, the key insight is that only index walks of length $kp$
 on a bipartite graph whose indices form a connected multigraph with all edges
 repeated contribute non-negligibly to the moment; counting these by degree
 sequence yields a sharp bound in terms of $\|\vx\|_\infty$, $\|\vy\|_\infty$,
-$\|\vx\|_0$, $\|\vy\|_0$, $\sigma$, and $B$.
+$\|\vx\|_0$, $\|\vy\|_0$, $\sigma$, and $L$.
 
 The second is a \emph{unit vector decomposition} (Lemma~\ref{lem:ch3:decomp}).
 For any unit vector $\vx \in \bbS^{n-1}$, sorting its entries into $O(\log n)$
 dyadic magnitude buckets yields a decomposition $\vx = \sum_i \vx^{(i)}$
 where each piece satisfies $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$.
 Applying the moment bound to each piece and recombining, the $\|\vx\|_\infty$
-factor vanishes from the $\sigma$-term while persisting in the $B$-term. This
+factor vanishes from the $\sigma$-term while persisting in the $L$-term. This
 is the precise mechanism by which coherence is eliminated: the $\sigma$-term
 reflects an average over many noise entries and should not depend on how
-$\vx$'s mass is distributed; the $B$-term reflects worst-case fluctuations
+$\vx$'s mass is distributed; the $L$-term reflects worst-case fluctuations
 from any single noise entry and inherits the localization structure of $\vx$.
 
 \paragraph{Main concentration result.}
@@ -99,14 +98,14 @@ $1 - \widetilde{O}(n^{-40})$,
   c_2^k(\log n)^2
   \max\!\left\{
     \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
-    (B\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
   \right\}.
   \label{eq:ch3:main-preview}
 \end{equation}
 The $\sigma$-term has no $\|\vx\|_\infty$ or $\|\vy\|_\infty$ factor and
-thus no coherence dependence. The $B$-term retains $\|\vx\|_\infty\|\vy\|_\infty$
+thus no coherence dependence. The $L$-term retains $\|\vx\|_\infty\|\vy\|_\infty$
 because localized vectors cannot leverage the averaging effect that the
-decomposition exploits. When $B = \widetilde{O}(\sigma)$, the $B$-term is
+decomposition exploits. When $L = \widetilde{O}(\sigma)$, the $L$-term is
 dominated by the $\sigma$-term and the entire bound is coherence-free.
 
 \paragraph{Applications and the coherence dichotomy.}
@@ -114,26 +113,26 @@ Applied to the Neumann expansion of the eigenvector $\vu$ of $\mM$, which
 expresses $\vu - c\vustar$ as a series of terms involving $\mH^k\vustar$,
 the concentration inequality yields (Theorem~\ref{thm:ch3:ev}): for any fixed
 unit vector $\va$ and signal strength $|\lambdastar| \geq C_1\max\{\sigma\sqrt{n\log^3 n},
-B\log^3 n\}$,
+L\log^3 n\}$,
 \begin{equation}
   \left|\va^\top\!\left(\vu - \frac{{\vustar}^\top\vu}{\lambda/\lambdastar}\vustar\right)\right|
   \;\lesssim\;
   \frac{\log^2 n}{\sqrt{n}}
   \max\!\left\{
-    \frac{B\|\va\|_\infty\mu^{1/2}\log^3 n}{|\lambdastar|},\;
+    \frac{L\|\va\|_\infty\mu_0^{1/2}\log^3 n}{|\lambdastar|},\;
     \left(\frac{\sigma\sqrt{n}\log^{3/2}n}{|\lambdastar|}\right)^{k_0}
   \right\},
   \label{eq:ch3:ev-preview}
 \end{equation}
-where $k_0$ is an integer that grows with $\mu$ and $\|\va\|_\infty$.
-When $B = \widetilde{O}(\sigma)$, the $B$-term is of smaller order and
+where $k_0$ is an integer that grows with $\mu_0$ and $\|\va\|_\infty$.
+When $L = \widetilde{O}(\sigma)$, the $L$-term is of smaller order and
 Equation~\eqref{eq:ch3:ev-preview} becomes $\lesssim \sigma\log^5n/|\lambdastar|$,
 coherence-free. For eigenvalues, the corresponding bound is
-$|\lambda-\lambdastar| \lesssim \sigma\log^5 n$ under $B = \widetilde{O}(\sigma)$,
+$|\lambda-\lambdastar| \lesssim \sigma\log^5 n$ under $L = \widetilde{O}(\sigma)$,
 matching the minimax lower bound of \citet{chen2021asymmetry} up to logarithmic
 factors. These results establish a sharp dichotomy: coherence is an artifact
-of the analysis when $B = \widetilde{O}(\sigma)$, and a genuine statistical
-barrier when $B$ is large relative to $\sigma$.
+of the analysis when $L = \widetilde{O}(\sigma)$, and a genuine statistical
+barrier when $L$ is large relative to $\sigma$.
 
 \paragraph{Contributions.} The main contributions of this chapter are:
 \begin{itemize}
@@ -144,14 +143,14 @@ barrier when $B$ is large relative to $\sigma$.
     eliminates coherence from the $\sigma$-term of the concentration bound.
   \item A high-probability concentration inequality
     (Theorem~\ref{thm:ch3:main}) for $\vx^\top\mH^k\vy$ that separates
-    the roles of $\sigma$ and $B$ in controlling coherence dependence.
+    the roles of $\sigma$ and $L$ in controlling coherence dependence.
   \item An extension to symmetric noise matrices
     (Theorem~\ref{thm:ch3:symm}) and a Catalan number bound on the
     even-order means $\E\vx^\top\mW^k\vy$ (Lemma~\ref{lem:ch3:catalan}).
   \item Applications to eigenvector and eigenvalue perturbation
     (Theorem~\ref{thm:ch3:ev}, Corollary~\ref{cor:ch3:eigenvalue},
     Theorem~\ref{thm:ch3:rankr}) that improve on prior bounds when
-    $B = \widetilde{O}(\sigma)$.
+    $L = \widetilde{O}(\sigma)$.
 \end{itemize}
 
 The remainder of this chapter is organized as follows.
@@ -185,14 +184,14 @@ we extend to the symmetric case $\mM = \mMstar + \mW$ with $\mW = \mW^\top$.
 
 The coherence of $\mMstar$ is measured by
 \begin{equation}
-  \mu = n\|\mUstar\|_\infty^2 \in [1,n],
+  \mu_0 = n\|\mUstar\|_\infty^2 \in [1,n],
   \label{eq:ch3:mu}
 \end{equation}
 using the entrywise $\ell_\infty$ norm. In the rank-one case this equals
-$n\|\vustar\|_\infty^2$. An alternative definition $\mu_0 = (n/r)\|\mUstar\|_{2,\infty}^2$
-was used in Chapter~2; these satisfy $\mu_0 \leq \mu \leq r\mu_0$, and both
-are equivalent in the rank-one case. Because this chapter's primary target
-is eigenvectors rather than eigenspaces, the entrywise definition
+$n\|\vustar\|_\infty^2$. The rowwise definition $\mu = (n/r)\|\mUstar\|_{2,\infty}^2$
+used in Chapters~2 and~4 satisfies $\mu \leq \mu_0 \leq r\mu$; both
+definitions coincide in the rank-one case. Because this chapter's primary
+target is eigenvectors rather than eigenspaces, the entrywise definition
 \eqref{eq:ch3:mu} is the more natural one.
 
 \subsection{Assumptions on the noise}
@@ -208,7 +207,7 @@ The entries $(H_{ij})_{1\leq i,j\leq n}$ are independent and satisfy:
   \item \textbf{Zero mean:} $\E[H_{ij}] = 0$ for all $i,j$;
   \item \textbf{Variance bound:} $\mathrm{Var}(H_{ij}) = \sigma_{ij}^2 \leq \sigma^2$
     for all $i,j$;
-  \item \textbf{Magnitude bound:} $|H_{ij}| \leq B$ for all $i,j$;
+  \item \textbf{Magnitude bound:} $|H_{ij}| \leq L$ for all $i,j$;
   \item \textbf{Symmetry:} $H_{ij}$ has a symmetric distribution about $0$
     for all $i,j$.
 \end{enumerate}
@@ -221,8 +220,8 @@ structure of the moment argument; similar results are expected without it.
 
 \begin{remark}
 \label{rem:ch3:Bcond}
-Many applications satisfy $B \ll \sigma\sqrt{n/\log^3 n}$, which we call the
-\emph{$\sigma$-dominant regime}. In this regime the $B$-term in
+Many applications satisfy $L \ll \sigma\sqrt{n/\log^3 n}$, which we call the
+\emph{$\sigma$-dominant regime}. In this regime the $L$-term in
 Equation~\eqref{eq:ch3:main-preview} is dominated by the $\sigma$-term, and
 all coherence dependence vanishes. The following two examples illustrate when
 this condition holds.
@@ -233,21 +232,21 @@ this condition holds.
 In low-rank matrix completion, each entry of $\mMstar$ is observed
 independently with probability $p \in (0,1)$:
 \begin{equation*}
-  X_{ij} = \frac{1}{p} M^\star_{ij} \cdot \mathbf{1}_{(i,j)\,\text{observed}}.
+  X_{ij} = \frac{1}{p} M^\star_{ij} \cdot \boldsymbol{1}_{(i,j)\,\text{observed}}.
 \end{equation*}
-For $\mMstar = \lambdastar\vustar{\vustar}^\top$ one has $B = \lambdastar\mu/(np)$
-and $\sigma = \lambdastar\mu/(n\sqrt{p})$. Under the standard condition
-$p \gtrsim \mu\log^2 n/n$ \citep{chen2014coherent}, this satisfies
-$B \lesssim \sigma\sqrt{n/\log^2 n}$, so the $\sigma$-dominant regime holds.
+For $\mMstar = \lambdastar\vustar{\vustar}^\top$ one has $L = \lambdastar\mu_0/(np)$
+and $\sigma = \lambdastar\mu_0/(n\sqrt{p})$. Under the standard condition
+$p \gtrsim \mu_0\log^2 n/n$ \citep{chen2014coherent}, this satisfies
+$L \lesssim \sigma\sqrt{n/\log^2 n}$, so the $\sigma$-dominant regime holds.
 \end{example}
 
 \begin{example}[Bernoulli network]
 \label{ex:ch3:network}
 For an adjacency matrix $\mA$ with $A_{ij} \sim \mathrm{Bernoulli}(P_{ij})$,
-one has $\mH = \mA - \mP$, so $B = 1$ and $\sigma = \sqrt{\rho}$ with
+one has $\mH = \mA - \mP$, so $L = 1$ and $\sigma = \sqrt{\rho}$ with
 $\rho = \max_{i,j}P_{ij}$. For meaningful estimation one typically requires
 $\rho = \omega(\log n/n)$ \citep{abbe2020entrywise}, which gives
-$B = 1 \ll \sigma\sqrt{n/\log^3 n} = \rho^{1/2}\sqrt{n/\log^3 n}$ whenever
+$L = 1 \ll \sigma\sqrt{n/\log^3 n} = \rho^{1/2}\sqrt{n/\log^3 n}$ whenever
 $\rho = \omega(\log^4 n/n)$.
 \end{example}
 
@@ -262,7 +261,7 @@ Under Assumption~\ref{assump:ch3}, the spectral norm of $\mH$ satisfies
 Under Assumption~\ref{assump:ch3}, there exists $c_1 > 0$ such that with
 probability at least $1 - O(n^{-20})$,
 \begin{equation}
-  \|\mH\| \;\leq\; c_1\max\!\bigl\{\sigma\sqrt{n\log n},\, B\log n\bigr\}.
+  \|\mH\| \;\leq\; c_1\max\!\bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}.
   \label{eq:ch3:spec-norm}
 \end{equation}
 \end{lemma}
@@ -314,7 +313,7 @@ even integer $p \geq 2$, and any integer $k$ with $2 \leq kp \leq \log^3 n$,
   \cdot
   \max\!\left\{
     \frac{(\sigma^2 n)^{kp/2}(\|\vx\|_0\|\vy\|_0)^{p/2}}{n^{p/2}(kp)^{kp/2}},\;
-    \frac{(B\sigma)^{kp}n^{kp/2}\|\vx\|_0\|\vy\|_0}{n(kp)^k}
+    \frac{(L\sigma)^{kp}n^{kp/2}\|\vx\|_0\|\vy\|_0}{n(kp)^k}
   \right\}.
   \label{eq:ch3:moment-bound}
 \end{align}
@@ -329,7 +328,7 @@ $j \in [k]$---forms a connected graph with every edge appearing at least
 twice can contribute a non-zero expectation (by independence and zero mean
 of $H_{ij}$). Counting such connected multigraphs by degree sequence, and
 bounding each contribution using the moment condition $\E|H_{ij}|^\ell \leq
-\sigma^2 B^{\ell-2}$ for $\ell \geq 2$, yields
+\sigma^2 L^{\ell-2}$ for $\ell \geq 2$, yields
 Equation~\eqref{eq:ch3:moment-bound}. Full details are in Appendix~\ref{app:ch3}.
 \end{proof}
 
@@ -381,7 +380,7 @@ decomposition and recombining via a union bound yields the main result.
 
 \begin{theorem}[Main concentration inequality]
 \label{thm:ch3:main}
-Under Assumption~\ref{assump:ch3} and $B \ll \sigma\sqrt{n/\log^3 n}$,
+Under Assumption~\ref{assump:ch3} and the condition $L \leq c_0\,\sigma\sqrt{n/\log^3 n}$ for a sufficiently small constant $c_0 > 0$,
 for any fixed unit vectors $\vx, \vy \in \bbS^{n-1}$ and any integer
 $2 \leq k \leq 20\log n$, with probability at least $1 - \widetilde{O}(n^{-40})$,
 \begin{equation}
@@ -390,7 +389,7 @@ $2 \leq k \leq 20\log n$, with probability at least $1 - \widetilde{O}(n^{-40})$
   c_2^k(\log n)^2
   \max\!\left\{
     \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
-    (B\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
   \right\},
   \label{eq:ch3:main}
 \end{equation}
@@ -407,7 +406,7 @@ bilinearity and the triangle inequality,
 Apply Theorem~\ref{thm:ch3:moment} to each term with $\vx \leftarrow
 \vx^{(i)}$ and optimize $p$. The condition
 $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$ makes the $\|\vx\|_\infty$
-factor in the $\sigma$-term vanish; the $B$-term retains
+factor in the $\sigma$-term vanish; the $L$-term retains
 $\|\vx^{(i)}\|_\infty \leq \|\vx\|_\infty$ from the whole vector. A union
 bound over $O(\log n)$ pieces and over $k = 2, \ldots, 20\log n$ gives the
 stated probability. Full details are in Appendix~\ref{app:ch3}.
@@ -416,7 +415,7 @@ stated probability. Full details are in Appendix~\ref{app:ch3}.
 \begin{remark}
 \label{rem:ch3:mean}
 The mean term $\E\vx^\top\mH^k\vy$ is controlled separately. Under
-Assumption~\ref{assump:ch3} and the condition $B \ll \sigma\sqrt{n/\log^3 n}$,
+Assumption~\ref{assump:ch3} and the condition $L \ll \sigma\sqrt{n/\log^3 n}$,
 Lemma~A.1 in Appendix~\ref{app:ch3} shows that $|\E\vx^\top\mH^k\vy|$ is
 of smaller order than the right side of Equation~\eqref{eq:ch3:main}, so
 that one has the full bound
@@ -426,7 +425,7 @@ that one has the full bound
   c_2^k(\log n)^2
   \max\!\left\{
     \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
-    (B\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
   \right\}
   \label{eq:ch3:full-bound}
 \end{equation}
@@ -451,7 +450,7 @@ expectation. Section~\ref{subsec:ch3:catalan} quantifies this bias.
 \begin{theorem}[Symmetric noise concentration]
 \label{thm:ch3:symm}
 Suppose $\mW \in \R^{n\times n}$ is symmetric with independent entries
-$(W_{ij})_{i \leq j}$ satisfying Assumption~\ref{assump:ch3} and $B \ll
+$(W_{ij})_{i \leq j}$ satisfying Assumption~\ref{assump:ch3} and $L \ll
 \sigma\sqrt{n/\log^3 n}$. For any fixed unit vectors $\vx, \vy \in \bbS^{n-1}$
 and any integer $1 \leq k \leq 20\log n$, with probability at least
 $1 - \widetilde{O}(n^{-20})$,
@@ -461,7 +460,7 @@ $1 - \widetilde{O}(n^{-20})$,
   (2c_2)^k(\log n)^2
   \max\!\left\{
     \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
-    (B\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
   \right\}.
   \label{eq:ch3:symm}
 \end{equation}
@@ -539,17 +538,17 @@ eigenvector and eigenvalue perturbation bounds.
 
 \begin{theorem}[Rank-one eigenvector perturbation]
 \label{thm:ch3:ev}
-Consider $\mMstar = \lambdastar\vustar{\vustar}^\top$ with incoherence $\mu$.
+Consider $\mMstar = \lambdastar\vustar{\vustar}^\top$ with incoherence $\mu_0$.
 Suppose $\mH$ satisfies Assumption~\ref{assump:ch3} and
 \begin{equation}
-  |\lambdastar| \;\geq\; C_1\max\!\bigl\{\sigma\sqrt{n\log^3 n},\, B\log^3 n\bigr\}
+  |\lambdastar| \;\geq\; C_1\max\!\bigl\{\sigma\sqrt{n\log^3 n},\, L\log^3 n\bigr\}
   \label{eq:ch3:lambda-cond}
 \end{equation}
 for a sufficiently large constant $C_1 > 0$. Let
 \begin{equation}
   k_0
   = \left\lceil
-    \frac{\log\mu + 2\log\|\va\|_\infty}{2\log(\sigma/B) + \log n - 3\log\log n}
+    \frac{\log\mu_0 + 2\log\|\va\|_\infty}{2\log(\sigma/L) + \log n - 3\log\log n}
   \right\rceil.
   \label{eq:ch3:k0}
 \end{equation}
@@ -560,7 +559,7 @@ least $1 - O(n^{-20})$,
   \;\lesssim\;
   \frac{\log^2 n}{\sqrt{n}}
   \max\!\left\{
-    \frac{B\|\va\|_\infty\mu^{1/2}\log^3 n}{|\lambdastar|},\;
+    \frac{L\|\va\|_\infty\mu_0^{1/2}\log^3 n}{|\lambdastar|},\;
     \left(\frac{\sigma\sqrt{n}\log^{3/2} n}{|\lambdastar|}\right)^{k_0}
   \right\}.
   \label{eq:ch3:ev-bound}
@@ -573,7 +572,7 @@ the tail bounded by the signal strength condition; see Appendix~\ref{app:ch3}.
 
 \begin{remark}[Coherence-free case]
 \label{rem:ch3:coherence-free}
-When $B = \widetilde{O}(\sigma)$, the index $k_0$ is of constant order and
+When $L = \widetilde{O}(\sigma)$, the index $k_0$ is of constant order and
 both terms in Equation~\eqref{eq:ch3:ev-bound} reduce to $\lesssim
 \sigma\log^5 n/|\lambdastar|$, giving
 \begin{equation}
@@ -582,9 +581,9 @@ both terms in Equation~\eqref{eq:ch3:ev-bound} reduce to $\lesssim
   \frac{\sigma\log^5 n}{|\lambdastar|},
   \label{eq:ch3:coherence-free}
 \end{equation}
-with no dependence on $\mu$ or $\|\va\|_\infty$. This coherence-free bound
+with no dependence on $\mu_0$ or $\|\va\|_\infty$. This coherence-free bound
 had not been established previously in the heteroscedastic setting. The
-condition $B = \widetilde{O}(\sigma)$ holds for Gaussian noise,
+condition $L = \widetilde{O}(\sigma)$ holds for Gaussian noise,
 sub-exponential distributions, and any distribution whose Orlicz-1 norm is
 comparable to its standard deviation.
 \end{remark}
@@ -600,13 +599,13 @@ least $1 - O(n^{-20})$,
   |\lambda - \lambdastar|
   \;\lesssim\;
   \max\!\left\{
-    \frac{B\mu\log^5 n}{n},\;
+    \frac{L\mu_0\log^5 n}{n},\;
     \left(\frac{\sigma\sqrt{n}\log^{3/2}n}{|\lambdastar|}\right)^{k_0}
     \frac{|\lambdastar|\log^2 n}{\sqrt{n}}
   \right\}.
   \label{eq:ch3:eigenvalue}
 \end{equation}
-When $B = \widetilde{O}(\sigma)$,
+When $L = \widetilde{O}(\sigma)$,
 \begin{equation}
   |\lambda - \lambdastar| \;\lesssim\; \sigma\log^5 n,
   \label{eq:ch3:eigenvalue-free}
@@ -628,12 +627,12 @@ Under Assumption~\ref{assump:ch3}, analogues of Theorem~\ref{thm:ch3:ev}
 and Corollary~\ref{cor:ch3:eigenvalue} hold for $r \geq 2$: under an eigengap
 condition $\Delta_l = |\lambdastar_l - \lambdastar_{l+1}|$ for each $l \in [r]$
 and signal strength $|\lambdastar_r| \geq C_1\max\{\sigma\sqrt{n\log^3 n},
-B\log^3 n\}$, with probability at least $1 - O(n^{-20})$,
+L\log^3 n\}$, with probability at least $1 - O(n^{-20})$,
 \begin{align}
   \dtti{\mUhat}{\mUstar}
   &\;\lesssim\;
   \max\!\left\{
-    \frac{B\mu^{1/2}\log^5 n}{\min_l\Delta_l},\;
+    \frac{L\mu_0^{1/2}\log^5 n}{\min_l\Delta_l},\;
     \left(\frac{\sigma\sqrt{n}\log^{3/2}n}{\min_l|\lambdastar_l|}\right)^{k_0}
     \frac{\log^2 n}{\sqrt{n}}
   \right\},
@@ -641,13 +640,13 @@ B\log^3 n\}$, with probability at least $1 - O(n^{-20})$,
   |\lambda_l - \lambdastar_l|
   &\;\lesssim\;
   \max\!\left\{
-    \frac{B\mu\log^5 n}{n},\;
+    \frac{L\mu_0\log^5 n}{n},\;
     \left(\frac{\sigma\sqrt{n}\log^{3/2}n}{|\lambdastar_l|}\right)^{k_0}
     \frac{|\lambdastar_l|\log^2 n}{\sqrt{n}}
   \right\}
   \label{eq:ch3:rankr-eigenvalue}
 \end{align}
-for each $l \in [r]$. When $B = \widetilde{O}(\sigma)$, both bounds are
+for each $l \in [r]$. When $L = \widetilde{O}(\sigma)$, both bounds are
 coherence-free.
 \end{theorem}
 
@@ -665,37 +664,37 @@ The results of this chapter together with those of Chapter~2 allow a precise
 characterization of when coherence is an intrinsic statistical barrier and
 when it is an artifact of the proof technique or estimator.
 
-\paragraph{The $\sigma$-term vs.\ the $B$-term.}
+\paragraph{The $\sigma$-term vs.\ the $L$-term.}
 The concentration inequality in Theorem~\ref{thm:ch3:main} has two terms:
 a $\sigma$-term $\sqrt{(\sigma^2 n\log^3 n)^k/n}$ that depends only on the
-aggregate variance, and a $B$-term $(B\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty$
+aggregate variance, and a $L$-term $(L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty$
 that depends on the entry magnitude and the vector localization. The
 $\sigma$-term's freedom from coherence reflects a fundamental fact about
 averaging: a sum of many independent contributions of typical size $\sigma$
 concentrates at rate $\sigma\sqrt{n}$, regardless of whether the summand
-weights $x_j$ are spread uniformly or concentrated. The $B$-term's coherence
+weights $x_j$ are spread uniformly or concentrated. The $L$-term's coherence
 dependence reflects a genuinely different phenomenon: when $\vx$ is very
-localized, a few noise entries of magnitude $B$ can dominate, and their
+localized, a few noise entries of magnitude $L$ can dominate, and their
 contribution scales with the localization $\|\vx\|_\infty$.
 
 \paragraph{When coherence is an artifact.}
-In the regime $B = \widetilde{O}(\sigma)$, the $B$-term is negligible
+In the regime $L = \widetilde{O}(\sigma)$, the $L$-term is negligible
 relative to the $\sigma$-term, and all coherence dependence vanishes. This
 is the precise condition under which the coherence dependence of prior bounds
 such as Equation~\eqref{eq:ch3:old-bound} is an artifact of not applying
 the unit vector decomposition. The decomposition is the key insight: it
 reveals that $\sigma$-type fluctuations are not inherently coherence-sensitive,
-and that separating the $\sigma$ and $B$ contributions reveals this.
+and that separating the $\sigma$ and $L$ contributions reveals this.
 
 \paragraph{When coherence is a genuine barrier.}
-When $B$ is large---specifically, when $B\|\va\|_\infty\mu^{1/2} \gtrsim
-\sigma\sqrt{n}$---the $B$-term in Equation~\eqref{eq:ch3:ev-bound}
+When $L$ is large---specifically, when $L\|\va\|_\infty\mu_0^{1/2} \gtrsim
+\sigma\sqrt{n}$---the $L$-term in Equation~\eqref{eq:ch3:ev-bound}
 dominates and coherence genuinely limits estimation accuracy. Intuitively,
-if individual noise entries can be as large as $B$ and the signal is
+if individual noise entries can be as large as $L$ and the signal is
 concentrated in a few coordinates (large $\|\vustar\|_\infty$), then the
 noise at those coordinates cannot be averaged away. In the extreme case
-$\mH = B\ve_1\ve_2^\top$, the rank-one noise matrix introduces an error
-of exactly $B|u^\star_1||u^\star_2|$, which is proportional to $\mu/n$ and
+$\mH = L\ve_1\ve_2^\top$, the rank-one noise matrix introduces an error
+of exactly $L|u^\star_1||u^\star_2|$, which is proportional to $\mu_0/n$ and
 cannot be improved without structural assumptions on $\mH$.
 
 \paragraph{Fine-grained metrics and the role of coherence.}
@@ -706,7 +705,7 @@ $\|\mUhat - \mUstar\|_{\mathrm{F}} \lesssim \|\mH\|/\Delta$ are coherence-free
 by design. Under $\ell_\infty$ and $\ell_{2,\infty}$ distances, individual
 rows are exposed: the $j$-th row of the eigenvector error is sensitive to
 the $j$-th row of $\mH$, and $\|\mH\|_{j\cdot}\|$ can be as large as
-$B\sqrt{n}$ when $H_{j\cdot}$ is dense. This is why coherence---which
+$L\sqrt{n}$ when $H_{j\cdot}$ is dense. This is why coherence---which
 characterizes how the signal aligns with the standard basis---appears
 specifically under fine-grained metrics.
 
@@ -716,10 +715,10 @@ homoscedastic Gaussian noise through an algorithmic approach: identifying a
 large-entry subset and aggregating signal over that subset. The present
 chapter shows that the coherence-free result holds more broadly, through
 a proof-level technique rather than an algorithmic one, whenever
-$B = \widetilde{O}(\sigma)$. The algorithmic approach of Chapter~2 is
+$L = \widetilde{O}(\sigma)$. The algorithmic approach of Chapter~2 is
 implicitly applying the same insight: by restricting attention to a subset
 where signal dominates noise, the column-sum step averages over the $\sigma$-type
-contributions while the gap condition controls the $B$-type localization.
+contributions while the gap condition controls the $L$-type localization.
 
 
 %% --------------------------------------------------------------------------
@@ -729,29 +728,29 @@ contributions while the gap condition controls the $B$-type localization.
 
 We illustrate Corollary~\ref{cor:ch3:eigenvalue} through three simulation
 studies. All experiments average $300$ independent trials. In each case,
-we generate $\mMstar = \lambdastar\vustar{\vustar}^\top$ and vary $\mu$.
+we generate $\mMstar = \lambdastar\vustar{\vustar}^\top$ and vary $\mu_0$.
 
 \subsection{Gaussian heteroscedastic matrix denoising}
 \label{subsec:ch3:num-gauss}
 
 We draw $H_{ij} \sim N(0, \sigma_{ij}^2)$ independently with $\sigma_{ij}$
 drawn uniformly from $[0.7, 1]$, giving a heteroscedastic noise matrix with
-$\sigma = 1$ and $B = O(\sqrt{\log n})$, so the $\sigma$-dominant regime
+$\sigma = 1$ and $L = O(\sqrt{\log n})$, so the $\sigma$-dominant regime
 holds. We set $\lambdastar = \sqrt{n\log n}$.
 
 Figure~\ref{fig:ch3:gauss} shows the eigenvalue estimation error
 $|\lambda - \lambdastar|$ as a function of $n$ for four coherence levels
-$\mu \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. The error curves for
-different $\mu$ are nearly parallel and confined to a narrow band, consistent
+$\mu_0 \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. The error curves for
+different $\mu_0$ are nearly parallel and confined to a narrow band, consistent
 with our coherence-free bound in Equation~\eqref{eq:ch3:eigenvalue-free}.
-Contrast this with the $O(\sqrt{\mu/n})$ scaling predicted by
+Contrast this with the $O(\sqrt{\mu_0/n})$ scaling predicted by
 Equation~\eqref{eq:ch3:old-bound}, which would produce visibly separated curves.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.85\linewidth]{aistats2025/figs/ev_gauss.png}
   \caption{Eigenvalue estimation error as a function of $n$ for Gaussian
-  heteroscedastic noise, varying coherence $\mu \in \{O(1), O(n^{1/4}),
+  heteroscedastic noise, varying coherence $\mu_0 \in \{O(1), O(n^{1/4}),
   O(n^{1/2}), O(n)\}$. Each point averages $300$ trials. Shaded bands
   are $95\%$ bootstrap confidence intervals for the fitted trend lines.}
   \label{fig:ch3:gauss}
@@ -761,14 +760,14 @@ Equation~\eqref{eq:ch3:old-bound}, which would produce visibly separated curves.
 \label{subsec:ch3:num-mc}
 
 We use the matrix completion model in Example~\ref{ex:ch3:completion} with
-$\lambdastar = 1$ and $p = \mu^2\log n/n$. The bound
+$\lambdastar = 1$ and $p = \mu_0^2\log n/n$. The bound
 in Equation~\eqref{eq:ch3:eigenvalue} predicts $|\lambda - \lambdastar|
 \lesssim n^{-1/2}$, coherence-free.
 
 Figure~\ref{fig:ch3:mc} confirms this: the estimated error lines for
-$\mu \in \{O(1), O(n^{0.1}), O(n^{0.2}), O(n^{0.3})\}$ are nearly
+$\mu_0 \in \{O(1), O(n^{0.1}), O(n^{0.2}), O(n^{0.3})\}$ are nearly
 parallel, matching the $n^{-1/2}$ predicted rate (dashed lines) with
-little dependence on $\mu$. The symmetry assumption (Condition~(4) of
+little dependence on $\mu_0$. The symmetry assumption (Condition~(4) of
 Assumption~\ref{assump:ch3}) is technically violated here since matrix
 completion noise is not symmetric about zero, but the empirical results
 are consistent with our conjectured extension.
@@ -787,23 +786,23 @@ are consistent with our conjectured extension.
 \label{subsec:ch3:num-net}
 
 We use the Bernoulli network model in Example~\ref{ex:ch3:network} with
-$\mP = \lambdastar\vustar{\vustar}^\top$ and $\lambdastar = \max\{\mu, \log n\}$.
+$\mP = \lambdastar\vustar{\vustar}^\top$ and $\lambdastar = \max\{\mu_0, \log n\}$.
 The bound in Equation~\eqref{eq:ch3:eigenvalue} predicts $|\lambda -
-\lambdastar| \lesssim \mu/\sqrt{n}$, while the prior bound in
-Equation~\eqref{eq:ch3:old-bound} predicts $\mu^{3/2}/\sqrt{n}$. For
-$\mu = \Omega(n^{1/3})$, the prior bound grows with $n$, contradicting the
+\lambdastar| \lesssim \mu_0/\sqrt{n}$, while the prior bound in
+Equation~\eqref{eq:ch3:old-bound} predicts $\mu_0^{3/2}/\sqrt{n}$. For
+$\mu_0 = \Omega(n^{1/3})$, the prior bound grows with $n$, contradicting the
 empirical observation that estimation improves.
 
-Figure~\ref{fig:ch3:net} shows results for $\mu \in \{O(1), O(n^{1/3}),
-O(n^{2/5})\}$. The empirical errors follow the $\mu/\sqrt{n}$ rate (dashed
-lines) rather than the $\mu^{3/2}/\sqrt{n}$ rate, supporting our improved
+Figure~\ref{fig:ch3:net} shows results for $\mu_0 \in \{O(1), O(n^{1/3}),
+O(n^{2/5})\}$. The empirical errors follow the $\mu_0/\sqrt{n}$ rate (dashed
+lines) rather than the $\mu_0^{3/2}/\sqrt{n}$ rate, supporting our improved
 bound.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.85\linewidth]{aistats2025/figs/ev_net.png}
   \caption{Eigenvalue estimation error for sparse network estimation.
-  Dashed lines show the $\mu/\sqrt{n}$ rate predicted by
+  Dashed lines show the $\mu_0/\sqrt{n}$ rate predicted by
   Equation~\eqref{eq:ch3:eigenvalue}. Shaded bands are $95\%$ bootstrap
   confidence intervals.}
   \label{fig:ch3:net}
@@ -827,13 +826,13 @@ bounds. The key findings are:
     coherence from the $\sigma$-term of the concentration bound by ensuring
     each summand satisfies $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$.
   \item The resulting concentration inequality (Theorem~\ref{thm:ch3:main})
-    precisely separates the roles of $\sigma$ and $B$: the $\sigma$-term is
-    coherence-free, and the $B$-term retains coherence. When $B = \widetilde{O}(\sigma)$,
+    precisely separates the roles of $\sigma$ and $L$: the $\sigma$-term is
+    coherence-free, and the $L$-term retains coherence. When $L = \widetilde{O}(\sigma)$,
     all coherence dependence vanishes.
   \item Applications to the Neumann expansion yield coherence-free eigenvector
     and eigenvalue bounds (Theorem~\ref{thm:ch3:ev},
     Corollary~\ref{cor:ch3:eigenvalue}) that match existing minimax lower
-    bounds up to logarithmic factors when $B = \widetilde{O}(\sigma)$.
+    bounds up to logarithmic factors when $L = \widetilde{O}(\sigma)$.
   \item Symmetry of the noise introduces non-zero even-order means, bounded
     by Catalan numbers (Lemma~\ref{lem:ch3:catalan}), pointing to diagonal
     deletion as the natural bias reduction strategy.

@@ -59,7 +59,7 @@
 \newcommand{\mCsdp}{\boldsymbol{C}}
 \newcommand{\veta}{\boldsymbol{\eta}}
 \newcommand{\vnu}{\boldsymbol{\nu}}
-\providecommand{\vone}{\boldsymbol{1}}
+% \vone defined in thesis.tex preamble
 \newcommand{\vw}{\boldsymbol{w}}
 
 % Residual matrix restricted to low-coherence rows
@@ -86,7 +86,7 @@
 \newcommand{\SNR}{\operatorname{SNR}}
 \newcommand{\FNR}{\mathrm{FNR}}
 \providecommand{\sgn}{\operatorname{sgn}}
-\providecommand{\indic}{\mathbf{1}}
+% \indic defined in thesis.tex preamble
 \providecommand{\avg}{\mathrm{avg}}
 \newcommand{\argmin}{\operatorname*{arg\,min}}
 
@@ -241,12 +241,11 @@ for individual observations here.
 All other global conventions are preserved: $\mMstar$ is the shared
 signal, $\mWz_s$ and $\mWo_s$ are symmetric noise matrices consistent
 with Chapter~2's $\mW$ convention, and $\mBstar_s$ is the node-sparse
-perturbation denoted by the global macro $\mBstar$.
+perturbation.
 The coherence in this chapter uses the rowwise definition
-$\mu = (n/r)\|\mUstar\|_{2,\infty}^2$, consistent with Chapter~2
-(not the rank-one entrywise variant from Chapter~3).
-The almost-sure noise bound is denoted $L$ here (playing the role
-of~$B$ in Chapter~3).
+$\mu = (n/r)\|\mUstar\|_{2,\infty}^2$, consistent with Chapter~2.
+The noise magnitude bound is $L = \sup_{i,j}|W_{ij}|$, consistent
+with the notation introduced in Section~1.3.
 \end{remark}
 
 \subsection{Noise Assumptions}
@@ -969,8 +968,12 @@ The computational barriers to node-sparse recovery and the regime
 where group Lasso provably fails remain active research directions.
 
 \paragraph{Bridge to Chapter~5.}
-The techniques developed here---row-level error localization,
-asymmetric matrix construction, and debiased refinement via
-independent copies---form a toolkit that naturally extends to
-other latent-structure recovery problems.
-Chapter~5 revisits these themes in the context of \ldots\ [to be added].
+Chapters~2--4 have progressively developed the theory of fine-grained
+spectral estimation: from coherence-free bounds for a single spiked
+matrix, through sharper concentration under heteroscedastic noise, to
+joint estimation across multiple networks with localized heterogeneity.
+The next chapter changes perspective entirely: rather than proving
+theoretical guarantees for a specified statistical model, Chapter~5
+examines latent directions empirically in the learned representation
+spaces of modern transformer models, bringing the language of latent
+geometry into settings where precise noise models are not available.
