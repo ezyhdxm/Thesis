@@ -22,3 +22,12 @@
 .DS_Store
 .idea/
 .vscode/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.db
+
+/tmp-*.pdf
+/tmp-*.txt
+/MultipleWeightedNetworks/code/*.tar.gz
