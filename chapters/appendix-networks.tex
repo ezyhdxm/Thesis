@@ -1,174 +1,360 @@
 % ============================================================
-%  Appendix for Chapter 4 — Multiple Weighted Networks
+%  Appendix C — Multiple Weighted Networks (Chapter 4)
+%  Full proofs sourced from MultipleWeightedNetworks/ paper directory.
+%  Local macros from 05-multiple-networks.tex remain in scope.
 % ============================================================
 \label{app:ch4}
 
-This appendix collects proof sketches and supporting results for
-Chapter~4.
-The local macros defined at the top of
-\texttt{05-multiple-networks.tex} remain in scope here.
+% ============================================================
+%  Macro bridge
+%  Defines notation used in the paper proof files that is not
+%  already in thesis.tex or 05-multiple-networks.tex.
+%  Uses \providecommand where possible to avoid redefining
+%  anything already declared; uses \renewcommand only for the
+%  one genuine conflict (\sgn).
+% ============================================================
 
-\section*{A.1\; Proof Sketch of Theorem~\ref{thm:ch4:spectral}
-         (Spectral Initialization)}
+% Standard boldface matrix macros (paper header.tex)
+\providecommand{\mA}{\boldsymbol{A}}
+\providecommand{\mC}{\boldsymbol{C}}
+\providecommand{\mD}{\boldsymbol{D}}
+\providecommand{\mK}{\boldsymbol{K}}
+\providecommand{\mN}{\boldsymbol{N}}
+\providecommand{\mP}{\boldsymbol{P}}
+\providecommand{\mQ}{\boldsymbol{Q}}
+\providecommand{\mS}{\boldsymbol{S}}
+\providecommand{\mT}{\boldsymbol{T}}
 
-The argument adapts Corollary~4.3 of \citet{chen2021spectral}
-to the bounded, heteroscedastic noise of
-Assumption~\ref{assump:ch4:noise}.
-Applying the first-order eigenvector perturbation expansion gives
-\[
-  \mUz \mH \approx \mUstar({\mUstar}^\top \mUz \mH) + \mU_\perp
-  ({\mU_\perp}^\top \mUz \mH),
-\]
-where the second term is controlled by a matrix Bernstein
-inequality of Chapter~3 (Theorem~\ref{thm:ch3:moment}).
-The key step is bounding $\|\mWz_{\ell,\cdot}\mUstar\|_2$ for each
-row~$\ell$.
-Bernstein's inequality yields
-\[
-  \|\mWz_{\ell,\cdot}\mUstar\|_2
-  \lesssim \sigma\sqrt{r\log n} + L\|\mUstar\|_\infty\sqrt{r\log n}.
-\]
-The $L$-$\sigma$ condition in Equation~\eqref{eq:ch4:L-sigma} ensures
-$L\|\mUstar\|_\infty \leq C\sigma$, so both terms are of order
-$\sigma\sqrt{r\log n}$.
-This produces the additive $\sigma\sqrt{r\log n}$ floor in the
-row-wise bound, while the leading $\sigma\sqrt{n}\|\mUstar_{\ell,\cdot}\|_2$
-term arises from the direct interaction of noise with the $\ell$-th
-eigenvector row.
+% Greek bold matrices not globally defined in thesis.tex
+\providecommand{\mSig}{\boldsymbol{\Sigma}}
+\providecommand{\mSighat}{\widehat{\mSig}}
+\providecommand{\mTheta}{\boldsymbol{\Theta}}
+\providecommand{\mPsi}{\boldsymbol{\Psi}}
+\providecommand{\mXi}{\boldsymbol{\Xi}}
+\providecommand{\mPi}{\boldsymbol{\Pi}}
 
-\section*{A.2\; Necessity of Assumption~\ref{assump:ch4:homoscedastic}
-         in the Single-Observation Case}
-\label{rem:ch4:nece:assump2}
+% Fraktur sign matrix: generalized sign of a matrix A is sgn(A) = X_1 X_2^top
+% where A = X_1 Sig X_2^top is the SVD.  The paper writes \mOfrak for this.
+\providecommand{\Ofrak}{\mathfrak{O}}
+\providecommand{\mOfrak}{\boldsymbol{\mathfrak{O}}}
+\providecommand{\mOfrakll}{\mOfrak^{(\ell)}}
 
-Consider testing
-$\mathcal{H}_0: \vy = \vb + \vw_1$ versus
-$\mathcal{H}_1: \vy = \vw_2$,
-where $\vb \sim \mathcal{N}(0,\sigma^2\mI_n)$,
-$\vw_1 \sim \mathcal{N}(0,\sigma^2\mI_n)$, and
-$\vw_2 \sim \mathcal{N}(0,2\sigma^2\mI_n)$ are independent.
-The distributions of $\vy$ under $\mathcal{H}_0$ and $\mathcal{H}_1$
-are identical ($\mathcal{N}(0,2\sigma^2\mI_n)$), so no test can
-distinguish them.
-This example shows that when Assumption~\ref{assump:ch4:homoscedastic}
-fails, $\mBstar$ and an inflated noise matrix are statistically
-indistinguishable from a single observation.
-Theorem~\ref{thm:ch4:sdp:multiple} shows that two independent observations
-resolve this issue by using the cross-product $\mYtil_1 \circ \mYtil_2$,
-whose expectation is $\mBstar \circ \mBstar$ and thus avoids the
-variance-inflation confound.
+% Transpose of U* (paper writes \mUstart)
+\providecommand{\mUstart}{\mU^{\star\top}}
 
-\section*{A.3\; Proof Sketch of Theorem~\ref{thm:ch4:sdp:single}
-         (SDP $\ell_1$ Bound)}
+% Row-subscript shorthands (\ld = (\ell,\cdot), \kd = (k,\cdot))
+\providecommand{\ld}{{\ell,\cdot}}
+\providecommand{\kd}{{k,\cdot}}
+\providecommand{\mUl}{\mU_\ld}
+\providecommand{\mUstarl}{\mU^\star_\ld}
+\providecommand{\mMstarl}{\mMstar_\ld}
+\providecommand{\mWl}{\mW_\ld}
+\providecommand{\mMzl}{\mM^{(0)}_{\ell,\cdot}}
+\providecommand{\mWzl}{\mW^{(0)}_{\ell,\cdot}}
 
-The proof follows \citet{hajek2016achieving}.
-Let $\mE = \mZhat - \mZstar$ be the error matrix.
-Using the optimality of $\mZhat$ and the KKT conditions of the SDP,
-one shows that any feasible direction $\mE$ satisfies
-$\langle \mCsdp, \mE\rangle \geq 0$.
-Expanding $\mCsdp = \mBstar \circ \mBstar + \text{(noise terms)}$,
-the signal contribution is
-$\langle\mBstar \circ \mBstar, \mZstar - \mZhat\rangle
-\geq \beta^2 n\|\mZhat - \mZstar\|_1$
-(using the structure of $\mZstar$ and the block constant form of
-$\mBstar$).
-The estimation-error contribution $\langle\mDeltatil \circ \mDeltatil
-+ 2\mBstar \circ \mDeltatil, \mE\rangle$ is bounded using the
-row-wise bound from Theorem~\ref{thm:ch4:spectral} together with
-the restricted-coherence parameter $\mut \lesssim n^{1/2}$.
-The noise term $\langle \mWtilo \circ \mWtilo + 2\mBstar \circ
-\mWtilo, \mE\rangle$ is handled via a matrix Grothendieck inequality;
-the near-isotropic condition (Assumption~\ref{assump:ch4:homoscedastic})
-is needed here to control the bias from $\mWtilo \circ \mWtilo$.
-Combining these bounds yields Equation~\eqref{eq:ch4:sdp:L1:bound}.
+% Leave-one-out matrix notation
+\providecommand{\mUll}{\mU^{(\ell)}}
+\providecommand{\mUld}{\mU^{(\ell)}_{\ell,\cdot}}
+\providecommand{\mHll}{\mH^{(\ell)}}
+\providecommand{\mMll}{\mM^{(\ell)}}
+\providecommand{\mMzll}{\mM^{(0,\ell)}}
 
-For the heterogeneous case, a stochastic dominance argument
-(enabled by Assumption~\ref{assump:ch4:mono}) shows that increasing
-any off-support entry of $|\mBstar|$ only improves the SDP objective,
-reducing the problem to the homogeneous analysis.
+% Tilde and check variants used in proofs
+\providecommand{\mMtil}{\widetilde{\mM}}
+\providecommand{\mCtil}{\widetilde{\mC}}
+\providecommand{\mEtilde}{\widetilde{\mE}}
+\providecommand{\mHtilde}{\widetilde{\mH}}
 
-\section*{A.4\; Proof Sketch of Theorem~\ref{thm:ch4:sdp:multiple}
-         (Multiple Observations)}
+% Text operator macros
+\providecommand{\symm}{\mathrm{symm}}   % symmetrized subscript
+\providecommand{\F}{\mathrm{F}}          % Frobenius (e.g. \|\mA\|_\F)
+\providecommand{\SDP}{\mathrm{SDP}}
+\providecommand{\rmH}{\mathrm{H}}        % Hamming distance subscript
 
-With the bilinear cost $\widetilde{\mCsdp} = \mYtil_1 \circ \mYtil_2$,
-the signal term in the SDP analysis becomes
-$\langle \E\widetilde{\mCsdp}, \mZstar - \mZhat\rangle
-= \langle\mBstar \circ \mBstar, \mZstar - \mZhat\rangle$.
-By independence of $\mYtil_1$ and $\mYtil_2$, the cross-noise term
-$\langle\mWtilo_1 \circ \mWtilo_2, \mE\rangle$ has expectation zero,
-so near-homoscedasticity (Assumption~\ref{assump:ch4:homoscedastic})
-is no longer required.
-The remaining noise terms are bounded using sub-Gaussian concentration
-(Lemma~4.1 of \citealt{chen2021spectral}) applied entrywise, yielding
-the two exponential terms in the theorem.
+% Additional scalars / vectors
+\providecommand{\nustar}{\nu^\star}
+\providecommand{\vzeta}{\boldsymbol{\zeta}}
+\providecommand{\mZhatSDP}{\widehat{\mZ}_{\SDP}}
 
-\section*{A.5\; Proof Sketch of Theorem~\ref{thm:ch4:eigenspace}
+% Scalar (non-bold) tilde/bar/star variants used in proof file entry-wise
+% arguments.  These differ from the matrix (bold) versions already defined
+% in 05-multiple-networks.tex.
+\providecommand{\Deltatil}{\widetilde{\Delta}}   % scalar \widetilde{\Delta}
+\providecommand{\Wtilo}{\widetilde{W}^{(1)}}     % scalar \widetilde{W}^{(1)}
+\providecommand{\Htilde}{\widetilde{H}}           % scalar \widetilde{H}
+\providecommand{\Co}{C^{(1)}}                    % scalar C^{(1)}
+\providecommand{\Ctil}{\widetilde{C}}            % scalar \widetilde{C}
+\providecommand{\Cbar}{\overline{C}}
+\providecommand{\Wbar}{\overline{W}}
+\providecommand{\Sbar}{\overline{S}}
+\providecommand{\Stil}{\widetilde{S}}
+\providecommand{\Zstar}{Z^\star}
+\providecommand{\uhat}{\widehat{u}}              % scalar uhat
+\providecommand{\etahat}{\hat{\eta}}
+\providecommand{\thetahat}{\widehat{\theta}}
+\providecommand{\sigbar}{\sigma_{\tau}}          % bar sigma
+
+% Operators
+\providecommand{\Sym}{\operatorname{Sym}}
+\providecommand{\Binom}{\operatorname{Binom}}
+\providecommand{\KLD}[2]{\operatorname{KL}\!\left(#1\,\middle\|\,#2\right)}
+\providecommand{\eqdist}{\stackrel{d}{=}}
+
+% Bold vector families for common-structure estimation
+\providecommand{\vomega}{\boldsymbol{\omega}}
+\providecommand{\vone}{\boldsymbol{1}}          % all-ones vector
+\providecommand{\vybar}{\bar{\vy}}
+\providecommand{\vytil}{\widetilde{\vy}}
+\providecommand{\vuomega}{\vu^{(\omega)}}
+\providecommand{\vuomegap}{\vu^{(\omega')}}
+\providecommand{\vuomegat}{\vu^{(\omega)\top}}
+\providecommand{\vvomega}{\vv^{(\omega)}}
+\providecommand{\vvomegap}{\vv^{(\omega')}}
+\providecommand{\vvomegat}{\vv^{(\omega)\top}}
+
+% Bold matrix families for common-structure estimation
+\providecommand{\mMomega}{\mM^{(\omega)}}
+\providecommand{\mMomegap}{\mM^{(\omega')}}
+\providecommand{\mMhat}{\widehat{\mM}}
+\providecommand{\mXitil}{\widetilde{\mXi}}
+\providecommand{\mWbar}{\overline{\mW}}
+\providecommand{\mCbar}{\overline{\mC}}
+
+% Probability measures indexed by omega
+\providecommand{\Promega}{\Pr^{(\omega)}}
+\providecommand{\Promegap}{\Pr^{(\omega')}}
+
+% Scalar (entry-wise) hat variants
+\providecommand{\Zhat}{\widehat{Z}}       % scalar Z-hat entry
+\providecommand{\mutil}{\widetilde{\mu}}  % alias for \mut (both mean \tilde\mu)
+\providecommand{\xitil}{\widetilde{\xi}}  % \tilde\xi scalar
+\providecommand{\mWcheck}{\mW^{\natural}} % W-check: natural-sign version of W
+
+% Calligraphic letters not already in thesis.tex or chapter 4 macros
+\providecommand{\calC}{\mathcal{C}}
+\providecommand{\calE}{\mathcal{E}}
+\providecommand{\calF}{\mathcal{F}}
+\providecommand{\calH}{\mathcal{H}}
+\providecommand{\calL}{\mathcal{L}}
+\providecommand{\calM}{\mathcal{M}}
+\providecommand{\calN}{\mathcal{N}}
+\providecommand{\calP}{\mathcal{P}}
+\providecommand{\calQ}{\mathcal{Q}}
+\providecommand{\calR}{\mathcal{R}}
+\providecommand{\calS}{\mathcal{S}}
+\providecommand{\calT}{\mathcal{T}}
+\providecommand{\calX}{\mathcal{X}}
+
+% Scalar starred quantities
+\providecommand{\Bstar}{B^\star}           % scalar B^* entry
+\providecommand{\nustar}{\nu^\star}        % scalar nu^*
+\providecommand{\vustart}{\vu^{\star\top}} % u^{*\top} row vector
+
+% Additional bold vectors
+\providecommand{\vs}{\boldsymbol{s}}
+\providecommand{\vo}{\boldsymbol{0}}       % zero vector
+\providecommand{\vtheta}{\boldsymbol{\theta}}
+
+% O-tilde (suppressing log factors)
+\providecommand{\Otilde}{\widetilde{O}}
+
+% i.i.d. symbol
+\providecommand{\iid}{\stackrel{\text{i.i.d.}}{\sim}}
+
+% Hat/estimate vectors
+\providecommand{\vetahat}{\widehat{\veta}}
+
+% Uniform distribution operator
+\providecommand{\Unif}{\operatorname{Unif}}
+
+% Treatment-group cost matrix (C^(1) = (Y^(1))^circ2)
+\providecommand{\mCo}{\mC^{(1)}}
+
+% bbm indicator (approximated by bold 1 since bbm package not loaded)
+\providecommand{\mathbbm}[1]{\boldsymbol{#1}}
+
+% Conflict resolution: \sgn
+% The chapter defined \sgn as a 0-argument operator name via \providecommand.
+% The proof files use \sgn{M} to produce \operatorname{sgn}(M) with parentheses.
+% \renewcommand replaces the 0-argument version with the 1-argument version.
+\renewcommand{\sgn}[1]{\operatorname{sgn}(#1)}
+
+% ============================================================
+%  Label bridge
+%  All \labelcopy commands that alias paper-style labels to thesis labels
+%  are defined in thesis.tex (preamble) and run via \AtBeginDocument, so
+%  that aliases are available when the table of contents is typeset.
+%  See thesis.tex for the full bridge list.
+% ============================================================
+
+% ============================================================
+%  Proof sections
+% ============================================================
+
+This appendix contains complete proofs for all results in Chapter~4.
+The macro conventions of Chapter~4 apply throughout.
+Proofs follow the arguments in the source manuscript (Yan and Levin, under
+review), reproduced and cross-referenced here for the thesis record.
+
+% ------------------------------------------------------------
+\section{Proof of Theorem~\ref{thm:ch4:spectral}
+         (Spectral Initialization, Row-Wise Bound)}
+\label{app:ch4:spectral}
+% ------------------------------------------------------------
+
+The following section establishes Theorem~\ref{thm:ch4:spectral} on the
+row-wise estimation error of the spectral estimator.
+The argument adapts the leave-one-out analysis of \citet{chen2021spectral}
+to our heteroscedastic bounded-noise setting.
+
+\input{MultipleWeightedNetworks/technical/localized}
+
+% ------------------------------------------------------------
+\section{Proofs for SDP Support Recovery
+         (Theorems~\ref{thm:ch4:sdp:single} and~\ref{thm:ch4:sdp:multiple})}
+\label{app:ch4:sdp}
+% ------------------------------------------------------------
+
+This section collects the technical arguments for the SDP estimator.
+We establish $\ell_1$ and exact support recovery guarantees for the
+single-copy SDP under both homogeneous and heterogeneous signal models,
+then extend them to the multi-observation variant.
+
+\input{MultipleWeightedNetworks/technical/sdp_structured_lemmas}
+
+\input{MultipleWeightedNetworks/technical/sdp-proof-homo}
+
+\input{MultipleWeightedNetworks/technical/sdp-proof-heter}
+
+\subsection{Proof of Auxiliary Lemmas for Single-Copy SDP}
+\label{sec:proof:lem:sdp}
+
+\input{MultipleWeightedNetworks/technical/sdp-tech}
+
+\input{MultipleWeightedNetworks/technical/sdp-multiple}
+
+\input{MultipleWeightedNetworks/technical/sdp-tech-tech}
+
+% ------------------------------------------------------------
+\section{Proof of Theorems~\ref{thm:tauhat} and~\ref{thm:trunc:sdp}
+         (Truncated SDP)}
+\label{app:ch4:sdp:trunc}
+% ------------------------------------------------------------
+
+The theorem statements appear in Section~\ref{sec:ch4:sdp:trunc}.
+This section contains the complete proofs.
+
+\input{MultipleWeightedNetworks/technical/sdp-truncated}
+
+% ------------------------------------------------------------
+\section{LSE Support Recovery}
+\label{app:ch4:mle}
+% ------------------------------------------------------------
+
+\input{MultipleWeightedNetworks/technical/mle-tech}
+
+% ------------------------------------------------------------
+\section{Proof of Theorem~\ref{thm:ch4:eigenspace}
          ($\ell_{2,\infty}$ Eigenspace Estimate)}
+\label{app:ch4:eigenspace}
+% ------------------------------------------------------------
 
-The proof is structured in four steps following the technical
-appendix of the source paper
-(\texttt{MultipleWeightedNetworks/technical/improved\_common\_structure.tex}).
-Let $\mF := \mLambdastar{\mUstar}^\top\mU\mLambda^{-1}$ (using $\mF$
-to avoid conflict with the local $\mQ$ macro of Chapter~2), with
-SVD $\mF = \mR\boldsymbol{\Sigma}_F\mGamma^\top$.
+\input{MultipleWeightedNetworks/technical/improved_common_structure}
 
-\begin{enumerate}
-  \item \textbf{Bound $\|\mG^{-1} - \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top\|$.}
-    Expanding $\mG^{-1} = \mLambda^{-1}\mU^\top\mM^{(1)}\mM^{(2)}\mU\mLambda^{-1}$
-    and using $\mF^{\top}\mF = \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top$,
-    the error decomposes into signal-noise cross terms $\mE_1$ and
-    noise-noise terms $\mE_2$.
-    Controlling $\|\mU^\top\mW^{(1)}\mUstar\| \lesssim \sigma\sqrt{r\log n}$
-    and $\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\| \lesssim \sigma^2\sqrt{rn\log n}$
-    via the matrix Bernstein inequality of Chapter~3 gives
-    $\|\mG^{-1} - \mGamma\boldsymbol{\Sigma}_F^2\mGamma^\top\|
-    \lesssim \sigma\kappa\sqrt{r\log n}/\lambdastar_{\min}$.
-  \item \textbf{Lower bound on singular values of $\mF$.}
-    Using a supporting lemma (see the source paper),
-    the diagonal entries $|F_{kk}| \geq 1/2$ and off-diagonal
-    entries $\sum_{\ell \neq k}|F_{k\ell}|$ are small under
-    Assumption~\ref{assump:ch4:eigengap}, so the smallest
-    singular value of $\mF$ is at least $1/2$.
-  \item \textbf{Bound $\|\mPsihat - \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\|$.}
-    By steps~1--2 and the Lipschitz property of the matrix square root,
-    $\|\mPsihat - \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\|
-    \lesssim \sigma\kappa\sqrt{r\log n}/\lambdastar_{\min}$.
-  \item \textbf{$\ell_{2,\infty}$ bound.}
-    Writing $\mU = \mUstar\mR\boldsymbol{\Sigma}_{F}\mGamma^\top + \mE$
-    and applying $\mPsihat$ gives
-    \[
-      \|\mU\mPsihat - \mUstar\mR\mGamma^\top\|_{2,\infty}
-      \leq \|\mUstar\|_{2,\infty}\|\mPsihat -
-           \mGamma\boldsymbol{\Sigma}_F^{-1}\mGamma^\top\| +
-           \|\mE\mPsihat\|_{2,\infty},
-    \]
-    both of which are bounded by
-    $\sigma\kappa r\sqrt{\log^7 n}/\lambdastar_{\min}$ using steps~1--3
-    and the entrywise bounds on $\mE$ from the Neumann series expansion.
-\end{enumerate}
+% ------------------------------------------------------------
+\section{Proof of Theorem~\ref{thm:ch4:entrywise}
+         (Entrywise Matrix Estimate)}
+\label{app:ch4:entrywise}
+% ------------------------------------------------------------
 
-\section*{A.6\; Proof Sketch of Theorem~\ref{thm:ch4:support:minimax}
-         (Minimax Support Recovery)}
+\input{MultipleWeightedNetworks/technical/improved_entrywise}
 
-The lower bound follows a Fano / hypothesis testing reduction.
-Construct a Varshamov-Gilbert $\varepsilon$-packing of $\{0,1\}^n$
-with at most $m$ ones and Hamming distance at least $m/4$.
-For each codeword $\omega$, define a hypothesis with support $I_\omega$
-and constant signal strength $\beta$.
-The KL divergence between any pair of hypotheses scales as
-$n\beta^4/(\sigma^2 L^2)$; when $\SNR_\beta <
-cn^{-1/4}\log^{1/4}n$, Fano's lemma gives
-the stated error lower bound.
-The partial recovery threshold follows from a similar argument with
-a smaller packing.
+% ------------------------------------------------------------
+\section{Linear Form of Eigenvectors}
+\label{app:ch4:linearform}
+% ------------------------------------------------------------
 
-\section*{A.7\; Identifiability of the Node-Level Support}
-\label{apx:Bidentifiable}
+\input{MultipleWeightedNetworks/technical/common-linearform}
 
-Under Assumption~\ref{assump:ch4:identifiable}, suppose two subsets
-$I$ and $I'$ of size $m$ both satisfy Definition~\ref{def:ch4:nodesparse}.
-If $I \neq I'$, there exists $i \in I \setminus I'$.
-Row $i$ of $\mBstar$ is nonzero (since $i \in I$), so its support
-has at least $m+1$ entries in $I^c$; but all $j \in I^c \supseteq I'^c$
-have $B^\star_{ij} = 0$ by the assumption that $I'$ is also a valid
-support, a contradiction.
-Hence $\Istar$ is uniquely identified.
+% ------------------------------------------------------------
+\section{Minimax Lower Bounds for Support Recovery}
+\label{app:ch4:support:minimax}
+% ------------------------------------------------------------
+
+Define the signal class
+$\calB'_S(\beta,n,m) := \{\mB \in \mathrm{Sym}(n) :
+|I_{\mB}| \leq m,\;
+|B_{ij}| \geq \beta \;\forall i \in I_{\mB}, j \in I_{\mB}^c,\;
+B_{ij} = 0 \;\forall i,j \in I_{\mB}^c\}$.
+
+\begin{theorem}[Support recovery lower bound]
+\label{thm:ch4:support:minimax}
+  There exists a universal constant $c > 0$ such that for all
+  sufficiently large $n$ and any $m' \in [1,m]$ with $m < n/3$,
+  if $\SNR_\beta < cn^{-1/4}\log^{1/4}n$, then
+  \[
+    \inf_{\hat{\veta}} \sup_{\mBstar \in \calB'_S(\beta,n,m)}
+    \E_{\mBstar}\|\veta^\star - \hat{\veta}\|_1 \geq 4m'
+    \left[\tfrac{1}{8} - \exp\!\left(-\tfrac{(m-m')^2}{2m}\right)
+    \right].
+  \]
+  Similarly, partial recovery fails when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
+\end{theorem}
+
+\input{MultipleWeightedNetworks/node-sparse/support_minimax}
+
+\input{MultipleWeightedNetworks/technical/sdp-minimax}
+
+\input{MultipleWeightedNetworks/technical/minimax-tech}
+
+% ------------------------------------------------------------
+\section{Minimax Lower Bounds for Common-Structure Estimation}
+\label{app:ch4:entrywise:minimax}
+% ------------------------------------------------------------
+
+For $1 \leq \mu \leq n$, define the signal class
+$\mathcal{M}(\mu,\sigma_{\min}) := \{\mMstar = \lambdastar\vustar{\vustar}^\top:
+\frac{1}{2}\sqrt{\mu/n} \leq \|\vustar\|_\infty \leq 2\sqrt{\mu/n},\,
+|\lambdastar| \geq \sigma_{\min}\sqrt{n}\}$.
+
+\begin{theorem}[Entrywise minimax lower bound]
+\label{thm:ch4:entrywise:minimax}
+  Suppose $N \geq 1$ independent observations from
+  $\mMasym = \mMstar + \mH^{(l)}$ with independent Gaussian noise
+  entries $H^{(l)}_{ij} \sim \mathcal{N}(0,\sigma_{ij}^2)$ and
+  $0 < \sigma_{\min} \leq \sigma_{ij} \leq \sigma$.
+  Then
+  \[
+    \inf_{\mMhat}
+    \sup_{\mMstar \in \mathcal{M}(\mu,\sigma_{\min})}
+    \E\|\mMhat - \mMstar\|_\infty
+    \geq \frac{\sigma_{\min}}{8\sqrt{N}}\sqrt{\frac{3\mu}{n}}.
+  \]
+  The $N$-dependence reflects pure variance reduction; the $\mu$-scaling
+  is unchanged by the number of observations.
+  This shows that $\mMhat_2$ is near-minimax-optimal (up to logarithmic
+  factors and the eigengap term) when $\deltastarmax \asymp \deltastarmin$.
+\end{theorem}
+
+\input{MultipleWeightedNetworks/technical/common-minimax}
+
+\input{MultipleWeightedNetworks/technical/linform-minimax}
+
+% ------------------------------------------------------------
+\section{Technical Results Reproduced from Chapter~3}
+\label{app:ch4:tech:from:ch3}
+% ------------------------------------------------------------
+
+The following results are reproduced from \citet{yan2025improved} for
+convenience.
+They are invoked repeatedly in the eigenspace and entrywise estimation proofs
+above.
+
+\input{MultipleWeightedNetworks/technical/improved_technical}
+
+% ------------------------------------------------------------
+\section{Auxiliary Lemmas: Concentration Inequalities and Linear Algebra}
+\label{app:ch4:auxiliary}
+% ------------------------------------------------------------
+
+\input{MultipleWeightedNetworks/technical/auxiliary}

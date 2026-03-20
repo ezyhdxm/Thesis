@@ -1,0 +1,151 @@
+% ============================================================
+%  Truncated SDP — main-chapter content (theorem statements only)
+%  Included from chapters/05-multiple-networks.tex §4.4.3.
+%  Proofs are in technical/sdp-truncated.tex (Appendix §C.3).
+% ============================================================
+
+The SDP estimator in Equation~\eqref{eq:ch4:prime:sdp} attains the
+minimax-optimal rate under $L \asymp \sigma$
+(Theorems~\ref{thm:ch4:sdp:single} and~\ref{thm:ch4:sdp:multiple}).
+When $L$ is large relative to $\sigma$, however, the noise entries
+$W^{(1)}_{ij}$ may be heavy-tailed, and both the SDP and the
+least-squares estimator become fragile because the squared loss is
+sensitive to outliers.
+A classical remedy is to replace the quadratic loss with a robust
+alternative such as the Huber loss; we defer such developments to
+future work.
+Instead, we show that a simple entrywise truncation scheme suffices
+to extend the SDP framework to a broad class of heavy-tailed noise
+distributions.
+
+\begin{remark}
+Our goal here is not to develop the statistically optimal robust
+estimator, but to demonstrate that the SDP framework can be
+robustified by a transparent modification while retaining
+minimax-optimal rates over a substantially broader class of noise
+distributions.
+\end{remark}
+
+\paragraph{Truncated cost matrix.}
+Define the truncation operator $\calT_{\gamma}(\cdot)$ entrywise by
+$\calT_{\gamma}(a) = a \wedge \gamma$.
+Let $\tau_0^2$ be a threshold serving as a proxy for $\sigma^2$.
+We apply truncation to the entrywise square of the residual matrix
+$\mYtil$ and solve the SDP with the modified cost matrix
+\[
+    \mCbar := \calT_{\tau_0^2}(\mYtil \circ \mYtil)
+\]
+in place of $\mCsdp$ in Equation~\eqref{eq:ch4:prime:sdp}.
+We impose the following regularity condition on the noise density.
+
+\begin{assumption}[Tail regularity]\label{assump:lipschitz}
+For $c\sigma \leq \tau_0 \leq C\sigma$, where $c$ is a
+sufficiently large constant, we have for any $|x| \leq \tau_0/2$,
+\[
+    |f(\tau_0+x) - f(\tau_0)| \leq \gamma x,
+    \quad
+    \gamma \leq c'\sigma^{-2}(\tau_0/\sigma)^{-3},
+\]
+for some sufficiently small constant $c' > 0$.
+\end{assumption}
+
+\begin{remark}
+Assumption~\ref{assump:lipschitz} holds for location--scale families
+$f(x;\mu,\sigma) = \sigma^{-1}g((x-\mu)/\sigma)$ whenever the
+standardized density $g$ has a sufficiently small Lipschitz constant:
+$|f(x_1)-f(x_2)| \leq \gamma_0|x_1-x_2|$ with
+$\gamma_0 = \sigma^{-2}\sup_{z}|g'(z)|$.
+The $t_3$ distribution satisfies this in the tail regime.
+\end{remark}
+
+\paragraph{Data-driven threshold.}
+The truncation level must satisfy
+\begin{equation}\label{eq:tau-lower-upper-bound}
+    c_0\sigma \leq \tau_0 \leq C_0\sigma
+\end{equation}
+for constants $\sqrt{2} < c_0 < C_0$.
+We estimate $\tau_0$ from a subset of low-coherence rows of
+$\mYz$.
+Define
+\[
+\calS := \left\{\ell \in [n] :
+    \sqrt{n}\,\|\mU_{\ell,\cdot}\|_2 \leq C\sqrt{\log n}\right\},
+\]
+let $\mYz_{\calS}$ be the corresponding submatrix of $\mYz$, and
+form the residual
+\begin{equation}\label{eq:mWcheck:define}
+\mWcheck := \mYz_{\calS} - \mMhat_{\calS}.
+\end{equation}
+The threshold estimate is
+\begin{equation}\label{eq:tauhat:define}
+    \tau := \frac{C}{|\calS|}\,\|\mWcheck\|_{\F},
+\end{equation}
+for a sufficiently large constant $C > 0$.
+
+\begin{theorem}[Threshold estimator]\label{thm:tauhat}
+Suppose $\mYz$ follows the model in
+Equation~\eqref{eq:ch4:model:calG0} with $|\calG_0| = 1$ and
+$\mWz$ satisfies Assumption~\ref{assump:ch4:noise} and
+Equation~\eqref{eq:ch4:L-sigma}.
+If $\kappa r = O(1)$, then the estimated threshold $\tau$ in
+Equation~\eqref{eq:tauhat:define} satisfies
+Equation~\eqref{eq:tau-lower-upper-bound} with probability
+at least $1 - O(n^{-6})$.
+\end{theorem}
+
+\noindent
+A proof is given in Appendix~\ref{app:ch4:sdp:trunc}.
+
+With $\tau$ as in Theorem~\ref{thm:tauhat}, we robustify the SDP
+by solving Equation~\eqref{eq:ch4:prime:sdp} with
+$\mCbar = \calT_{\tau^2}(\mYtil \circ \mYtil)$.
+To analyze this estimator we impose a strengthened homoscedasticity
+condition.
+
+\begin{assumption}[Truncated near-homoscedasticity]
+\label{assump:strong:homoscedastic}
+For any $\tau$ satisfying $c_0\sigma \leq \tau \leq C_0\sigma$,
+let $\mWbar := \calT_{\tau^2}(\mWtilo \circ \mWtilo)$.
+There exists a scalar $\sigma_{\tau}^2$ such that
+\[
+\|\E(\mWbar \circ \mWbar) - \sigma_\tau^2\mJ\|_1
+    \leq C\sigma^2 n^{3/2}
+\quad\text{and}\quad
+\|\E(\mWbar \circ \mWbar) - \sigma_\tau^2\mJ\|
+    \leq C\sigma^2\sqrt{n}.
+\]
+\end{assumption}
+
+\begin{remark}
+Assumption~\ref{assump:strong:homoscedastic} is stronger than
+Assumption~\ref{assump:ch4:homoscedastic}
+(it requires uniform concentration over a range of $\tau$).
+It is satisfied when most entries of $\mWtilo$ have identical
+variance and only a small subset exhibit larger deviations.
+\end{remark}
+
+\begin{theorem}[Truncated SDP recovery]\label{thm:trunc:sdp}
+Suppose $\mWtilo$ satisfies Assumptions~\ref{assump:ch4:noise}
+and~\ref{assump:ch4:homoscedastic} and
+Equation~\eqref{eq:ch4:L-sigma}, and the conditions of
+Theorem~\ref{thm:ch4:spectral} hold.
+Let $n > 3m$, $\kappa = O(1)$, and $\mut r^{3/2} = O(\sqrt{n})$.
+Assume either $\beta = \Omega(\sigma n^{-1/4})$ or $m = o(n)$.
+Under Assumptions~\ref{assump:ch4:mono},
+\ref{assump:lipschitz}, and~\ref{assump:strong:homoscedastic},
+any solution $\mZhat$ to the SDP in
+Equation~\eqref{eq:ch4:prime:sdp} with $\mCbar$ substituted for
+$\mCsdp$ satisfies
+\[
+    \|\mZhat - \mZstar\|_1
+    \leq n^2\exp\!\left\{-\frac{Cn\beta^4}{\sigma^4}\right\}
+\]
+with probability at least $1 - O(n^{-6})$.
+\end{theorem}
+
+\noindent
+A proof is given in Appendix~\ref{app:ch4:sdp:trunc}.
+When $L \asymp \sigma$, Theorem~\ref{thm:trunc:sdp} achieves the
+same exact recovery threshold as Theorem~\ref{thm:ch4:sdp:single},
+showing that the truncated SDP is minimax-optimal even under
+heavy-tailed noise.

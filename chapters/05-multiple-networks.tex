@@ -94,6 +94,20 @@
 \newcommand{\mUspec}{\mU_{\mathrm{spec}}}
 \newcommand{\mMspec}{\mMhat_{\mathrm{spec}}}
 
+% Macros shared between main chapter and appendix
+% (appendix-networks.tex also declares these via \providecommand)
+\providecommand{\mC}{\boldsymbol{C}}            % generic cost matrix (appendix alias)
+\providecommand{\mD}{\boldsymbol{D}}            % perturbation / diagonal matrix
+\providecommand{\calT}{\mathcal{T}}             % truncation operator calT
+\providecommand{\calS}{\mathcal{S}}             % low-coherence row set calS
+\providecommand{\mCbar}{\overline{\mC}}         % truncated cost matrix C-bar
+\providecommand{\mWcheck}{\mW^{\natural}}       % residual matrix W-check
+\providecommand{\mWbar}{\overline{\mW}}         % truncated noise W-bar
+\providecommand{\F}{\mathrm{F}}                 % Frobenius subscript
+\providecommand{\SDP}{\mathrm{SDP}}             % SDP subscript
+\providecommand{\Unif}{\operatorname{Unif}}     % uniform distribution
+\providecommand{\mSig}{\boldsymbol{\Sigma}}     % heteroscedastic variance matrix
+
 % -----------------------------------------------------------
 
 \chapterpreface{%
@@ -195,19 +209,26 @@ achieves a near-minimax-optimal $\ell_\infty$ rate, going well beyond
 what naive averaging can provide.
 
 \paragraph{Chapter organization.}
-Section~\ref{sec:ch4:model} formally introduces the model, the noise
-and sparsity assumptions, and the three-stage algorithm.
+Section~\ref{sec:ch4:model} formally introduces the model,
+noise and sparsity assumptions, the identifiability proposition,
+and the three-stage algorithm.
 Section~\ref{sec:ch4:spectral} establishes row-wise and entrywise
 bounds for the spectral initialization.
-Section~\ref{sec:ch4:sdp} analyzes support recovery via SDP, covering
-both the single-observation and multiple-observation cases.
+Section~\ref{sec:ch4:sdp} analyzes support recovery via SDP:
+§\ref{subsec:ch4:sdp:single} treats the single-observation case,
+§\ref{subsec:ch4:sdp:multiple} shows how multiple observations
+eliminate the near-homoscedasticity assumption,
+§\ref{sec:ch4:sdp:trunc} presents a truncated SDP robust to
+heavy-tailed noise, and
+§\ref{sec:ch4:sdp:modelsel} discusses sparsity-level selection.
 Section~\ref{sec:ch4:refine} presents the debiased refinement procedure
 and its $\ell_{2,\infty}$ and $\ell_\infty$ guarantees.
-Section~\ref{sec:ch4:minimax} collects the matching minimax lower
-bounds.
-Section~\ref{sec:ch4:numerics} presents numerical experiments.
+Section~\ref{sec:ch4:numerics} presents numerical experiments,
+including computational setup, phase-transition analysis, and
+comparisons across estimators and noise distributions.
 Section~\ref{sec:ch4:discussion} concludes with open problems and a
 bridge to the next chapter.
+Complete proofs are in Appendix~\ref{app:ch4}.
 
 \section{Model and Assumptions}
 \label{sec:ch4:model}
@@ -322,6 +343,28 @@ To ensure the node-level support is identifiable, we require:
   $i \in I$, the row $\mBstar_{i,\cdot}$ has at least $m+1$ nonzero
   entries.
 \end{assumption}
+
+\begin{proposition}[Uniqueness of node-level support]
+\label{prop:ch4:unique-support}
+  If $\mBstar$ satisfies Assumption~\ref{assump:ch4:identifiable},
+  then the minimal index set $\Istar$ satisfying
+  Definition~\ref{def:ch4:nodesparse} exists, is unique, and
+  $\Istar = I$.
+\end{proposition}
+
+\begin{proof}
+  The set $I$ guaranteed by Assumption~\ref{assump:ch4:identifiable}
+  satisfies Definition~\ref{def:ch4:nodesparse}, so
+  $|\Istar| \leq |I| = m$.
+  For any $i \in I$, Assumption~\ref{assump:ch4:identifiable} gives
+  indices $j_1,\ldots,j_{m+1}$ with $B^\star_{ij_k} \neq 0$.
+  Since Definition~\ref{def:ch4:nodesparse} requires $B^\star_{ij}=0$
+  whenever $i,j \notin \Istar$, either $i \in \Istar$ or all
+  $j_k \in \Istar$.
+  The latter contradicts $|\Istar| \leq m$, so $i \in \Istar$,
+  giving $I \subseteq \Istar$.
+  Combined with $|\Istar| \leq |I|$, we conclude $\Istar = I$.
+\end{proof}
 
 We further require that the support $\Istar$ does not overlap with
 the high-coherence rows of $\mUstar$:
@@ -552,9 +595,29 @@ which guarantees exact recovery of $\Istar$ by selecting the $m$
 indices with largest row-sum.
 Define $\SNR_\beta = \sqrt{N}\min_{i \in \Istar, j \in \Istarcomp}
 |B^\star_{ij}|/\sigma$.
-We show (Appendix~\ref{app:ch4}) that no estimator achieves exact
-recovery when $\SNR_\beta < cn^{-1/4}\log^{1/4}n$, so the SDP
-is minimax-optimal.
+We show (Appendix~\ref{app:ch4:support:minimax}) that no estimator
+achieves exact recovery when $\SNR_\beta < cn^{-1/4}\log^{1/4}n$,
+so the SDP is minimax-optimal.
+
+\begin{remark}[Necessity of near-homoscedasticity]
+\label{rem:ch4:nece:assump2}
+When $K = 1$ (a single treatment observation),
+Assumption~\ref{assump:ch4:homoscedastic} is necessary for the
+SDP to work.
+Given one observation $\mYo_s = \mBstar_s + \mWo_s$, any
+heteroscedastic noise $\mWo_s$ can be decomposed as
+$\mWo_s = \widetilde{\mW}_s + \mDelta_s$, where $\widetilde{\mW}_s$
+is approximately i.i.d.\ and $\mDelta_s$ captures the heteroscedastic
+component.
+Absorbing $\mDelta_s$ into the signal gives a second model
+$(\widetilde{\mBstar}_s, \widetilde{\mW}_s)$ with
+$\widetilde{\mBstar}_s = \mBstar_s + \mDelta_s$ that is
+observationally indistinguishable from the original.
+Near-homoscedasticity (Assumption~\ref{assump:ch4:homoscedastic})
+rules out such a decomposition.
+As shown in Section~\ref{subsec:ch4:sdp:multiple}, two independent
+observations sharing the same $\mBstar$ eliminate this requirement.
+\end{remark}
 
 \begin{remark}[BBP threshold and node-sparse recovery]
   The recovery threshold $\beta \asymp \sigma n^{-1/4}\log^{1/4}n$
@@ -618,6 +681,39 @@ thresholds as Theorem~\ref{thm:ch4:sdp:single}.
 This illustrates a non-trivial benefit of multiple observations: not
 just variance reduction, but a qualitative relaxation of distributional
 assumptions.
+
+\subsection{Robust Extension: Truncated SDP}
+\label{sec:ch4:sdp:trunc}
+
+\input{MultipleWeightedNetworks/node-sparse/truncated-sdp}
+
+% ------------------------------------------------------------
+
+\subsection{Selecting the Sparsity Level \texorpdfstring{$m$}{m}}
+\label{sec:ch4:sdp:modelsel}
+
+\input{MultipleWeightedNetworks/technical/model_selection}
+
+\paragraph{Alternative methods.}
+Beyond the SDP, two natural alternatives for support recovery
+deserve mention.
+The \emph{least squares estimator} (LSE) directly minimizes the
+squared residuals outside the support, yielding an NP-hard
+combinatorial problem in general.
+Nevertheless, the LSE is minimax rate-optimal in the symmetric,
+node-sparse setting: under the benchmark model
+$\mYtil = \mBstar + \mW$, the LSE achieves exact recovery at the
+same SNR threshold $\Omega(n^{1/4}\log^{1/4}n)$ as the SDP
+(Appendix~\ref{app:ch4:mle}).
+The \emph{group Lasso} is a convex relaxation that is
+computationally efficient but can provably fail in certain signal
+regimes because its greedy nature prevents it from identifying the
+correct support when the node-sparse structure is
+not sufficiently aligned with the $\ell_1$-ball geometry.
+Full theoretical details of the group Lasso failure mode are
+deferred to future work.
+
+% ------------------------------------------------------------
 
 \section{Estimating the Common Structure}
 \label{sec:ch4:refine}
@@ -751,7 +847,9 @@ The bias-corrected estimator $\mMhat_2 :=
 
 When $\deltastarmax \asymp \deltastarmin$, Theorem~\ref{thm:ch4:entrywise}
 shows that $\mMhat_2$ achieves a near-optimal $\ell_\infty$ rate
-(see Theorem~\ref{thm:ch4:entrywise:minimax} below).
+(matching the minimax lower bound Theorem~\ref{thm:ch4:entrywise:minimax}
+in Appendix~\ref{app:ch4:entrywise:minimax} up to log factors and the
+eigengap term).
 Crucially, the $\mub$-dependence improves from $\mub^1$ (spectral) to
 $\mub^{1/2}$---a non-trivial gain that is directly enabled by the
 debiasing step and the tight concentration bounds of Chapter~3.
@@ -768,66 +866,16 @@ debiasing step and the tight concentration bounds of Chapter~3.
   phenomenon.
 \end{remark}
 
-\section{Minimax Lower Bounds}
-\label{sec:ch4:minimax}
-
-We collect the minimax lower bounds that complement the upper bounds
-above.
-All proofs are in Appendix~\ref{app:ch4}.
-
-\paragraph{Support recovery.}
-Define the signal class
-$\calB'_S(\beta,n,m) := \{\mB \in \mathrm{Sym}(n) :
-|I_{\mB}| \leq m,\;
-|B_{ij}| \geq \beta \;\forall i \in I_{\mB}, j \in I_{\mB}^c,\;
-B_{ij} = 0 \;\forall i,j \in I_{\mB}^c\}$.
-
-\begin{theorem}[Support recovery lower bound]
-\label{thm:ch4:support:minimax}
-  There exists a universal constant $c > 0$ such that for all
-  sufficiently large $n$ and any $m' \in [1,m]$ with $m < n/3$,
-  if $\SNR_\beta < cn^{-1/4}\log^{1/4}n$, then
-  \[
-    \inf_{\hat{\veta}} \sup_{\mBstar \in \calB'_S(\beta,n,m)}
-    \E_{\mBstar}\|\veta^\star - \hat{\veta}\|_1 \geq 4m'
-    \left[\tfrac{1}{8} - \exp\!\left(-\tfrac{(m-m')^2}{2m}\right)
-    \right].
-  \]
-  Similarly, partial recovery fails when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
-\end{theorem}
-
-\paragraph{Entrywise estimation.}
-For $1 \leq \mu \leq n$, define the signal class
-$\mathcal{M}(\mu,\sigma_{\min}) := \{\mMstar = \lambdastar\vustar{\vustar}^\top:
-\frac{1}{2}\sqrt{\mu/n} \leq \|\vustar\|_\infty \leq 2\sqrt{\mu/n},\,
-|\lambdastar| \geq \sigma_{\min}\sqrt{n}\}$.
-
-\begin{theorem}[Entrywise minimax lower bound]
-\label{thm:ch4:entrywise:minimax}
-  Suppose $N \geq 1$ independent observations from
-  $\mMasym = \mMstar + \mH^{(l)}$ with independent Gaussian noise
-  entries $H^{(l)}_{ij} \sim \mathcal{N}(0,\sigma_{ij}^2)$ and
-  $0 < \sigma_{\min} \leq \sigma_{ij} \leq \sigma$.
-  Then
-  \[
-    \inf_{\mMhat}
-    \sup_{\mMstar \in \mathcal{M}(\mu,\sigma_{\min})}
-    \E\|\mMhat - \mMstar\|_\infty
-    \geq \frac{\sigma_{\min}}{8\sqrt{N}}\sqrt{\frac{3\mu}{n}}.
-  \]
-  The $N$-dependence reflects pure variance reduction; the $\mu$-scaling
-  is unchanged by the number of observations.
-\end{theorem}
-
-Comparing Theorem~\ref{thm:ch4:entrywise:minimax} with
-Theorem~\ref{thm:ch4:entrywise} shows that $\mMhat_2$ is
-near-minimax-optimal (up to logarithmic factors and the eigengap term)
-when $\deltastarmax \asymp \deltastarmin$.
-
 \section{Numerical Experiments}
 \label{sec:ch4:numerics}
 
-\subsection{Support Recovery}
+\subsection{Computational Setup}
+\label{subsec:ch4:exp:setup}
+
+\input{MultipleWeightedNetworks/technical/experiment_details}
+
+% ------------------------------------------------------------
+\subsection{Support Recovery: Phase Transition}
 \label{subsec:ch4:exp:support}
 
 We verify the support recovery threshold $\beta \asymp
@@ -846,7 +894,7 @@ $\FNR = 1 - |\Ihat \cap \Istar|/|\Istar|$ over 30 trials.
   \centering
   \includegraphics[width=0.55\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}
   \caption{%
-    False negative rate (FNR) for recovering $I_\star$ via SDP
+    False negative rate (FNR) for recovering $\Istar$ via SDP
     as a function of sample size $n$ (log scale), for signal strength
     constant $C \in \{0.8, 1.2, 1.6, 2.0, 2.4\}$ in
     $\sigma_B = Cn^{-1/4}\log^{1/4} n$.
@@ -868,6 +916,32 @@ Theorem~\ref{thm:ch4:support:minimax}.
 The two methods perform similarly here, since
 Assumption~\ref{assump:ch4:homoscedastic} is satisfied.
 
+To probe the partial recovery threshold more finely, we repeat the
+experiment over a denser grid of signal strengths
+$C \in \{1.3, 1.4, 1.5, 1.6, 1.7, 1.8\}$, running 100 trials
+per setting.
+
+\input{MultipleWeightedNetworks/technical/partial_recovery_exp}
+
+% ------------------------------------------------------------
+\subsection{Effect of Low-Coherence Row Selection}
+\label{subsec:ch4:exp:step2}
+
+\input{MultipleWeightedNetworks/technical/step_2_effect}
+
+% ------------------------------------------------------------
+\subsection{Multiple vs.\ Single Copy in SDP}
+\label{subsec:ch4:exp:multicopy}
+
+\input{MultipleWeightedNetworks/technical/multi_sdp_exp}
+
+% ------------------------------------------------------------
+\subsection{Truncated SDP under Heavy-Tailed Noise}
+\label{subsec:ch4:exp:trunc}
+
+\input{MultipleWeightedNetworks/technical/trunc_sdp_exp}
+
+% ------------------------------------------------------------
 \subsection{Improved Common-Structure Estimation}
 \label{subsec:ch4:exp:mstar}
 
@@ -877,10 +951,8 @@ by comparing three estimators of $\mMstar$:
 \begin{enumerate}
   \item \textbf{Single-pair debiased ($\mMhat_1$):}
     Apply the linear-form eigenspace estimator $\mUhat$ from
-    the bias-corrected linear-form estimator from
-    Section~\ref{subsec:ch4:l2inf} applied to the averaged asymmetrically
-    arranged matrix; set
-    $\mMhat_1 = \mUhat\mLambda\mUhat^\top$.
+    Section~\ref{subsec:ch4:l2inf} to the averaged asymmetrically
+    arranged matrix; set $\mMhat_1 = \mUhat\mLambda\mUhat^\top$.
   \item \textbf{Naive spectral averaging ($\mMspec$):}
     Average all four matrices $\mY_{ij}$ for $i,j \in [2]$ and
     apply rank-$r$ truncated SVD.
@@ -907,13 +979,13 @@ $\lambdastar_{\min} = 2.05\sqrt{n}$.
   \caption{%
     Estimation errors as a function of $n$ (log--log scale) for
     $\mu = n^{4/5}$ (left panels) and $\mu = n^{5/6}$ (right panels),
-    with $\lambda^\star_{\min} = 2.05\sqrt{n}$ and rank $r = 3$.
-    \textbf{Left:} $\ell_{2,\infty}$ error of $U^\star$ for three
-    estimators: $U\widehat{\Psi}$ (blue), $\widehat{U}$ (orange),
-    and the spectral estimate $\widehat{U}_{\mathrm{spec}}$ (green).
-    \textbf{Right:} $\ell_\infty$ error of $M^\star$ for
-    $\widehat{M}_2$ (blue), $\widehat{M}_1$ (orange), and
-    $\widehat{M}_{\mathrm{spec}}$ (green).
+    with $\lambdastar_{\min} = 2.05\sqrt{n}$ and rank $r = 3$.
+    \textbf{Left:} $\ell_{2,\infty}$ error of $\mUstar$ for three
+    estimators: $\mU\mPsihat$ (blue), $\mUhat$ (orange),
+    and the spectral estimate $\mUspec$ (green).
+    \textbf{Right:} $\ell_\infty$ error of $\mMstar$ for
+    $\mMhat_2$ (blue), $\mMhat_1$ (orange), and
+    $\mMspec$ (green).
     Shaded bands are 95\% bootstrap confidence intervals.
   }
   \label{fig:ch4:mstar}
@@ -932,6 +1004,18 @@ in Equation~\eqref{eq:ch4:Mstar:spec};
 $\mMhat_2$ remains flat or decreases, confirming the $\sqrt{\mub/n}$
 rate of Theorem~\ref{thm:ch4:entrywise}.
 
+Additional results for a larger minimum eigenvalue
+$\lambdastar_{\min} = 3\sqrt{n}$ under the same coherence levels
+are given below.
+
+\input{MultipleWeightedNetworks/technical/exp_mstar}
+
+% ------------------------------------------------------------
+\subsection{Sensitivity to Eigengap Ratio}
+\label{subsec:ch4:exp:eigengap}
+
+\input{MultipleWeightedNetworks/technical/varying_ratio_exp}
+
 \section{Discussion}
 \label{sec:ch4:discussion}
 
@@ -947,10 +1031,19 @@ subroutine $\calA_2$ achieves near-minimax-optimal $\ell_{2,\infty}$
 subspace and $\ell_\infty$ matrix estimation, improving the coherence
 dependence from $\mub$ to $\sqrt{\mub}$ by exploiting the
 concentration machinery of Chapter~3.
-Together these results illustrate two qualitatively distinct ways in
-which multiple observations and fine-grained spectral theory combine to
-provide nontrivial benefits over single-observation and global
-approaches.
+Three extensions round out the picture: the multiple-observation SDP
+(Theorem~\ref{thm:ch4:sdp:multiple}) removes the near-homoscedasticity
+requirement; the truncated SDP (Theorem~\ref{thm:ch4:sdp:trunc}) extends
+exact recovery to heavy-tailed noise via a simple preprocessing step;
+and a heuristic model-selection procedure
+(Section~\ref{sec:ch4:sdp:modelsel}) enables data-driven choice of
+the sparsity level $m$.
+Matching minimax lower bounds (Appendix~\ref{app:ch4:support:minimax}
+and~\ref{app:ch4:entrywise:minimax}) confirm that both estimators are
+rate-optimal.
+Additional theoretical results—the LSE rate (Appendix~\ref{app:ch4:mle})
+and the linear form of eigenvectors (Appendix~\ref{app:ch4:linearform})—
+are collected in the appendix together with all proofs.
 
 \paragraph{Low-rank estimation.}
 Our bias-corrected estimator $\mMhat_2$ achieves near-optimal
@@ -964,6 +1057,10 @@ subspace estimation is possible without additional copies.
 Extending the framework to binary or count-valued networks would
 require robust loss functions, since the SDP is based on a squared
 loss and is sensitive to outliers.
+We have shown that simple entrywise truncation suffices for
+heavy-tailed continuous noise (Theorem~\ref{thm:ch4:sdp:trunc});
+developing analogues for discrete or mixed-type observations is a
+natural next step.
 The computational barriers to node-sparse recovery and the regime
 where group Lasso provably fails remain active research directions.
 

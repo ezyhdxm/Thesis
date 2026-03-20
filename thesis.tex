@@ -9,11 +9,14 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{enumitem}
 \usepackage{tocbibind}
 \usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
 
 \geometry{headheight=15pt,headsep=0.2in}
 \doublespacing
@@ -120,6 +123,104 @@
     \end{minipage}
   \end{center}
   \vspace{1.5\baselineskip}
+}
+
+% ---------------------------------------------------------------------------
+%  Label bridge for Appendix C (Chapter 4 proofs)
+%  Maps paper-style cross-reference labels (used inside proof files imported
+%  from MultipleWeightedNetworks/) to the thesis labels defined in
+%  chapters/05-multiple-networks.tex.
+%
+%  \labelcopy{paper-label}{thesis-label} creates a genuine \let alias so that
+%  \ref{paper-label} shows the same number as \ref{thesis-label}.
+%
+%  All bridges are applied in \AtBeginDocument (after the .aux file is loaded)
+%  so they are available when the table of contents is typeset.
+% ---------------------------------------------------------------------------
+\makeatletter
+\newcommand{\labelcopy}[2]{%
+  \@ifundefined{r@#2}{}{%
+    \global\expandafter\let
+      \csname r@#1\expandafter\endcsname
+      \csname r@#2\endcsname
+  }%
+}
+\makeatother
+
+\AtBeginDocument{%
+  % --- Theorem labels ---
+  \labelcopy{thm:delta_row}{thm:ch4:spectral}%
+  \labelcopy{thm:eigenspace:l2infty}{thm:ch4:eigenspace}%
+  \labelcopy{thm:improved:entrywise}{thm:ch4:entrywise}%
+  \labelcopy{thm:sdp:L1-bound}{thm:ch4:sdp:single}%
+  \labelcopy{thm:sdp:multiple}{thm:ch4:sdp:multiple}%
+  \labelcopy{thm:ch4:sdp:trunc:tau}{thm:tauhat}%
+  \labelcopy{thm:ch4:sdp:trunc}{thm:trunc:sdp}%
+  % --- Assumption labels ---
+  \labelcopy{assump:noise}{assump:ch4:noise}%
+  \labelcopy{assump:B-identifiable}{assump:ch4:identifiable}%
+  \labelcopy{assump:homoscedastic}{assump:ch4:homoscedastic}%
+  \labelcopy{assump:eigengap:lower}{assump:ch4:eigengap}%
+  \labelcopy{assump:ev:lower}{assump:ch4:ev:lower}%
+  \labelcopy{assump:mono}{assump:ch4:mono}%
+  \labelcopy{assump:ch4:lipschitz}{assump:lipschitz}%
+  \labelcopy{assump:ch4:strong:homo}{assump:strong:homoscedastic}%
+  % --- Key equation labels ---
+  \labelcopy{eq:L-sigma}{eq:ch4:L-sigma}%
+  \labelcopy{eq:L-sigma:weaker}{eq:ch4:L-sigma}%
+  \labelcopy{eq:M:asym}{eq:ch4:Masym}%
+  \labelcopy{eq:G:defin}{eq:ch4:G:defin}%
+  \labelcopy{eq:Psihat:def}{eq:ch4:Psihat:def}%
+  \labelcopy{eq:prime:sdp}{eq:ch4:prime:sdp}%
+  \labelcopy{eq:model:calG0}{eq:ch4:model:calG0}%
+  \labelcopy{eq:model:calG1}{eq:ch4:model:calG1}%
+  \labelcopy{eq:mDeltatil:define}{eq:ch4:mDelta:define}%
+  \labelcopy{eq:Ytil:define}{eq:ch4:mDelta:define}%
+  \labelcopy{eq:mub:define}{eq:ch4:Uspec:tti}%
+  \labelcopy{eq:left-right-eigenvc}{eq:ch4:eigenspace:l2infty}%
+  \labelcopy{eq:linear-form:est}{eq:ch4:Psihat:def}%
+  \labelcopy{eq:B-more-general}{eq:ch4:model:calG0}%
+  \labelcopy{eq:B-more-and-more-general}{eq:ch4:model:calG1}%
+  \labelcopy{eq:def:mZstar}{eq:ch4:mDelta:define}%
+  \labelcopy{eq:selector:star}{eq:ch4:sdp:L1:bound}%
+  \labelcopy{eq:tau-bound}{eq:ch4:sdp:L1:bound}%
+  \labelcopy{eq:group-sparsity}{def:ch4:nodesparse}%
+  \labelcopy{eq:ch4:tau:bounds}{eq:tau-lower-upper-bound}%
+  \labelcopy{eq:ch4:tauhat:define}{eq:tauhat:define}%
+  \labelcopy{eq:mYtil:benchmark}{eq:ch4:mDelta:define}%
+  \labelcopy{eq:least-square-B}{eq:ch4:mDelta:define}%
+  \labelcopy{eq:def:b}{eq:ch4:sdp:L1:bound}%
+  \labelcopy{eq:prime:sdp:equal}{eq:ch4:prime:sdp}%
+  \labelcopy{eq:mUhat}{eq:ch4:Uspec:tti}%
+  \labelcopy{eq:eigenspace:l2infty}{eq:ch4:eigenspace:l2infty}%
+  \labelcopy{eq:improved:linear-form-bound}{eq:ch4:eigenspace:l2infty}%
+  % --- Definition and section labels ---
+  \labelcopy{def:IB}{def:ch4:nodesparse}%
+  \labelcopy{sec:common-structure}{sec:ch4:refine}%
+  \labelcopy{sec:one-step-recovery}{sec:ch4:sdp}%
+  \labelcopy{sec:improved}{sec:ch4:refine}%
+  \labelcopy{apx:subsec:common:linform}{app:ch4:linearform}%
+  \labelcopy{apx:subsec:common:linform:minimax}{app:ch4:entrywise:minimax}%
+  \labelcopy{apx:truncated-sdp}{app:ch4:sdp:trunc}%
+  \labelcopy{apx:support:minimax}{app:ch4:support:minimax}%
+  \labelcopy{sec:estimating-Mstar:experiments}{subsec:ch4:exp:mstar}%
+  \labelcopy{sec:recovering-Bstar:experiments}{subsec:ch4:exp:support}%
+  \labelcopy{eq:mDelta:define}{eq:ch4:mDelta:define}%
+  % --- Algorithm step labels ---
+  \labelcopy{alg:general}{alg:ch4:general}%
+  \labelcopy{alg:general:step:select}{alg:ch4:step:select}%
+  \labelcopy{alg:general:step:A0}{alg:ch4:step:A0}%
+  \labelcopy{alg:general:step:residual}{alg:ch4:step:residual}%
+  \labelcopy{alg:general:step:A1}{alg:ch4:step:A1}%
+  \labelcopy{alg:general:step:A2}{alg:ch4:step:A2}%
+  % --- Equation from low-rank/new-leave-one-out.tex (not included) ---
+  \labelcopy{eq:improved:tti:eigenspace:bound}{eq:ch4:Uspec:tti}%
+  % --- Algorithm labels ---
+  \labelcopy{alg:general}{alg:ch4:general}%
+  \labelcopy{alg:general:step:A1}{alg:ch4:step:A1}%
+  \labelcopy{alg:general:step:residual}{alg:ch4:step:residual}%
+  % --- Corollary (maps to spectral theorem) ---
+  \labelcopy{cor:delta_tti}{thm:ch4:spectral}%
 }
 
 \begin{document}

@@ -1,27 +1,61 @@
 Latent structure is a central modeling principle in modern statistics and machine learning.
 Across problems ranging from spectral estimation and network analysis to modern representation learning, complex observations are modeled through lower-dimensional geometric objects that support estimation, comparison, and interpretation.
+
+The appeal of this viewpoint is both practical and conceptual.
+From a practical standpoint, raw observations are often high-dimensional and noisy: gene expression profiles, network adjacency matrices, text corpora, and the internal activations of large neural models all live in spaces far too large to reason about directly.
+Embedding these objects into a lower-dimensional latent space compresses the data into something tractable, surfaces structure that would otherwise be obscured, and enables comparisons that are otherwise meaningless.
+From a conceptual standpoint, the latent space is not merely a computational device; it encodes the analyst's belief that there is genuine, lower-dimensional signal driving the observations, and that recovering this signal is the primary statistical task.
+
+The geometry of the embedding space matters as much as its dimension.
+When latent coordinates are linear, the geometry is well-defined and often estimable with precision: principal components, factor-model scores, adjacency spectral embeddings, and low-rank matrix factorizations all place observations in an estimated subspace whose direction, not merely whose span, carries interpretable meaning.
+This makes the eigenvectors and singular vectors of an observed matrix the central objects of inference in a broad class of problems, including low-rank denoising, community detection, ranking from pairwise comparisons, and matrix completion.
+In each case the observed matrix serves as a noisy surrogate for a lower-dimensional signal, and the dominant spectral structure is used either to estimate that signal or to construct embeddings with statistical or substantive content.
+
+The nonlinear setting is richer still.
+Dimension-reduction methods and neural representation-learning procedures can capture structure that no single global linear map can express.
+Remarkably, even in these nonlinear systems, approximately linear structure regularly re-emerges: concepts, functions, and behaviors tend to align with directions in the learned representation space.
+This continuity with classical linear methods is not guaranteed by theory, but it is observed often enough to keep latent geometry relevant well beyond the regimes where sharp statistical analysis is currently available.
+
+In both settings, the dominant theme of this dissertation is that recovering a latent embedding is not enough.
+What matters is understanding the local behavior of that embedding: how error is distributed across coordinates, which directions are hardest to estimate, how shared structure can be separated from localized departures, and whether identified directions support stable downstream interpretation.
 This chapter adopts that perspective to frame the dissertation's three themes: fine-grained spectral theory, shared latent structure across related datasets, and latent directions in learned representation spaces.
 
 \section{Latent Structure and Embeddings}
 
-A common way to represent latent structure is through embeddings into Euclidean, or more generally inner-product, spaces whose geometry captures the relevant signal.
-In some settings the embedding is explicitly linear: principal components, factor-model scores and loadings, adjacency spectral embeddings, and related low-rank decompositions place observations in an estimated subspace \citep{jolliffe2002principal,bai2003inferential,sussman2013consistent}.
-In others the embedding map is nonlinear, as in dimension-reduction methods such as t-SNE, neural word embeddings, and more general representation-learning procedures in modern machine learning \citep{vandermaaten2008tsne,mikolov2013word2vec,bengio2013representation}.
-Across these settings, the goal is to place complex observations in a latent space where they become more comparable and interpretable.
+It is worth being precise about two concepts that this dissertation uses throughout: latent structure and embeddings.
+They are related but distinct, and conflating them obscures the role that theory plays.
 
-This dissertation focuses primarily on linear embeddings, both because they are broadly useful in applications and because their geometry admits precise analysis.
-Many latent-variable problems can be formulated in terms of a matrix whose leading eigenspace or singular subspace carries the dominant signal.
-This viewpoint underlies low-rank matrix denoising, factor modeling, community detection, ranking from pairwise comparisons, and matrix completion, among many other tasks \citep{chen2021spectral,donoho2014minimax,fan2021robust,zhang2022heteroskedastic,rohe2011spectral,sussman2013consistent,negahban2017rank,candes2009exact,athey2021matrix}.
-In each case, the observed matrix serves as a noisy surrogate for a lower-dimensional object, and its leading spectral structure is used either to estimate that object or to construct an embedding with statistical or substantive meaning.
+\paragraph{Latent structure.}
+Latent structure refers to the true, unobserved organization underlying the data.
+It is not produced by any algorithm; it is a property of the data-generating process.
+A network may have a community structure that determines which nodes are likely to connect.
+A collection of gene expression profiles may vary along a small number of biological programs or cell types.
+A matrix of pairwise comparisons may reflect an underlying ranking of items.
+In each case, the latent structure is the low-dimensional signal that the analyst believes is driving the observations.
+The observed data are then a noisy, high-dimensional manifestation of this signal, and the latent structure is what the analyst ultimately wants to understand.
 
-The statistical interest of such embeddings lies not only in dimension reduction but also in the geometry they encode.
-When latent coordinates are used to compare observations or features, global subspace recovery is often too coarse; finer control is needed over individual coordinates, row-wise deviations, concentration of the latent structure, and localized departures from shared low-rank structure.
-In such settings, the latent space is not merely a computational representation but an object of inference.
+\paragraph{Embeddings.}
+An embedding, by contrast, is an algorithmic output: a set of vectors assigned to observations or features by some computational procedure.
+Principal components \citep{jolliffe2002principal}, factor scores and loadings \citep{bai2003inferential}, the leading eigenvectors of a graph Laplacian or adjacency matrix \citep{sussman2013consistent}, the output of t-SNE applied to expression data \citep{vandermaaten2008tsne}, the token representations produced by a transformer model \citep{bengio2013representation} --- all of these are embeddings.
+As raw numerical outputs, embeddings do not carry inherent meaning.
+A vector in $\mathbb{R}^r$ produced by computing the top-$r$ eigenvectors of a noisy matrix is just a matrix of real numbers.
+It is meaningful only to the extent that it faithfully reflects the underlying latent structure.
 
-Nonlinear embeddings are widely adopted in practice, especially in modern representation learning, where they capture structure that cannot be expressed by a single global linear map.
-Their theory, however, is less developed than that of classical spectral methods.
-Recent work also suggests that approximately linear structure can emerge even within highly nonlinear systems, with concepts, functions, and tasks associated with directions in representation space \citep{park2024linear,todd2024function,elhage2022superposition,ilharco2023editing}.
-This keeps latent geometry relevant even in settings where comparably sharp theoretical analysis is not yet available.
+\paragraph{Theory as the bridge.}
+This gap between embeddings and latent structure is exactly where statistical theory enters.
+A good theory explains when and why a specific embedding procedure recovers the latent structure of interest, and how accurately it does so.
+For linear methods, this theory is well developed.
+Many latent-variable problems can be formulated in terms of a matrix whose leading eigenspace or singular subspace encodes the dominant signal: low-rank matrix denoising \citep{donoho2014minimax}, factor modeling \citep{fan2021robust,zhang2022heteroskedastic}, community detection \citep{rohe2011spectral,sussman2013consistent}, ranking from pairwise comparisons \citep{negahban2017rank}, and matrix completion \citep{candes2009exact,athey2021matrix} all have this character \citep{chen2021spectral}.
+In each case, one observes a noisy matrix and uses its leading spectral structure as an embedding.
+Theory then characterizes how faithfully this embedding recovers the latent structure --- globally, in terms of subspace angles and operator norm, and locally, in terms of individual row or entry errors.
+This local, fine-grained perspective is the main focus of this dissertation for the linear setting, because many applications call for precise coordinate-level guarantees rather than just asymptotic consistency.
+
+\paragraph{Interpretation in the nonlinear setting.}
+When the embedding is produced by a complex nonlinear system, such as a large neural model, the relationship between embedding and latent structure runs in the opposite direction.
+The embeddings are given; the question is what latent structure, if any, they reflect.
+This interpretive direction is less supported by formal theory, but it is not without structure.
+Empirical work has found that concepts \citep{park2024linear}, functions \citep{todd2024function}, and behaviors tend to align with approximately linear directions in activation space \citep{elhage2022superposition,ilharco2023editing}, suggesting that meaningful latent geometry can be recovered even from representations that were never designed with a probabilistic model in mind.
+A precise statistical language for this phenomenon does not yet exist at the scale and generality of the linear theory, but the same conceptual distinction applies: the embedding is an algorithmic artifact, and asking whether it captures latent structure is a substantive and non-trivial question.
 
 These considerations motivate the three lines of work emphasized in this dissertation: fine-grained spectral estimation, latent structure across related datasets, and latent directions in learned representation spaces.
 
@@ -48,8 +82,10 @@ The latent-space viewpoint becomes richer when multiple related observations of 
 With a single observation, latent structure is effectively static.
 Repeated, longitudinal, or condition-specific observations instead raise questions about how latent coordinates align, vary, or evolve across subjects, time points, or environments.
 This issue arises in factor models, replicated biological data, multiview settings, and relational data.
-A substantial body of work in network analysis provides a particularly concrete illustration: stochastic block models, random dot product graphs, graphons, and latent space models encode connectivity patterns through lower-dimensional latent representations \citep{airoldi2008mixed,athreya2018statistical,rubin2022statistical,sussman2013consistent}.
-More recent work on multiple or multilayer networks studies how to borrow strength across related graphs through a shared low-rank mean, common community structure, or shared latent subspace \citep{levin2017central,levin2022recovering,lei2023bias,arroyo2021inference,xie2024bias,macdonald2022latent,westveld2011mixed_effects,he2023semiparametric}.
+A substantial body of work in network analysis provides a particularly concrete illustration: stochastic block models \citep{airoldi2008mixed}, random dot product graphs \citep{athreya2018statistical, sussman2013consistent}, graphons \citep{rubin2022statistical}, and latent space models each encode connectivity patterns through lower-dimensional latent representations.
+More recent work on multiple or multilayer networks studies how to borrow strength across related graphs through a shared low-rank mean, common community 
+structure, or shared latent subspace \citep{levin2017central,levin2022recovering,lei2023bias,arroyo2021inference,xie2024bias,macdonald2022latent,
+westveld2011mixed_effects,he2023semiparametric}.
 These models show how joint analysis can improve estimation when the underlying structure is partially shared.
 
 Most existing formulations, however, are best suited to settings in which differences across datasets are smooth, global, or naturally absorbed into low-rank effects.
@@ -59,7 +95,7 @@ That localized heterogeneity is precisely the setting in which joint latent esti
 \subsection{Latent directions in learned representation spaces}
 
 A third line of work concerns learned representation spaces in modern machine learning.
-Nonlinear embeddings such as t-SNE and neural word embeddings have long shown that latent geometry can be practically useful even beyond classical linear settings \citep{vandermaaten2008tsne,mikolov2013word2vec,bengio2013representation}.
+Nonlinear embeddings such as t-SNE \citep{vandermaaten2008tsne}, neural word embeddings \citep{mikolov2013word2vec}, and broader representation-learning procedures \citep{bengio2013representation} have long shown that latent geometry can be practically useful even beyond classical linear settings.
 More recently, the internal representations of transformers and other large neural models have been analyzed through directions, subspaces, steering vectors, representation arithmetic, and task vectors.
 
 This literature is especially compelling because it suggests a limited but meaningful continuity with linear methods.
@@ -70,57 +106,31 @@ This literature still lacks a statistical language comparable to that of fine-gr
 Empirical phenomena are rich and often compelling, but the notions of signal, perturbation, identifiability, and local geometry are much less settled.
 This leaves an opening for a more explicit dialogue between the statistical theory of latent structure and the empirical study of learned representations.
 
-\section{Missing Pieces in the Literature}
+\section{Goals and Contributions}
 
-Taken together, these strands suggest three main gaps.
+The three strands of the literature reviewed above each leave a gap that this dissertation addresses.
+In each case the gap motivates a concrete research goal, and the corresponding chapters develop the theory or empirical analysis needed to close it.
 
 \paragraph{Fine-grained recovery and localization.}
 Although the perturbation literature now includes substantial entrywise and two-to-infinity theory, many results remain too coarse for highly localized questions about latent structure.
-In many applications, the relevant issue is how error is distributed across coordinates, which coordinates are hardest to estimate, and whether localization dependence reflects an intrinsic statistical barrier or the limitations of a particular method.
+The relevant issue in many applications is not merely whether an embedding is consistent, but how error is distributed across coordinates, which coordinates are hardest to estimate, and whether localization dependence reflects an intrinsic statistical barrier or the limitations of a particular method.
 Chapters~2 and~3 study these questions in single-observation signal-plus-noise models.
-Chapter~2 identifies regimes in which the classical spectral estimator is genuinely coherence-limited, develops a coherence-free alternative above the BBP threshold, and proves improved minimax lower bounds below it.
-Chapter~3 shows that under heteroscedastic noise, part of the apparent coherence dependence disappears once the contributions of the variance scale $\sigma$ and the entrywise magnitude scale $L$ are disentangled.
+Chapter~2 identifies regimes in which the classical spectral estimator is genuinely coherence-limited, constructs a coherence-free alternative above the BBP threshold, and proves improved minimax lower bounds below it.
+Chapter~3 develops concentration bounds for powers of heteroscedastic noise matrices and uses them to identify when coherence dependence can be reduced or eliminated in eigenvector and eigenvalue perturbation bounds.
 
 \paragraph{Related latent structures with localized heterogeneity.}
 The theory of low-rank latent structure is far more mature for a single observation than for several related observations with structured differences.
-Existing models for multiple datasets often assume that variation is global, smooth, or itself low-rank.
-Less is known about settings in which a shared low-rank structure coexists with localized perturbations concentrated on a small subset of coordinates.
+Existing models for multiple datasets often assume that variation is global, smooth, or itself low-rank, leaving open the question of how to handle settings in which a shared low-rank structure coexists with localized perturbations concentrated on a small subset of coordinates.
 Chapter~4 develops such a framework for multiple weighted networks, where the localized perturbations are node-sparse and the common structure must be estimated jointly with them.
+It combines spectral initialization, support recovery, and debiased refinement of the common structure, and shows how multiple observations improve both detection and fine-grained estimation.
 
-\paragraph{A gap between statistical latent-structure theory and learned representations.}
-The statistical literature on latent spaces and the empirical literature on learned representations have largely developed in parallel.
-The former offers precise notions of perturbation, identifiability, and local error, whereas the latter offers rich empirical phenomena but a less settled conceptual language.
-Connecting these literatures through a common view of latent geometry remains an open challenge.
-Chapter~5 begins to bridge this gap.
-
-\section{Research Questions and Contributions}
-
-These gaps motivate the following three research questions.
-
-\begin{enumerate}
-  \item What fine-grained guarantees are achievable for eigenvector and eigenspace estimation in low-rank signal-plus-noise matrix models, especially beyond the standard coherence dependence of existing perturbation bounds?
-
-  The first contribution sharpens the theory of fine-grained spectral estimation.
-  Chapter~2 characterizes the limits of the classical spectral estimator, constructs a coherence-free alternative above the BBP threshold, and establishes improved minimax lower bounds below it.
-  Chapter~3 develops concentration bounds for powers of heteroscedastic noise matrices and uses them to identify when coherence dependence can be reduced or eliminated in eigenvector and eigenvalue perturbation bounds.
-
-  \item How can one estimate shared latent structure when multiple weighted networks are observed under varying conditions and the differences across conditions are localized rather than global?
-
-  The second contribution develops a framework for jointly estimating related latent structures in the presence of localized heterogeneity.
-  Chapter~4 studies a two-group multiple-network model in which a shared low-rank component coexists with node-sparse, condition-specific perturbations.
-  It combines spectral initialization, support recovery, and debiased refinement of the common structure, and shows how multiple observations improve both detection and fine-grained estimation.
-
-  \item How can the perspective of latent space embedding be extended from estimation theory to empirical interpretation in modern representation spaces?
-
-  The third contribution extends the language of latent directions and latent geometry to an empirical study of modern learned representations.
-  Chapter~5 examines task vectors in transformers as directions in representation space and asks when such directions support stable interpretation, comparison, and evaluation in practice.
-\end{enumerate}
+\paragraph{Bridging statistical latent-structure theory and learned representations.}
+The statistical literature on latent spaces and the empirical literature on learned representations have largely developed in parallel: the former offers precise notions of perturbation, identifiability, and local error, whereas the latter offers rich empirical phenomena but a less settled conceptual language.
+Connecting these two bodies of work through a common view of latent geometry remains an open challenge.
+Chapter~5 begins to bridge this gap by examining task vectors in transformers as directions in representation space and asking when such directions support stable interpretation, comparison, and evaluation in practice.
 
 Taken together, these contributions move from fine-grained perturbation theory for a single noisy matrix to joint latent estimation across multiple related observations, and then to the empirical interpretation of latent directions in learned systems.
-The chapters are connected by more than their shared matrix structure: in each case, the central object is a latent geometric representation whose usefulness depends on how precisely its local behavior can be characterized.
-For Chapters~2 and~3, this means understanding entrywise and row-wise error, localization effects, and the limits of spectral methods.
-For Chapter~4, it means separating shared low-rank structure from localized departures while exploiting repeated observations.
-For Chapter~5, it means asking whether directions in a learned latent space support stable empirical interpretation.
+In each case the central object is a latent geometric representation whose usefulness depends on how precisely its local behavior can be characterized: for Chapters~2 and~3, this means understanding entrywise and row-wise error, localization effects, and the limits of spectral methods; for Chapter~4, it means separating shared low-rank structure from localized departures while exploiting repeated observations; for Chapter~5, it means asking whether directions in a learned latent space support stable empirical interpretation.
 The common thread is that latent embeddings are not just representations to be computed; they are statistical objects to be studied.
 
 \section{Shared Notation and Setup}
