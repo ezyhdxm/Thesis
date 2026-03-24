@@ -1,0 +1,77 @@
+\subsection{Extracting Hidden Representations}
+\label{sec:extracting-hiddens}
+
+We use transformer models with a Pre-LayerNorm (Pre-LN) architecture.
+Each layer $\ell \in [L]$ consists of a multi-head self-attention
+sub-block followed by a feed-forward sub-block, denoted
+\texttt{MHA} and \texttt{MLP}, respectively.
+Each sub-block is preceded by layer normalization (\texttt{LN})
+and wrapped with a residual connection.
+
+Let $\boldsymbol{H}^{(\ell-1)} \in \mathbb{R}^{n \times d}$ denote the matrix of
+hidden states entering layer $\ell$, where $n$ is the sequence length
+and $d$ is the embedding dimension.
+The attention sub-block computes
+\begin{equation}
+\label{eq:attn-subblock}
+\widetilde{\boldsymbol{H}}^{(\ell)}
+=
+\boldsymbol{H}^{(\ell-1)}
++
+\texttt{MHA}\!\bigl(\texttt{LN}(\boldsymbol{H}^{(\ell-1)})\bigr),
+\end{equation}
+and the subsequent \texttt{MLP} sub-block produces
+\begin{equation}
+\label{eq:mlp-subblock}
+\boldsymbol{H}^{(\ell)}
+=
+\widetilde{\boldsymbol{H}}^{(\ell)}
++
+\texttt{MLP}\!\bigl(\texttt{LN}(\widetilde{\boldsymbol{H}}^{(\ell)})\bigr).
+\end{equation}
+
+We extract hidden representations at the \emph{post-attention} stage,
+namely from $\widetilde{\boldsymbol{H}}^{(\ell)}$ in
+\eqref{eq:attn-subblock}, prior to the \texttt{MLP} sub-block.
+For token position $j$, the extracted vector is
+\begin{equation}
+\label{eq:extract}
+\widetilde{\boldsymbol{h}}_{j}^{(\ell)}
+=
+\widetilde{\boldsymbol{H}}^{(\ell)}[j]
+=
+\boldsymbol{H}^{(\ell-1)}[j]
++
+\texttt{MHA}\!\bigl(\texttt{LN}(\boldsymbol{H}^{(\ell-1)})\bigr)[j].
+\end{equation}
+For each selected position $j$, we collect
+$\{\widetilde{\boldsymbol{h}}_{j}^{(\ell)}\}_{\ell=1}^{L}$,
+yielding a layer-wise stack of representations.
+A diagram describing the extraction procedure is shown in Figure~\ref{fig:task_vec_extract_diagram}. 
+
+\paragraph{Extraction positions.}
+No delimiter or padding tokens are inserted between content tokens.
+For experiments \texttt{E1}, \texttt{E3}, and \texttt{E4} (discrete-token tasks),
+the input sequence is $[x_1, x_2, \dots, x_n]$ and we extract at every
+position except the last, i.e.\ $j \in \{1, \dots, n{-}1\}$.
+For experiment \texttt{E2} (linear regression), the sequence alternates
+between $D$-dimensional input vectors and scalar targets,
+$[\vx_1, y_1, \vx_2, y_2, \dots, \vx_{T/2}, y_{T/2}]$;
+we extract at the input positions $\vx_t$ only,
+since these are the positions at which the model predicts the
+corresponding target $y_t$.
+In both cases the extracted vector
+$\widetilde{\boldsymbol{h}}_{j}^{(\ell)}$
+represents the model state at position $j$ after the attention sub-block
+of layer~$\ell$ has incorporated all preceding context.
+
+
+
+
+
+
+\input{Appendix/task_vec_extract_diagram}
+
+
+
+

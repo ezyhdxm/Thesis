@@ -1,0 +1,138 @@
+
+
+\subsection{Empirical estimation of (P1).}
+
+\label{apx:P1:empirical:details}
+
+We now describe how we estimate the conditional residual variance
+$\operatorname{Var}_b[\vepsilon^{(b)}_{k,t}]$ for each task family.
+In every case, we extract the hidden state $\vh^{(b)}_{k,t}$ from layer~$l$
+at the $\pad$ token that immediately follows the $t$-th real token in the
+sequence.
+
+\subsubsection*{Linear regression.}
+
+Because the covariate $x_t$ is sampled independently of the task identity~$k$,
+we draw a single batch of $B$ covariates
+$\{x^{(b)}\}_{b=1}^{B}$ shared across all tasks.
+For each position~$t$ and each unique covariate value
+$x \in \mathcal{X}_t \subseteq \{x^{(1)}_t,\dots,x^{(B)}_t\}$,
+we construct a modified batch in which the covariate at position~$t$ is set
+to~$x$ across all sequences while the remaining context
+$(x^{(b)}_i, y^{(b)}_i)_{i \neq t}$ is left unchanged.
+Targets are recomputed as $y^{(b)}_t = w_k^\top x$ for each task~$k$.
+The conditional mean given $(k, x)$ is
+\[
+\bar{\vh}_{k,t}(x)
+:= \frac{1}{B}\sum_{b=1}^{B} \vh^{(b)}_{k,t},
+\]
+and the empirical residual variance at position~$t$ is
+\[
+\hat{\sigma}^2_\epsilon(t)
+= \frac{1}{|\mathcal{X}_t|}
+  \sum_{x \in \mathcal{X}_t}
+  \frac{1}{K}\sum_{k=1}^{K}
+  \frac{1}{B}\sum_{b=1}^{B}
+  \bigl\|\vh^{(b)}_{k,t} - \bar{\vh}_{k,t}(x)\bigr\|_2^2.
+\]
+We report the normalized variant
+$\hat{\sigma}^2_{\epsilon,\mathrm{norm}}(t)
+= \hat{\sigma}^2_\epsilon(t)\,\big/\,
+  \bigl(\tfrac{1}{|\mathcal{X}_t|\cdot K}
+  \sum_{x,k}\|\bar{\vh}_{k,t}(x)\|_2^2\bigr)$.
+
+In our experiments, we use $B=32$ and analyze hidden states from
+layers~6, 9, and~12. We examine 24 positions:
+positions $0$ through $9$ individually, then every fourth position from
+$10$ to $63$.
+All tasks in the task pool are major tasks (no minor or out-of-distribution
+tasks are included).
+All $B$ unique covariate values observed at each position are used for
+conditioning.
+
+\subsubsection*{Coin flipping and latent Markov chains.}
+
+For these tasks, the current token $x^{(k,b)}_t$ depends on the task
+identity~$k$, so a shared covariate batch cannot be used.
+Instead, for each triple $(k, x, t)$ consisting of a task~$k$,
+a unique token value $x \in \mathcal{X}_t$, and a position~$t$,
+we sample an independent batch of $B$ sequences from task~$k$
+and override the token at position~$t$ with~$x$.
+Let $\vh^{(b)}_{k,t}$ denote the resulting hidden state at the $\pad$
+position immediately following.
+
+The conditional mean $\bar{\vh}_{k,t}(x)$ and the residual variance
+$\hat{\sigma}^2_\epsilon(t)$ are computed identically to the linear
+regression case:
+\begin{align}
+\hat{\sigma}^2_\epsilon(t)
+&= \frac{1}{|\mathcal{X}_t|}
+   \sum_{x \in \mathcal{X}_t}
+   \frac{1}{K}\sum_{k=1}^{K}
+   \frac{1}{B}\sum_{b=1}^{B}
+   \bigl\|\vh^{(b)}_{k,t} - \bar{\vh}_{k,t}(x)\bigr\|_2^2.
+   \label{eq:p1-coin-latent}
+\end{align}
+The sole difference from the linear regression setting lies in the data
+generation: each~$(k, x, t)$ requires a dedicated forward pass with
+freshly sampled context, since the token distribution is task-dependent.
+
+In our experiments on both coin flipping and latent Markov chains, we
+analyze layers~2, 4, and~5 and use $B=16$ sequences per
+$(k, x, t)$ triple.
+Only major tasks are used (no minor or out-of-distribution tasks).
+All sequence positions (from position~$0$ through
+the penultimate token position) are analyzed, and all unique token values
+observed across tasks at each position are used for conditioning.
+
+\subsubsection*{Dyck languages.}
+
+The Dyck task interleaves deterministic Dyck tokens with stochastic
+Markov noise tokens. A binary mask $m$ determines which positions
+in the sequence carry Dyck content; the remaining positions are
+filled by a background Markov chain.
+
+For a fixed task~$k$ and Dyck position index~$j$
+(i.e.\ the $j$-th Dyck token in the sequence), the Dyck prefix
+$d^{(k)}_{1:j}$ is fully determined by the task's Dyck path.
+Consequently, all variability in the hidden state
+$\vh^{(b,m)}_{k,j}$ arises from
+(i)~the random Markov noise tokens at non-Dyck positions and
+(ii)~the placement of Dyck tokens within the sequence, which varies
+across masks.
+Token conditioning is therefore unnecessary: we instead estimate
+$\operatorname{Var}[\vh \mid k,\, j]$ directly.
+
+Concretely, we sample $M$ independent masks $\{m_1,\dots,m_M\}$ and,
+for each task~$k$ and mask~$m_i$, generate $B$ sequences, yielding
+$n = M \cdot B$ samples per task.
+Using running sums we compute the per-task, per-position variance via
+the standard identity
+\[
+\hat{\sigma}^2_{k,j}
+= \frac{1}{n}\sum_{(b,m)}\bigl\|\vh^{(b,m)}_{k,j}\bigr\|_2^2
+  \;-\;
+  \Bigl\|\frac{1}{n}\sum_{(b,m)}\vh^{(b,m)}_{k,j}\Bigr\|_2^2,
+\]
+and aggregate across tasks as
+\[
+\hat{\sigma}^2_\epsilon(j)
+= \frac{1}{K}\sum_{k=1}^{K} \hat{\sigma}^2_{k,j}.
+\]
+The normalized variant is
+$\hat{\sigma}^2_{\epsilon,\mathrm{norm}}(j)
+= \frac{1}{K}\sum_{k=1}^{K}
+  \hat{\sigma}^2_{k,j}\,\big/\,\|\bar{\vh}_{k,j}\|_2^2$,
+where $\bar{\vh}_{k,j} = \frac{1}{n}\sum_{(b,m)}\vh^{(b,m)}_{k,j}$
+is the conditional mean given~$(k,j)$.
+Note that in the Dyck case the normalization is an average of per-task
+ratios, rather than a ratio of averages as used for the other tasks.
+
+In our Dyck experiments, we use $B=64$ sequences per (task, mask) pair,
+$M=30$ independently sampled masks, and analyze layers~2, 4, and~5.
+The task pool includes all major tasks plus up to 32 minor tasks, with
+no out-of-distribution tasks.
+The number of Dyck position indices examined equals the minimum number
+of valid Dyck positions across all sampled masks.
+Each task thus contributes approximately $n = M \times B = 1{,}800$ hidden-state
+samples.

@@ -1,0 +1,44 @@
+
+\subsection{Architecture and training hyperparameters}
+\label{app:hyperparams}
+
+Tables~\ref{tab:app-arch} and~\ref{tab:app-training} list the full
+architecture and training hyperparameters used in our experiments.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & Layers & Heads & $d$ & FF dim & $T$ & Pos.\ enc. & Batch \\
+\midrule
+Biased dice       & 6  & 2 & 128 & 512 & 128 & rotary & 128 \\
+Markov chains     & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
+Planted Dyck      & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
+Linear regression & 16 & 2 & 128 & 512 & 128 & rotary & 256 \\
+\bottomrule
+\end{tabular}
+\caption{Architecture hyperparameters. All models are decoder-only
+transformers with pre-layer-norm and $4\times$ MLP expansion.}
+\label{tab:app-arch}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & Steps & LR & Weight decay & Warmup & Schedule & Grad clip & Min LR \\
+\midrule
+Biased dice       & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$ & 15\,k & triangle & --- & $10^{-5}$ \\
+Markov chains     & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$ & 15\,k & triangle & --- & $10^{-5}$ \\
+Planted Dyck      & 32\,k & $2\!\times\!10^{-4}$ & $2\!\times\!10^{-4}$ & 8\,k  & cosine   & 0.4 & $2\!\times\!10^{-5}$ \\
+Linear regression & 30\,k & $2\!\times\!10^{-4}$ & $1\!\times\!10^{-4}$ & 15\,k & triangle & --- & $10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\caption{Training hyperparameters. All experiments use AdamW. The
+triangle schedule linearly increases the learning rate during warmup and
+then linearly decays it to the minimum; the cosine schedule uses cosine
+annealing after warmup.}
+\label{tab:app-training}
+\end{table}

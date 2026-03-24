@@ -1,0 +1,118 @@
+\begin{figure}[ht]
+    \centering
+\begin{tikzpicture}[
+    scale=0.85,
+    transform shape,
+    font=\small,
+    >=Latex,
+    node distance=10mm,
+    box/.style={draw, rounded corners, align=center, minimum width=40mm, minimum height=10mm},
+    smallbox/.style={draw, rounded corners, align=center, minimum width=36mm, minimum height=9mm},
+    tok/.style={draw, rounded corners, align=center, minimum width=12mm, minimum height=8mm},
+    tokhi/.style={draw, rounded corners, align=center, minimum width=12mm, minimum height=8mm, line width=1.15pt},
+    op/.style={draw, circle, inner sep=1.2pt},
+    lab/.style={align=center},
+    thickline/.style={line width=0.95pt},
+    dashedline/.style={dashed, line width=0.9pt},
+    refline/.style={dashed, line width=0.7pt, draw=black!55}
+]
+
+% ----------------------------
+% Sequence-level view entering the block
+% ----------------------------
+\node[box] (Hin) {$\mH^{(\ell-1)} = \left[\vh^{(\ell-1)}_1,\dots,\vh^{(\ell-1)}_n\right]$};
+
+% ----------------------------
+% Pre-LN + Attention
+% ----------------------------
+\node[box, above=12mm of Hin] (LN1) {LayerNorm};
+\draw[->, thickline] (Hin.north) -- (LN1.south);
+
+\node[box, above=9mm of LN1] (MHA) {Multi-Head Self-Attention\\(causal mask)};
+\draw[->, thickline] (LN1.north) -- (MHA.south);
+
+% Residual add after attention
+\node[op, above=9mm of MHA] (ADD1) {$+$};
+\draw[->, thickline] (MHA.north) -- (ADD1.south);
+
+% Residual path from Hin
+\draw[->, thickline] (Hin.east) -- ++(14mm,0) |- (ADD1.east);
+
+\node[box, above=9mm of ADD1] (Hmid)
+{$\tilde{\mH}^{(\ell)} = \mH^{(\ell-1)} + \texttt{MHA}(\texttt{LN}(\mH^{(\ell-1)}))$};
+\draw[->, thickline] (ADD1.north) -- (Hmid.south);
+
+% Extraction after attention (token j)
+\node[smallbox, right=36mm of Hmid] (extract)
+{Extract token $j$\\\textbf{after attention}\\$\tilde{\vh}^{(\ell)}_j = \tilde{\mH}^{(\ell)}_j$};
+\draw[->, thickline] (Hmid.east) -- (extract.west);
+
+% ----------------------------
+% MLP/FFN
+% ----------------------------
+\node[box, above=9mm of Hmid] (LN2) {LayerNorm};
+\draw[->, thickline] (Hmid.north) -- (LN2.south);
+
+\node[box, above=9mm of LN2] (MLP) {MLP / FFN\\(position-wise)};
+\draw[->, thickline] (LN2.north) -- (MLP.south);
+
+\node[op, above=9mm of MLP] (ADD2) {$+$};
+\draw[->, thickline] (MLP.north) -- (ADD2.south);
+
+% Residual path from Hmid
+\draw[->, thickline] (Hmid.east) -- ++(14mm,0) |- (ADD2.east);
+
+\node[box, above=9mm of ADD2] (Hout)
+{$\mH^{(\ell)} = \tilde{\mH}^{(\ell)} + \texttt{MLP}(\texttt{LN}(\tilde{\mH}^{(\ell)}))$};
+\draw[->, thickline] (ADD2.north) -- (Hout.south);
+
+% Final output token (shown only for reference, not extracted)
+\node[smallbox, right=36mm of Hout, draw=black!55] (extract2) {Final output token $j$\\{\scriptsize (shown for reference; not extracted)}\\$\vh^{(\ell)}_j = \mH^{(\ell)}_{j,\cdot}$};
+\draw[->, refline] (Hout.east) -- (extract2.west);
+
+% Fit box around the layer
+\node[draw, rounded corners, inner sep=7mm,
+      fit=(LN1)(MHA)(ADD1)(Hmid)(LN2)(MLP)(ADD2)(Hout),
+      label={[yshift=2mm]above:{Transformer block (layer $\ell$), Pre-LN}}] (blockfit) {};
+
+% ----------------------------
+% Token-position correspondence (bottom)
+% ----------------------------
+\node[tok, below=26mm of Hin, xshift=-28mm] (t1) {$x_1$};
+\node[lab, right=5mm of t1] (dotsA) {$\cdots$};
+\node[tokhi, right=5mm of dotsA] (tj) {$x_j$};
+\node[lab, right=5mm of tj] (dotsB) {$\cdots$};
+\node[tok, right=5mm of dotsB] (tn) {$x_T$};
+
+\node[lab, below=4mm of tj] (toklab) {Tokenized input sequence (positions $1:T$)};
+
+% Map token position $j$ to the corresponding row in $H^{(\ell-1)}$
+\draw[->, dashedline] (tj.north) -- (Hin.south);
+\node[lab, fill=white, inner sep=1pt, below=12mm of Hin, xshift=-9mm] {select row $j$};
+
+\node[lab, fill=white, inner sep=1pt, below=6mm of Hin, xshift=-22mm] (hinlab) {Hidden states entering layer $\ell$};
+
+\end{tikzpicture}
+    \caption{
+    Hidden-state extraction from a Pre-LN transformer block at layer~$\ell$.
+    Given input states $\boldsymbol{H}^{(\ell-1)} \in \mathbb{R}^{n \times d}$,
+    the attention sub-block produces
+    $\widetilde{\boldsymbol{H}}^{(\ell)}
+    =
+    \boldsymbol{H}^{(\ell-1)}
+    +
+    \texttt{MHA}(\texttt{LN}(\boldsymbol{H}^{(\ell-1)}))$.
+    We extract the representation of token position~$j$
+    immediately after this attention residual addition,
+    namely
+    $\widetilde{\boldsymbol{h}}^{(\ell)}_j
+    =
+    \widetilde{\boldsymbol{H}}^{(\ell)}_{j,\cdot}$,
+    prior to the \texttt{MLP} sub-block.
+    The bottom panel illustrates the correspondence between token indices
+    and matrix rows: for any layer $k$, row $i$ of
+    $\boldsymbol{H}^{(k)}$ (i.e., $\boldsymbol{H}^{(k)}_{i,\cdot}$)
+    represents the hidden vector associated with token $x_i$ at position~$i$.
+    }
+    \label{fig:task_vec_extract_diagram}
+\end{figure}

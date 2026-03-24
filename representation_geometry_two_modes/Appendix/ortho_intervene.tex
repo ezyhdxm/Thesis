@@ -1,0 +1,117 @@
+\section{Orthogonal Subspace Ablation: Implementation Details}
+\label{app:orth_ablation}
+
+This appendix gives a self-contained algorithmic description of the orthogonal
+subspace ablation introduced in \secref{sec:orth_ablation_main}.
+We extract hidden states $\vh^{(l,b)}_{k,t} \in \R^D$ from layer~$l$ of the
+frozen model at batch sample~$b$, task~$k \in [K_{\mathrm{maj}}]$, and
+sequence position~$t$.
+All operations below are performed independently per layer~$l$; we suppress
+the superscript~$l$ for readability.
+
+\paragraph{Step 1: Token-conditioned data collection.}
+For each fit position $t \in \gT$ and each vocabulary symbol $v \in \gV_t$,
+we generate $B$ sequences from every major task~$k$ with the token at
+position~$t$ fixed to~$v$ via a do-intervention on the context.
+A forward hook on the residual stream at layer~$l$ records
+\[
+  \bar{\vh}_{v,k,t}
+  \;:=\;
+  \frac{1}{B}\sum_{b=1}^{B}
+  \vh^{(b)}_{k,t}\Big|_{x_t = v}
+  \;\in\; \R^D.
+\]
+Vocabulary sizes vary across positions; we align to the minimum
+$V' = \min_{t \in \gT}|\gV_t|$ by truncating to the $V'$ most frequent
+symbols at each position.
+
+\paragraph{Step 2: Two-way ANOVA decomposition.}
+We form the cell-mean tensor
+$\bar{\mH} \in \R^{V' \times K_{\mathrm{maj}} \times D}$ by averaging
+$\bar{\vh}_{v,k,t}$ over $t \in \gT$, after subtracting each position's
+grand mean to remove position-encoding effects.
+The grand mean, task main effects, and token main effects are
+\begin{align}
+  \bar{\vh}
+  &\;=\;
+  \frac{1}{V' K_{\mathrm{maj}}}
+  \sum_{v=1}^{V'}\sum_{k=1}^{K_{\mathrm{maj}}} \bar{\mH}_{v,k},
+  \\
+  \hat{\vtheta}_k
+  &\;=\;
+  \frac{1}{V'}\sum_{v=1}^{V'} \bar{\mH}_{v,k} \;-\; \bar{\vh},
+  \qquad k \in [K_{\mathrm{maj}}],
+  \\
+  \hat{\vnu}_v
+  &\;=\;
+  \frac{1}{K_{\mathrm{maj}}}\sum_{k=1}^{K_{\mathrm{maj}}} \bar{\mH}_{v,k}
+  \;-\; \bar{\vh},
+  \qquad v \in [V'].
+\end{align}
+Here $\hat{\vtheta}_k$ is the averaging-based estimate of the task vector for
+major task~$k$ (cf.\ \secref{sec:task-vec}), and $\hat{\vnu}_v$ is the
+token encoding vector for symbol~$v$.
+The \emph{task subspace basis} $\hat{\mTheta} \in \R^{D \times r}$ consists
+of the $r$ right singular vectors of the stacked task vectors
+$[\hat{\vtheta}_1; \ldots; \hat{\vtheta}_{K_{\mathrm{maj}}}]
+\in \R^{K_{\mathrm{maj}} \times D}$
+whose singular values satisfy $\sigma_i > 10^{-6}\sigma_1$.
+
+\paragraph{Step 3: Protected subspace construction.}
+The token encoding vectors $\mW_{\mathrm{tok}} \in \R^{V' \times D}$
+(rows $\{\hat{\vnu}_v\}$) are projected onto
+$\operatorname{col}(\hat{\mTheta})^\perp$ via
+$\mW_{\mathrm{res}} = \mW_{\mathrm{tok}}^\top
+  - \hat{\mTheta}(\hat{\mTheta}^\top \mW_{\mathrm{tok}}^\top)$,
+and the top-$\rho$ left singular vectors of $\mW_{\mathrm{res}}$ are retained
+as token-protection directions.
+The task and token directions are concatenated, re-orthonormalised via compact
+SVD to yield $\mU_{\mathrm{prot}} \in \R^{D \times p}$, and the orthogonal
+complement basis
+\[
+  \mU_\perp \;\in\; \R^{D \times m},
+  \qquad m = D - p,
+\]
+is extracted as the eigenvectors of
+$\mP_\perp = \mI_D - \mU_{\mathrm{prot}}\mU_{\mathrm{prot}}^\top$
+with eigenvalue exceeding $\tfrac{1}{2}$.
+
+\paragraph{Step 4: Direction optimisation.}
+The learnable parameter $\mG \in \R^{m \times s}$ is initialised as a
+random unit-norm matrix and updated with Adam (learning rate $\alpha = 0.01$,
+gradient clip norm $1.0$, patience $30$ steps without improvement in a
+smoothed objective with EMA coefficient $0.1$).
+At each step the intervention directions are
+$\mV_Q = \mathrm{QR}(\mU_\perp \mG)$,
+giving the intervention
+\[
+  \vh' \;=\; \vh - \gamma\,\mV_Q\mV_Q^\top\vh,
+\]
+applied via a forward hook at layer~$l$.
+The objective is maximised over batches of size $B_{\mathrm{opt}}$ drawn
+from the OOD task distribution.
+An exponential moving average of $\mG$ with decay $0.99$ is maintained; the
+final directions are $\hat{\mV}_{\mathrm{opt}} = \mathrm{QR}(\mU_\perp \hat{\mG})$.
+
+\paragraph{Step 5: Evaluation.}
+On held-out batches of size $B$ from the major-task, OOD, and minor-task
+distributions, we record the baseline and intervened loss at all evaluation
+positions $t \in \gT_{\mathrm{eval}}$ and report $\Delta\gL_m$ for
+$m \in \{\mathrm{maj}, \mathrm{ood}, \mathrm{min}\}$ as defined in
+\secref{sec:orth_ablation_main}.
+As a sanity check, the same intervention is applied with $s$ random orthogonal
+directions sampled uniformly from $\operatorname{col}(\mU_\perp)$, and the
+resulting loss increase is compared against $\Delta\gL_\mathrm{ood}$ to confirm
+that the optimised directions are non-trivially better than chance.
+Linear probes are then fitted from ground-truth latent features to
+$\hat{\mV}_{\mathrm{opt}}^\top \vh$ on a held-out probe set of size
+$N_{\mathrm{probe}}$, and $R^2$ is reported on an 80/20 validation split.
+
+\paragraph{Hyperparameters.}
+Unless stated otherwise, we use $B = 64$, $B_{\mathrm{opt}} = 32$,
+$\gamma = 1$, $s = 1$ direction,
+$\rho = \lfloor 0.9 \cdot \operatorname{rank}(\mW_{\mathrm{res}})\rfloor$
+token-protection components,
+$|\gT| = 10$ fit positions (late in the sequence),
+$|\gT_{\mathrm{eval}}| = T$ (all positions), and
+$N_{\mathrm{probe}} = 1000$ probe samples.

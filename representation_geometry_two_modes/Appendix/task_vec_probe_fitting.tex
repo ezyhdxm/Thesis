@@ -1,0 +1,36 @@
+\subsection{Task Vector Estimation}
+\label{app:task-vec-extract}
+
+\paragraph{Estimation by averaging.}
+We estimate task vectors directly from the definition.
+For each layer $\ell$ and a set of late positions $\mathcal{T}_{\mathrm{est}}$ (chosen so that the posterior has largely concentrated), we pool hidden states across positions and sequences for each task $k$:
+\[
+\hat{\vtheta}_k
+\;=\;
+\underbrace{\frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
+  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k} \vh_{t,i}}_{\text{task-conditional mean}}
+\;-\;
+\underbrace{\frac{1}{K}\sum_{k'=1}^{K}\!\Bigl(\frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
+  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k'} \vh_{t,i}\Bigr)}_{\text{grand mean}},
+\]
+where the sums over $i$ run over all $B$ sequences assigned to each task.
+By construction $\sum_{k} \hat{\vtheta}_k = \vzero$.
+%We use $n_{\mathrm{samples}} = 1{,}000$ sequences in total.
+
+\iffalse{
+\paragraph{Diagnostic: joint linear probe.}
+As a complementary diagnostic, we fit a joint linear model to decompose hidden states into task, token, and prediction components.
+For each selected position $t$, we record the hidden state $\vh_t \in \R^d$ (extracted at the post-attention stage; see Section~\ref{sec:extracting-hiddens}), the oracle Bayesian posterior $\vpi_t \in \Delta^{K-1}$, the current token $s_t$ (one-hot for discrete tasks or $\vx_t \in \R^{n_{\mathrm{dims}}}$ for linear regression), and the model's predicted logit $\hat{y}_t$.
+The multivariate OLS model is
+\[
+\vh_t \;=\; \vpi_t^\top \mW_{\mathrm{task}} + \vx_t^\top \mW_{\mathrm{tok}} + \hat{y}_t\, \vw_{\mathrm{logit}} + \vb + \veps,
+\]
+where $\mW_{\mathrm{task}} \in \R^{K \times d}$, $\mW_{\mathrm{tok}} \in \R^{n_{\mathrm{tok}} \times d}$, $\vw_{\mathrm{logit}} \in \R^d$, and $\vb \in \R^d$.
+By the Frisch--Waugh--Lovell theorem, the rows of $\mW_{\mathrm{task}}$ isolate directions associated with the posterior $\vpi_t$ after removing any contribution explained by the current token or the model's prediction.
+We report joint $R^2$ (train/validation), partial $R^2$ per feature group, incremental F-tests, and collinearity diagnostics (condition number, VIF) for each layer.
+}\fi 
+
+%\paragraph{Task-specific notes.}
+%For the \textbf{coin} (biased dice) task, the token feature $\vx_t$ is the one-hot encoding of the observed symbol $s_t \in \{0,\ldots,|V|{-}1\}$, and the logit term is omitted since the Bayes-optimal prediction is a linear function of the posterior alone.
+%For \textbf{linear regression}, $\vx_t \in \R^{n_{\mathrm{dims}}}$ is the continuous input vector.
+%For the \textbf{latent Markov chain}, $\vx_t$ is the one-hot encoding of the current state.

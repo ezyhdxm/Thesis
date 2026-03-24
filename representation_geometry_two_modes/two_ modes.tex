@@ -1,0 +1,38 @@
+Let us define two inference modes to describe ideal generalization behavior. Let $\pi_{\mathrm{train}}$ be the prior distribution over $\gZ_{\mathrm{train}} \subset \gZ$. The following formulas below with $\gZ' = \gZ_{\mathrm{train}}$ gives the theoretical optimal prediction for Bayesian task mode retrieval (\texttt{M1}):
+\begin{equation}\label{eq:bayes}
+    \P(s_{t+1}=a \mid s_{\le t}) = \int_{\gZ'} \P(s_{t+1}=a \mid z, s_{\le t}) p(z \mid s_{\le t}) \, \mathrm{d}z, \quad \text{where} \quad p(z \mid s_{\le t}) = \frac{p_z(s_{\le t})\pi_{\mathrm{train}}(z)}{\int_{\gZ'} p_z(s_{\le t})\pi_{\mathrm{train}}(z)}
+\end{equation}
+We have shown in Sect.~\ref{sec:task-vectors} that the model implements Bayesian beliefs (right equation) by a convex combination of task vectors. For extrapolative task learning mode (\texttt{M2}), we use a uniform prior $\pi_{\mathrm{unif}}$ over the \textit{entire latent space} $\gZ$ and calculate (Eq.~\ref{eq:bayes}) with $\gZ' = \gZ$. A model implementing \texttt{M2} is able to infer new latent $z \in \gZ\setminus\gZ_{\mathrm{train}}$ and achieves OOD generalization. Notably, the optimal prediction token (or MAP estimate) under \texttt{M2} depends solely on the context.
+\begin{itemize}
+    \item For \texttt{E1}, 
+\end{itemize}
+
+\paragraph{Beyond exact Bayes.} The previous section showed that, in \texttt{E1}--\texttt{E3}, task vectors provide a mechanistic account of exact Bayesian inference: hidden-state coefficients track the posterior, and interventions on the task-vector simplex causally steer predictions. This exact-retrieval picture is most natural when the model can faithfully represent and recall the task structure needed for prediction. As task diversity increases, however, exhaustive memorization becomes less tenable, suggesting a transition to a different inference regime. Prior work has suggested that, as tak diversity increases, models trained for in-context learning may combine memorized task structure with a simpler context-based predictor \citep{TODO,TODO}. In our three settings, this approximate solution takes the form of an empirical unigram in \texttt{E1}, ridge regression in \texttt{E2}, and an empirical bigram in \texttt{E3}. Appendix~\ref{app:approx-posterior} shows that each of these predictors also admits a Bayesian interpretation under a prior different from the training distribution, providing a natural mechanism for out-of-distribution prediction.
+
+\paragraph{Evaluating the transition.}
+To test for such a shift, we compare the model's predictive distribution against the \emph{exact} Bayesian posterior and the \emph{approximate} solution. Figure~\ref{fig:kl_combined} plots $\log(\mathrm{KL}_{\mathrm{exact}}/\mathrm{KL}_{\mathrm{approx}})$ against training step and task diversity: blue indicates closer agreement with the exact posterior, red with the approximate solution, and white indicates no clear preference. Across \texttt{E1}, \texttt{E2}, and \texttt{E3}, the same qualitative pattern appears: early in training and at low task diversity, the model is better described by exact Bayes, whereas later in training and at higher diversity it is better described by the approximate solution. The transition boundary is roughly diagonal, suggesting that greater task diversity induces the shift earlier in training. Together with the strong out-of-distribution performance reported in Appendix~\ref{app:id-ood-loss}, these results indicate that increasing task diversity drives a transition from exact Bayesian inference toward an approximate, context-based regime.
+
+\begin{figure}[t]
+    \centering
+    
+    \begin{subfigure}[b]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/kl_two_bayes_coin.png}
+        \label{fig:kl_coin}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/kl_two_bayes_linear.png}
+        \label{fig:kl_linear}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/kl_two_bayes_latent.png}
+        \label{fig:kl_latent}
+    \end{subfigure}
+    
+    \caption{\textbf{Transition from exact to approximate inference.} Panels (left to right): \texttt{E1}, \texttt{E2}, \texttt{E3}. The horizontal axis is training step and the vertical axis is task diversity. Color encodes $\log(\mathrm{KL}_{\mathrm{exact}}/\mathrm{KL}_{\mathrm{approx}})$: blue (negative) indicates that the model is closer to the exact posterior, red (positive) that it is closer to the approximate solution, and white indicates no clear preference. Across all three settings, the model moves from the exact regime toward the approximate regime as training and task diversity increase.}
+    \label{fig:kl_combined}
+\end{figure}

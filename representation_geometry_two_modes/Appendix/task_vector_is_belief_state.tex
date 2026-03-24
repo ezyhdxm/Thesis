@@ -1,0 +1,184 @@
+\section{Samplers}
+
+% Required packages:
+% \usepackage{algorithm}
+% \usepackage{algpseudocode}
+% \usepackage{amsmath, amssymb}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Task Vectors as Posterior Belief States}
+
+We conjecture that a transformer \emph{task vector} is an encoding of a posterior belief state over a latent task variable.
+
+\subsection{Empirical Properties Motivating the Conjecture}
+
+It is often observed that transformer representations exhibit the following behaviors at some intermediate depth.
+
+\paragraph{(P1) Context-independent prediction beyond a depth.}
+There exists a layer index $L_0$ such that, for all layers $L \ge L_0$, the next-token prediction at time $t$ depends only on the hidden representation $q_t$ of the current token, and not on earlier token representations or the full history.
+
+\paragraph{(P2) Asymptotic stabilization of representations.}
+The hidden representation averaged across many batches, denoted by $\bar q_t$, converges to a limiting vector $\bar q_\infty$ as $t \to \infty$:
+\[
+\lim_{t \to \infty} \bar q_t = \bar q_\infty .
+\]
+
+\paragraph{(P3) Injection.}
+Suppose there are $K$ tasks. One can extract a representation $\theta_{k,T}$ from a sequence $X_{1:T} \mid Z = k$, inject it into $q_t$ obtained from another sequence $X'_{1:t} \mid Z = k'$, and the model outputs
+\[
+P(\cdot \mid X'_{1:t}, Z = k).
+\]
+
+The key intuition behind (P3) is that the representation contains a \emph{task-specific component} that can be swapped independently of the surrounding context while composing correctly with it.
+
+%\subsection{Abstraction of a Task-Vector Layer}
+%We abstract a trained transformer at some intermediate \emph{task-vector layer} as follows.
+%Let the history at time $t$ be $H_t := X_{1:t}$. The layer computes a representation
+%\[
+%q_t = f(H_t) \in \mathcal Q ,
+%\]
+%and the later layers produce a next-token distribution via
+%\[
+%\widehat P(\cdot \mid H_t) = \mathrm{Readout}(q_t).
+%\]
+%When discussing property (P1), we view the later stack as consuming only $q_t$, rather than the full collection of earlier hidden states.
+
+\subsection{Latent Markov Task Model}
+
+Let $Z \in [K]$ be a latent task variable that remains fixed throughout the sequence.
+Conditioned on $Z = k$, tokens follow a first-order Markov model:
+\[
+P(X_{t+1} \mid H_t, Z = k) = p_{k, X_t},
+\]
+where each $p_{k,x}$ is a categorical distribution over the vocabulary.
+
+Define the Bayesian belief state
+\[
+\alpha_t(k) := P(Z = k \mid H_t) \in \Delta^{K-1}.
+\]
+The Bayes-optimal predictor is then
+\[
+P(x_{t+1} \mid H_t)
+=
+\sum_{k=1}^K \alpha_t(k)\, p_{k, X_t}(x_{t+1}).
+\]
+
+\subsection{Canonical Sufficient Statistic}
+
+Define the canonical representation
+\[
+s_t := (X_t, \alpha_t).
+\]
+Given $s_t$, the Bayes-optimal predictor can be written as
+\[
+P(\cdot \mid H_t)
+=
+\sum_{k=1}^K \alpha_t(k)\, p_{k, X_t}.
+\]
+
+We conjecture that, under mild regularity conditions, the only way to satisfy properties (P1)--(P3) is for $q_t$ to contain a surjective mapping to $(X_t, \alpha_t)$, modulo identifiability considerations. Informally, $q_t$ must contain a lossless compression of $(X_t, \alpha_t)$.
+
+\subsection{Interpretation}
+
+Under exact Bayes optimality, property (P1) forces $q_t$ to be a sufficient statistic of the history.
+For large $t$, posterior concentration implies
+\[
+\alpha_t \longrightarrow e_Z,
+\]
+where $e_Z$ is the standard basis vector corresponding to the true task $Z$.
+Injecting task $k$ corresponds to replacing the belief state by a point mass:
+\[
+(X_t, \alpha_t) \longmapsto (X_t, e_k).
+\]
+Property (P3) therefore requires that the representation disentangle task information from token information so that the task component can be swapped independently.
+
+Together, these observations imply that any representation satisfying (P1) and (P3) must encode the same information as $(X_t, \alpha_t)$, up to an injective reparameterization and up to vanishing error as $t \to \infty$.
+In this sense, a task vector is precisely an encoding of the Bayesian belief state (or its collapsed limit) together with the current token.
+
+\subsection{Why (P1) and (P2) Alone Are Insufficient}
+
+Properties (P1) and (P2) alone do not meaningfully characterize task vectors.
+Indeed, consider the trivial representation
+\[
+q_t := P(X_{t+1} \mid H_t),
+\]
+namely the next-token predictive distribution itself.
+
+Property (P1) holds by construction, and (P2) typically holds under mild ergodicity assumptions.
+However, this representation entangles task information with the current token and does not support task substitution.
+Injecting such a representation into a different context generally produces predictions inconsistent with that context, violating (P3).
+
+Thus, it is only when (P3) is imposed that the representation is forced to encode something akin to a posterior belief over tasks, rather than merely the next-token distribution.
+
+\subsection{Implications for Memorization and Generalization}
+
+At position $t$, the hidden representation must encode sufficient information about the belief state
+\[
+\alpha_t = P(Z = \cdot \mid H_t)
+\]
+to support approximately Bayesian-optimal prediction.
+Before posterior concentration, $\alpha_t$ can be an arbitrary distribution over $K$ tasks, and representing it to total variation error $\epsilon$ requires
+\[
+\Theta\!\left(K \log \frac{1}{\epsilon}\right)
+\]
+bits of working memory in the worst case.
+
+This requirement cannot be alleviated by the transformer weights, which are fixed after training and therefore serve only as \emph{static memory}.
+Encoding $K$ transition matrices of size $V \times V$ to precision $\epsilon$ requires
+\[
+\Theta\!\left(K V^2 \log \frac{1}{\epsilon}\right)
+\]
+bits of static memory.
+
+In contrast, when $K$ is large, models often resort to simpler strategies such as unigram or bigram counting.
+Tracking such statistics requires only $O(V)$ or $O(V^2)$ working memory and $O(1)$ static memory.
+This explains the emergence of simpler, more generalizable strategies in the large-$K$ regime.
+
+\subsection{Geometric Implications}
+
+\paragraph{Memorization.}
+Suppose $q_t$ faithfully encodes $\alpha_t$.
+Under posterior concentration,
+\[
+\alpha_t \longrightarrow e_Z .
+\]
+Partition the task set into two disjoint subsets $\mathcal K^{(1)}$ and $\mathcal K^{(2)}$.
+The limiting belief states $\{e_k : k \in \mathcal K^{(1)}\}$ and $\{e_k : k \in \mathcal K^{(2)}\}$ occupy orthogonal subspaces of $\mathbb R^K$.
+If $q_t$ is an injective encoding of $\alpha_t$, this orthogonality should be reflected geometrically in representation space.
+
+\paragraph{Generalization.}
+When strong out-of-distribution generalization emerges, hidden representations often collapse into a low-dimensional subspace.
+This reflects a transition from full task inference to simpler counting-based strategies, which require far fewer approximately orthogonal directions.
+As a result, the working memory encoded in the hidden state collapses to a low-rank structure, consistent with empirical observations.
+
+\subsection{Empirical Validation}
+
+To empirically test whether $q_t$ encodes $\alpha_t$, one may collect pairs
+\[
+\left\{ (q_t^{(i)}, \alpha_t^{(i)}) \right\}_{i=1,\, t=t_0+1}^{N,\, T_0}
+\]
+and fit a linear softmax decoder by minimizing
+\[
+\min_{W,b}
+\frac{1}{N(T_0 - t_0)}
+\sum_{t=t_0+1}^{T_0}
+\sum_{i=1}^N
+\mathrm{CE}\!\left(
+\mathrm{softmax}(W q_t^{(i)} + b),
+\alpha_t^{(i)}
+\right),
+\]
+where $\mathrm{CE}$ denotes the cross-entropy loss.

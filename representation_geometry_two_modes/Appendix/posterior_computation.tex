@@ -1,0 +1,246 @@
+% ============================================================
+% APPENDIX — Bayesian posterior computation for E1–E3
+%
+% Include in main.tex via:
+%   \input{Appendix/posterior_computation}
+% ============================================================
+
+\subsection{Bayesian Posterior Computation}\label{app:posterior-computation}
+
+We describe the closed-form computation of the oracle Bayesian posterior
+$\alpha_{t,k} := \P(z = k \mid s_1, \ldots, s_t)$ for each of the three
+experimental settings.  In all cases, the posterior is computed via sequential
+Bayesian updates in log-space for numerical stability.
+
+%% ——————————————————————————————————————————————————————————
+\subsubsection{Biased Dice (E1)}\label{app:posterior-coin}
+
+\paragraph{Generative model.}
+Each task $z = k$ is parameterised by a probability vector
+$\vp_k = (p_{k,1}, \ldots, p_{k,S}) \in \Delta^{S-1}$ over $S$ outcomes
+(the ``faces of the die'').  Tokens $s_1, s_2, \ldots$ are drawn i.i.d.\
+from $\mathrm{Categorical}(\vp_k)$.
+
+\paragraph{Posterior derivation.}
+Let $\pi_k = \P(z = k)$ denote the prior.  Since each observation is
+conditionally independent given $z$, the log-posterior at position $t$
+factorises as
+\[
+\log \P(z = k \mid s_{1:t})
+\;=\;
+\log \pi_k + \sum_{\tau=1}^{t} \log p_{k,\, s_\tau}
+\;-\; \log Z_t,
+\]
+where $Z_t = \sum_{k'} \pi_{k'} \prod_{\tau=1}^{t} p_{k',\, s_\tau}$ is the
+normalising constant.  Equivalently, if $n_a(t) = \#\{1 \le \tau \le t : s_\tau = a\}$
+is the count of outcome $a$ in the first $t$ tokens, the log-likelihood is
+\[
+\log p(s_{1:t} \mid z = k)
+\;=\;
+\sum_{a=1}^{S} n_a(t)\, \log p_{k,a}.
+\]
+The posterior is obtained by normalising across all $K$ tasks:
+\begin{equation}\label{eq:coin-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \prod_{a=1}^{S} p_{k,a}^{\,n_a(t)}}
+     {\sum_{k'=1}^{K} \pi_{k'} \prod_{a=1}^{S} p_{k',a}^{\,n_a(t)}}.
+\end{equation}
+
+\paragraph{Prior.}
+When both major and minor tasks are present, we set
+$\pi_k = (1 - p_{\mathrm{minor}}) / K_{\mathrm{maj}}$ for major tasks and
+$\pi_k = p_{\mathrm{minor}} / K_{\mathrm{min}}$ for minor tasks, reflecting
+the training distribution mixing weight.  When only major tasks are used, we
+set a uniform prior $\pi_k = 1 / K_{\mathrm{maj}}$.
+
+
+%% ——————————————————————————————————————————————————————————
+\subsubsection{Noisy Linear Regression (E2)}\label{app:posterior-linear}
+
+\paragraph{Generative model.}
+Each task $z = k$ is parameterised by a weight vector
+$\vw_k \in \R^D$.  The sequence consists of input--output pairs
+$(x_1, y_1), (x_2, y_2), \ldots$ where
+$x_t \sim \mathcal{N}(\vzero, \mathbf{I}_D)$ and
+$y_t = \vw_k^\top x_t + \varepsilon_t$ with
+$\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ independently.
+
+\paragraph{Posterior derivation.}
+At position $t$, define $X_{1:t} = (x_1, \ldots, x_t)^\top \in \R^{t \times D}$
+and $Y_{1:t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
+log-likelihood under task $k$ is
+\[
+\log p(Y_{1:t} \mid X_{1:t}, z = k)
+\;=\;
+-\frac{t}{2}\log(2\pi\sigma^2)
+\;-\;
+\frac{1}{2\sigma^2} \sum_{\tau=1}^{t}
+(y_\tau - \vw_k^\top x_\tau)^2.
+\]
+We define the cumulative sum of squared residuals
+$\mathrm{SSR}_k(t) = \sum_{\tau=1}^{t} (y_\tau - \vw_k^\top x_\tau)^2$.
+The filtering posterior at position $t$ (using only
+$(x_1, y_1), \ldots, (x_{t-1}, y_{t-1})$ to predict $y_t$) shifts the
+sum by one position:
+\begin{equation}\label{eq:linear-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_k(t{-}1)\bigr)}
+     {\sum_{k'=1}^{K} \pi_{k'} \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_{k'}(t{-}1)\bigr)},
+\end{equation}
+where $\mathrm{SSR}_k(0) = 0$ (no observations available at the first position).
+
+
+
+
+%% ——————————————————————————————————————————————————————————
+\subsubsection{Latent Markov Chain (E3)}\label{app:posterior-latent}
+
+\paragraph{Generative model.}
+Each task $z = k$ is parameterised by a (possibly high-order) Markov chain
+transition matrix $T_k$.  Denote the state space by $\mathcal{S}$
+with $|\mathcal{S}| = S$, and the Markov chain order by $r$.
+For an order-$r$ chain, the transition probability is
+$T_k(s_{t-r:t-1},\, s_t) := \P(s_t \mid s_{t-r}, \ldots, s_{t-1},\, z = k)$,
+where $s_{t-r:t-1} = (s_{t-r}, \ldots, s_{t-1})$ is the order-$r$ history.
+The history is encoded as an integer index
+$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, S^{r-1-j} \in \{0, \ldots, S^r - 1\}$.
+
+\paragraph{Posterior derivation.}
+The first $r$ tokens form the initial history and carry no
+task-discriminative information; therefore $\alpha_{t,k} = \pi_k$ for
+$t < r$.  For $t \ge r$, each new token $s_t$ provides a
+likelihood contribution:
+\[
+p(s_t \mid s_{<t},\, z = k)
+\;=\;
+T_k(h_t,\, s_t),
+\]
+where $h_t$ is computed from the preceding $r$ tokens.  The log-posterior
+accumulates these contributions:
+\[
+\log \P(z = k \mid s_{1:t})
+\;=\;
+\log \pi_k + \sum_{\tau=r}^{t} \log T_k(h_\tau,\, s_\tau)
+\;-\; \log Z_t.
+\]
+After normalisation:
+\begin{equation}\label{eq:latent-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \prod_{\tau=r}^{t} T_k(h_\tau,\, s_\tau)}
+     {\sum_{k'=1}^{K} \pi_{k'} \prod_{\tau=r}^{t} T_{k'}(h_\tau,\, s_\tau)}.
+\end{equation}
+The update is computed incrementally: at each step $t \ge r$, we look up
+the row $T_k(h_t, \cdot)$ indexed by the order-$r$ history $h_t$, read off
+the probability of the observed token $s_t$, and add its logarithm to a
+running log-weight $\ell_k$.  The posterior is obtained by exponentiating the
+normalised log-weights.
+
+\paragraph{History update.}
+After processing token $s_t$, the history is updated by dropping the oldest
+symbol and appending the new one:
+$h_{t+1} = (h_t \bmod S^{r-1})\cdot S + s_t$.
+
+\paragraph{Prior.}
+As in the dice task, the prior is set proportionally to the training
+mixing weights:
+$\pi_k = (1 - p_{\mathrm{minor}}) / K_{\mathrm{maj}}$ for major tasks and
+$\pi_k = p_{\mathrm{minor}} / K_{\mathrm{min}}$ for minor tasks.
+
+%% ——————————————————————————————————————————————————————————
+\subsection{Approximate Bayesian Solutions}\label{app:approx-posterior}
+
+Besides the exact posterior over the full task pool, our main text also
+considers an approximate family of predictors. Operationally, these
+approximations can be described as a combination of memorized tasks and a
+simple context-based predictor: empirical unigram in \texttt{E1}, empirical
+bigram in \texttt{E3}, and ridge regression in \texttt{E2}. Although these
+predictors are simpler than the exact posterior under the training
+distribution, they are still Bayesian under an alternative prior that differs
+from the true training distribution.
+
+\paragraph{Approximate solution for biased dice (\texttt{E1}).}
+We introduce a latent hypothesis space
+$z \in \{1,2,3,\mathrm{new}\}$, where the first three hypotheses correspond to
+three memorized dice with known probability vectors
+$\vp_1,\vp_2,\vp_3$, while the ``new'' hypothesis assumes an unknown outcome
+distribution
+$\vp_{\mathrm{new}} \sim \mathrm{Dir}(\alpha \mathbf{1}_S)$.
+The prior assigns total mass $p_{\mathrm{common}}$ to the three memorized
+hypotheses (uniformly among them) and mass $1-p_{\mathrm{common}}$ to the
+``new'' hypothesis.  Conditioned on the new hypothesis, the posterior
+predictive distribution after observing counts $n_a(t)$ is
+\[
+\P(s_{t+1}=a \mid s_{1:t}, z=\mathrm{new})
+=
+\frac{n_a(t)+\alpha}{t + S\alpha},
+\]
+which is precisely a smoothed empirical unigram estimator.  The overall
+approximate predictor is then obtained by Bayesian model averaging over the
+four hypotheses.
+
+\paragraph{Approximate solution for noisy linear regression (\texttt{E2}).}
+Here the approximate hypothesis space consists of several memorized weight
+vectors together with a continuous ``new'' component.  Under the new
+hypothesis, the task parameter is assigned an isotropic Gaussian prior
+\[
+\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mathbf{I}_D),
+\]
+while the likelihood remains
+$y_t \mid x_t,\vw \sim \mathcal{N}(x_t^\top \vw, \sigma^2)$.
+The posterior mean under this Gaussian prior is the ridge-regression estimator
+\[
+\hat{\vw}_{\mathrm{ridge}}(t)
+=
+(X_{1:t}^\top X_{1:t} + \tau^2 \mathbf{I}_D)^{-1} X_{1:t}^\top Y_{1:t}.
+\]
+Thus the approximate predictor can be interpreted as Bayesian model averaging
+between finitely many memorized tasks and a Gaussian-prior ``new task''
+hypothesis.  The ridge term is therefore not merely heuristic; it is the
+Bayesian posterior mean under a prior that differs from the finite training
+task distribution.
+
+\paragraph{Approximate solution for latent Markov chains (\texttt{E3}).}
+As in \texttt{E1}, we consider a reduced hypothesis space consisting of three
+memorized chains together with a ``new'' chain.  Under the new hypothesis,
+each row of the transition matrix is independently drawn from a symmetric
+Dirichlet prior
+\[
+T_{\mathrm{new}}(i,\cdot) \sim \mathrm{Dir}(\alpha \mathbf{1}_S),
+\qquad i = 1,\ldots,S.
+\]
+If $N_{ab}(t)$ is the number of observed transitions $a \to b$ up to time
+$t$, and $N_{a\cdot}(t)=\sum_b N_{ab}(t)$ is the row total, then the posterior
+predictive distribution for the next token under the new hypothesis is
+\[
+\P(s_{t+1}=b \mid s_t=a, s_{1:t}, z=\mathrm{new})
+=
+\frac{N_{ab}(t)+\alpha}{N_{a\cdot}(t)+S\alpha}.
+\]
+This is a smoothed empirical bigram predictor.  As before, the full
+approximate predictor is obtained by Bayesian averaging over the three
+memorized chains and the new-chain hypothesis.
+
+\paragraph{Summary.}
+In all three experiments, the approximate baseline can be viewed as an exact
+Bayesian solution under a misspecified prior: a prior that places mass on a
+small set of memorized tasks together with a generic parametric family for
+previously unseen tasks.  This interpretation explains why unigram, bigram,
+and ridge predictors arise naturally in our comparisons.
+
+%% ——————————————————————————————————————————————————————————
+\subsection{Implementation Notes}\label{app:posterior-impl}
+
+All posterior computations are performed in log-space to avoid numerical
+underflow.  Specifically, we maintain unnormalised log-weights
+$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
+and normalise via the log-sum-exp operation:
+\[
+\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
+\]
+Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$ (or $10^{-30}$
+for the linear regression task) before taking logarithms, ensuring
+well-defined log-probabilities even for extreme parameter configurations.
+

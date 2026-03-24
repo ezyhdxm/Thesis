@@ -1,0 +1,166 @@
+\subsection{Linear Regression}
+\label{sec:task_vec_var}
+
+For linear regression tasks, we construct sequences of the form
+\[
+s^{(k,b)}_{1:3t-2}
+= x^{(k,b)}_1,y^{(k,b)}_1,
+x^{(k,b)}_2,y^{(k,b)}_2,
+\ldots,
+x^{(k,b)}_t,
+\]
+corresponding to task identity $z = k$.
+From layer $l$, we extract the hidden state at the $t$-th $\pad$ token and denote it by
+$\vh^{(l,b)}_{k,t}$.
+Suppressing the layer index when clear from context, we model
+\[
+\vh^{(b)}_{k,t}
+= \vmu_t
++ \vtheta_{k,t}\!\left(x^{(k,b)}_t\right)
++ \vepsilon^{(b)}_{k,t}\!\left(s^{(k,b)}_{1:3t-2}\right),
+\]
+where $\vmu_t$ is a global mean,
+$\vtheta_{k,t}(\cdot)$ captures task-dependent structure associated with the current token,
+and $\vepsilon^{(b)}_{k,t}(\cdot)$ represents residual dependence on the preceding context.
+
+In the linear regression setting, the covariate $x^{(k,b)}_t$ is sampled independently of
+the task identity $k$.
+We therefore drop the task index on $x_t$ and write
+\[
+\vh^{(b)}_{k,t}
+= \vmu_t
++ \vtheta_{k,t}\!\left(x^{(b)}_t\right)
++ \vepsilon^{(b)}_{k,t}\!\left(s^{(k,b)}_{1:3t-2}\right).
+\]
+
+Our analysis focuses on two key properties of this decomposition.
+
+\paragraph{(P1) Vanishing residual variance.}
+For the hidden representation to be well approximated by the task--token component
+$\vtheta_{k,t}(x^{(b)}_t)$, the residual term must behave as noise across batches.
+Specifically, we require
+\[
+\mathbb{E}_b\!\left[\vepsilon^{(b)}_{k,t}(\cdot)\right] \approx 0,
+\]
+and that its variance vanishes as $t \to \infty$.
+This reflects the fact that, in linear regression, all task-relevant information needed for
+next-token prediction is contained in the current covariate $x_t$, so dependence on earlier
+context becomes asymptotically negligible.
+
+To empirically assess (P1), we group samples across batches that share the same current token
+value $x_t$ and form the conditional average
+\[
+\bar{\vh}_{k,t}(x_t)
+:= \frac{1}{|\mathcal{B}(x_t)|}
+\sum_{b \in \mathcal{B}(x_t)} \vh^{(b)}_{k,t},
+\]
+where $\mathcal{B}(x_t) = \{ b : x^{(b)}_t = x_t \}$.
+We then consider the residual
+\[
+\vh^{(b)}_{k,t} - \bar{\vh}_{k,t}(x_t),
+\]
+whose empirical variance estimates the conditional variance of
+$\vepsilon^{(b)}_{k,t}$ given $(k, x_t)$.
+
+
+%\begin{figure}[htbp]
+%    \centering
+%    \begin{subfigure}[t]{0.48\textwidth}
+%        \centering
+%        \includegraphics[width=\linewidth]{Figs/lr_p1_var_0.png}
+%        \caption{$n_{\mathrm{minor}} = 0$}
+%        \label{fig:p1_variance_lr_0}
+%    \end{subfigure}
+%    \hfill
+%    \begin{subfigure}[t]{0.48\textwidth}
+%        \centering
+%        \includegraphics[width=\linewidth]{Figs/lr_p1_var_1024.png}
+%        \caption{$n_{\mathrm{minor}} = 1024$}
+%        \label{fig:p1_variance_lr_1024}
+%    \end{subfigure}
+
+%    \caption{
+%        Normalized conditional variance of
+%        $\vh^{(b)}_{k,t} - \bar{\vh}_{k,t}(x_t)$
+%        as a function of position $t$.
+%        For each $t$, the variance is computed by conditioning on $(k, x_t)$,
+%        then averaged over tasks $k$ and token values $x_t$.
+%        Results are shown for layers $l \in \{6, 9, 12\}$.
+%        The horizontal axis is plotted on a logarithmic scale.
+%    }
+%    \label{fig:p1_variance_lr}
+%\end{figure}
+
+
+\paragraph{(P2) Linear task--token decomposition.}
+When nonlinear interactions between task identity and the current token are weak,
+we further posit the approximation
+\[
+\vtheta_{k,t}(x) \approx \vnu_{k,t} + \vphi_t(x),
+\]
+where $\vnu_{k,t}$ is a task-specific vector and $\vphi_t(x)$ depends only on the token.
+We refer to this as a \emph{linear task--token decomposition} and call $\vnu_{k,t}$ the
+\emph{task vector}.
+Failure of this approximation indicates the presence of genuine token-dependent task
+representations.
+
+
+
+
+To empirically assess property (P2), let
+\[
+\bar{\vh}_{k,t} := \frac{1}{B}\sum_{b=1}^B \vh^{(b)}_{k,t}
+\]
+denote the task-averaged hidden state.
+Then
+\[
+\vh^{(b)}_{k,t} - \bar{\vh}_{k,t}
+\;\approx\;
+\vtheta_{k,t}\!\left(x^{(b)}_t\right)
+- \frac{1}{B}\sum_{b=1}^B \vtheta_{k,t}\!\left(x^{(b)}_t\right) \approx \vphi_t(x_t^{(b)}) - \frac{1}{B} \sum_{b=1}^B \vphi_t(x_t^{(b)}),
+\]
+whose variance generally does not vanish, since the covariates $x^{(b)}_t$ may differ
+across batches.
+
+To isolate task-level structure, we instead consider the task-centered quantity
+\[
+\begin{aligned}
+\vh^{(b)}_{k,t} - \sum_{k=1}^K \vh^{(b)}_{k,t}
+&\approx
+\vtheta_{k,t}\!\left(x^{(b)}_t\right)
+- \frac{1}{K}\sum_{k=1}^K \vtheta_{k,t}\!\left(x^{(b)}_t\right)\\
+&\approx \vnu_{k,t} - \frac{1}{K} \sum_{k=1}^K \vnu_{k,t}. 
+\end{aligned}
+\]
+Under a linear task--token decomposition, the token-dependent terms cancel after averaging,
+and the variance of this quantity vanishes asymptotically as $t \to \infty$.
+Persistent variance therefore provides direct evidence of nonlinear task--token
+interactions.
+
+
+%\begin{figure}[htbp]
+%    \centering
+%    \begin{subfigure}[t]{0.48\textwidth}
+%        \centering
+%        \includegraphics[width=\linewidth]{Figs/lr_p2_var_0.png}
+%        \caption{$n_{\mathrm{minor}} = 0$}
+%        \label{fig:p2_variance_lr_0}
+%    \end{subfigure}
+%    \hfill
+%    \begin{subfigure}[t]{0.48\textwidth}
+%        \centering
+%        \includegraphics[width=\linewidth]{Figs/lr_p2_var_1024.png}
+%        \caption{$n_{\mathrm{minor}} = 1024$}
+%        \label{fig:p2_variance_lr_1024}
+%    \end{subfigure}
+
+%    \caption{
+%        Normalized variance of the task-centered hidden representation
+%        $\vh^{(b)}_{k,t} - \frac{1}{K}\sum_{k'=1}^K \vh^{(b)}_{k',t}$
+%        as a function of position $t$.
+%        For each $t$, variance is computed across batches $b$, then normalized as described in Section~\ref{sec:task_vec_var}.
+%        Results are shown for layers $l \in \{6,9,12\}$.
+%        The horizontal axis is plotted on a logarithmic scale.
+%    }
+%    \label{fig:p2_variance_lr}
+%\end{figure}

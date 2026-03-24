@@ -1,0 +1,534 @@
+\begin{figure}[t]
+    \centering
+
+    % ---- row 1 ----
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coins_0_traj_mean.png}
+        \caption{No minority tasks (final step 60,000)}
+        \label{fig:coin0}
+    \end{subfigure}
+    \hfill
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+    %    % intentionally empty
+    %\end{subfigure}
+    %\vspace{1em}
+    % ---- row 2 ----
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{coins_1024_traj_mean_500.png}
+    %    \caption{1024 minority tasks (step 500)}
+    %    \label{fig:coin1024_2000}
+    %\end{subfigure}
+    %\hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coins_1024_traj_mean.png}
+        \caption{1024 minority tasks (final step 60,000)}
+        \label{fig:coin1024}
+    \end{subfigure}
+    
+
+    \caption{Projected task-vector trajectories for the multinomial task. Each panel shows a two-dimensional projection of mean task-vector trajectories averaged over 64 independent samples. Solid, dashed, and dotted lines correspond to major, out-of-distribution (OOD), and minor tasks, respectively. Marker areas are scaled by the associated $R^2$ values. Star markers indicate the projected locations of the final hidden representations of the three major tasks, averaged over samples.}
+    \label{fig:coin_2x2}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/coin_post_0.png}
+    \caption{Projected OOD trajectory in the 2D subspace defined by the three final task vectors (stars). Each OOD point is a pie chart whose slice proportions equal the posterior over the three tasks; connecting segments/arrows are colored by the corresponding (blended) posterior to indicate temporal progression. Marker size encodes the $R^2$ score at each step; the start and the end steps are annotated with posterior values.}
+    \label{fig:ood-trajectory-posterior-pies}
+\end{figure}
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_maj_r2_ood.png}
+        \caption{Majority-to-OOD $R^2$ proxy across training (Layer 5).}
+        \label{fig:coin:maj_r2_ood}
+    \end{subfigure}
+    
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_maj_min.png}
+        \caption{Majority-to-Minority $R^2$ proxy across training (Layer 5).}
+        \label{fig:coin:maj_r2_min}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_ood_loss.png}
+        \caption{OOD loss across training.}
+        \label{fig:coin:ood_loss}
+    \end{subfigure}
+
+    \caption{
+    Evolution of OOD generalization indicators during training for the coin task, comparing three settings with different numbers of minority tasks ($4,64,1024$; colors match legends across panels). 
+    \textbf{Top:} we track the layer-5 statistic \texttt{maj\_r2\_ood} computed from task vectors, which measures how well the final majority-task subspace explains OOD task vectors (higher indicates stronger linear explainability/transfer from majority to OOD).
+    This quantity rises early in training (peaking around a few $\times 10^2$--$10^3$ steps), then collapses rapidly after $\sim 10^3$ steps and remains near zero thereafter, suggesting that the majority task subspace becomes near-orthogonal to OOD tasks as training progresses past the early phase.
+    \textbf{Bottom:} the OOD loss initially decreases for all settings, but the long-run behavior differs: larger numbers of minority tasks achieve a lower and more stable OOD loss, while smaller minority-task settings exhibit a higher plateau (and a pronounced late-stage degradation for the smallest-minority case).
+    Training step is shown on a log scale in both panels.
+    }
+    \label{fig:coin:ood_metrics_stacked}
+\end{figure}
+
+
+\subsection{Linear Regression}
+
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Figs/random_linear_injection_0.png}
+    \caption{Major tasks only ($n_{\text{minor}} = 0$)}
+    \label{fig:linear_injection_major_only}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Figs/random_linear_injection_1024.png}
+    \caption{Majority tasks with 64 minor tasks ($n_{\text{minor}} = 1024$)}
+    \label{fig:linear_injection_with_minor}
+    \end{subfigure}
+    \caption{Random hidden-state injection at padded positions for linear regression.
+Both panels report the mean change in negative mean squared error ($-\Delta\mathrm{MSE}$) induced by randomly perturbing hidden representations at each padded token position in layer~12.
+The x-axis indexes padded positions ($p_{\text{idx}}$), corresponding to token indices $1,4,7,\ldots$ under the ``$\mapsto$'' padding scheme, while the y-axis shows the task-aggregated $-\Delta\mathrm{MSE}$, with positive values indicating improved prediction accuracy.
+Panel~(a) shows results for a model trained only on major tasks.
+Panel~(b) shows results for a model trained on both major tasks and 1024 minor tasks, evaluated on major tasks and 64 randomly sampled minor tasks.
+Injections are implemented by replacing hidden states with random vectors, and results are aggregated by the mean across evaluated tasks.}
+\label{fig:linear_injection_comparison}
+\end{figure}
+
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Figs/historical_linear_injection_0.png}
+    \caption{Major tasks only ($n_{\text{minor}} = 0$)}
+    \label{fig:linear_injection_major_only}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Figs/historical_linear_injection_1024.png}
+    \caption{Majority tasks with 64 minor tasks ($n_{\text{minor}} = 1024$)}
+    \label{fig:linear_injection_with_minor}
+    \end{subfigure}
+    \caption{
+\textbf{Historical perturbation analysis for linear regression.} Mean change in negative MSE ($\Delta(-\text{MSE})$) as a function of padded position index ($p_{\text{idx}}$) when randomly perturbing a fraction $p=0.5$ of historical hidden representations. For each padded position at token index $3p_{\text{idx}}+1$, we perturb hidden states at positions $[0, \ldots, 3p_{\text{idx}}-1]$ (historical context) while keeping the token immediately before the padded token and the padded token itself unchanged. Positive values indicate improved prediction (lower MSE) after perturbation, while negative values indicate degraded performance. \textbf{(Left)} Results for majority tasks only ($k=-1$, $n_{\text{minor}}=0$, $n_{\text{ood}}=0$). \textbf{(Right)} Results including minor tasks ($k=10$, $n_{\text{minor}}=64$, $n_{\text{ood}}=0$). Perturbations are applied at layer 12 with perturbation probability $p=0.5$ using noise matching the standard deviation of the original hidden states.}
+\label{fig:historical_linear_injection_comparison}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/linear_major_proj_removed_0.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/linear_major_proj_removed_1024.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+\begin{figure}[t]
+    \centering
+
+    % ---- row 1 ----
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_0_traj_mean.png}
+        \caption{No minority tasks (final step 60,000)}
+        \label{fig:linear0}
+    \end{subfigure}
+    %\hfill
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+        % intentionally empty
+    %\end{subfigure}
+    %\vspace{1em}
+    % ---- row 2 ----
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{linear_4096_traj_mean_2000.png}
+    %    \caption{4096 minority tasks (step 2000)}
+    %    \label{fig:linear4096_2000}
+    %\end{subfigure}
+    %\hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_4096_traj_mean.png}
+        \caption{4096 minority tasks (final step 60,000)}
+        \label{fig:linear4096}
+    \end{subfigure}
+    
+
+    \caption{Projected task-vector trajectories for the linear regression task. Each panel shows a two-dimensional projection of mean task-vector trajectories averaged over 64 independent samples. Solid, dashed, and dotted lines correspond to major, out-of-distribution (OOD), and minor tasks, respectively. Marker areas are scaled by the associated $R^2$ values. Star markers indicate the projected locations of the final hidden representations of the three major tasks, averaged over samples.}
+    \label{fig:linear_2x2}
+\end{figure}
+
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_maj_ood.png}
+        \caption{Majority-to-OOD $R^2$ across training (Layer 12).}
+        \label{fig:linear:maj_r2_ood}
+    \end{subfigure}
+
+    \vspace{0.4em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_maj_min.png}
+        \caption{Majority-to-minority $R^2$ across training (Layer 12).}
+        \label{fig:linear:maj_r2_min}
+    \end{subfigure}
+
+    \vspace{0.4em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_ood_loss.png}
+        \caption{OOD loss across training.}
+        \label{fig:linear:ood_loss}
+    \end{subfigure}
+
+    \caption{
+    Joint evolution of representation alignment and out-of-distribution (OOD) performance for the linear task, shown for Layer~12 and multiple settings of the number of minority tasks ($4, 32, 2048$; colors consistent across panels).
+    \textbf{Top:} OOD-to-majority $R^2$ as a function of training step, measuring how well OOD task vectors are explained by the majority-task subspace. Alignment remains roughly constant at early training steps, then increases sharply over a relatively narrow range of training steps (around $10^3$ on a logarithmic scale), before gradually degrading at later stages.
+    \textbf{Middle:} minority-to-majority $R^2$ exhibits a closely related but distinct trajectory, with a pronounced peak followed by a decline whose rate depends on the number of minority tasks.
+    \textbf{Bottom:} OOD loss evaluated throughout training. While loss initially worsens during the same training interval in which OOD-to-majority alignment peaks, the long-run behavior differs markedly across settings: increasing the number of minority tasks leads to substantially lower final OOD loss, whereas small-minority regimes converge to significantly higher loss values.
+    Training steps are shown on a logarithmic scale in all panels.
+    }
+    \label{fig:linear:ood_combined}
+\end{figure}
+
+
+\subsection{Latent}
+
+
+
+
+
+\begin{figure}[t]
+    \centering
+
+    % ---- row 1 ----
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_traj_0_mean.png}
+        \caption{No minority tasks (final step 60,000)}
+        \label{fig:latent0}
+    \end{subfigure}
+    \hfill
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+        % intentionally empty
+    %\end{subfigure}
+    %\vspace{1em}
+    % ---- row 2 ----
+    %\begin{subfigure}{0.45\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{latent_traj_1024_mean_2000.png}
+    %    \caption{1024 minority tasks (step 2000)}
+    %    \label{fig:latent1024_2000}
+    %\end{subfigure}
+    %\hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_traj_1024_mean.png}
+        \caption{1024 minority tasks (final step 60,000)}
+        \label{fig:latent1024}
+    \end{subfigure}
+    
+
+    \caption{Projected task-vector trajectories for the latent Markov chain task. Each panel shows a two-dimensional projection of mean task-vector trajectories averaged over 64 independent samples. Solid, dashed, and dotted lines correspond to major, out-of-distribution (OOD), and minor tasks, respectively. Marker areas are scaled by the associated $R^2$ values. Star markers indicate the projected locations of the final hidden representations of the three major tasks, averaged over samples.}
+    \label{fig:linear_2x2}
+\end{figure}
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/random_latent_injection_0.png}
+        \caption{Model trained only on major tasks.}
+        \label{fig:latent_injection_major_only}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/random_latent_injection_1024.png}
+        \caption{Model trained on major tasks and 1024 minor tasks.}
+        \label{fig:latent_injection_with_minor}
+    \end{subfigure}
+
+    \caption{
+    Random hidden-state injection at padded positions for linear regression.
+    Both panels report the mean change in negative mean log probability ($-\Delta \log p$)
+    induced by randomly perturbing hidden representations at each padded token position in layer~4.
+    The x-axis indexes padded positions ($p_{\text{idx}}$), corresponding to token indices
+    $1,3,5,\ldots$ under the ``$\mapsto$'' padding scheme, while the y-axis shows the task-aggregated
+    $-\Delta \log p$, with positive values indicating improved prediction accuracy.
+    Panel~(a) shows results for a model trained only on major tasks.
+    Panel~(b) shows results for a model trained on both major tasks and 1024 minor tasks, evaluated on major tasks and 64 randomly sampled minor tasks.
+    Injections are implemented by replacing hidden states at the given position with random vectors, and results are aggregated by the mean across evaluated tasks.
+    }
+    \label{fig:random_latent_injection_padded}
+\end{figure}
+
+
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{Figs/historical_latent_0.png}
+\caption{Majority tasks only ($k=-1$, $n_{\text{minor}}=0$, $n_{\text{ood}}=0$)}
+\label{fig:latent_historical_majority}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{Figs/historical_latent_1024.png}
+\caption{Including minor tasks ($k=10$, $n_{\text{minor}}=64$, $n_{\text{ood}}=0$)}
+\label{fig:latent_historical_minor}
+\end{subfigure}
+\caption{
+\textbf{Historical perturbation sensitivity in latent Markov task.} 
+Mean change in target log-probability ($\Delta$ log-prob) as a function of padded position index ($p_{\text{idx}}$) when randomly perturbing a fraction $p=0.5$ of historical hidden representations. For each padded position at token index $2p_{\text{idx}}+1$ (odd positions in the even/odd padding pattern), we perturb hidden states at positions $[0, \ldots, 2p_{\text{idx}}-1]$ (historical context) while keeping the token immediately before the padded token and the padded token itself unchanged. Positive values indicate improved prediction (higher log-probability) after perturbation, while negative values indicate degraded performance. Perturbations are applied at layer 4 with probability $p=0.5$ using random vectors generated from multivariate standard normal. \textbf{(Left)} Results for majority tasks only. \textbf{(Right)} Results including minor tasks.
+}
+\label{fig:latent_historical_injection}
+\end{figure}
+
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_maj_ood.png}
+        \caption{Majority-to-OOD $R^2$ across training (Layer 12).}
+        \label{fig:latent:maj_r2_ood}
+    \end{subfigure}
+
+    \vspace{0.4em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_maj_min.png}
+        \caption{Majority-to-minority $R^2$ across training (Layer 12).}
+        \label{fig:latent:maj_r2_min}
+    \end{subfigure}
+
+    \vspace{0.4em}
+
+    \begin{subfigure}[t]{0.7\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_ood_loss_log.png}
+        \caption{OOD loss across training.}
+        \label{fig:latent:ood_loss}
+    \end{subfigure}
+
+    \caption{
+    Joint evolution of majority-centered representation structure and out-of-distribution (OOD) performance for the latent Markov chain task, shown for Layer~5 and multiple settings of the number of minority tasks ($4, 32, 1024$; colors consistent across panels).
+    \textbf{Top:} OOD-to-majority $R^2$ across training steps, measuring how well OOD task vectors are explained by the majority-task subspace. After a gradual rise at early training steps, OOD-to-majority $R^2$ exhibits a pronounced peak over a relatively narrow range of training steps (around $10^3$ on a logarithmic scale), followed by a sharp collapse. The post-peak behavior depends strongly on the number of minority tasks, with larger minority sets driving $R^2$ rapidly toward zero.
+    \textbf{Middle:} minority-to-majority $R^2$ shows a similar but more abrupt transition: alignment increases steadily, peaks sharply, and then collapses quickly, with earlier and steeper drops in settings with fewer minority tasks.
+    \textbf{Bottom:} OOD loss evaluated throughout training. While OOD loss initially improves for all settings, its later evolution diverges substantially: models trained with more minority tasks achieve lower and more stable final OOD loss, whereas small-minority regimes plateau at significantly higher loss values.
+    All panels use a logarithmic scale for training steps.
+    }
+    \label{fig:latent:ood_combined}
+\end{figure}
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_min_min.png}
+        \caption{Minority-to-minority $R^2$ across training steps at Layer~5, for different numbers of minority tasks.}
+        \label{fig:coin:minmin}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_min_ood.png}
+        \caption{OOD-to-minority $R^2$ across training steps at Layer~5, for different numbers of minority tasks.}
+        \label{fig:coin:minood}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/coin_ood_loss_origin.png}
+        \caption{OOD loss across training steps for the same set of experiments.}
+        \label{fig:coin:oodloss}
+    \end{subfigure}
+
+    \caption{
+    Training dynamics under varying numbers of minority tasks for the coin task.
+    \textbf{(Top)} $R^2$ of minority hidden representations projected onto the top-3 principal components of the minority subspace across training steps at Layer~5.
+    \textbf{(Middle)} $R^2$ of OOD hidden representations projected onto the top-3 principal components of the minority subspace across training steps at Layer~5.
+    \textbf{(Bottom)} OOD loss exhibits a corresponding pattern: low-minority settings overfit and degrade over time, whereas larger minority counts lead to sustained low OOD loss.
+    Together, these plots highlight a phase transition in generalization behavior driven by minority task coverage.
+    }
+    \label{fig:coin:minmin_ood}
+\end{figure}
+
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_min_min.png}
+        \caption{Minority-to-minority $R^2$ across training steps at Layer 12, for different numbers of minority tasks.}
+        \label{fig:linear:minmin}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_min_ood.png}
+        \caption{OOD-to-minority $R^2$ across training steps at Layer 12, for different numbers of minority tasks.}
+        \label{fig:linear:minood}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/linear_ood_loss_origin.png}
+        \caption{OOD loss across training steps for the same set of experiments.}
+        \label{fig:linear:oodloss}
+    \end{subfigure}
+
+    \caption{
+    Training dynamics under varying numbers of minority tasks for the linear regression task.
+    \textbf{(Top)} $R^2$ of minority hidden representations projected onto the top-3 principal components of the minority subspace across training steps at Layer~12.
+    \textbf{(Middle)} $R^2$ of OOD hidden representations projected onto the top-3 principal components of the minority subspace across training steps at Layer~12.
+    \textbf{(Bottom)} OOD loss exhibits a corresponding pattern: low-minority settings overfit and degrade over time, whereas larger minority counts lead to sustained low OOD loss.
+    Together, these plots highlight a phase transition in generalization behavior driven by minority task coverage.
+    }
+    \label{fig:linear:minmin_ood}
+\end{figure}
+
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_min_min.png}
+        \caption{Minority–minority $R^2$ (Layer~5).}
+        \label{fig:latent:min_min}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_min_ood.png}
+        \caption{Minority–OOD $R^2$ (Layer~5).}
+        \label{fig:latent:min_ood}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/latent_ood_loss_origin.png}
+        \caption{OOD loss.}
+        \label{fig:latent:ood_loss}
+    \end{subfigure}
+
+    \caption{
+    Training dynamics as the number of minority tasks increases.
+    \textbf{(Top)} $R^2$ for minority tasks hidden representation computed from hidden representations projected onto the top three principal components of the minority subspace.
+    \textbf{(Middle)} $R^2$ between minority and OOD tasks under the same projection.
+    \textbf{(Bottom)} OOD loss across training.
+    All quantities are shown at Layer~5 as functions of training steps.
+    }
+
+    \label{fig:latent:min_vs_ood}
+\end{figure}
+
+
+\subsection{Dyck Path}
+
+\paragraph{(P2) Linear task--token decomposition.}
+Dyck Path is not a Markovian task. Instead of only depending on the current token, it depends on the entire Dyck prefix. Denote the Dyck prefix of length $l_t$ as $p_{l_t}$.
+When nonlinear interactions between task identity and the Dyck prefix are weak,
+we further posit the approximation
+\[
+\vtheta_{k,t}(x) \approx \vnu_{k,t} + \vphi_t(p_{l_t}),
+\]
+where $\vnu_{k,t}$ is a task-specific vector and $\vphi_t(p_{l_t})$ depends only on the prefix.
+Such decomposition might not be sensible under the Dyck path setting, since the Dyck prefix itself already encodes all the information about the current task and there is no way to separate a Dyck prefix from the task. 
+
+
+
+\section{Other Figures}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/linear_traj_0.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/linear_traj_4096.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/traj_coin_0.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Figs/ood_post_coin.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figs/traj_coin_1024.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}

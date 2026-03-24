@@ -1,0 +1,33 @@
+\section{Introduction}\label{sec:intro}
+
+Large language models (LLMs) exhibit intriguing emergent abilities such as in-context learning (ICL) and often achieve impressive out-of-distribution (OOD) generalization. Their internal mechanisms behind such behavior are scientifically important, yet recent progress in mechanistic interpretability has limitations. First, existing mechanistic accounts often rely on implicit assumptions rarely tested across controlled data regimes. Second, we know relatively little about how the statistical structure of training data shapes the representation geometry.
+%, unclear boundary of applicability; (ii) limited understanding of effects of training data, what structure of data is internalized by models.
+
+In this paper, we address these questions through synthetic experiments in which we train small transformers from scratch on carefully controlled data. This approach lets us isolate the effects of impact factors, particularly the diversity of training distributions, while removing potential confounding sources of ambiguity. As a result, we are able to mathematically characterize the resulting representation geometry and generalization behaviors.
+
+\paragraph{Modeling training data via latents.} At a high level, we view tasks as latent variables (or simply, latents) in a space $\gZ$. We generate training data as each input sequence as a data mixture: 
+The training data is a data mixture induced by latents in a subset $\gZ_{\mathrm{train}} \subset \gZ$: for every sequence, we first sample an unobserved latent $z \in \gZ_{\mathrm{train}}$, and then sample the sequence from a task-specific distribution $p_z$. Echoing the ``multitask learner'' heuristic of GPT-2 \citep{radford2019language}, this latent-variable view is standard in classical text analysis (e.g., topic models) and has recently provided useful insights on ICL \citep{xieexplanation, garg2022can}, induction heads \citep{olsson2022context, edelman2024evolution}, etc.
+
+\paragraph{How internal representations encode latent tasks.}
+Since the early success of word embedding \citep{mikolov2013efficient, pennington-etal-2014-glove}, it is generally believed that hidden states encode concepts as linear subspaces, an idea often known as the \textit{linear representation hypothesis} (LRH) \citep{mikolov-etal-2013-linguistic, mikolov2013distributed, parklinear}. For ICL, \cite{hendel2023context} discovered that LLMs use examples in the context to internally form task-encoding vectors, commonly called \textit{task vectors}.  Concretely, given a prompt $s = (x_1, f(x_1), x_2, f(x_2), \ldots, x_n f(x_n), x_{\mathrm{test}})$, an LLM can often infer the mapping $f$ from the demonstrations and correctly predict $f(x_{\mathrm{test}})$. Internally, the hidden state in a middle layer contains a task-specific component $\theta_f$ that steers the model toward the correct continuation.
+
+Going beyond ICL, we use the term \textit{task vector} more broadly to denote an internal representation of a latent task. A central desideratum is \textbf{sufficient summary of contexts}: a middle-layer hidden state $\vh^{(\ell)}(s)$ should be determined primarily by a task vector $\vtheta_z$ together with a local window of tokens, rather than by the full context. We will make these ideas mathematically precise and use them to quantify how transformers implement task inference and generalization. Interestingly, alternative task-encoding mechanisms exist for non-Markovian sequences, highlighting the critical role of training data in shaping internal representations.
+
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.9\textwidth]{main-Figs/main-drawio.png}
+\caption{
+\textbf{An illustration shows that task vectors encode latents.} 
+In a synthetic \textit{rolling biased dice} experiment, each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents. \YZ{please help with the figure.} 
+}\label{fig:main}
+\end{figure}
+
+\paragraph{Emergence of two inference modes.} Since the advent of ICL \citep{brown2020language} in LLMs, researchers have identified two distinct modes of latent-task inference \citep{pan2023context, park2024competition}, which we term as follows: (i) \textbf{Bayesian task retrieval}, in which the model uses the context to update an implicit posterior over latent tasks seen during training, effectively retrieving previously learned tasks or behaviors; and (ii) \textbf{Extrapolative task learning}, in which the model succeeds on OOD prompts associated with latents outside the support of the training distribution, effectively learning to solve novel tasks in context. However, it remains unclear what representation geometry supports their coexistence, and how these behaviors emerge over the course of training.
+
+This work provides a unifying framework that connects training data, internal representations, and generalization behavior (Figure~\ref{fig:main}). We adopt a ``gray-box'' perspective that assumes access only to hidden states, making our analysis largely agnostic to specific architectural details. Our main findings are summarized below.
+\begin{enumerate}
+    \item \textbf{Task vectors anchor Bayesian task retrieval}. For in-distribution prompts, the model performs task inference primarily by adjusting the activation strengths of latent-specific task vectors in its hidden states.
+    \item \textbf{Near-orthogonal geometry separates two inference modes}. The two inference modes are internally encoded as nearly orthogonal subspaces that emerge after sufficient training steps.
+    \item \textbf{Task diversity shapes representation and generalization.} As the support size of training latents increases, the model undergoes a sharp transition in its dominant inference strategy, moving from Bayesian task retrieval toward extrapolative task learning.
+\end{enumerate}

@@ -1,0 +1,365 @@
+\section{Task vectors anchor Bayesian posterior beliefs}\label{sec:task-vectors}
+
+
+%We will start with a mathematical definition and characterization of task vectors, and proceed with experimental evaluation of task vectors on their mechanism.
+
+\subsection{Mathematical definition and key properties}
+
+%Let $z \in \mathcal{Z}$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = F_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state at position $t$. Throughout this section, we assume a layer is fixed and thus suppress the layer superscript $\ell$; quantities in our definitions and properties are layer dependent. We also assume $z$ takes finite values from $[K] := \{1,2,\ldots, K\}$. \YZ{Briefly mention how $\vh_t$ is extracted from the transformer.}
+
+Let $\vmu_t := \E[\vh_t]$ denote the mean hidden state at position $t$. The following definition theorizes the heuristics that conditional hidden states encode latents, and is consistent with common practice\footnote{There are a few alternative constructions of task vectors in practice, but the hidden-state-based definition is most common and agnostic to model architectures. Also, we find that the length of task vectors are not critical to our results; see Appendix~??.} \citep{hendel2023context}. \YZ{Haolin: could you help me with this part?}
+
+\begin{defn}
+For a given layer, task vectors are $\{\vtheta_{k}\}_{k \le K} \subset \R^d$ defined below whenever the limit exists.
+\begin{equation}
+    \vtheta_{k} = \lim_{t \to \infty} \big(\E[ \vh_t \mid z = k] - \vmu_t\big)
+\end{equation}
+\end{defn}
+We include centering in the definition so that $\sum_{k \le K} \vtheta_{k} = \vzero$. Prior studies show that transformers rely on task vectors to ``summarize'' context information \citep{hendel2023context, yang2025task}. We formalize this intuition with the following core properties.
+
+\paragraph{P1.~Long-context decoupling.} The first desired property requires that given infinite context, hidden states encode two functionally distinct components besides the mean vector: $\vtheta_{z}$ means that the model successfully infers the latent $z$ from the long context, and  $\vnu_{a}$ encoding the current token $s_t = a$ is necessary for predicting the next token (for Markovian sequences). Formally, there exist token-encoding vectors $\{\vnu_a\}_{a \in \mathcal{V}} \subset \R^d$ such that
+\begin{equation}
+\Bigl\| \vh_t - (\underbrace{\vmu_t}_{\text{global mean}} + \underbrace{\vtheta_{z}}_{\text{task inference}} + \underbrace{\vnu_{s_t}}_{\text{token encoding}}) \Bigr\|_2^2 \to 0
+\qquad \text{as } t \to \infty.
+\label{eq:long_context_stability_main}
+\end{equation}
+The above linear additivity is a form of the \textit{linear representation hypothesis} \citep{parklinear}: the model decouples task inference (via $\vtheta_{z}$) and next-token prediction (via $\vnu_{s_t}$) through interpretable vectors. The property necessarily requires that $z$ and $s_t$ fully summarize (or explain) hidden states in large $t$ limit.
+
+\begin{prop}(long-context decoupling implies stability)
+Denote $\vmu_{t,k,a} := \E[\vh_t \mid z=k, s_t=a]$. If condition (\ref{eq:long_context_stability_main}) holds in expectation, then we have 
+\begin{equation*}
+    \mathrm{Var}(\vh_t \mid z, s_t) := \E_{z, s_t}\big\{  \E\big[ ( \vh_t - \vmu_{t,k,s_t})^2 \big] \big\} \to 0, \qquad \text{as }t \to \infty.
+\end{equation*}
+\end{prop}
+
+\paragraph{P2.~Finite-context interpolation.} The second desired property requires that given finite context, hidden states represent task inference through interpolations of task vectors. Formally, there exist nonnegative coefficients $\{\beta_{t, k}\}_{t \ge 1, k \le K}$ satisfying $\sum_{k \le K} \beta_{t, k} = 1$ (depending on context $s_1,\ldots,s_t$) such that
+\begin{equation}
+\vh_t
+\approx
+\vmu_t + \sum_{k\le K} \beta_{t,k}\,\vtheta_k + \vnu_{s_t}\,.
+\label{eq:additive_interp_main}
+\end{equation}
+This property formalizes the \textit{superposition principle} \citep{elhage2022toy}: hidden states are linear combinations of task vectors, where the coefficient $\beta_{t,z}$ reflects the model's activation strength for task $z$ at position $t$. %Together with \texttt{P1}, it implies that $\lim_t \beta_{t,z} = 1$ for true latent $z$ and $\lim_t \beta_{t,z'} = 0$ for $z' \neq z$.
+
+\paragraph{P3.~Bayesian posterior alignment.} As a stronger property, it requires that interpolation coefficients approximate the Bayesian belief state. Formally, $\beta_{t,k}$ as a function of context $s_1,\ldots,s_t$ satisfies
+\begin{equation}
+\beta_{t,k} \approx \alpha_{t,k}
+:=
+\P(z=k\mid s_1,\ldots,s_t).
+\label{eq:posterior_alignment_main}
+\end{equation}
+This property provides a mechanistic characterization of the intuition of \textit{Bayesian task inference}, which is a standard interpretation of in-context learning \citep{xieexplanation}.
+Note that \texttt{P2} and \texttt{P3} implies \texttt{P1}: the coefficients collapse to a point mass as the posterior concentrates
+on the true task. 
+%\YZ{Do we want to comment that it is theoretically possible to map $\vtheta_z + \vnu_{s_t}$ to the probability vector $p(\cdot \mid s_t, z)$? It is one possibility for a model to use its internal representation to encode Bayesian posterior, but I am not sure if this argument holds generally.}
+
+\subsection{Empirical evaluation of task vectors}\label{sec:emp-task-vector}
+We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ with empirical averages over a test sample of 1,024 independent sequences (?). For simplicity,  denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
+
+\paragraph{Evaluating long-context decoupling.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,
+\[
+\underbrace{\phantom{\sum_{k,a}}\hat \E \|\vh_{t} - \hat \vmu_t\|^2 \phantom{\sum_{k,a}} }_{\mathrm{SS}_{\mathrm{total}}:~\widehat{\mathrm{Var}}(\vh_t)}
+\;=\;
+\underbrace{(KS)^{-1}\sum_{k,a} \hat \E \big[\|\hat \vmu_{t,k, a} - \hat{\vmu}_t\|^2\big]}_{\mathrm{SS}_{\mathrm{between}}}
+\;+\;
+\underbrace{(KS)^{-1}\sum_{k,a} \hat \E \big[\|\vh_{t} - \hat \vmu_{t,k, a}\|^2 \mid z=k, s_t=a\big]}_{\mathrm{SS}_{\mathrm{within}}:~\widehat{\mathrm{Var}}(\vh_t\mid z,s_t)},
+\]
+and we measure the residual variance ratio $ \mathrm{SS}_{\mathrm{within}} / \mathrm{SS}_{\mathrm{total}}$. This ratio is zero if and only if hidden states $\vh_{t}$ are completely determined by latents and current tokens $z, a$. For experiment \texttt{E2} where tokens are continuously valued, we approximate the proportion of conditional variance using analysis of covariance (ANCOVA) and report the $R^2$ of the linear fit $\vh_t \approx \vmu_t + \vtheta_k + \mB_k \vx_t$ where $\mB_k$ is a task-specific coefficient matrix. See Appendix~\ref{app:additive-separability} for details.
+%we report an $R^2$ from a full ANCOVA model $\vh_t \approx \vmu_t + \vtheta_k + \mB_k \vx_t$, which allows each task its own intercept and slopes on the continuous covariate $\vx_t$. \YZ{???}. 
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/coin_task_vector_r2_0.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{Figs/linear_task_vector_r2_0.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/latent_task_vector_r2_0.png}
+\end{subfigure}
+\caption{\textbf{Latent task and last token explain most variances in hidden states at large $t$}. We estimate the proportion of conditional variance of $\vh_t$, namely $\mathrm{Var}(\vh_t \mid z, s_t) / \mathrm{Var}(\vh_t)$ for experiments \texttt{E1} (left, rolling bias dice), \texttt{E2} (middle, in-context linear regression), and \texttt{E3} (right, mixture of Markov chains).
+%the conditional variance of $\vh_t$ conditioning on latent $z$ and token $s_t$ against the total variance of $\vh_t$ in experiments \texttt{E1} (left, rolling bias dice), \texttt{E2} (middle, in-context linear regression), and \texttt{E3} (right, mixture of Markov chains). 
+Given $z$ and $s_t$, most layers exhibit small variances in $\vh_t$ at large $t$.
+}
+\label{fig:task_vector_r2}
+\end{figure}
+
+Figure~\ref{fig:task_vector_r2} shows that indeed latents and last tokens explain most of the variances of hidden states at large $t$. We also observe that (i) $R^2$ is lower at early positions since the model cannot correctly infer the latent task with limited context; (ii) $R^2$ is higher in later layers since task inference benefits from more layers.
+
+Next, we show that $\hat \vmu_{t,k, a}$ as a summary statistic satisfies \textbf{additive separability}: at large $t$, the effects of latents and token encodings can be linearly separated in the hidden states:
+\begin{equation*}
+    \hat \vmu_{t,z, a} \approx \hat \vmu_t + \hat \vtheta_{z} + \hat \vnu_a, \qquad \text{where }\hat \vnu_a = \lim_{t \to \infty} \hat \E[\vh_t - \vmu_t \mid s_t = a]\,.
+\end{equation*}
+We evaluate the approximation using analysis of variance (ANOVA), where $\mathrm{SS}_{\mathrm{between}}$ is further split into three variance terms that depend on latent $z$, token $a$, and their interaction respectively; see Appendix~\ref{app:additive-separability} for details.
+%Figure~\ref{fig:additive_sep} (Appendix~\ref{app:additive-separability}) %Table~???
+%shows that the $R^2$ of non-interaction terms is close to 1 in experiments \texttt{E1, E2, E3} for most layers. Together, our results show that $\vh_t \approx \hat \vmu_t + \hat \vtheta_{z} + \hat \vnu_{s_t}$, which validates property \texttt{P1}.
+%Using analysis of variance (ANOVA) from the statistical literature, we view latents and current tokens are two treatments (or factors), and verifying the above approximation amounts to testing that the interaction term is zero. In Appendix~???, we report the variance proportion of the interaction term and detailed explanations. Figure~shows that the approximation is valid in experiments \texttt{E1, E3}, and early layers in \texttt{E2}, \YZ{one-sentence summary of results}. Together, our results show that $\vh_t \approx \hat \vmu_t + \hat \vtheta_{z} + \hat \vnu_{s_t}$, which validates property \texttt{P1}.
+We evaluate the approximation using analysis of variance (ANOVA), where $\mathrm{SS}_{\mathrm{between}}$ is further split into three variance terms that depend on latent $z$, token $a$, and their interaction respectively; see Appendix~\ref{app:additive-separability} for details.
+Table~\ref{tab:eta2_final} reports the interaction proportion $\eta^2_{\mathrm{interaction}}$ at the last context position for each layer: in all three experiments, $\eta^2_{\mathrm{interaction}}$ is small for most layers, confirming that the additive model is a good approximation. Together, our results show that $\vh_t \approx \hat \vmu_t + \hat \vtheta_{z} + \hat \vnu_{s_t}$, which validates property \texttt{P1}.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{4pt}
+\caption{Interaction proportion $\eta^2_{\mathrm{interaction}}$ at the last context position. Small values indicate that the additive model $\hat\vmu_{t,z,a} \approx \hat\vmu_t + \hat\vtheta_z + \hat\vnu_a$ is a good approximation.}
+\begin{tabular}{@{}lcccccc@{\hspace{10pt}}lcccccc@{}}
+\toprule
+& \multicolumn{6}{c}{\textbf{Layer}} && \multicolumn{6}{c}{\textbf{Layer}} \\
+\cmidrule(lr){2-7} \cmidrule(lr){9-14}
+& 0 & 1 & 2 & 3 & 4 & 5 && 4 & 6 & 8 & 10 & 12 & 14 \\
+\midrule
+\texttt{E1} (Dice)
+& ${<}0.001$ & 0.003 & 0.007 & 0.007 & 0.002 & 0.001
+& \texttt{E2} (Linear)
+& ${<}0.001$ & ${<}0.001$ & 0.003 & 0.027 & 0.069 & 0.111 \\
+\texttt{E3} (Markov)
+& 0.003 & 0.005 & 0.009 & 0.127 & 0.406 & 0.494
+& & & & & & & \\
+\bottomrule
+\end{tabular}
+\label{tab:eta2_final}
+\end{table}
+
+\paragraph{Evaluating finite-context interpolation.}
+
+We next test whether property \texttt{P2} holds at finite context. At each position $t$ and layer, we fit the model in Eq.~(\ref{eq:additive_interp_main}) with simplex-constrained coefficients $\beta_{t,k} \ge 0$, $\sum_k \beta_{t,k} = 1$, and report its $R^2$ (Figure~\ref{fig:averaging_r2}). In \texttt{E1}, all layers rapidly reach $R^2 > 0.95$ after the first few positions. In \texttt{E2}, early-to-middle layers attain $R^2$ close to $1$, while the last two layers plateau at noticeably lower values; a similar pattern appears in \texttt{E3}. As discussed above, late layers develop task-specific token encodings (large $\eta^2_{\mathrm{interaction}}$ in Table~\ref{tab:eta2_final}) that break strict additivity. The lower $R^2$ at the earliest positions likely reflects a similar position-dependent interaction as well as attention artifacts: with a small causal window, the model places disproportionate weight on the first few tokens, creating transient representations that the additive model does not capture. Overall, the interpolation model accounts for the large majority of hidden-state variance across layers and positions in all three tasks, providing substantial support for \texttt{P2}.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with coin averaging R^2 figure
+    \includegraphics[width=\linewidth]{Figs/coin_averaging_r2.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with linear averaging R^2 figure
+    \includegraphics[width=\linewidth]{Figs/linear_averaging_r2.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with latent averaging R^2 figure
+    \includegraphics[width=\linewidth]{Figs/latent_averaging_r2.png}
+\end{subfigure}
+\caption{\textbf{Finite-context interpolation approximately holds for most settings.} We report the $R^2$ (1 means perfect fit) of the linear fit $\vh_t \approx \vmu_t + \sum_k \beta_{t,k}\,\vtheta_k + \vnu_{s_t}$ with coefficients $(\beta_{t,k})_{k\le K}$ at each position $t$ in experiments \texttt{E1, E2, E3}. The $R^2$ values are close to $1$ except for last two layers and early positions in \texttt{E2}.
+%Averaging-based $R^2$ measuring how well the linear interpolation model
+%$\vh_t \approx \vmu_t + \sum_k \beta_{t,k}\,\vtheta_k + \vnu_{s_t}$ fits hidden states,
+%as a function of position for each layer.
+%Left: Dice (\texttt{E1}). Middle: linear regression (\texttt{E2}). Right: latent Markov (\texttt{E3}).
+}
+\label{fig:averaging_r2}
+\end{figure}
+
+\paragraph{Evaluating Bayesian posterior alignment.} To validate the approximation in Eq.~(\ref{eq:posterior_alignment_main}), we calculate the ground-truth posterior $\alpha_{t,z}$ through theoretical derivation (Appendix~\ref{app:posterior-computation})and extract the model's coefficients $\beta_{t,k}$ by projecting centered hidden states onto the task-vector simplex $\{\sum_{k \le K} \lambda_{k} \hat \vtheta_{k}: \lambda_{k} \ge 0, \sum \lambda_{k} = 1 \}$. %Then, we treat $\valpha_t = (\alpha_{t,z})_{z \in \gZ}$ and $\vbeta_t = (\beta_{t,z})_{z \in \gZ}$ as two probability distributions over $\gZ$. 
+Figure~\ref{fig:beta_alpha_trajectory} reports both quantities at a representative middle layer for each setting \texttt{E1}--\texttt{E3}, for sequences generated from task~1. Across all three tasks, the simplex-projected mean $\bar\beta_{t,k}$ tracks the Bayesian posterior $\alpha_{t,k}$ as context accumulates. Projections from later layers yield even tighter agreement (Appendix~\ref{app:posterior-alignment-layers}); unconstrained (non-simplex) coefficients are reported in Appendix~\ref{app:posterior-alignment-raw}.
+
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with coin trajectory figure
+    \includegraphics[width=\linewidth]{Figs/coin_beta_alpha_traj.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with linear trajectory figure
+    \includegraphics[width=\linewidth]{Figs/linear_beta_alpha_traj.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    % TODO: replace with latent trajectory figure
+    \includegraphics[width=\linewidth]{Figs/latent_beta_alpha_traj.png}
+\end{subfigure}
+\caption{\textbf{Bayesian posterior alignment is approximately valid.} For experiments \texttt{E1, E2, E3}, exact (ground-truth) Bayesian posterior $\alpha_{t,k}$ are shown as dashed lines with shaded 10\textsuperscript{th}--90\textsuperscript{th} percentile bands. We obtain a model's interpolation coefficients $\beta_{t,k}$ by projecting $\vh_t$ to the simplex formed by task vectors, shown by the markers together with 10\textsuperscript{th}--90\textsuperscript{th} percentile error bars.
+%Posterior alignment for data generated from task~1.
+%Simplex-projected coefficients $\beta_{t,k}$ (markers with 10--90\textsuperscript{th} percentile error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded 10--90\textsuperscript{th} percentile bands).
+%\textbf{Left}: Dice (\texttt{E1}).
+%\textbf{Middle}: Linear regression (\texttt{E2}).
+%\textbf{Right}: Latent Markov (\texttt{E3}).
+}
+\label{fig:beta_alpha_trajectory}
+\end{figure}
+
+%\subsection{Failure examples of task vectors}
+%\subsection{Extensions: task vectors beyond the idealized setting}
+
+%\paragraph{Instability in long context.}
+
+%Experiment \texttt{E4} (planted Dyck language) provides a non-Markvoian example showing \texttt{P1} may not always hold. Hidden states memorize all prefix strings of tasks instead of using compact task vectors. We index the $j$-th planted bracket character as \emph{Dyck position}~$j$. Although the model achieves near-Bayesian-optimal prediction loss, Figure~\ref{fig:dyck_r2} shows that the residual variance ratio (the proportion of hidden-state variance \emph{not} explained by the task $z$ and the last~3 planted characters) spikes to nearly~$1$ at Dyck positions requiring long-range bracket matching, while dropping to near zero elsewhere. Notably, the model does not adopt any simplified strategy such as tracking the running sum of opening and closing brackets; instead, it memorizes the full Dyck prefix at each position (Appendix~\ref{app:dyck}). This encoding varies across samples even for the same task $z$, so no fixed-size local context can summarize hidden states, violating \texttt{P1}.
+
+%\begin{figure}[H]
+%\centering
+%\begin{subfigure}{0.45\linewidth}
+%    \centering
+%    \includegraphics[width=\linewidth]{Figs/dyck_task_vector_r2.png}
+%    \label{fig:dyck_r2}
+%\end{subfigure}
+%\hfill
+%\begin{subfigure}{0.4\linewidth}
+%    \centering
+%    \includegraphics[width=\linewidth]{Figs/dyck_prefix_scatter_l7.png}
+%    \label{fig:dyck_prefix_scatter}
+%\end{subfigure}
+%\caption{\textbf{Long-context dependence and prefix memorization in the planted Dyck language (\texttt{E4}).}
+%Left: proportion of variance of $\vh_t$ explained by conditioning on $z$ and the last 3 planted characters at each position $t$. Unlike experiments \texttt{E1}--\texttt{E3}, latent task $z$ together with a local context window does not fully explain hidden states, with pronounced drops at positions requiring long-range bracket matching.
+%Right: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes). Points are colored by prefix class and shaded regions indicate the MLP classifier decision boundaries. The well-separated clusters show that the model encodes the full Dyck prefix history rather than a low-dimensional summary.}
+%\label{fig:dyck_combined}
+%\end{figure}
+
+
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=0.4\linewidth]{Figs/dyck_task_vector_r2.png}
+%\caption{\textbf{Long-context instability in non-Markovian sequences.} For experiment \texttt{E4} (planted Dyck language), we report the proportion of variance of $\vh_t$ conditioning on $z$ and last~3 planted characters  at each position $t$. In contrast with experiments \texttt{E1}--\texttt{E3}, latent task $z$ and a local window do not fully explain hidden states (evidenced by jumps) even when the model achieves near-optimal loss (??). 
+%Task-token vector $R^2$ for the planted Dyck language (\texttt{E4}) as a function of Dyck position, conditioning on the last~3 planted characters, for layers~2--5.
+%Unlike experiments \texttt{E1}--\texttt{E3} (Figure~\ref{fig:task_vector_r2}), $R^2$ shows pronounced dips at positions requiring long-range bracket matching, reflecting the non-Markovian structure of Dyck sequences.
+%}
+%\label{fig:dyck_r2}
+%\end{figure}
+
+\paragraph{Generalized task vectors under non-additivity.} %We find that additive separability may not hold at long context: a model can fail to decouple task inference and token encoding as separate additive components as in Eq.~(\ref{eq:long_context_stability_main}). Table~??? and Figure~??? in the appendix shows that late layers in experiment \texttt{E2} ... 
+\label{sec:non-additivity}
+Additive separability does not hold uniformly across layers.
+Table~\ref{tab:eta2_final} and Figure~\ref{fig:additive_sep} (Appendix~\ref{app:additive-separability}) show that $\eta^2_{\mathrm{interaction}}$ grows substantially in the late layers of \texttt{E3}, indicating that these layers learn task-specific token encodings.
+Consequently, the interpolation $R^2$ (Figure~\ref{fig:averaging_r2}) degrades in these layers.
+For example, it plateaus around $0.85$ and $0.59$ in the last two layers of \texttt{E3}, since the additive model in Eq.~(\ref{eq:additive_interp_main}) cannot capture such task--token interactions.
+
+\subsection{Intervention analysis of task vectors} 
+
+To move beyond observational analysis, we intervene on the hidden representations to test whether task vectors causally control the model's predictions.  
+At each position, we replace the task-subspace component of the hidden state with a target interpolation
+$
+\sum_k \alpha_{t,k}^{*}\, \hat{\vtheta}_k,
+$
+where $\alpha_{t,k}^{*}$ is randomly drawn from the simplex (see Appendix~\ref{app:lambda-computation}).  
+This intervention steers the hidden representation to a chosen point in the task-vector simplex.
+
+Figure~\ref{fig:injection_simplex} shows that steering the hidden representation in this way causes the model's outputs to move toward the corresponding mixture predictions across the simplex.  
+Mean KL divergence drops from $0.25$ to $0.05$ in \texttt{E1} and \texttt{E3}, and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.  
+This demonstrates that the task-vector subspace provides a controllable representation through which the model interpolates between tasks.
+Additional details and baseline comparisons are provided in Appendix~\ref{app:alpha_injection}.
+
+%Going beyond the observational analysis, we apply interventions to the hidden states and establish the causal effects of task vectors---interpolations of task vectors causally determine the model's prediction behavior. 
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/coin_injection_simplex.png}
+\end{subfigure}
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/linear_injection_simplex.png}
+\end{subfigure}
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/latent_injection_simplex.png}
+\end{subfigure}
+\caption{\textbf{Intervention on interpolation coefficients show causal effects of task-vector simplex.}
+%Causal intervention via $\alpha$-injection on the task-vector subspace.
+In experiments \texttt{E1, E2, E3}, we steer the model output by substituting the interpolation coefficients $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$, effectively changing to a new representation in the task-vector simplex. Under various new task mixtures (points in simplex plots), steered model outputs are much more aligned with theoretical target outputs compared with the unsteered model outputs.  % unsteered / steered
+%Each row shows three simplex plots (unmodified, $\alpha$-injected, mode task $k^\star$)
+%coloured by KL divergence (or RMSE for \texttt{E2}) between the model output and the
+%target mixture $q_\alpha = \sum_k \alpha_k\, p_k$.
+%Top: Dice. Middle: latent Markov. Bottom:  linear regression.
+%Low KL in the $\alpha$-injected panel indicates that the task-vector subspace causally controls the model's mixture behaviour.
+}
+\label{fig:injection_simplex}
+\end{figure}
+
+
+\begin{comment}
+\subsection{A mathematical definition of task vectors}
+
+
+
+
+
+Suppose that, conditioning on $Z = k$, the input sequence $s_1,s_2,s_3,\ldots$ satisfies the Markov property. Given a context $s_{\le t} = (s_1,\ldots,s_t)$, the hidden state at layer $\ell$ is $\vh_t^{(\ell)} = F_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ where $F_t^{(\ell)}$ is a function given by the transformer model. We will also say that $\vh_1^{(\ell)}, \vh_2^{(\ell)}, \vh_3^{(\ell)}, \ldots$ are representations of $s_1,s_2,s_3,\ldots$ at layer $\ell$. We shall suppress the superscript $\ell$ whenever our analysis holds for a generic layer $\ell$.
+
+To formalize the intuition that task vectors encode latents, we state two definition properties. Let $z,s_1,s_2,\ldots$ be drawn from the training distribution, and $\vmu_t := \E_{s \sim \gP}[\vh_t]$ be the mean representation.
+\begin{enumerate}
+    \item Long-context stability: there exists nonrandom vectors $\{\vtheta_{k,a}\}_{k\le K, a \in V} \subset \R^d$ such that almost surely\footnote{This means the equation holds with probability 1. Note that hidden states are random vectors.}
+    \begin{equation}\label{def:1}
+        \lim_{t\to \infty} \big[ \vh_t - (\vmu_t + \vtheta_{z,s_t}) \big] = \vzero \; .
+    \end{equation}
+    \item Linear interpolation: there exists $\beta_{t,k} := \beta_{t,k}(s_{\le t})$ with $\beta_{t,k} \ge 0, \sum_k\beta_{t,k}=1$ such that
+\begin{equation}\label{def:2}
+        \vh_t = \vmu_t + \sum_{k=1}^K \beta_{t,k} \vtheta_{k,s_t}\; .
+    \end{equation}
+\end{enumerate}
+We will say that $\{\vtheta_{k,a}\}_{k\le K, a \in V}$ are \textit{(perfect) task vectors} if the above two conditions are satisfied. In practice, transformers may not learn the perfect task vectors due to finite context length, optimization issues, etc; nevertheless, the two conditions provide quantitative evaluation criteria.
+%\paragraph{Interpretations of definition: context summarization and posterior belief state.}
+\paragraph{Interpretation: the definition formalizes  LRH and superposition.}
+We view $\vtheta_{k,a}$ as a vector that encodes both the latent $z=k$ and the current token $s_t = a$. Given a long context, a performant model should be able to infer the latent $z$ and---since past tokens are irrelevant for next-token probabilities by the Markov property---makes accurate prediction based on the current token $s_t = a$. In this regard, $\vtheta_{k,a}$ summarizes the context into a single vector relevant for next-token prediction.
+
+Long-context stability requires that the hidden state converges to the task-encoding limit $\vtheta_{z,s_t}$ as $t$ becomes large, which is a basic requirement for context summarization. This condition is a form of the linear representation hypothesis: as latents represent concepts and tasks, they are encoded as vectors in a stable manner. Linear interpolation requires that a hidden state is a linear combination of task vectors, with $\beta_{t,k}$ encoding a model's belief about the observed sequence $s_{\le t}$ being generated under $z=k$. This linear property of hidden states is a formulation of superposition.  
+
+\paragraph{Computation of task vectors.}
+In our experiments, we calculate $\vtheta_{k,a}$ as an empirical estimate of $\E[\vh_t-\vmu \mid z=k, s_t=a]$: given a batch of 1,000 (?) independently sampled sequence $s_1,s_2,\ldots,$ \YZ{...} The resulting estimate is denoted by $\hat \vtheta_{k,a}$.
+
+\subsection{Evaluating existence and properties of task vectors}
+For each experimental setting, we draw a  sample of 1,000? independent sequences to evaluate the properties of the hidden states.
+
+\paragraph{Long-context stability.} We calculate the conditional variance (small is better):
+\begin{equation*}
+\gV_{k,a} = \E \big[ \big\| \vh_t - \hat \vtheta_{k,a} \big\|^2 \mid z=k, s_t=a \big].
+\end{equation*}
+\YZ{Show some plots here for each experimental setting. Say that Dyck path does not satisfy this property.}
+
+\paragraph{Linear interpolation.} \YZ{Define $R^2$ here. Do we also need to measure if $\beta_{t,k}$ is negative?} \YZ{Shows some plots or tables here.}
+
+\paragraph{Additive separability.}  
+Prior work \cite{} finds that task vectors are token-independent in certain ICL tasks: there exists nonrandom vectors $\_{k \le K}, \{\vnu_a\}_{a \le V} \subset \R^d$ such that the following additivity holds:
+\begin{equation*}
+    \vtheta_{k,a} = \vtheta_k + \vnu_a, \qquad \text{for all}~k \le K, ~ a \in V.
+\end{equation*}
+Under this additional property, the model disentangles task inference from prediction, as the former only depends on $\vtheta_k$ and the latter on $\vnu_k$. As simpler representations, $\{\vtheta_k\}_{k \le K}, \{\vnu_a\}_{a \le V}$ requires $K+|V|$ vectors in total instead of $K|V|$. 
+
+We find that linear regression (T2) satisfies this additivity property, whereas Markov chain fails to satisfy it. In Figure~\ref{todo}, \YZ{explain how to compute, and the evaluation results}.
+
+\paragraph{On nonexistence of task vectors.} 
+Our analysis indicates that task vectors may not always exist. We conjecture the existence of task vectors depend on the Markov property of input sequences. \YZ{Provide additional evidence.}
+
+
+
+
+\subsection{Task coefficients of hidden states mirror Bayesian belief state}
+
+Let the Bayesian belief state be
+\[
+\alpha_{t,k} := \P(z = k \mid s_{\le t}),
+\]
+and the transition kernel of the Markov chain for $z=k$ be $p_k$. Then, the Bayes-optimal prediction is 
+\[
+\P(s_{t+1}=\cdot \mid s_t=a)
+=
+\sum_{k=1}^K \alpha_{t,k}\, p_{k}(a, \cdot).
+\]
+In the ideal scenario, a model may implement the above Bayesian expression through its internal expression in (\ref{def:2}): $\vtheta_{k, s_t}$ yields the probability vector $p_{k}(a, \cdot)$ via the unembedding matrix, and $\beta_{t,k}$ maps to $\alpha_{t,k}$ via an bijection. \YZ{We can state a toyish theorem here, for example, existence of a transformer that implements Bayesian formula if the two conditions are satisfied.} \YZ{Also briefly say there is a connection to Handel's approach. Explain further in appendix.}
+
+In our experiments, we find that the task coefficients $\beta_{t,k}$ closely mirror the Bayesian belief state. \YZ{Present plots to show that the ID tasks have very good match. OOD tasks have good match in the beginning.}
+
+\HY{To make it more clear, conceptually, we would have 
+$$
+\vh_t = \left(\sum_{k=1}^K \alpha_{t,k} \ve_{K,k}, \sum_{a \in V} \ve^\top_{V, a} \mathbbm{1}\{s_t = a\} \right)^\top
+\text{ and } \;
+\vtheta_{k,a} = \left(\ve_{K,k}^\top, \ve^\top_{V,a}
+ \right)^\top
+$$
+where we use $\ve_{n,i}$ to denote the $i$th standard basis in $\R^n$. 
+} \YZ{Do we need to state this in the main text, or in the appendix??}
+
+\end{comment}

@@ -1,0 +1,51 @@
+
+\subsection{Additive separability: methodology and additional results}
+\label{app:additive-separability}
+
+We test whether the conditional mean $\hat \vmu_{t,k,a} := \hat \E[\vh_t \mid z=k, s_t=a]$ decomposes additively as $\hat \vmu_{t,k,a} \approx \hat \vmu_t + \hat \vtheta_k + \hat \vnu_a$, where the task effect $\hat \vtheta_k$ and token effect $\hat \vnu_a$ do not interact. The key idea is to compare an \emph{additive} model against a \emph{full} model that includes a task--token interaction term.
+
+Fix a layer $\ell$ and position $t$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens $a \in \gV$, the additive model is
+\[
+\vh_t \;=\; \vmu_t + \vtheta_k + \vnu_a,
+\]
+while the full model allows a separate mean for each $(k, a)$ cell. This is a standard two-way ANOVA. A two-way decomposition of the between-cell variance gives
+\[
+\underbrace{\sum_{k,a} \|\hat \vmu_{t,k,a} - \hat \vmu_t\|^2}_{\mathrm{SS}_{\mathrm{between}}}
+\;=\;
+\underbrace{|\gV|\sum_k \|\hat \vtheta_k\|^2}_{\mathrm{SS}_{\mathrm{task}}}
+\;+\;
+\underbrace{K \sum_a \|\hat \vnu_a\|^2}_{\mathrm{SS}_{\mathrm{token}}}
+\;+\;
+\underbrace{\sum_{k,a}\|\hat \vmu_{t,k,a} - \hat \vmu_t - \hat \vtheta_k - \hat \vnu_a\|^2}_{\mathrm{SS}_{\mathrm{interaction}}},
+\]
+where $\hat \vtheta_k = (1/|\gV|) \sum_a \hat \vmu_{t,k,a} - \hat \vmu_t$
+and $\hat \vnu_a = (1/K) \sum_k \hat \vmu_{t,k,a} - \hat \vmu_t$.
+
+For experiment \texttt{E2} where the current token $\vx_t \in \R^{d_x}$ is a continuous covariate, the additive model is
+\[
+\vh_t \;=\; \vmu_t + \vtheta_k + \mB\, \vx_t,
+\]
+where $\mB$ is a shared slope matrix, while the full model replaces $\mB$ with task-specific slopes $\mB_k$. Both models are fit by ordinary least squares (ANCOVA).
+
+In both cases, we measure the \emph{interaction proportion}: the fraction of explained variance attributable to the interaction term. For discrete tokens this is $\eta^2_{\mathrm{interaction}} = \mathrm{SS}_{\mathrm{interaction}} / \mathrm{SS}_{\mathrm{between}}$. For continuous covariates, we define the analogous quantity $\eta^2_{\mathrm{interaction}} = (R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$, i.e.\ the fraction of the full model's explanatory power that is due to task-specific slopes. A small $\eta^2_{\mathrm{interaction}}$ confirms that the additive model is accurate.
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/coin_anova_interaction.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/linear_ancova_gap.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/latent_anova_interaction.png}
+\end{subfigure}
+\caption{\textbf{Additive separability of task and token effects.} All three panels show the interaction proportion $\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due to the task--token interaction term. Left (\texttt{E1}): two-way ANOVA on discrete tokens. Middle (\texttt{E2}): ANCOVA on continuous covariates, $\eta^2_{\mathrm{interaction}} = (R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$. Right (\texttt{E3}): two-way ANOVA on discrete tokens. Small values confirm that the additive model is accurate. Additivity holds broadly, with significant departures in late layers of \texttt{E2}.
+}
+\label{fig:additive_sep}
+\end{figure}

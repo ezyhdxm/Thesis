@@ -1,0 +1,34 @@
+
+\subsection{Dyck prefix memorization}
+\label{app:dyck}
+
+We provide evidence that the transformer memorizes the full planted Dyck prefix rather than a compressed statistic.
+
+\paragraph{Prefix probe.}
+Consider the model trained on experiment \texttt{E4} with $K$ Dyck tasks (balanced bracket strings of length $2L = 20$).
+At each sequence position, define the \emph{Dyck prefix length} $l$ as the number of planted bracket characters observed so far.
+Two tasks that share the same first $l$ planted characters are indistinguishable given the observed Dyck prefix up to that point.
+We group tasks by their length-$l$ prefix and define the \emph{prefix class} of a hidden state as the identity of this prefix.
+The number of distinct prefix classes grows with $l$: for instance, $l = 1$ yields only $2$ classes (open or close), while $l = 7$ yields $35$ classes.
+
+We train a linear probe consisting of a shared $2$-dimensional linear projection $W \in \R^{2 \times d}$ followed by a separate two-layer MLP classifier per prefix length.
+The probe is trained jointly across all prefix lengths $l = 1, \ldots, 7$, using hidden states extracted from layer~$5$ (the final layer).
+Training and validation sets are constructed by generating sequences under multiple random planting masks and collecting hidden states at positions where exactly $l$ Dyck characters have been planted.
+
+\paragraph{Results.}
+The probe achieves near-perfect validation accuracy ($>95\%$) for all prefix lengths up to $l = 7$ (the longest tested), despite the number of classes increasing rapidly.
+Figure~\ref{fig:dyck_prefix_scatter} visualizes the shared $2$-dimensional projection for prefix length $l = 7$, where the $35$ distinct prefix classes form well-separated clusters.
+Colored decision regions indicate the boundaries of the per-length MLP classifier.
+Each cluster is annotated with a compact hexadecimal label encoding the bracket prefix: we map each step to a bit ($\text{`('} \to 1$, $\text{`)'} \to 0$), drop the leading `(' (which is always present), pad the remaining bits to a multiple of~$4$, and convert to hexadecimal.
+For example, the length-$7$ prefix $(()())($ becomes bits $1,0,1,0,0,1$ after dropping the leading~`('; padding to~$8$ bits gives $10100100_2 = \texttt{A4}$.
+
+This result has two implications.
+First, the hidden states encode a representation of the full Dyck prefix, not a compressed statistic such as the running difference between opening and closing brackets (which would yield only $l + 1$ distinguishable states at prefix length $l$, not the $C_l$ Catalan-number-many classes observed).
+Second, because this encoding is recoverable through a shared $2$-dimensional linear projection, the prefix information is arranged along consistent directions across different prefix lengths and mask realizations.
+
+%\begin{figure}[h]
+%\centering
+%\includegraphics[width=0.55\linewidth]{Figs/dyck_prefix_scatter_l7.png}
+%\caption{\textbf{Dyck prefix memorization (\texttt{E4}).} 2D projection of final-layer hidden states at Dyck prefix length $l = 7$ ($35$ distinct prefix classes). Each point is a hidden state colored by its prefix class; shaded regions show the MLP classifier decision boundaries. The well-separated clusters confirm that the model encodes the full Dyck prefix history, not a low-dimensional summary.}
+%\label{fig:dyck_prefix_scatter}
+%\end{figure}

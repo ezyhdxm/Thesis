@@ -1,0 +1,182 @@
+
+We study four synthetic experiments defined by distinct families of
+sequence distributions.
+Each family specifies a generative model involving a latent task variable
+$z \sim \mathcal{Z}$.
+Conditioned on $z$, a sequence $\vx$ is generated according to a
+task-specific parameter $\vtheta_z$:
+\[
+p(\vx)
+=
+\sum_{z \in \mathcal{Z}}
+p(z)\, p(\vx \mid \vtheta_z).
+\]
+Thus, the overall data distribution is a mixture over latent tasks.
+
+We partition tasks into \emph{majority} and \emph{minority} groups.
+Majority tasks define the dominant distribution,
+while minority tasks are sampled with probability $p_{\min}$.
+Algorithm~\ref{alg:unified} provides the unified generation framework.
+The procedure consists of:
+\begin{itemize}
+    \item[(i)] sampling a pool of task parameters $\{\vtheta_k\}$ and $\{\vtheta'_j\}$,
+    \item[(ii)] drawing a latent task index $z^{(i)}$ for each sequence,
+    \item[(iii)] generating the sequence from $p(\vx \mid \vtheta_{z^{(i)}})$.
+\end{itemize}
+
+In the following subsections, we specify for each task family: the form of the task parameter $\vtheta$, the prior $p(\vtheta)$ used in initialization and the conditional distribution $p(\vx \mid \vtheta)$ used in Step (iii).
+
+%============================================================ % Unified Framework % ============================================================ 
+\begin{algorithm}[ht] 
+\caption{Unified Data Generation Framework}\label{alg:unified} 
+\begin{algorithmic}[1] 
+\Require Task family $\mathcal{F}$ with prior $p(\vtheta)$; number of majority tasks $K$; number of minority tasks $K'$; minority probability $p_{\min}$; sequence length $T$; batch size $B$ 
+\Ensure Batch of sequences $\{\vx^{(i)}\}_{i=1}^{B}$ \Statex \textbf{--- Initialization (once) ---} 
+\For{$k = 1, \dots, K$} 
+    \State Sample major task parameter $\vtheta_k \sim p_{\mathrm{major}}(\vtheta)$ 
+\EndFor 
+\For{$j = 1, \dots, K'$} 
+    \State Sample minor task parameter $\vtheta'_j \sim p_{\mathrm{minor}}(\vtheta)$ 
+\EndFor 
+\Statex \textbf{--- Per-sequence generation ---} 
+\For{$i = 1, \dots, B$} 
+    \State Draw $u \sim \mathrm{Bernoulli}(p_{\min})$ 
+    \If{$u = 0$} 
+        \State $z^{(i)} \sim \mathrm{Uniform}\{1, \dots, K\}$; \quad $\vtheta_{z}^{(i)} \gets \vtheta_{z^{(i)}}$ 
+    \Else 
+        \State $z^{(i)} \sim \mathrm{Uniform}\{1, \dots, K'\}$; \quad $\vtheta_{z}^{(i)} \gets \vtheta'_{z^{(i)}}$ 
+    \EndIf 
+    \State Generate $\vx^{(i)} \sim p(\vx \mid \vtheta_{z}^{(i)})$ 
+\EndFor 
+\State \Return $\{\vx^{(i)}\}_{i=1}^{B}$ \end{algorithmic} 
+\end{algorithm}
+
+
+% ============================================================
+\subsection{Independent Discrete Variables (T1)}
+% ============================================================
+
+\paragraph{Task parameter.}
+In this family, the task parameter is a categorical probability vector
+\[
+\vtheta = \vp \in \Delta^{S-1}.
+\]
+
+\paragraph{Initialization (Step i of Algorithm~\ref{alg:unified}).}
+For minority tasks, $\vp$ is drawn from a symmetric Dirichlet prior
+\[
+\vp \sim \mathrm{Dir}(\alpha \mathbf{1}_S).
+\]
+For majority tasks ($K=3$), we construct three nearly disjoint
+categorical distributions.
+A random permutation of the vocabulary $[S]$ is partitioned into
+blocks $\mathcal{S}_1, \mathcal{S}_2, \mathcal{S}_3$.
+Each majority task $k$ assigns unit mass to tokens in $\mathcal{S}_k$
+and a small leakage mass $\varepsilon=0.005$ elsewhere,
+followed by normalisation.
+
+\paragraph{Sequence generation (Step iii).}
+Conditioned on $\vp$,
+\[
+x_t \mid \vp \sim \mathrm{Categorical}(\vp),
+\qquad t=1,\dots,T.
+\]
+Hence $p(\vx \mid \vp)$ factorises across time,
+and heterogeneity arises purely from differences in marginal
+token frequencies.
+
+% ============================================================
+\subsection{Noisy Linear Regression (T2)}
+% ============================================================
+
+\paragraph{Task parameter.}
+Here the task parameter is a weight vector
+\[
+\vtheta = \vw \in \mathbb{R}^D.
+\]
+
+\paragraph{Initialization (Step i).}
+Each task weight vector is sampled from
+\[
+\vw \sim \mathcal{N}(0,\sigma_w^2 I_D).
+\]
+
+\paragraph{Sequence generation (Step iii).}
+Conditioned on $\vw$, the sequence consists of input–output pairs:
+\[
+\vx_t \sim \mathcal{N}(0,\sigma_x^2 I_D),
+\qquad
+y_t = \vx_t^\top \vw + \varepsilon_t,
+\quad
+\varepsilon_t \sim \mathcal{N}(0,\sigma_\varepsilon^2).
+\]
+Thus,
+\[
+p(\vx \mid \vw)
+=
+\prod_{t=1}^T
+p(\vx_t)\, p(y_t \mid \vx_t, \vw).
+\]
+Mixture variability is induced by variation in the latent regression
+coefficient $\vw$.
+
+% ============================================================
+\subsection{Latent Markov Chains (T3)}
+% ============================================================
+
+\paragraph{Task parameter.}
+The task parameter is a row-stochastic transition matrix
+\[
+\vtheta = \mP \in \mathbb{R}^{S^m \times S},
+\]
+corresponding to an $m$-th order Markov chain.
+
+\paragraph{Initialization (Step i).}
+Each row of $\mP$ is sampled independently:
+\[
+\mP[\vs,\cdot] \sim \mathrm{Dir}(\alpha \mathbf{1}_S),
+\qquad
+\forall \vs \in \{0,\dots,S{-}1\}^m.
+\]
+
+\paragraph{Sequence generation (Step iii).}
+Given $\mP$, the sequence evolves as
+\[
+x_t \mid (x_{t-m},\dots,x_{t-1})
+\sim
+\mathrm{Categorical}\bigl(\mP[\mathbf{h},\cdot]\bigr).
+\]
+Hence $p(\vx \mid \mP)$ no longer factorises across time,
+and mixture heterogeneity manifests in transition dynamics.
+
+% ============================================================
+\subsection{Dyck Language with Markov Background (T4)}
+% ============================================================
+
+\paragraph{Task parameter.}
+The task parameter is a Dyck path
+\[
+\vtheta = \vd \in \{\pm 1\}^{2n},
+\]
+sampled uniformly subject to the usual balance constraints.
+
+\paragraph{Initialization (Step i).}
+For each task, a Dyck path $\vd$ is drawn independently.
+In addition, a background Markov transition matrix
+$\mQ$ is sampled once and shared across tasks.
+
+\paragraph{Sequence generation (Step iii).}
+A background sequence $(b_t)$ is generated from $\mQ$.
+Independently, a planting mask selects positions with probability $\rho$.
+The Dyck symbols overwrite background tokens at the selected positions.
+Formally,
+\[
+x_t =
+\begin{cases}
+d_j & \text{if position $t$ is selected},\\
+b_t & \text{otherwise}.
+\end{cases}
+\]
+Thus $p(\vx \mid \vd)$ combines sparse long-range
+structured dependencies with locally Markovian noise.
+Mixture variability arises from the choice of Dyck path.
