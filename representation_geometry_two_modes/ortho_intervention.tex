@@ -1,10 +1,8 @@
-The previous section established that OOD representations migrate to
-$\operatorname{col}(\hat{\mTheta})^\perp$ as task diversity grows.
-We now ask whether this geometry is \emph{causally} relevant---does the task subspace
-actively drive major-task inference, and does the orthogonal complement actively drive
-OOD and minor-task inference?
-We conduct two complementary intervention experiments across all three settings
-\texttt{E1}--\texttt{E3}.
+To further support our hypothesis, we conduct interventions to analyze the causal effects of the two subspaces encoding \texttt{M1} and \texttt{M2}, aiming to evaluate whether task subspace $\operatorname{col}(\hat{\mTheta})$ drives Bayesian task retrieval, and whether an orthogonal subspace drive extrapolative task learning.
+%The previous section established that OOD representations migrate to
+%$\operatorname{col}(\hat{\mTheta})^\perp$ as task diversity grows.
+%We now ask whether this geometry is \emph{causally} relevant---does the task subspace actively drive major-task inference, and does the orthogonal complement actively drive OOD and minor-task inference?
+%We conduct two complementary intervention experiments across all three settings \texttt{E1}--\texttt{E3}.
 
 Let $\Delta\gL_m = \bar{\gL}_{m,\mathrm{int}} - \bar{\gL}_{m,\mathrm{base}}$
 denote the change in loss for task type $m \in \{\mathrm{maj},\mathrm{ood},\mathrm{min}\}$
@@ -21,17 +19,17 @@ $\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$ at inference
 Across all three experiments, suppressing the task subspace substantially degrades
 major-task performance---recovering a large fraction of $g_\mathrm{maj}$---while
 OOD and minor losses remain near zero or slightly \emph{decrease}.
-The small negative values in \texttt{E3} (layers~3--4) and \texttt{E2}
+{\color{blue} The small negative values in \texttt{E3} (layers~3--4) and \texttt{E2}
 (layers~9--12) reveal mild cross-task interference: the task subspace slightly
 suppresses OOD and minor performance at those layers, so the intervention yields a
 small benefit.
 These results establish that the task subspace is causally sufficient for major-task
-in-context learning and causally disjoint from the OOD and minor inference modes.
+in-context learning and causally disjoint from the OOD and minor inference modes.} \YZ{Do we remove minority intervention from the main text? Putting it in the appendix and adding explanations there?}
 
 \paragraph{Orthogonal Subspace Ablation.}
 We next ask whether OOD and minor in-context learning resides in the orthogonal
 complement of the task subspace.
-Following \secref{app:orth_ablation}, we optimise directions
+Following Appendix~\ref{app:orth_ablation}, we optimise directions
 $\hat{\mV}_\mathrm{opt} \in \operatorname{col}(\mU_\perp)$ to maximally
 disrupt minor prediction, and apply
 $\vh \leftarrow \vh - \gamma\hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top\vh$
@@ -41,19 +39,20 @@ $\operatorname{col}(\mU_\perp)$.
 The optimised directions produce large, selective loss increases for OOD and
 minor tasks---approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$---while
 major-task loss remains near zero across all layers and settings.
-The random baseline is an order of magnitude smaller, confirming the effect is
-specific to the optimised subspace rather than a generic consequence of orthogonal
-projections.
+{\color{blue} The random baseline is an order of magnitude smaller, confirming the effect is
+specific to the optimised subspace rather than a generic consequence of orthogonal projections. 
+Appendix~\ref{app:orth_decomp} provides detailed investigation into what information the orthogonal directions encode. We found that the orthogonal directions mostly encode prediction information.} \YZ{What is the rank of the orthogonal subspace. Say that the orthogonal subspace is discovered via XXX optimization which admits an interpretable structure using separately-held training samples (thus no overfitting).} 
 
-\paragraph{Double dissociation.}
-Together, the two experiments reveal a clean double dissociation:
-the task subspace $\operatorname{col}(\hat{\mTheta})$ causally supports
-major-task inference and is causally irrelevant to OOD and minor-task performance,
-while the orthogonal complement $\operatorname{col}(\mU_\perp)$ causally supports
-OOD and minor-task generalisation and is irrelevant to major-task performance.
-This causal double dissociation confirms the representational geometry identified
-in \secref{sec:representation_geometry} and provides a mechanistic account of how
-the two inference modes co-exist without mutual interference.
+\paragraph{Conclusions.} Together, the complementary interventions reveals that the two inference modes \texttt{M1}, \texttt{M2} depend on the majority task subspace and an orthogonal subspace respectively. Thus, in-distribution vs.~OOD generalization behaviors are represented by near-orthogonal subspaces, confirming our hypothesis. \YZ{Try to save space...}
+%\paragraph{Double dissociation.}
+%Together, the two experiments reveal a clean double dissociation:
+%the task subspace $\operatorname{col}(\hat{\mTheta})$ causally supports
+%major-task inference and is causally irrelevant to OOD and minor-task performance,
+%while the orthogonal complement $\operatorname{col}(\mU_\perp)$ causally supports
+%OOD and minor-task generalisation and is irrelevant to major-task performance.
+%This causal double dissociation confirms the representational geometry identified
+%in %\secref{sec:representation_geometry} and provides a mechanistic account of how
+%the two inference modes co-exist without mutual interference.
 
 \begin{table}[t]
 \centering
@@ -61,22 +60,20 @@ the two inference modes co-exist without mutual interference.
 \renewcommand{\arraystretch}{0.95}
 \setlength{\tabcolsep}{5pt}
 \caption{%
-\textbf{Causal intervention results across all three settings.}
-Each cell reports $\Delta\gL_m / g_m \times 100\%$, averaged across the indicated
-layer range. Left block: task-subspace intervention
-($\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^{\top}\vh$).
-Right block: optimised orthogonal ablation
-($\vh \leftarrow \vh - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^{\top}\vh$).
-\textit{Rand.} is the mean over 5 random same-rank directions from
-$\operatorname{col}(\mU_{\perp})$. \texttt{E1}: coin-bias Bayesian inference (CE);
-\texttt{E2}: linear regression (RMSE); \texttt{E3}: latent-variable Markov inference (CE).%
+\textbf{Causal intervention on subspaces.}
+We report relative loss degradation $\Delta\gL_m / g_m \times 100\%$ averaged across layer ranges, under task-subspace intervention (left block) and
+%($\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^{\top}\vh$).
+orthogonal subspace intervention (right block).
+%($\vh \leftarrow \vh - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^{\top}\vh$).
+``Rand.'' is the baseline averaged over $5$ seeds: random subspace intervention within $\operatorname{col}(\hat{\mTheta})^{\perp}$.
+%mean over 5 random same-rank directions from $\operatorname{col}(\mU_{\perp})$.
 }
 \label{tab:interventions}
 \begin{tabular}{l l ccc cccc}
 \toprule
 & &
 \multicolumn{3}{c}{Task Subspace Interv.\ (\%)} &
-\multicolumn{4}{c}{Orth.\ Subspace Ablation (\%)} \\
+\multicolumn{4}{c}{Orth.\ Subspace Interv. (\%)} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-9}
 Exp. & Layers &
 \multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & \multicolumn{1}{c}{Min.} &
@@ -84,7 +81,7 @@ Exp. & Layers &
 \midrule
 \texttt{E1} & $1$--$4$  & 211.1 &    12.1 &    14.2 & 4.0 &  95.8 & 103.4 & 2.9 \\
 \texttt{E3} & $2$--$4$  & 132.0 &    13.1 &    10.7 & 2.1 &  99.6 & 106.5 & 3.0 \\
-\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & $-$1.4  & 3.8 & 163.7 & 168.3 & 2.4 \\
+\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & $-$1.4  & 3.0 & 85.4 & 83.9 & 1.9 \\
 \bottomrule
 \end{tabular}
 \end{table}

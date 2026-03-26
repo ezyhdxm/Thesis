@@ -53,7 +53,7 @@ Note that \texttt{P2} and \texttt{P3} implies \texttt{P1}: the coefficients coll
 on the true task. 
 %\YZ{Do we want to comment that it is theoretically possible to map $\vtheta_z + \vnu_{s_t}$ to the probability vector $p(\cdot \mid s_t, z)$? It is one possibility for a model to use its internal representation to encode Bayesian posterior, but I am not sure if this argument holds generally.}
 
-\subsection{Empirical evaluation of task vectors}\label{sec:emp-task-vector}
+\subsection{Empirical evaluation of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
 We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ with empirical averages over a test sample of 1,024 independent sequences (?). For simplicity,  denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
 
 \paragraph{Evaluating long-context decoupling.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,
@@ -160,7 +160,7 @@ We next test whether property \texttt{P2} holds at finite context. At each posit
 \end{figure}
 
 \paragraph{Evaluating Bayesian posterior alignment.} To validate the approximation in Eq.~(\ref{eq:posterior_alignment_main}), we calculate the ground-truth posterior $\alpha_{t,z}$ through theoretical derivation (Appendix~\ref{app:posterior-computation})and extract the model's coefficients $\beta_{t,k}$ by projecting centered hidden states onto the task-vector simplex $\{\sum_{k \le K} \lambda_{k} \hat \vtheta_{k}: \lambda_{k} \ge 0, \sum \lambda_{k} = 1 \}$. %Then, we treat $\valpha_t = (\alpha_{t,z})_{z \in \gZ}$ and $\vbeta_t = (\beta_{t,z})_{z \in \gZ}$ as two probability distributions over $\gZ$. 
-Figure~\ref{fig:beta_alpha_trajectory} reports both quantities at a representative middle layer for each setting \texttt{E1}--\texttt{E3}, for sequences generated from task~1. Across all three tasks, the simplex-projected mean $\bar\beta_{t,k}$ tracks the Bayesian posterior $\alpha_{t,k}$ as context accumulates. Projections from later layers yield even tighter agreement (Appendix~\ref{app:posterior-alignment-layers}); unconstrained (non-simplex) coefficients are reported in Appendix~\ref{app:posterior-alignment-raw}.
+Figure~\ref{fig:beta_alpha_trajectory} reports both quantities at a representative middle layer for each setting \texttt{E1}--\texttt{E3}, for sequences generated from task~1. Across all three tasks, the simplex-projected mean $\bar\beta_{t,k}$ tracks the Bayesian posterior $\alpha_{t,k}$ as context accumulates. Appendix~\ref{app:posterior-alignment-layers} shows that the agreement strengthens in later layers and holds approximately for the unconstrained coefficients, confirming that the alignment is not an artifact of the simplex projection.
 
 
 \begin{figure}[t]
@@ -234,7 +234,8 @@ Figure~\ref{fig:beta_alpha_trajectory} reports both quantities at a representati
 Additive separability does not hold uniformly across layers.
 Table~\ref{tab:eta2_final} and Figure~\ref{fig:additive_sep} (Appendix~\ref{app:additive-separability}) show that $\eta^2_{\mathrm{interaction}}$ grows substantially in the late layers of \texttt{E3}, indicating that these layers learn task-specific token encodings.
 Consequently, the interpolation $R^2$ (Figure~\ref{fig:averaging_r2}) degrades in these layers.
-For example, it plateaus around $0.85$ and $0.59$ in the last two layers of \texttt{E3}, since the additive model in Eq.~(\ref{eq:additive_interp_main}) cannot capture such task--token interactions.
+For example, it plateaus around $0.60$ and $0.52$ in the last two layers of \texttt{E3}, since the additive model in Eq.~(\ref{eq:additive_interp_main}) cannot capture such task--token interactions.
+Appendix~\ref{app:ols-probe-e3} provides a finer-grained variance decomposition of the hidden representations layer by layer: the unique contribution of task identity peaks at the middle layer and decays as later layers increasingly devote representational capacity to the output prediction, consistent with the empirical observation that task vectors are most effectively extracted from middle layers~\citep{hendel2023context}.
 
 \subsection{Intervention analysis of task vectors} 
 

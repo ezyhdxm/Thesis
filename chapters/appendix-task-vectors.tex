@@ -316,6 +316,97 @@ departures appear in late layers of \texttt{E3}.}
 \end{figure}
 
 % ---------------------------------------------------------------------------
+\section{OLS Probe Variance Decomposition for Experiment~\texttt{E3}}%
+\label{app:ch5:ols-probe}
+% ---------------------------------------------------------------------------
+
+To complement the ANOVA analysis of additive separability, we fit an
+ordinary-least-squares (OLS) probe that attributes variance in the raw
+residual-stream representation $\vh_t$ to three substantive feature
+groups---task identity, current token, and the model's output logit---plus
+a position nuisance block.
+Concretely,
+\begin{equation}
+  \vh_t
+  \;=\;
+  \mW_z\,\tilde{\ve}_z
+  \;+\;
+  \mW_s\,\tilde{\ve}_{s_t}
+  \;+\;
+  \mW_\ell\,\hat{p}_t
+  \;+\;
+  \mW_p\,\tilde{\ve}^{(\mathrm{pos})}_t
+  \;+\;
+  \vb
+  \;+\;
+  \varepsilon_t,
+  \label{eq:ch5:ols-probe}
+\end{equation}
+where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ is the one-hot encoding of the
+ground-truth task $z\in[K]$ with the last column dropped (to avoid the
+dummy-variable trap), $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ is the
+analogously truncated one-hot of the current token $s_t$,
+$\hat{p}_t\in\mathbb{R}^V$ is the model's output logit vector,
+$\tilde{\ve}^{(\mathrm{pos})}_t\in\{0,1\}^{P-1}$ is the truncated one-hot
+of the probe position index among the $P$ evaluation positions,
+$\vb\in\mathbb{R}^d$ is an intercept vector, and $\varepsilon_t$ is the
+residual.
+We evaluate at positions $t\in[170,190]$ on $2^{13}$ sequences from the
+fully trained model for experiment \texttt{E3} ($K{=}3$ major tasks,
+no minor tasks, post-MLP extraction).
+
+\paragraph{Marginal and partial \texorpdfstring{$R^2$}{R2}.}
+The \emph{marginal $R^2$} of a feature group $A$ is the $R^2$ from
+regressing $\vh_t$ on $A$ together with the position nuisance block, but
+excluding the other two substantive groups.
+The \emph{partial $R^2$} measures the unique contribution of group $A$
+after accounting for all other groups:
+\begin{equation}
+  \Delta R^2_A
+  \;=\;
+  \frac{R^2_{\mathrm{joint}} - R^2_{-A}}{1 - R^2_{-A}},
+  \label{eq:ch5:partial-r2}
+\end{equation}
+where $R^2_{-A}$ denotes the $R^2$ of the reduced model obtained by
+dropping only the regressors in group $A$ while keeping all other groups.
+Partial $R^2$ isolates a feature's contribution from shared variance.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]%
+  {representation_geometry_two_modes/Figs/probe_e3.png}
+\caption{%
+\textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
+\emph{Left}: marginal $R^2$ of each substantive group together with the
+position nuisance encoding.
+\emph{Right}: partial $R^2$ (unique contribution, Eq.~\ref{eq:ch5:partial-r2})
+after controlling for the other two substantive blocks.
+Results are shown layer-by-layer (post-MLP, layers~$0$--$5$) at context
+positions $t\in[170,190]$.%
+}
+\label{fig:ch5:ols-probe-e3}
+\end{figure}
+
+\paragraph{Results.}
+The joint model~\eqref{eq:ch5:ols-probe} achieves
+$R^2_{\mathrm{joint}}\in[0.91,0.96]$ across all layers, confirming that
+task identity, token identity, and the output logit together give a
+near-complete linear account of $\vh_t$ at late context positions.
+The partial $R^2$ of task identity rises from near zero at layer~0 to a
+peak of $0.68$ at layer~3, then decays to $0.41$--$0.44$ at layers~4--5.
+This non-monotone profile indicates that an explicit task representation is
+strongest at the middle layer and is subsequently folded into the model's
+output computation.
+By the final layer the logit is the dominant unique predictor (partial
+$R^2 \approx 0.88$), consistent with tight coupling between deepest
+representations and immediate next-token prediction.
+The decay of the task-identity partial $R^2$ after layer~3 is consistent
+with the growing interaction proportion $\eta^2_{\mathrm{interaction}}$
+in Table~\ref{tab:ch5:eta2} and Figure~\ref{fig:ch5:additive-sep}: as late
+layers develop task-specific token encodings, the portion of $\vh_t$
+uniquely attributable to the discrete task label decreases.
+
+% ---------------------------------------------------------------------------
 \section{Bayesian Posterior Computation}\label{app:ch5:posterior-computation}
 % ---------------------------------------------------------------------------
 
@@ -498,6 +589,109 @@ Strong OOD performance in the later training regime at high task diversity
 is consistent with the emergence of the approximate, context-based inference
 mode discussed in Section~\ref{sec:ch5:two-modes}.}
 \label{fig:ch5:id-ood-loss}
+\end{figure}
+
+\subsection{Simplex trajectories of hidden-state projections}%
+\label{app:ch5:traj-simplex}
+
+Figure~\ref{fig:ch5:ood-r2} in the main text summarises the orthogonality of
+OOD representations via a scalar $R^2$ curve.
+Here we provide a complementary geometric view that makes the separation
+between major-task and OOD representations explicit.
+
+We extract hidden states from the residual stream after the MLP at a
+representative intermediate layer (cf.\ Section~\ref{app:ch5:extract}).
+Task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$ are
+estimated by averaging the major-task hidden states over a late-context window
+and centering by the grand mean.
+For each position $t$ we apply the affine, sum-to-one projection described in
+Section~\ref{app:ch5:lambda-computation} (Step~1) to the batch-mean centered
+hidden state, obtaining barycentric coordinates $\lambda_{t,k}$ visualized as
+a point in the frame of $\Delta^2$ with vertices at
+$\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+Marker size encodes the projection $R^2$; lines trace the trajectory as
+context grows.
+
+\paragraph{Results.}
+Figure~\ref{fig:ch5:traj-simplex} shows results for \texttt{E1}--\texttt{E3}
+under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no
+minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$
+minor tasks).
+As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and
+major-task representations becomes pronounced: OOD projections move to
+coordinates far outside the simplex and carry smaller $R^2$, indicating that
+OOD hidden states are increasingly orthogonal to
+$\operatorname{col}(\hat{\mTheta})$.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/coin_traj_0.png}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/coin_traj_1024.png}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/linear_traj_0.png}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/linear_traj_1024.png}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/latent_traj_0.png}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/latent_traj_1024.png}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \caption{%
+    \textbf{Affine projection trajectories onto the task-vector simplex
+    for \texttt{E1}--\texttt{E3}.}
+    Each panel plots the affine OLS coordinates
+    $(\lambda_{t,1},\lambda_{t,2},\lambda_{t,3})$ (sum-to-one, no
+    nonnegativity constraint) of the batch-mean centered hidden state at an
+    intermediate layer onto the barycentric frame defined by the three
+    task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex
+    vertices, $\bigstar$).
+    Solid lines (blue shades) trace each major task's trajectory as context
+    grows; dashed red lines show OOD trajectories.
+    Marker size encodes projection $R^2$.
+    \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse
+    with low $R^2$ for all tasks.
+    \emph{Right column} ($N_{\mathrm{min}}=1024$): major-task trajectories
+    converge toward the simplex vertices with high $R^2$; OOD coordinates
+    fall far outside the simplex with smaller $R^2$, directly reflecting
+    their near-orthogonality to $\operatorname{col}(\hat{\mTheta})$ at high
+    task diversity.%
+  }
+  \label{fig:ch5:traj-simplex}
 \end{figure}
 
 \subsection{Orthogonal subspace ablation: implementation details}%

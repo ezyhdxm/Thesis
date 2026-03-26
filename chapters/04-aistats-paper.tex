@@ -4,12 +4,12 @@
 \newcommand{\mA}{\boldsymbol{A}}
 \newcommand{\mP}{\boldsymbol{P}}
 
-\chapterpreface{%
-  This chapter is based on joint work with Keith Levin and adapts the paper
-  ``Improved Dependence on Coherence in Eigenvector and Eigenvalue Estimation
-  Error Bounds,'' published at the Twenty-eighth International Conference on
-  Artificial Intelligence and Statistics (AISTATS 2025).
-}
+% \chapterpreface{%
+%   This chapter is based on joint work with Keith Levin and adapts the paper
+%   ``Improved Dependence on Coherence in Eigenvector and Eigenvalue Estimation
+%   Error Bounds,'' published at the Twenty-eighth International Conference on
+%   Artificial Intelligence and Statistics (AISTATS 2025).
+% }
 
 Chapter~2 showed that the coherence dependence of the spectral estimator
 under the entrywise metric is a genuine limitation of that estimator, not a
@@ -748,7 +748,7 @@ Equation~\eqref{eq:ch3:old-bound}, which would produce visibly separated curves.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{aistats2025/figs/ev_gauss.png}
+  \includegraphics[width=0.65\linewidth]{aistats2025/figs/ev_gauss.png}
   \caption{Eigenvalue estimation error as a function of $n$ for Gaussian
   heteroscedastic noise, varying coherence $\mu_0 \in \{O(1), O(n^{1/4}),
   O(n^{1/2}), O(n)\}$. Each point averages $300$ trials. Shaded bands
@@ -774,7 +774,7 @@ are consistent with our conjectured extension.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{aistats2025/figs/ev_mc.png}
+  \includegraphics[width=0.65\linewidth]{aistats2025/figs/ev_mc.png}
   \caption{Eigenvalue estimation error for rank-one matrix completion as a
   function of $n$. Colors indicate coherence level. Dashed lines show the
   predicted $n^{-1/2}$ rate from Equation~\eqref{eq:ch3:eigenvalue}.
@@ -800,7 +800,7 @@ bound.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{aistats2025/figs/ev_net.png}
+  \includegraphics[width=0.65\linewidth]{aistats2025/figs/ev_net.png}
   \caption{Eigenvalue estimation error for sparse network estimation.
   Dashed lines show the $\mu_0/\sqrt{n}$ rate predicted by
   Equation~\eqref{eq:ch3:eigenvalue}. Shaded bands are $95\%$ bootstrap

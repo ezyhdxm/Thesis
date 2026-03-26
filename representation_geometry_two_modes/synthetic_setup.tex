@@ -7,7 +7,7 @@ In the four synthetic experiments, we first draw a latent variable $z$ and then 
 \paragraph{E1.~Rolling biased dice.} Each latent $\vz$ is associated with a probability vector $\vp_\vz$. We choose $\vp_{\vz}$ for three major tasks with different $\mathrm{mean}(\vp_\vz)$: 4.5 (high-avg), 3.5 (mid-avg), 2.5 (low-avg) respectively; see Table~\ref{tab:pz} in Appendix~\ref{app:E1:details}. For any additional task, $\vp_\vz$ is drawn from symmetric Dirichlet
 prior $\mathrm{Dir}( \mathrm{1}_6)$. For each sequence in our data, we first sample $\vz$ and then sample tokens independently using $\vp_\vz$.
 
-\paragraph{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we view a latent $\vz$ as the $D$-dim weight vector in linear regression sampled from the standard Gaussian distribution $\vz \sim \gN(\vzero, \mI_D)$. Here, $D = 6$. For each sequence, we first sample $\vz$ and then $T/2$ input-output pairs $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$ according to 
+\paragraph{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we view a latent $z$ as the $D$-dim weight vector in linear regression sampled from the standard Gaussian distribution $z := \vw \sim \gN(\vzero, \mI_D)$. Here, $D = 6$. For each sequence, we first sample $z$ and then $T/2$ input-output pairs (treating each vector/scalar as a token) $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$ according to 
 \[
 \vx_t \sim \mathcal{N}(\vzero,\mI_D),
 \qquad

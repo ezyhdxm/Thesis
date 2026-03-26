@@ -1,31 +1,33 @@
 \subsection{Computing projection coefficients $\beta_{t,k}$}\label{app:lambda-computation}
 
-We describe how the simplex-constrained coefficients $\beta_{t,k}$ appearing in the interpolation model~\eqref{eq:additive_interp_main} and the posterior alignment analysis are extracted from hidden states.
-
-Let $\hat{\vtheta}_1,\dots,\hat{\vtheta}_K \in \R^d$ denote the centered task vectors obtained by averaging (Appendix~\ref{app:task-vec-extract}), satisfying $\sum_k \hat{\vtheta}_k = \vzero$.
-Given a hidden state $\vh_t^{(\ell)}$ at position~$t$ and layer~$\ell$, we form the centered vector
+We describe how the simplex-constrained coefficients $\beta_{t,k}$ in the interpolation model~\eqref{eq:additive_interp_main} are extracted from hidden states.
+Let $\hat{\vtheta}_1,\dots,\hat{\vtheta}_K \in \R^d$ be the centered task vectors (Appendix~\ref{app:task-vec-extract}), and let
 \[
-\bar{\vh}_t \;=\; \vh_t^{(\ell)} - \hat{\vmu}_t,
+\bar{\vh}_t \;=\; \vh_t^{(\ell)} - \hat{\vmu}_t
 \]
-where $\hat{\vmu}_t$ is the empirical grand mean at position $t$.
+be the centered hidden state at position~$t$ and layer~$\ell$, where $\hat{\vmu}_t$ is the empirical grand mean.
+Following the main text, we obtain $\beta_{t,k}$ by projecting $\bar{\vh}_t$ onto the task-vector simplex
+$\bigl\{\sum_k \beta_k\,\hat{\vtheta}_k : \beta_k \ge 0,\,\sum_k \beta_k = 1\bigr\}$,
+implemented in two steps.
+
+\paragraph{Step 1: Affine projection.}
+We first find coefficients satisfying
+$\bar{\vh}_t \approx \sum_{k=1}^K \beta_{t,k}\,\hat{\vtheta}_k$ with $\sum_k \beta_{t,k} = 1$,
+without enforcing nonnegativity.
+Using $\hat{\vtheta}_K$ as an anchor reduces this to an unconstrained least-squares problem
+in $K-1$ variables, solved via the pseudoinverse of the matrix of pairwise differences
+$[\hat{\vtheta}_1 - \hat{\vtheta}_K \mid \cdots \mid \hat{\vtheta}_{K-1} - \hat{\vtheta}_K]$.
+The resulting affine coefficients satisfy sum-to-one but may be negative;
+they are reported without the simplex step in Appendix~\ref{app:posterior-alignment-layers}.
+
+\paragraph{Step 2: Simplex projection.}
+To enforce $\beta_{t,k} \ge 0$, we project the affine coefficients onto $\Delta^{K-1}$
+via the standard Euclidean simplex projection~\citep{duchi2008efficient}: sort in decreasing order and apply a uniform threshold so that the result is nonnegative and sums to one.
+The projected coefficients $\beta_{t,k}$ are what the main text refers to as
+the simplex-projected interpolation coefficients.
 
 
-\paragraph{Simplex projection.}
-The affine solution $\beta_{t,k}$ may lie outside the probability simplex $\Delta^{K-1}$.  We project via the standard Euclidean simplex projection%~\citep{duchi2008efficient}
-: sort the entries in decreasing order, find $\rho = \max\{j : \beta_{(j)} - \tfrac{1}{j}(\sum_{i=1}^j \beta_{(i)} - 1) > 0\}$, set $\tau = \tfrac{1}{\rho}(\sum_{i=1}^\rho \beta_{(i)} - 1)$, and return $\max(\beta_{t,k} - \tau, 0)$.
-
-
-\paragraph{Affine projection.}
-We seek coefficients $\beta_{t,k}$ satisfying
-$\bar{\vh}_t \approx \sum_{k=1}^K \beta_{t,k}\, \hat{\vtheta}_k$ with $\sum_{k=1}^K \beta_{t,k} = 1$.
-Using $\hat{\vtheta}_K$ as an anchor, define $\mD = [\hat{\vtheta}_1 - \hat{\vtheta}_K \mid \cdots \mid \hat{\vtheta}_{K-1} - \hat{\vtheta}_K] \in \R^{d \times (K-1)}$ and solve
-\[
-\hat{\vgamma} \;=\; \mD^{+}\,(\bar{\vh}_t - \hat{\vtheta}_K) \;\in\; \R^{K-1},
-\]
-where $\mD^{+}$ is the pseudoinverse.  Set $\beta_{t,k} = \hat{\gamma}_k$ for $k \le K{-}1$ and $\beta_{t,K} = 1 - \sum_{k=1}^{K-1}\hat{\gamma}_k$.
-
-
-\subsection{$\alpha$-Injection}
+\subsection{Simplex Intervention Details}
 \label{app:alpha_injection}
 
 To obtain causal evidence for the interpolation model, we intervene on the hidden state at layer~$\ell$ during the forward pass. Let
@@ -33,15 +35,15 @@ To obtain causal evidence for the interpolation model, we intervene on the hidde
 \mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{-1}\hat{\mTheta}
 \]
 denote the orthogonal projector onto the task subspace, where $\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors.  
-We replace the task-subspace component with a target interpolation:
+We substitute the task-subspace component with a target interpolation, replacing the model's original coefficients $\beta_{t,k}$ with coefficients $\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
 \[
-\vh_t^{(\ell),\mathrm{inj}}
+\vh_t^{(\ell),\mathrm{int}}
 =
 \hat{\vmu}_t
 + \sum_{k=1}^K \alpha_{t,k}^{*}\, \hat{\vtheta}_k
-+ (\mI - \mP_{\mathrm{task}})\bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr),
++ (\mI - \mP_{\mathrm{task}})\bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr).
 \]
-where $\alpha_{t,k}^{*}$ are target interpolation coefficients randomly drawn from the simplex $\Delta^{K-1}$.  
+This steers the hidden representation to a chosen point in the task-vector simplex while leaving the orthogonal complement unchanged.  
 The model then completes the forward pass from layer~$\ell$ onward using the modified hidden state.
 
 \paragraph{Mode-output baseline.}
@@ -50,20 +52,23 @@ As another baseline, we compare against a \emph{mode output}, defined as the pre
 k^\star = \arg\max_k \alpha_{t,k}^{*}.
 \]
 In this baseline, the model output is replaced with the prediction associated with the pure task $k^\star$, effectively ignoring the mixture structure of $\alpha^*$.  
-Figure~\ref{fig:injection_simplex_compare} shows the outputs obtained under different injected task mixtures (points in the simplex).  
-Across experiments \texttt{E1}, \texttt{E2}, and \texttt{E3}, the outputs produced after $\alpha$-injection closely match the theoretical targets corresponding to the injected mixture coefficients.  
+Figure~\ref{fig:injection_simplex_compare} shows the outputs obtained under different target task mixtures (points in the simplex).  
+Across experiments \texttt{E1}, \texttt{E2}, and \texttt{E3}, the outputs produced after the simplex intervention closely match the theoretical targets corresponding to the substituted mixture coefficients.  
 In contrast, the mode-output baseline exhibits substantially larger errors (measured by KL divergence or RMSE).  
 These results provide causal evidence that the model encodes tasks within a continuous task-vector simplex and that downstream predictions depend smoothly on the interpolation coefficients.
 
 \begin{figure}[H] \centering \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/coin_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/linear_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/latent_mode_injection_compare.png} \end{subfigure} \caption{\textbf{Intervention on interpolation coefficients show causal effects of task-vector simplex:} In experiments \texttt{E1, E2, E3}, we steer the model output by substituting the interpolation coefficients $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$, effectively changing to a new representation in the task-vector simplex. Under various new task mixtures (points in simplex plots), steered model outputs are also more aligned with theoretical target outputs compared with the mode outputs that outputs with respect to the task $k^\star$ with the largest $\alpha_{t,k}^*$. } \label{fig:injection_simplex_compare} \end{figure}
 
 
-\subsection{Posterior alignment across layers}\label{app:posterior-alignment-layers}
+\subsection{Additional posterior alignment results}\label{app:posterior-alignment-layers}
 
-Figure~\ref{fig:beta_alpha_trajectory} in the main text reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.  Here we show the same analysis at later layers, where the projection coefficients track the Bayesian posterior $\alpha_{t,k}$ even more closely.
+Figure~\ref{fig:beta_alpha_trajectory} in the main text reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.
+Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients.
 
-% TODO: replace placeholder filenames with actual figure files
-\begin{figure}[H]
+\paragraph{Later layers.}
+At later layers the projection coefficients track the Bayesian posterior $\alpha_{t,k}$ even more closely than at the middle layer shown in the main text.
+
+\begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.32\linewidth}
     \centering
@@ -85,12 +90,11 @@ Left: Dice (\texttt{E1}). Middle: linear regression (\texttt{E2}). Right: latent
 \label{fig:beta_alpha_later_layers}
 \end{figure}
 
-\subsection{Unconstrained projection coefficients}\label{app:posterior-alignment-raw}
+\paragraph{Unconstrained coefficients.}
+For completeness, we also report the unconstrained coefficients $\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection but without the simplex step (coefficients may be negative or exceed~1).
+The close match with the posterior even before simplex projection confirms that the alignment is not an artifact of the projection procedure.
 
-For completeness, we report the unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection onto the task-vector subspace but without the simplex projection step (i.e.\ coefficients may be negative or exceed~1).
-
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{subfigure}{0.32\linewidth}
     \centering
@@ -106,7 +110,8 @@ For completeness, we report the unconstrained projection coefficients $\beta_{t,
     \centering
     \includegraphics[width=\linewidth]{Figs/latent_beta_alpha_traj_raw.png}
 \end{subfigure}
-\caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded percentile bands).  Unlike Figure~\ref{fig:beta_alpha_trajectory}, no simplex projection is applied.
+\caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded percentile bands).
+No simplex projection is applied; coefficients may be negative or exceed~1.
 Left: Dice (\texttt{E1}). Middle: linear regression (\texttt{E2}). Right: latent Markov (\texttt{E3}).}
 \label{fig:beta_alpha_raw}
 \end{figure}

@@ -9,12 +9,12 @@
 \newcommand{\wtM}{\widetilde{\mM}}
 \newcommand{\bbKrmu}{\mathbb{K}_{r,\mu}}
 
-\chapterpreface{%
-  This chapter is based on joint work with Keith Levin and adapts the paper
-  ``Coherence-free Entrywise Estimation of Eigenvectors in Low-rank
-  Signal-plus-noise Matrix Models,'' published at the Thirty-eighth Annual
-  Conference on Neural Information Processing Systems (NeurIPS 2024).
-}
+% \chapterpreface{%
+%   This chapter is based on joint work with Keith Levin and adapts the paper
+%   ``Coherence-free Entrywise Estimation of Eigenvectors in Low-rank
+%   Signal-plus-noise Matrix Models,'' published at the Thirty-eighth Annual
+%   Conference on Neural Information Processing Systems (NeurIPS 2024).
+% }
 
 Fine-grained spectral estimation asks not merely whether an estimated eigenspace
 is globally close to its target, but how estimation error is distributed across
@@ -695,7 +695,7 @@ most pronounced).
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{neurips2024/figs/bern_gauss_ec.png}
+  \includegraphics[width=0.65\linewidth]{neurips2024/figs/bern_gauss_ec.png}
   \caption{$\ell_\infty$ estimation error as a function of $n$ for the
   spectral estimator and Algorithm~\ref{alg:ch2:rank-one} under three
   coherence levels $\mu = na^2$ (Bernoulli signal, Gaussian noise).
@@ -716,7 +716,7 @@ shows substantially reduced coherence dependence.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
+  \includegraphics[width=0.65\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
   \caption{$\ell_{2,\infty}$ estimation error for rank-$r=2$ estimation as
   a function of $n$. Colors indicate coherence level. Shaded bands are
   $95\%$ bootstrap confidence intervals.}

@@ -61,13 +61,13 @@ set a uniform prior $\pi_k = 1 / K_{\mathrm{maj}}$.
 \paragraph{Generative model.}
 Each task $z = k$ is parameterised by a weight vector
 $\vw_k \in \R^D$.  The sequence consists of input--output pairs
-$(x_1, y_1), (x_2, y_2), \ldots$ where
-$x_t \sim \mathcal{N}(\vzero, \mathbf{I}_D)$ and
-$y_t = \vw_k^\top x_t + \varepsilon_t$ with
+$(\vx_1, y_1), (\vx_2, y_2), \ldots$ where
+$\vx_t \sim \mathcal{N}(\vzero, \mI_D)$ and
+$y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
 $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ independently.
 
 \paragraph{Posterior derivation.}
-At position $t$, define $X_{1:t} = (x_1, \ldots, x_t)^\top \in \R^{t \times D}$
+At position $t$, define $X_{1:t} = (\vx_1, \ldots, \vx_t)^\top \in \R^{t \times D}$
 and $Y_{1:t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
 log-likelihood under task $k$ is
 \[
@@ -76,18 +76,18 @@ log-likelihood under task $k$ is
 -\frac{t}{2}\log(2\pi\sigma^2)
 \;-\;
 \frac{1}{2\sigma^2} \sum_{\tau=1}^{t}
-(y_\tau - \vw_k^\top x_\tau)^2.
+(y_\tau - \vw_k^\top \vx_\tau)^2.
 \]
 We define the cumulative sum of squared residuals
-$\mathrm{SSR}_k(t) = \sum_{\tau=1}^{t} (y_\tau - \vw_k^\top x_\tau)^2$.
+$\mathrm{SSR}_k(t) = \sum_{\tau=1}^{t} (y_\tau - \vw_k^\top \vx_\tau)^2$.
 The filtering posterior at position $t$ (using only
-$(x_1, y_1), \ldots, (x_{t-1}, y_{t-1})$ to predict $y_t$) shifts the
+$(\vx_1, y_1), \ldots, (\vx_{t-1}, y_{t-1})$ to predict $y_t$) shifts the
 sum by one position:
 \begin{equation}\label{eq:linear-posterior}
 \alpha_{t,k}
 \;=\;
-\frac{\pi_k \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_k(t{-}1)\bigr)}
-     {\sum_{k'=1}^{K} \pi_{k'} \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_{k'}(t{-}1)\bigr)},
+\frac{\pi_k \exp\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_k(t{-}1)\bigr)}
+     {\sum_{k'=1}^{K} \pi_{k'} \exp\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_{k'}(t{-}1)\bigr)},
 \end{equation}
 where $\mathrm{SSR}_k(0) = 0$ (no observations available at the first position).
 
@@ -186,15 +186,15 @@ Here the approximate hypothesis space consists of several memorized weight
 vectors together with a continuous ``new'' component.  Under the new
 hypothesis, the task parameter is assigned an isotropic Gaussian prior
 \[
-\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mathbf{I}_D),
+\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mI_D),
 \]
 while the likelihood remains
-$y_t \mid x_t,\vw \sim \mathcal{N}(x_t^\top \vw, \sigma^2)$.
+$y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw, \sigma^2)$.
 The posterior mean under this Gaussian prior is the ridge-regression estimator
 \[
 \hat{\vw}_{\mathrm{ridge}}(t)
 =
-(X_{1:t}^\top X_{1:t} + \tau^2 \mathbf{I}_D)^{-1} X_{1:t}^\top Y_{1:t}.
+(X_{1:t}^\top X_{1:t} + \tau^2 \mI_D)^{-1} X_{1:t}^\top Y_{1:t}.
 \]
 Thus the approximate predictor can be interpreted as Bayesian model averaging
 between finitely many memorized tasks and a Gaussian-prior ``new task''
@@ -231,16 +231,16 @@ previously unseen tasks.  This interpretation explains why unigram, bigram,
 and ridge predictors arise naturally in our comparisons.
 
 %% ——————————————————————————————————————————————————————————
-\subsection{Implementation Notes}\label{app:posterior-impl}
+%\subsection{Implementation Notes}\label{app:posterior-impl}
 
-All posterior computations are performed in log-space to avoid numerical
-underflow.  Specifically, we maintain unnormalised log-weights
-$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
-and normalise via the log-sum-exp operation:
-\[
-\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
-\]
-Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$ (or $10^{-30}$
-for the linear regression task) before taking logarithms, ensuring
-well-defined log-probabilities even for extreme parameter configurations.
+%All posterior computations are performed in log-space to avoid numerical
+%underflow.  Specifically, we maintain unnormalised log-weights
+%$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
+%and normalise via the log-sum-exp operation:
+%\[
+%\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
+%\]
+%Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$ (or $10^{-30}$
+%for the linear regression task) before taking logarithms, ensuring
+%well-defined log-probabilities even for extreme parameter configurations.
 

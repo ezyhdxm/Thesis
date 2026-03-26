@@ -12,11 +12,13 @@
 *.synctex.gz
 *.toc
 *.xdv
+*.zip
 
 /thesis.pdf
 /MultipleWeightedNetworks/.git-embedded-backup/
 /aistats2025.zip
 /neurips2024.zip
+/representation_geometry_two_modes/
 /code/
 
 .DS_Store

@@ -1,10 +1,16 @@
 \documentclass{article}
 \input{math_commands}
 \usepackage{graphicx} % Required for inserting images
-\usepackage{geometry}
-\usepackage{enumitem}
-\geometry{a4paper, margin=1in}
+
+%%%  Neurips will load the following
+%\usepackage{geometry}
+%\geometry{a4paper, margin=1in}
+%\usepackage{natbib}
+%%%
+\usepackage[numbers]{natbib}
+
 \usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
 \usepackage{subcaption}
 \usepackage{caption}
 \captionsetup{font=small}
@@ -16,10 +22,20 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{hyperref}
-\usepackage{natbib}
 \usepackage{comment}
 \usepackage{siunitx}
 \usepackage[normalem]{ulem}
+\usepackage{neurips2026}
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+%\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+%\usepackage{booktabs}       % professional-quality tables
+%\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+%\usepackage{xcolor}         % colors
+\usepackage{tcolorbox}
 \usetikzlibrary{positioning,calc,fit,arrows.meta}
 
 \newcommand{\iid}{\mathrm{i.i.d.}}
@@ -86,27 +102,30 @@ Transformers are effective at inferring the latent task from context, either by 
 \subsection{Co-existing orthogonal subspaces}
 \label{sec:representation_geometry}
 
-\paragraph{Training setup.}
-To study how models internally represent the two inference modes simultaneously,
-we train models on a mixture of two disjoint task pools held fixed throughout training
-(see \secref{app:training-mixture} for full details).
-A small set of \textbf{major tasks} (3 per experiment) appears with dominant probability
-($1 - p_{\mathrm{minor}} = 0.9$), allowing the model to memorize each one.
-A larger pool of $N_{\mathrm{min}} = 2^k$ \textbf{minor tasks}, drawn from the same prior but
-disjoint from the major tasks, is mixed in with probability $p_{\mathrm{minor}} = 0.1$.
-Each individual minor task therefore receives weight $0.1/2^k$; for large $k$ this is
-negligible, so the model cannot memorize minor tasks and must instead rely on
-in-context demonstrations.
-The exponent $k$ thus interpolates between pure memorization (small $k$) and
-in-context approximation (large $k$).
+%\paragraph{Training data setup.}
+To study how representations accommodate both inference modes, we consider a structured latent set $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \bigcup \gZ_{\mathrm{minor}}$, where $\gZ_{\mathrm{major}}$ contains 
+\textbf{major tasks} (3 per experiment) and $\gZ_{\mathrm{minor}}$ contains $N_{\mathrm{minor}} = 2^k$ \textbf{minor tasks}, totaling $K = N_{\mathrm{minor}} + 3$ latents, with 0.9 prior probability on $\gZ_{\mathrm{major}}$ and  0.1 prior probability on $\gZ_{\mathrm{minor}}$ 
+%To study how models internally represent the two inference modes simultaneously,
+%we train models on a mixture of two disjoint task pools held fixed throughout training.
+%A small set of \textbf{major tasks} (3 per experiment) appears with dominant probability 0.9, allowing the model to memorize each one.
+%A larger pool of $N_{\mathrm{min}} = 2^k$ \textbf{minor tasks}, drawn from the same prior but
+%disjoint from the major tasks, is mixed in with probability $p_{\mathrm{minor}} = 0.1$.
+%Each individual minor task therefore receives weight $0.1/2^k$; \sout{for large $k$ this is
+%negligible, so the model cannot memorize minor tasks and must instead rely on
+%in-context demonstrations.
+%The exponent $k$ thus interpolates between pure memorization (small $k$) and
+%in-context approximation (large $k$).} 
+(see Sect.~\ref{app:training-mixture} for details). %\YZ{I feel this heuristics should be summarized as a conclusion later.}
 
-\paragraph{An orthogonality hypothesis.}
-If the two inference modes operate without mutual interference, OOD representations should
-engage directions \emph{orthogonal} to the task subspace $\operatorname{col}(\hat{\mTheta})$
-rather than re-using the same directions as major-task retrieval.
-We test this by measuring the projection $R^2$ of OOD hidden states onto
-$\operatorname{col}(\hat{\mTheta})$: high $R^2$ indicates a shared representation,
-low $R^2$ a geometrically separate one.
+\begin{tcolorbox}
+\textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
+\end{tcolorbox}
+To test this hypothesis, we train transformers for different $k$, and at each evaluation checkpoints, we extract task vectors as in Sect.~\ref{sec:task-vectors}. For hidden states from OOD sequences, we then calculate their projection $R^2$ on majority task subspace $\operatorname{col}(\hat{\mTheta})$ as the proportion explained by the task-vector subspace. $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
+%If the two inference modes operate without mutual interference, OOD representations should engage directions \emph{orthogonal} to the task subspace $\operatorname{col}(\hat{\mTheta})$ rather than re-using the same directions as major-task retrieval.
+
+%We test this by measuring the projection $R^2$ of OOD hidden states onto
+%$\operatorname{col}(\hat{\mTheta})$: high $R^2$ indicates a shared representation,
+%low $R^2$ a geometrically separate one.
 
 \paragraph{Results.}
 Figure~\ref{fig:ood_r2_combined} reports this projection $R^2$ over training
@@ -123,9 +142,8 @@ The orthogonal OOD subspace is therefore an adaptive response to task diversity,
 not a fixed property of the network architecture.
 These results confirm the orthogonality hypothesis: task diversity drives the model to
 separate its two inference modes into complementary orthogonal subspaces, with the
-task subspace dedicated to major-task retrieval and its orthogonal complement supporting
-OOD and minor-task generalisation.
-
+task subspace dedicated to major-task retrieval and its orthogonal complement supporting OOD task generalisation.
+Appendix~\ref{app:traj-simplex} provides a complementary geometric view, contrasting the low- and high-diversity extremes: OOD representations that once aligned with the task-vector simplex become nearly orthogonal to it at high diversity.
 
 \begin{figure}[t]
     \centering
@@ -147,12 +165,13 @@ OOD and minor-task generalisation.
         \label{fig:ood_latent_r2}
     \end{subfigure}
     
-    \caption{\textbf{Projection $R^2$ of OOD hidden representations on major task subspace.} Panels (left to right): \texttt{E1}, \texttt{E2}, \texttt{E3}. The horizontal axis is training step and the vertical axis is projection $R^2$. As task diversity increases, the projection $R^2$ of OOD hidden representations gets smaller, indicating the development of a different inference mode.}
+    \caption{\textbf{Projection $R^2$ of OOD hidden states on major task subspace.} Panels: \texttt{E1}, \texttt{E2}, \texttt{E3}. %The horizontal axis is training step and the vertical axis is projection $R^2$. 
+    As task diversity increases, projection $R^2$ becomes smaller, supporting the near-orthogonal representation hypothesis.}
     \label{fig:ood_r2_combined}
 \end{figure}
 
 %\section{LLM experiments}
-\subsection{Causal verification via interventions}
+\subsection{Causal interventions on subspaces}
 \label{sec:orth_ablation_main}
 
 \input{ortho_intervention}
@@ -182,6 +201,8 @@ OOD and minor-task generalisation.
 
 \input{Appendix/more_experiments_on_additive_separability}
 
+\input{Appendix/detail_hidden_probe}
+
 \input{Appendix/dyck_prefix_memorization}
 
 %\input{Appendix/task_vector_is_belief_state}
@@ -189,6 +210,8 @@ OOD and minor-task generalisation.
 \section{Two Inference Modes}
 
 \input{Appendix/id_ood_loss}
+
+\input{Appendix/ood_traj_simplex}
 
 \input{Appendix/ortho_intervene}
 

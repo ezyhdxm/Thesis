@@ -26,7 +26,8 @@ This means that in the limit, the hidden state is a function of the latent $z$ a
 \end{subfigure}
 \caption{\textbf{Planted Dyck language (\texttt{E4}) exhibits long-context dependence and prefix memorization.}
 \textbf{\textit{Left}}: proportion of variance of $\vh_t$ explained by conditioning on $z$ and the last 3 planted characters at each Dyck position $j$. Unlike experiments \texttt{E1}--\texttt{E3}, latent task $z$ together with a local context window does not fully explain hidden states, with pronounced drops at positions requiring long-range bracket matching.
-\textbf{\textit{Right}}: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes) based on ??? sequences. \sout{Points are colored by prefix class and shaded regions indicate the MLP classifier decision boundaries}. The well-separated clusters show that the model encodes the full Dyck prefix history rather than a low-dimensional summary. \YZ{Show crossed-out details in appendix.}
+%\textbf{\textit{Right}}: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes) based on ??? sequences. \sout{Points are colored by prefix class and shaded regions indicate the MLP classifier decision boundaries}. The well-separated clusters show that the model encodes the full Dyck prefix history rather than a low-dimensional summary. \YZ{Show crossed-out details in appendix.}
+\textbf{\textit{Right}}: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes). The well-separated clusters show that the model encodes the full Dyck prefix history rather than a low-dimensional summary (see Appendix~\ref{app:dyck} for probe details and cluster annotations).
 }
 \label{fig:dyck_combined}
 \end{figure}
