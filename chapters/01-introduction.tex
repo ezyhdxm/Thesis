@@ -140,7 +140,7 @@ In symmetric settings,
 \]
 while in more general rectangular settings the corresponding factorization is
 \[
-  \mMstar = \mUstar \mLambda {\mVstar}^{\top}.
+  \mMstar = \mUstar \mLambdastar {\mVstar}^{\top}.
 \]
 Estimated quantities are denoted with hats, such as $\mUhat$ and $\lambdahat$, and population or target quantities are denoted with stars.
 
@@ -148,7 +148,7 @@ The main fine-grained error metrics are also defined consistently.
 Global subspace error is expressed through operator- or Frobenius-norm discrepancies, while rowwise subspace error is measured through the two-to-infinity distance
 \[
   \dtti{\mUhat}{\mUstar}
-  = \inf_{\mH \in \bbO(r)} \|\mUhat \mH - \mUstar\|_{2,\infty}.
+  = \min_{\mGamma \in \bbO_r} \|\mUstar - \mUhat\mGamma\|_{2,\infty}.
 \]
 When a chapter studies individual eigenvectors rather than an entire eigenspace, the analogous entrywise metric is
 \[
