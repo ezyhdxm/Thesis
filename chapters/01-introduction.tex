@@ -73,14 +73,14 @@ These considerations motivate the three lines of work emphasized in this dissert
 
 The modern theory of linear embeddings combines classical matrix perturbation ideas with non-asymptotic random matrix theory and statistical decision-theoretic questions.
 A broad overview is given by \citet{chen2021spectral}.
-Much of the classical theory in this area focuses on global quantities such as subspace angles, operator norms, and Frobenius-norm error.
+Much of the classical theory in this area focuses on global quantities such as angles between subspaces, operator norms, and Frobenius-norm error.
 These quantities remain fundamental, but they are often too coarse when the coordinates of an embedding are themselves objects of inference.
 
 This limitation has motivated a substantial literature on row-wise and entrywise perturbation theory for eigenvectors, eigenspaces, and singular subspaces \citep{yu2014useful,cai2018rate-optimal,cape2019two-to-infinity,lei2019unified,abbe2020entrywise,agterberg2022estimating,bhardwaj2024matrix}.
 These results clarify how estimation error is distributed across coordinates and when some rows or features are intrinsically harder to recover than others.
 They have become especially relevant in settings such as sparse principal component analysis, heterogeneous factor models, network embeddings, and matrix completion, where local geometry is part of the inferential target rather than a secondary detail.
 
-Another recurring theme in this literature is the role of approximate sparsity, or more generally coordinate concentration, in fine-grained perturbation bounds.
+Another recurring theme in this literature is the role of approximate sparsity, or coordinate concentration more generally, in fine-grained perturbation bounds.
 Existing results often deteriorate when the underlying direction or subspace is concentrated on a small set of coordinates \citep{chen2021asymmetry,cheng2021tackling,bhardwaj2024matrix}.
 This regime is relevant in several applications, rather than merely a pathological edge case.
 
@@ -91,12 +91,10 @@ With a single observation, latent structure is effectively static.
 Repeated, longitudinal, or condition-specific observations instead raise questions about how latent coordinates align, vary, or evolve across subjects, time points, or environments.
 This issue arises in factor models, replicated biological data, multiview settings, and relational data.
 A substantial body of work in network analysis provides a particularly concrete illustration: stochastic block models \citep{airoldi2008mixed}, random dot product graphs \citep{athreya2018statistical, sussman2013consistent}, graphons \citep{rubin2022statistical}, and latent space models each encode connectivity patterns through lower-dimensional latent representations.
-More recent work on multiple or multilayer networks studies how to borrow strength across related graphs through a shared low-rank mean, common community 
-structure, or shared latent subspace \citep{levin2017central,levin2022recovering,lei2023bias,arroyo2021inference,xie2024bias,macdonald2022latent,
-westveld2011mixed_effects,he2023semiparametric}.
+More recent work on multiple or multilayer networks studies how to borrow strength across related graphs through a shared low-rank mean, common community structure, or shared latent subspace \citep{levin2017central,levin2022recovering,lei2023bias,arroyo2021inference,xie2024bias,macdonald2022latent, westveld2011mixed_effects,he2023semiparametric}.
 These models show how joint analysis can improve estimation when the underlying structure is partially shared.
 
-Most existing formulations, however, are best suited to settings in which differences across datasets are smooth, global, or naturally absorbed into low-rank effects.
+Most existing formulations, however, are tailored to settings in which differences across datasets are smooth, global, or naturally absorbed into low-rank effects.
 They are less well suited to regimes in which most latent structure is shared but only a small subset of nodes or coordinates undergoes condition-specific change.
 That localized heterogeneity is precisely the setting in which joint latent estimation becomes statistically most delicate.
 
@@ -116,8 +114,8 @@ This leaves an opening for a more explicit dialogue between the statistical theo
 
 \section{Goals and Contributions}
 
-The three strands of the literature reviewed above each leave a gap that this dissertation addresses.
-In each case the gap motivates a concrete research goal, and the corresponding chapters develop the theory or empirical analysis needed to close it.
+The three strands of the literature reviewed above each leave a gap that this dissertation addresses. %TODO: the strands don't "leave" a gap. I think you mean more that each one has a gap? Or that they suggest areas for future work?
+In each case, the gap motivates a concrete research goal, and corresponding chapters in the sequel develop the theory or empirical analysis needed to close it.
 
 \paragraph{Fine-grained recovery and localization.}
 Although the perturbation literature now includes substantial entrywise and two-to-infinity theory, many results remain too coarse for highly localized questions about latent structure.
