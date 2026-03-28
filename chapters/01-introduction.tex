@@ -120,7 +120,7 @@ In each case, the gap motivates a concrete research goal, and corresponding chap
 \paragraph{Fine-grained recovery and localization.}
 Although the perturbation literature now includes substantial entrywise and two-to-infinity theory, many results remain too coarse for highly localized questions about latent structure.
 The relevant issue in many applications is not merely whether an embedding is consistent, but how error is distributed across coordinates, which coordinates are hardest to estimate, and whether localization dependence reflects an intrinsic statistical barrier or the limitations of a particular method.
-Chapters~2 and~3 study these questions in single-observation signal-plus-noise models.
+Chapters~2 and~3 study these questions in single-observation signal-plus-noise matrix models.
 Chapter~2 identifies regimes in which the classical spectral estimator is genuinely coherence-limited, constructs a coherence-free alternative above the BBP threshold, and proves improved minimax lower bounds below it.
 Chapter~3 develops concentration bounds for powers of heteroscedastic noise matrices and uses them to identify when coherence dependence can be reduced or eliminated in eigenvector and eigenvalue perturbation bounds.
 
@@ -135,13 +135,13 @@ The statistical literature on latent spaces and the empirical literature on lear
 Connecting these two bodies of work through a common view of latent geometry remains an open challenge.
 Chapter~5 begins to bridge this gap by examining task vectors in transformers as directions in representation space and asking when such directions support stable interpretation, comparison, and evaluation in practice.
 
-Taken together, these contributions move from fine-grained perturbation theory for a single noisy matrix to joint latent estimation across multiple related observations, and then to the empirical interpretation of latent directions in learned systems.
+Taken together, these contributions move from fine-grained perturbation theory for a single noisy matrix to joint latent estimation across multiple related observations, and then to the empirical interpretation of latent directions in learned systems. %TODO: maybe mention the non-linear aspect of the "learned systems" part?
 In each case the central object is a latent geometric representation whose usefulness depends on how precisely its local behavior can be characterized: for Chapters~2 and~3, this means understanding entrywise and row-wise error, localization effects, and the limits of spectral methods; for Chapter~4, it means separating shared low-rank structure from localized departures while exploiting repeated observations; for Chapter~5, it means asking whether directions in a learned latent space support stable empirical interpretation.
 The common thread is that latent embeddings are not just representations to be computed; they are statistical objects to be studied.
 
 \section{Shared Notation and Setup}
 
-Because Chapters~2--4 revisit closely related spectral objects from different angles, it is useful to fix a compact common notation that allows them to read as parts of a single dissertation rather than as separate papers.
+Because Chapters~2--4 discuss closely related spectral objects from different angles, it is useful to fix a compact common notation that allows them to read as parts of a single dissertation rather than as separate papers.
 Bold uppercase letters such as $\mM$, $\mW$, and $\mH$ denote matrices, bold lowercase letters such as $\vx$ and $\vu$ denote vectors, and plain letters denote scalars.
 The symbols $\Pr$ and $\E$ are reserved for probability and expectation.
 Unless a chapter states otherwise, $\|\cdot\|$ denotes the operator norm, $\|\cdot\|_{\mathrm{F}}$ the Frobenius norm, and $\|\cdot\|_{2,\infty}$ the maximum rowwise Euclidean norm.
@@ -185,7 +185,6 @@ The multiple-network chapter and the task-vector chapter introduce additional ob
 \section{Roadmap}
 
 With these questions and themes in view, the remainder of the dissertation is organized as follows.
-
 Chapter~2 studies fine-grained eigenspace estimation in the symmetric spiked model, showing when the spectral estimator is coherence-limited, constructing a coherence-free alternative, and deriving improved minimax lower bounds.
 Chapter~3 studies heteroscedastic signal-plus-noise models, develops a new concentration theory for powers of the noise matrix, and shows when coherence dependence is an artifact and when it is unavoidable.
 Chapter~4 studies multiple weighted networks with a shared low-rank structure and node-sparse condition-specific perturbations, combining spectral initialization, support recovery, and debiased refinement from multiple observations.
