@@ -28,43 +28,46 @@ The remainder of this introductory chapter develops that perspective by distingu
 \section{Latent Structure and Embeddings}
 
 It is worth being precise about two concepts that this dissertation uses throughout: latent structure and embeddings.
-They are related but distinct, and conflating them obscures the role that theory plays.
+They are related but distinct, and conflating them obscures the role that theory plays. %TODO: might be worth mentioning that they are often conflated in the literature!
 
 \paragraph{Latent structure.}
-Latent structure refers to the true, unobserved organization underlying the data.
-It is not produced by any algorithm; it is a property of the data-generating process.
-A network may have a community structure that determines which nodes are likely to connect.
-A collection of gene expression profiles may vary along a small number of biological programs or cell types.
+Latent structure refers to the true, unobserved organization underlying the data. %TODO: is there a reason to use "organization" rather than "structure"? "structure" seems like a more apt word, here.
+It is not produced by any algorithm; it is a property of the data-generating process itself.
+For example, a network may have a community structure that determines which nodes are likely to connect.
+A collection of gene expression profiles may vary along a small number of biological programs or cell types. %TODO: "biological programs"? Do you mean "biological functions"? Or is there some other biostat/informatics term that I don't know?
 A matrix of pairwise comparisons may reflect an underlying ranking of items.
 In each case, the latent structure is the low-dimensional signal that the analyst believes is driving the observations.
 The observed data are then a noisy, high-dimensional manifestation of this signal, and the latent structure is what the analyst ultimately wants to understand.
 
 \paragraph{Embeddings.}
-An embedding, by contrast, is an algorithmic output: a set of vectors assigned to observations or features by some computational procedure.
-Principal components \citep{jolliffe2002principal}, factor scores and loadings \citep{bai2003inferential}, the leading eigenvectors of a graph Laplacian or adjacency matrix \citep{sussman2013consistent}, the output of t-SNE applied to expression data \citep{vandermaaten2008tsne}, the token representations produced by a transformer model \citep{bengio2013representation} --- all of these are embeddings.
+An embedding, by contrast, is an algorithmic output: a set of vectors assigned to observations or features by some computational procedure. %TODO: "assigned to observations" is odd... maybe just "a set of vectors produced by a computational procedure"?
+Principal components \citep{jolliffe2002principal}, factor scores and loadings \citep{bai2003inferential}, the leading eigenvectors of a graph Laplacian or adjacency matrix \citep{sussman2013consistent}, %TODO: cite Tang and priebe (2017?2018?) Laplacian spectral embeddings paper, too
+the output of t-SNE applied to expression data \citep{vandermaaten2008tsne}, the token representations produced by a transformer model \citep{bengio2013representation} --- all of these are embeddings.
 As raw numerical outputs, embeddings do not carry inherent meaning.
-A vector in $\mathbb{R}^r$ produced by computing the top-$r$ eigenvectors of a noisy matrix is just a matrix of real numbers.
-It is meaningful only to the extent that it faithfully reflects the underlying latent structure.
+A vector in $\mathbb{R}^r$ produced by computing the top-$r$ eigenvectors of a noisy matrix is just a matrix of real numbers. %TODO: maybe you want to specify that this is a single row of the top-r eigenvectors?
+It is meaningful only to the extent that it faithfully reflects the underlying latent structure of the data.
 
 \paragraph{Theory as the bridge.}
-This gap between embeddings and latent structure is exactly where statistical theory enters.
-A good theory explains when and why a specific embedding procedure recovers the latent structure of interest, and how accurately it does so.
+This gap between embeddings and latent structure is where statistical theory enters.
+A good theory should explain when and why a specific embedding procedure recovers the latent structure of interest, and how accurately it does so.
 For linear methods, this theory is well developed.
 Many latent-variable problems can be formulated in terms of a matrix whose leading eigenspace or singular subspace encodes the dominant signal: low-rank matrix denoising \citep{donoho2014minimax}, factor modeling \citep{fan2021robust,zhang2022heteroskedastic}, community detection \citep{rohe2011spectral,sussman2013consistent}, ranking from pairwise comparisons \citep{negahban2017rank}, and matrix completion \citep{candes2009exact,athey2021matrix} all have this character \citep{chen2021spectral}.
-In each case, one observes a noisy matrix and uses its leading spectral structure as an embedding.
-Theory then characterizes how faithfully this embedding recovers the latent structure --- globally, in terms of subspace angles and operator norm, and locally, in terms of individual row or entry errors.
-This local, fine-grained perspective is the main focus of this dissertation for the linear setting, because many applications call for precise coordinate-level guarantees rather than just asymptotic consistency.
+In each case, one observes a noisy matrix and uses its leading spectral structure to construct an embedding.
+Theory then characterizes how faithfully this embedding recovers the latent structure --- globally, in terms of subspace angles and operator norm, and locally, in terms of individual row or entry errors. %TODO: might make more sense to cite the Chen et al spectral book here.
+This local, fine-grained perspective is the main focus of this dissertation for the linear setting, because many applications call for precise coordinate-level guarantees rather than just asymptotic consistency. 
 
 \paragraph{Interpretation in the nonlinear setting.}
-When the embedding is produced by a complex nonlinear system, such as a large neural model, the relationship between embedding and latent structure runs in the opposite direction.
+When an embedding is produced by a complex nonlinear system, such as a large neural model, the relationship between embedding and latent structure runs in the opposite direction.
 The embeddings are given; the question is what latent structure, if any, they reflect.
-This interpretive direction is less supported by formal theory, but it is not without structure.
-Empirical work has found that concepts \citep{park2024linear}, functions \citep{todd2024function}, and behaviors tend to align with approximately linear directions in activation space \citep{elhage2022superposition,ilharco2023editing}, suggesting that meaningful latent geometry can be recovered even from representations that were never designed with a probabilistic model in mind.
+This interpretive direction is less supported by formal theory, but it is not without structure. %TODO: "structure" here is being used in a different sense that "latent structure", yes? I think this is a bit confusing. Try to find a different word?Or rephrase to clarify that you really do mean that there is still structure to be found, similar to the linear case.
+Empirical work has found that concepts \citep{park2024linear}, functions \citep{todd2024function}, and behaviors tend to align with approximately linear directions in activation space \citep{elhage2022superposition,ilharco2023editing}, suggesting that meaningful latent geometry can be recovered even from representations that were never designed with a probabilistic model in mind. %TODO: probabilistic model. What about linear model structure?
 A precise statistical language for this phenomenon does not yet exist at the scale and generality of the linear theory, but the same conceptual distinction applies: the embedding is an algorithmic artifact, and asking whether it captures latent structure is a substantive and non-trivial question.
 
 These considerations motivate the three lines of work emphasized in this dissertation: fine-grained spectral estimation, latent structure across related datasets, and latent directions in learned representation spaces.
 
 \section{Literature Background}
+
+%TODO: write a sentence or two by way of intro/segue. Just specify that you are about to review some of the literature to situate the work to follow. It's jarring (and often discouraged in styleguides) to start a section with a subsection!
 
 \subsection{Linear embeddings and fine-grained spectral estimation}
 
