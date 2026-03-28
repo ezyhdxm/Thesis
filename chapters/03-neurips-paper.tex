@@ -23,9 +23,12 @@ Frobenius norm is well understood and minimax optimal in many regimes
 \citep{chen2021spectral}, the picture changes when the target is fine-grained:
 the $\ell_\infty$ and $\ell_{2,\infty}$ estimation errors of the spectral
 estimator typically depend on the incoherence parameter $\mu$ of the signal
-eigenvectors. This chapter presents a new estimator that eliminates this
-coherence dependence above the Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold,
-and shows that coherence is a genuine statistical barrier below it.
+eigenvectors. Under homoscedastic Gaussian noise and a mild gap condition on
+the eigenvector entry magnitudes (Assumptions~\ref{assump:ch2:gauss}
+and~\ref{assump:ch2:gap}), this chapter presents a new estimator that
+eliminates this coherence dependence entirely above the
+Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold, and shows that coherence is
+a genuine statistical barrier below it.
 
 %% --------------------------------------------------------------------------
 \section{Introduction}
@@ -131,7 +134,7 @@ Minimax lower bounds have been established for a variety of subspace estimation
 problems, including sparse PCA \citep{cai2013sparse,vu2013minimax}, matrix
 denoising \citep{cai2018rate-optimal}, and linear functions of eigenvectors
 \citep{li2021minimax,cheng2021tackling}. Far fewer papers have considered lower
-bounds directly under $\dtti$ \citep{cai2021subspace,agterberg2022estimating},
+bounds directly under $d_{2,\infty}$ \citep{cai2021subspace,agterberg2022estimating},
 and these are derived via the trivial inequality
 \begin{equation}
   \dtti{\mUhat}{\mUstar}
