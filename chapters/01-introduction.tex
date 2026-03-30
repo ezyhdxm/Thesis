@@ -13,17 +13,20 @@ In linear settings, %TODO: maybe give a bit of explanation as to what you mean b
 that geometry is often well defined and can frequently be estimated with considerable precision. 
 Principal components, factor-model scores, adjacency spectral embeddings, and low-rank matrix factorizations all place observations in an estimated subspace whose directions, not merely their span, often carry interpretable content. %TODO: "interpretatble content" is odd. Maybe "are often interpretable as [explain]"
 Consequently, the eigenvectors and singular vectors of an observed matrix are central objects of inference in a broad class of problems, including low-rank denoising, community detection, ranking from pairwise comparisons, and matrix completion. 
-In each case, the observed matrix serves as a noisy surrogate for an underlying low-dimensional signal, and its dominant spectral structure is used either to estimate that signal or to construct embeddings with statistical or substantive meaning. %TODO "substantive meaning" is kind of weird... I don't have a good alternative suggestion off hand; let's try and rewrite this one together.
+In each case, the observed matrix serves as a noisy surrogate for an underlying low-dimensional signal, and its dominant spectral structure is used to estimate that signal or to construct embeddings whose coordinates carry direct interpretive meaning. %TODO "substantive meaning" is kind of weird... I don't have a good alternative suggestion off hand; let's try and rewrite this one together.
+A global account of recovery --- how well the estimated subspace aligns with the truth in angle or Frobenius distance --- is often insufficient when these coordinates matter in their own right.
+In such settings, understanding how estimation error is distributed across individual entries, rows, or directions becomes the primary inferential goal, and this requires a finer-grained theory than operator or Frobenius norms can support.
 
 The nonlinear setting is broader and, in some respects, more expressive. 
 Methods for nonlinear dimension reduction and representation learning can capture structure that no single global linear map can express. 
 Yet approximately linear organization often reappears within such systems: concepts, functions, and behaviors are frequently associated with directions in the learned representation space. 
-Although this continuity with classical linear methods is not yet supported by a comparably complete theory, it occurs often enough in practice to indicate that latent %TODO: linear?
-geometry remains relevant well beyond the regimes in which sharp statistical analysis is currently available.
+Although this continuity with classical linear methods is not yet supported by a comparably complete theory, it occurs often enough in practice to indicate that latent geometry remains relevant well beyond the regimes in which sharp statistical analysis is currently available.
+This suggests that the analytical tools developed for the linear regime --- perturbation bounds, minimax risk, incoherence conditions, and coordinate-level error decompositions --- may remain informative even in settings that appear fundamentally nonlinear.
 
 In both the linear and nonlinear settings, this dissertation takes the view that recovering a latent embedding is only part of the inferential task. 
 Equally important is understanding the local behavior of that embedding: how estimation error is distributed across coordinates, which directions are intrinsically more difficult to recover, how shared structure can be separated from localized departures, and whether identified directions support stable downstream interpretation and inference.
 The remainder of this introductory chapter develops that perspective by distinguishing latent structure from embeddings and by organizing the dissertation around three themes: fine-grained spectral estimation, latent structure across related datasets, and latent directions in learned representation spaces.
+These themes, though distinct in their technical content, share a common analytical stance: the geometry of a latent space is a statistical object to be studied rather than merely a computational byproduct, and its local structure is as important as the existence of a consistent estimator.
 
 \section{Latent Structure and Embeddings}
 
@@ -80,8 +83,10 @@ This limitation has motivated a substantial literature on row-wise and entrywise
 These results clarify how estimation error is distributed across coordinates and when some rows or features are intrinsically harder to recover than others.
 They have become especially relevant in settings such as sparse principal component analysis, heterogeneous factor models, network embeddings, and matrix completion, where local geometry is part of the inferential target rather than a secondary detail.
 
-Another recurring theme in this literature is the role of approximate sparsity, or coordinate concentration more generally, in fine-grained perturbation bounds.
-Existing results often deteriorate when the underlying direction or subspace is concentrated on a small set of coordinates \citep{chen2021asymmetry,cheng2021tackling,bhardwaj2024matrix}.
+Another recurring theme is the role of incoherence, or coordinate concentration, in fine-grained perturbation bounds.
+The incoherence parameter $\mu = (n/r)\|\mUstar\|_{2,\infty}^2 \in [1, n/r]$ quantifies how concentrated the latent subspace is on a small set of coordinates, and many entrywise and two-to-infinity bounds deteriorate as $\mu$ grows \citep{chen2021asymmetry,cheng2021tackling,bhardwaj2024matrix}.
+A central question is whether this $\mu$-dependence reflects a genuine statistical barrier or merely an artifact of the spectral method.
+The Baik--Ben Arous--P\'{e}ch\'{e} (BBP) phase transition \citep{baik2005bbp} suggests the answer is regime-dependent: above the detection threshold $|\lambdastar| \asymp \sigma\sqrt{n}$, the spectral estimator's coherence dependence is tight and cannot be improved \emph{for that estimator}, yet a better estimator may still be possible; below the threshold, spectral methods fail entirely and coherence becomes a fundamental statistical barrier.
 This regime is relevant in several applications, rather than merely a pathological edge case.
 
 \subsection{Latent structure across related datasets}
@@ -101,7 +106,7 @@ That localized heterogeneity is precisely the setting in which joint latent esti
 \subsection{Latent directions in learned representation spaces}
 
 A third line of work concerns learned representation spaces in modern machine learning.
-Nonlinear embeddings such as t-SNE \citep{vandermaaten2008tsne}, neural word embeddings \citep{mikolov2013word2vec}, and broader representation-learning procedures \citep{bengio2013representation} have long shown that latent geometry can be practically useful even beyond classical linear settings.
+Nonlinear embeddings such as t-SNE \citep{vandermaaten2008tsne} and neural word embeddings \citep{mikolov2013word2vec} have long shown that latent geometry can be practically useful even beyond classical linear settings \citep{bengio2013representation}.
 More recently, the internal representations of transformers and other large neural models have been analyzed through directions, subspaces, steering vectors, representation arithmetic, and task vectors.
 
 This literature is especially compelling because it suggests a limited but meaningful continuity with linear methods.
@@ -173,7 +178,8 @@ When a chapter studies individual eigenvectors rather than an entire eigenspace,
   \dinf{\vuhat}{\vustar}
   = \min_{s \in \{+1,-1\}} \|s\,\vuhat - \vustar\|_{\infty}.
 \]
-The noise matrix is generically denoted $\mW$ (or $\mH$ in contexts that emphasize heteroscedasticity); the noise magnitude bound $L = \sup_{i,j}|W_{ij}|$ and the variance proxy $\sigma^2 = \sup_{i,j}\mathrm{Var}(W_{ij})$ are used consistently across chapters.
+The noise matrix is denoted $\mW$ in Chapter~2 and $\mH$ in Chapter~3, where the letter choice emphasizes heteroscedasticity. In Chapter~2, the Haar-random orthogonal matrix used in the rank-$r$ estimator is denoted $\mO \in \bbO_n$, consistent with the orthogonal group notation used throughout.
+The noise magnitude bound $L = \sup_{i,j}|W_{ij}|$ and the variance proxy $\sigma^2 = \sup_{i,j}\mathrm{Var}(W_{ij})$ are used consistently across chapters.
 
 Coherence quantifies the extent to which a latent direction or subspace concentrates on a small set of coordinates.
 Two related definitions appear in this dissertation: Chapters~2 and~4 use the rowwise coherence $\mu = (n/r)\|\mUstar\|_{2,\infty}^2$, while Chapter~3 uses the entrywise coherence $\mu_0 = n\|\mUstar\|_\infty^2$.
@@ -188,6 +194,5 @@ With these questions and themes in view, the remainder of the dissertation is or
 Chapter~2 studies fine-grained eigenspace estimation in the symmetric spiked model, showing when the spectral estimator is coherence-limited, constructing a coherence-free alternative, and deriving improved minimax lower bounds.
 Chapter~3 studies heteroscedastic signal-plus-noise models, develops a new concentration theory for powers of the noise matrix, and shows when coherence dependence is an artifact and when it is unavoidable.
 Chapter~4 studies multiple weighted networks with a shared low-rank structure and node-sparse condition-specific perturbations, combining spectral initialization, support recovery, and debiased refinement from multiple observations.
-Chapter~5 turns to empirical interpretation through task vectors in transformer models.
-It shows that hidden-state representations implement Bayesian task retrieval through convex combinations of task-specific directions, that out-of-distribution inference operates in a nearly orthogonal subspace, and that task diversity shapes which inference mode dominates---with causal interventions confirming the double dissociation between the two subspaces.
+Chapter~5 turns to empirical interpretation through task vectors in transformer models, showing that hidden-state representations implement Bayesian task retrieval through convex combinations of task-specific directions, that out-of-distribution inference operates in a nearly orthogonal subspace, and that task diversity determines which mode dominates.
 Chapter~6 concludes with broader implications and future directions.

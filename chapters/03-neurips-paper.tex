@@ -23,9 +23,9 @@ Frobenius norm is well understood and minimax optimal in many regimes
 \citep{chen2021spectral}, the picture changes when the target is fine-grained:
 the $\ell_\infty$ and $\ell_{2,\infty}$ estimation errors of the spectral
 estimator typically depend on the incoherence parameter $\mu$ of the signal
-eigenvectors. Under homoscedastic Gaussian noise and a mild gap condition on
-the eigenvector entry magnitudes (Assumptions~\ref{assump:ch2:gauss}
-and~\ref{assump:ch2:gap}), this chapter presents a new estimator that
+eigenvectors. Under sub-Gaussian noise and a mild gap condition on
+the eigenvector entry magnitudes (Assumption~\ref{assump:ch2:gap}), this
+chapter presents a new estimator that
 eliminates this coherence dependence entirely above the
 Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold, and shows that coherence is
 a genuine statistical barrier below it.
@@ -56,14 +56,21 @@ and $\mLambdastar$ is diagonal with $|\lambdastar_1| \geq \cdots \geq
   \mM = \mMstar + \mW \in \R^{n\times n},
   \label{eq:ch2:intro:model}
 \end{equation}
-where $\mW$ is a symmetric Gaussian noise matrix with entrywise variance
-$\sigma^2$; see Section~\ref{sec:ch2:model} for the precise assumptions.
-Spectral methods estimate $\mUstar$ using the $r$ leading eigenvectors $\mU$ of
-$\mM$, and the estimation error is measured by the $\ell_{2,\infty}$ distance
-$\dtti{\mU}{\mUstar}$ (defined in Section~\ref{subsec:ch2:metrics}).
+where $\mW$ is a symmetric noise matrix satisfying the following assumption,
+which is maintained throughout this chapter.
 
-Estimation error bounds in $\ell_\infty$ or $\ell_{2,\infty}$ distance typically
-rely on the incoherence parameter $\mu$ of $\mUstar$, defined as
+\begin{assumption}[Sub-Gaussian noise]
+\label{assump:ch2:gauss}
+  The entries of $\mW$ on and above the diagonal are independent, symmetric
+  about zero, with common variance $\sigma^2$ and sub-Gaussian parameter
+  $\sigma^2$. In particular, i.i.d.\ $N(0,\sigma^2)$ entries satisfy this
+  assumption.
+\end{assumption}
+
+Spectral methods estimate $\mUstar$ using the $r$ leading eigenvectors $\mU$
+of $\mM$. Estimation error bounds in $\ell_\infty$ or $\ell_{2,\infty}$
+distance typically rely on the incoherence parameter $\mu$ of $\mUstar$,
+defined as
 \begin{equation}
   \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1, n/r].
   \label{eq:ch2:intro:mu}
@@ -100,16 +107,60 @@ satisfies almost surely,
 \end{equation}
 \end{lemma}
 
+The Baik--Ben Arous--P\'{e}ch\'{e} (BBP) phase transition \citep{baik2005bbp}
+shows that this coherence dependence is not an artifact of the proof technique.
+Let $\theta = \lim_{n\to\infty}|\lambdastar|/(\sigma\sqrt{n})$. Under Gaussian
+noise and when this limit exists with $\theta > 1$, the inner product of the
+top eigenvector $\vu$ of $\mM$ with $\vustar$ satisfies
+\begin{equation}
+  \langle \vu, \vustar \rangle^2 \xrightarrow{\text{a.s.}} 1 - \theta^{-2}.
+  \label{eq:ch2:bbp}
+\end{equation}
+When $|\lambdastar| \leq \sigma\sqrt{n}$ (i.e.\ $\theta \leq 1$), the inner
+product converges to zero almost surely, meaning $\vu$ carries no information
+about $\vustar$.
+
+\begin{proof}[Proof sketch of Lemma~\ref{lem:ch2:tight}]
+By applying Equation~\eqref{eq:ch2:bbp} to signal vectors that concentrate
+mass on a small set of coordinates, the $\ell_\infty$ error of the spectral
+estimator can be bounded below in terms of $\mu$.
+Fix $s = \lceil n/\mu \rceil$ and take $\vustar$ to be the uniform unit vector
+on $[s]$, i.e., $u^\star_i = s^{-1/2}$ for $i \in [s]$ and zero otherwise, so
+that $\|\vustar\|_\infty = s^{-1/2} \approx \sqrt{\mu/n}$. The BBP transition
+in Equation~\eqref{eq:ch2:bbp} gives $\langle \vu, \vustar \rangle^2 \to
+1 - \theta^{-2}$. Writing $\alpha = \langle \vu, \vustar \rangle$, one
+uses $|u^\star_1 - u_1| \geq s^{-1/2}(1-\alpha)$ and
+$\|\vustar\|_\infty = s^{-1/2}$ to convert
+the inner-product asymptotics into the lower bound
+$\dinf{\vu}{\vustar} \gtrsim \|\vustar\|_\infty(1-\alpha^2) \to
+\sqrt{\mu/n} \cdot \theta^{-2} = \sigma^2\sqrt{n\mu}/(2\sqrt{2}|\lambdastar|^2)$.
+Full details are in Appendix~\ref{app:ch2}.
+\end{proof}
+
+\begin{remark}
+Equation~\eqref{eq:ch2:tight} shows that for any fixed $\theta > 1$ and any
+coherence level $\mu$, the spectral estimator incurs an $\ell_\infty$ error
+at least $\Omega(\sigma^2\sqrt{n\mu}/|\lambdastar|^2)$ almost surely. When
+$|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$, this lower bound is
+$\Omega(\sqrt{\mu}/(\sigma\sqrt{n\log n}))$, matching the upper bound in
+Equation~\eqref{eq:ch2:spectral-upper} up to logarithmic factors. The dependence
+on $\mu$ in Equation~\eqref{eq:ch2:spectral-upper} is therefore tight for the
+spectral estimator. This does not, however, preclude other estimators from
+achieving coherence-free rates.
+\end{remark}
+
 Equation~\eqref{eq:ch2:tight} shows that the spectral estimate $\vu$ has an
 intrinsic dependence on $\mu$, with especially poor performance when $\mu$ is
-large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$. In this large-$\mu$
-regime, beyond low-rankedness, $\mMstar$ exhibits additional structure (e.g.,
-sparsity) that is not fully utilized by the spectral estimator. This suggests
-that the dependence on $\mu$ in Equations~\eqref{eq:ch2:spectral-upper}
-and~\eqref{eq:ch2:tight} is a shortcoming of the spectral estimator. In
-Section~\ref{sec:ch2:algorithm}, we present a new estimator designed to remove
-this dependence on $\mu$; Theorem~\ref{thm:ch2:rank-one} shows that, up to
-logarithmic factors, it matches the minimax lower bound discussed below.
+large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$. The large-$\mu$
+regime corresponds to eigenvectors with entries concentrated on a small subset
+of coordinates; this concentration creates a row- and column-sparse signal
+pattern in $\mMstar$ that spectral methods do not exploit, since they aggregate
+information from all $n^2$ entries of $\mM$ equally. This suggests that the
+$\mu$-dependence in Equation~\eqref{eq:ch2:spectral-upper} is a shortcoming
+of the spectral estimator rather than a fundamental limit. In
+Section~\ref{sec:ch2:algorithm}, we present a new estimator that removes this
+dependence; Theorem~\ref{thm:ch2:rank-one} shows that, up to logarithmic
+factors, it achieves the minimax lower bound discussed below.
 
 In the rank-$r$ case with Gaussian noise, Theorem~4.2 of \citet{chen2021spectral}
 shows that when $|\lambdastar_r| \gtrsim \sigma\sqrt{n\log n}$,
@@ -165,9 +216,6 @@ improve upon Equation~\eqref{eq:ch2:trivial-lower}, removing the $\sqrt{r/n}$
 floor.
 
 The remainder of this chapter is organized as follows.
-Section~\ref{sec:ch2:model} presents the full model and assumptions.
-Section~\ref{sec:ch2:tightness} proves Lemma~\ref{lem:ch2:tight} via the BBP
-phase transition.
 Section~\ref{sec:ch2:algorithm} introduces the coherence-free estimator.
 Section~\ref{sec:ch2:minimax} derives the improved minimax lower bound.
 Section~\ref{sec:ch2:numerics} provides numerical experiments, and
@@ -175,154 +223,22 @@ Section~\ref{sec:ch2:conclusion} concludes.
 
 
 %% --------------------------------------------------------------------------
-\section{Model and Assumptions}
-\label{sec:ch2:model}
-%% --------------------------------------------------------------------------
-
-\subsection{The spiked symmetric model}
-\label{subsec:ch2:model}
-
-Throughout this chapter, the observed matrix is
-\begin{equation}
-  \mM = \mMstar + \mW \in \R^{n \times n},
-  \label{eq:ch2:model}
-\end{equation}
-where $\mMstar = \mUstar \mLambdastar {\mUstar}^\top$ is a symmetric,
-rank-$r$ signal matrix, $\mUstar \in \R^{n \times r}$ has orthonormal
-columns, and $\mLambdastar = \diag(\lambdastar_1, \ldots, \lambdastar_r)$
-with $|\lambdastar_1| \geq \cdots \geq |\lambdastar_r| > 0$. The matrix
-$\mW \in \R^{n \times n}$ is a symmetric random noise matrix. We denote the
-$r$ leading eigenvalues of $\mM$ by $\lambda_1, \ldots, \lambda_r$ (ordered
-by decreasing absolute value) and their corresponding unit eigenvectors by
-$u_1, \ldots, u_r$. In the rank-one case, we write $\mMstar = \lambdastar
-\vustar {\vustar}^\top$ and denote the leading eigenvalue and eigenvector of
-$\mM$ as $\lambda$ and $\vu$.
-
-The following Gaussian noise assumption is maintained throughout. It can be
-relaxed to sub-Gaussian noise (see, e.g., Assumption~1 in \citealp{chen2021asymmetry}),
-but we retain it here for clarity.
-
-\begin{assumption}[Gaussian noise]
-\label{assump:ch2:gauss}
-  The entries of $\mW$ on and above the diagonal are i.i.d.\ $N(0, \sigma^2)$.
-\end{assumption}
-
-\subsection{Fine-grained metrics and coherence}
-\label{subsec:ch2:metrics}
-
-The two primary error metrics in this chapter are:
-\begin{align}
-  \dinf{\vuhat}{\vustar}
-  &= \min\!\bigl\{\|\vustar - \vuhat\|_\infty,\,\|\vustar + \vuhat\|_\infty\bigr\}
-  && \text{(rank-one, }r=1\text{)},
-  \label{eq:ch2:dinf}\\
-  \dtti{\mUhat}{\mUstar}
-  &= \min_{\mGamma \in \bbO_r} \|\mUstar - \mUhat\mGamma\|_{2,\infty}
-  && \text{(rank-}r\text{)}.
-  \label{eq:ch2:dtti}
-\end{align}
-The infimum over orthogonal matrices in \eqref{eq:ch2:dtti} resolves the
-rotational non-identifiability inherent to eigenspace estimation. The
-incoherence parameter of $\mUstar$ is
-\begin{equation}
-  \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1, n/r].
-  \label{eq:ch2:mu}
-\end{equation}
-When $r = 1$ this reduces to $\mu = n\|\vustar\|_\infty^2$. Large $\mu$
-means the signal concentrates on a few rows; small $\mu$ means the signal is
-spread uniformly. The minimum $\mu = 1$ is achieved by $\mUstar = n^{-1/2}
-\mI_{n \times r}$ (a completely flat subspace), and the maximum $\mu = n/r$
-by any $\mUstar$ with a single nonzero row.
-
-\subsection{The spectral estimator and existing bounds}
-\label{subsec:ch2:spectral}
-
-The spectral estimator sets $\mUhat$ equal to the matrix of $r$ leading
-eigenvectors of $\mM$. In the rank-one case, Theorem~4.1 of \citet{chen2021spectral}
-gives, under Assumption~\ref{assump:ch2:gauss} and the condition
-$|\lambdastar| = \Omega(\sigma\sqrt{n})$,
-\begin{equation}
-  \dinf{\vu}{\vustar} \lesssim \frac{\sigma(\sqrt{\log n}+\sqrt{\mu})}{|\lambdastar|}
-  \label{eq:ch2:spectral-ub}
-\end{equation}
-with probability at least $1 - O(n^{-8})$. For rank $r \geq 2$, letting
-$\kappa = |\lambdastar_1|/|\lambdastar_r|$ be the condition number, Theorem~4.2
-of \citet{chen2021spectral} gives
-\begin{equation}
-  \dtti{\mU}{\mUstar} \lesssim \frac{\sigma(\kappa\sqrt{\mu r} + \sqrt{r\log n})}{|\lambdastar_r|}
-  \label{eq:ch2:spectral-ub-r}
-\end{equation}
-with probability at least $1 - O(n^{-8})$. Both bounds grow with $\mu$.
-
-
-%% --------------------------------------------------------------------------
-\section{The Spectral Estimator and Its Limitations}
-\label{sec:ch2:tightness}
-%% --------------------------------------------------------------------------
-
-\subsection{The BBP phase transition}
-\label{subsec:ch2:bbp}
-
-The coherence dependence in Equation~\eqref{eq:ch2:spectral-ub} is not
-an artifact of the proof: it reflects a fundamental property of the spectral
-estimator. The key tool is the Baik--Ben Arous--P\'{e}ch\'{e} phase
-transition \citep{baik2005bbp}. Let $\theta = \lim_{n\to\infty}
-|\lambdastar|/(\sigma\sqrt{n})$. Under Assumption~\ref{assump:ch2:gauss} and
-when this limit exists with $\theta > 1$, the inner product of the top
-eigenvector $\vu$ of $\mM$ with $\vustar$ satisfies
-\begin{equation}
-  \langle \vu, \vustar \rangle^2 \xrightarrow{\text{a.s.}} 1 - \theta^{-2}.
-  \label{eq:ch2:bbp}
-\end{equation}
-When $|\lambdastar| \leq \sigma\sqrt{n}$ (i.e.\ $\theta \leq 1$), the inner
-product converges to zero almost surely, meaning $\vu$ carries no information
-about $\vustar$.
-
-\subsection{Proof of Lemma~\ref{lem:ch2:tight}}
-\label{subsec:ch2:tightness-lemma}
-
-By applying Equation~\eqref{eq:ch2:bbp} to signal vectors that concentrate
-mass on a small set of coordinates, the $\ell_\infty$ error of the spectral
-estimator can be bounded below in terms of $\mu$.
-
-\begin{proof}[Proof sketch]
-Fix $s = \lceil n/\mu \rceil$ and take $\vustar$ to be the uniform unit vector
-on $[s]$, i.e., $u^\star_i = s^{-1/2}$ for $i \in [s]$ and zero otherwise, so
-that $\|\vustar\|_\infty = s^{-1/2} \approx \sqrt{\mu/n}$. The BBP transition
-in Equation~\eqref{eq:ch2:bbp} gives $\langle \vu, \vustar \rangle^2 \to
-1 - \theta^{-2}$. Writing $\alpha = \langle \vu, \vustar \rangle$, one
-uses $|u^\star_1 - u_1| \geq s^{-1/2}(1-\alpha)$ and uses
-$\|\vustar\|_\infty = s^{-1/2}$ to convert
-the inner-product asymptotics into the lower bound
-$\dinf{\vu}{\vustar} \gtrsim \|\vustar\|_\infty(1-\alpha^2) \to
-\sqrt{\mu/n} \cdot \theta^{-2} = \sigma^2\sqrt{n\mu}/(2\sqrt{2}|\lambdastar|^2)$.
-Full details are in Appendix~\ref{app:ch2}.
-\end{proof}
-
-\begin{remark}
-Equation~\eqref{eq:ch2:tight} shows that for any fixed $\theta > 1$ and any
-coherence level $\mu$, the spectral estimator incurs an $\ell_\infty$ error
-at least $\Omega(\sigma^2\sqrt{n\mu}/|\lambdastar|^2)$ almost surely. When
-$|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$, this lower bound is
-$\Omega(\sqrt{\mu}/(\sigma\sqrt{n\log n}))$, matching the upper bound in
-Equation~\eqref{eq:ch2:spectral-upper} up to logarithmic factors. The dependence
-on $\mu$ in Equation~\eqref{eq:ch2:spectral-upper} is therefore tight for the
-spectral estimator. This does not, however, preclude other estimators from
-achieving coherence-free rates.
-\end{remark}
-
-
-%% --------------------------------------------------------------------------
 \section{A Coherence-Free Estimator}
 \label{sec:ch2:algorithm}
 %% --------------------------------------------------------------------------
 
+In this section, we study the rank-one case with $\mMstar = \lambdastar
+\vustar{\vustar}^\top$, where $\lambdastar \in \R$ and $\vustar \in \bbS^{n-1}$.
+As discussed in Section~\ref{sec:ch2:intro}, the spectral estimator may have
+sub-optimal dependence on $\mu$ compared to the minimax lower bound. We show
+that a better estimator is possible by working with a carefully selected subset
+of entries of $\mM$. We start with a key observation,
+Lemma~\ref{lem:ch2:positive}, which states that any unit vector contains a
+subset of large entries with sufficiently large cardinality. This subset is the
+key to our new estimator.
+
 \subsection{A structural lemma on large entries}
 \label{subsec:ch2:large-entries}
-
-The key observation enabling the new algorithm is that every unit vector
-has a dyadic-scale subset of large entries with cardinality that is neither
-too small nor too large.
 
 \begin{lemma}[Structural lemma on large entries]
 \label{lem:ch2:positive}
@@ -343,32 +259,26 @@ $\alpha_0 \in \cA$ such that the index set $I_{\alpha_0} = \{i : |v_i|
 \end{lemma}
 
 The proof is a dyadic argument on the unit sphere and appears in
-Appendix~\ref{app:ch2}. The set $I_{\alpha_0}$ captures the ``large''
-entries of $\vv$ at scale $\alpha_0$, with its cardinality controlled
-by the dyadic step size of $\cA$.
+Appendix~\ref{app:ch2}.
 
-\medskip
-
-To see why $I_{\alpha_0}$ is useful, suppose $\vustar$ is entrywise
-positive and the true set $I_{\alpha_0}$ were known. Restricting to
-$i,j \in I_{\alpha_0}$, the sum of signal entries
+To motivate Algorithm~\ref{alg:ch2:rank-one}, suppose $\vustar$ is entrywise
+positive. For $\alpha_0 \in \cA$, denote the set satisfying
+Equation~\eqref{eq:ch2:Ibound} by $I_{\alpha_0}$.
+By Equation~\eqref{eq:ch2:Ibound}, the sum of signal entries
 $\sum_{i,j\in I_{\alpha_0}}M^\star_{ij} = \lambdastar\bigl(\sum_{i\in I_{\alpha_0}}
-u^\star_i\bigr)^2$ grows at rate $|\lambdastar||I_{\alpha_0}|(\alpha_0^2)/\log^2 n =
-\Omega(|\lambdastar|/\alpha_0^2 \cdot \log^{-2}n)$, while the noise
-contribution $\sum_{i,j\in I_{\alpha_0}} W_{ij}$ concentrates at rate
-$O(\sigma|I_{\alpha_0}|\sqrt{\log n}) = O(\sigma\log^{-1}n/\alpha_0^2)$.
-For $|\lambdastar| \gg \sigma\log^{5/2}n$, the signal dominates, allowing
-accurate estimation. In practice $I_{\alpha_0}$ is unknown and must be
-estimated from data; the algorithm below accomplishes this using $\vu$ as
-a proxy for $\vustar$.
+u^\star_i\bigr)^2$ grows at rate $\Omega(|\lambdastar||I_{\alpha_0}|\log^{-2}n)$,
+while the sum of the corresponding noise entries $\sum_{i,j\in I_{\alpha_0}} W_{ij}$
+concentrates at rate $O(\sigma|I_{\alpha_0}|\sqrt{\log n})$.
+That is, when $|\lambdastar|$ is sufficiently large, the signal dominates the
+noise on $I_{\alpha_0}$.
+If we knew $I_{\alpha_0}$, utilizing these entries would reduce the estimation
+error incurred by the small entries of $\vustar$.
+In practice, we do not know $I_{\alpha_0}$ and must estimate it from data.
+To ensure that this is possible, we impose a technical assumption on $\vustar$,
+discussed in Remark~\ref{rem:ch2:gap} below.
 
 \subsection{Assumptions}
 \label{subsec:ch2:assump}
-
-Three additional assumptions are needed. The first is a gap condition on
-the entries of $\vustar$ around the threshold $\alpha_0$ from
-Lemma~\ref{lem:ch2:positive}, ensuring that the data-driven subset $\hat{I}$
-converges to the population subset $I_{\alpha_0}$.
 
 \begin{assumption}[Entry gap condition]
 \label{assump:ch2:gap}
@@ -379,9 +289,8 @@ and a constant $0 < \epsilon_0 \leq 1$ such that for all sufficiently large $n$,
 \end{equation*}
 \end{assumption}
 
-This assumption excludes eigenvectors for which a positive fraction of entries
-cluster exactly at the threshold $\alpha_0$.
-As a first example, consider $\vustar = c_1\ve_1 + c_2 n^{-1/2}\vone_n$, with
+We pause to give examples illustrating Assumption~\ref{assump:ch2:gap}.
+First, consider $\vustar = c_1\ve_1 + c_2 n^{-1/2}\vone_n$, with
 $c_1, c_2 = \Theta(1)$ chosen so that $\|\vustar\|_2 = 1$.
 One can verify that Assumption~\ref{assump:ch2:gap} holds with
 $\alpha_0 = (\log n)^{-1/2}$ and $\epsilon_0 = 1/2$.
@@ -407,7 +316,11 @@ is approximately $a/\sqrt{n}$ or $b/\sqrt{n}$.
 Choosing $a$, $b$, and $p$ appropriately (with $p(1-p)(a-b)^2$ fixed to control
 the variance), one can ensure a gap of size $\Omega(n^{-1/2})$ between the two
 groups of entries of $\vustar$, so that the assumption holds with
-$\alpha_0 \approx n^{-1/2}$; see Remark~\ref{rem:ch2:gap} below.
+$\alpha_0 \approx n^{-1/2}$.
+
+Our new estimator of $\vustar$ is a refinement based on the leading eigenvector
+and eigenvalue of $\mM$. For the spectral estimator to provide a useful
+initialization, we impose a signal-strength condition on $\lambdastar$.
 
 \begin{assumption}[Signal strength]
 \label{assump:ch2:lambda}
@@ -416,6 +329,20 @@ where $C_1 > 2400/\epsilon_0$ and $\epsilon_0$ is as in
 Assumption~\ref{assump:ch2:gap}.
 \end{assumption}
 
+\begin{remark}
+\label{rem:ch2:lambda}
+The dependence on $\epsilon_0$ in Assumption~\ref{assump:ch2:lambda} is for
+technical reasons discussed in Remark~\ref{rem:ch2:gap}. As demonstrated in
+the numerical experiments of Section~\ref{sec:ch2:numerics},
+$|\lambdastar| \geq \sigma\sqrt{n\log n}$ appears sufficient in practice.
+When $|\lambdastar| \leq \sigma\sqrt{n}$, the spectral estimator fails to
+provide any useful initial estimate; we discuss this regime further in
+Section~\ref{sec:ch2:minimax}.
+\end{remark}
+
+The final ingredient required for Algorithm~\ref{alg:ch2:rank-one} is a
+leading eigenvalue estimate $\lambdahat$ that recovers $\lambdastar$ well.
+
 \begin{assumption}[Eigenvalue estimate]
 \label{assump:ch2:lambdahat}
 An estimate $\lambdahat$ of $\lambdastar$ is available satisfying, with
@@ -423,26 +350,27 @@ probability at least $1 - O(n^{-8}\log n)$,
 $|\lambdahat - \lambdastar| \leq C_2\sigma(\log n)^{5/2}$.
 \end{assumption}
 
-A natural choice for $\lambdahat$ is the bias-corrected eigenvalue
-$\lambdahat_c = \tfrac{1}{2}(\lambda + \sqrt{\lambda^2 - 4n\sigma^2})$
-\citep{chen2021asymmetry}, which satisfies Assumption~\ref{assump:ch2:lambdahat}
-whenever $|\lambdastar| = \Omega(\sigma\sqrt{n})$.
-Alternatively, the plug-in variance estimator $\sighat^2 = \frac{2}{n(n+1)}
-\sum_{i \leq j}(X_{ij} - \hat{M}_{ij})^2$, where $\hat{\mM} = \lambda\vu\vu^\top$,
-can be used in place of $\sigma^2$ with only a logarithmic penalty, as
-shown in Appendix~\ref{app:ch2}.
+Assumption~\ref{assump:ch2:lambdahat} seems stringent at first, since the top
+eigenvalue $\lambda$ of $\mM$ achieves only an $O(\sigma\sqrt{n})$ error rate
+\citep{chen2021spectral}. This is because
+$\lambda = \lambdastar + n\sigma^2/\lambdastar + O(\sigma\sqrt{\log n})$
+\citep{peng2012eigenvalues,capitaine2009largest}. However, the bias-corrected
+estimate
+\begin{equation}
+  \lambdahat_c = \tfrac{1}{2}\!\left(\lambda + \sqrt{\lambda^2 - 4n\sigma^2}\right)
+  \label{eq:ch2:lambdahatc}
+\end{equation}
+does satisfy Assumption~\ref{assump:ch2:lambdahat} whenever
+$|\lambdastar| = \Omega(\sigma\sqrt{n})$ \citep{chen2021asymmetry}.
+Another estimator that falls naturally out of Algorithm~\ref{alg:ch2:rank-one}
+also satisfies Assumption~\ref{assump:ch2:lambdahat}; theoretical results for
+it are given in Appendix~\ref{app:ch2}.
+In practice, $\sigma^2$ is estimated by the plug-in estimator
+$\sighat^2 = \frac{2}{n(n+1)}\sum_{i \leq j}(M_{ij} - \hat{M}_{ij})^2$,
+where $\hat{\mM} = \lambda\vu\vu^\top$; this introduces only a logarithmic
+penalty, as shown in Appendix~\ref{app:ch2}.
 
-\begin{remark}
-\label{rem:ch2:gap}
-Assumption~\ref{assump:ch2:gap} is technical: it ensures that the data-driven
-threshold $\hat{\alpha}$ selected in Step~\ref{step:ch2:pickalpha} of
-Algorithm~\ref{alg:ch2:rank-one} coincides with $\alpha_0$ on a high-probability
-event. Empirically, the algorithm performs well without it; the assumption is
-required only for the formal proof. We anticipate that a more careful analysis
-would remove it.
-\end{remark}
-
-\subsection{Algorithm for the rank-one case}
+\subsection{Algorithm and main result}
 \label{subsec:ch2:alg-rankone}
 
 \begin{algorithm}[t]
@@ -462,9 +390,9 @@ would remove it.
   with $Q_{kk} = \sgn(u_k)$ for $k \in \hat{I}$ and $Q_{kk} = 1$ otherwise.
   Set $\wtM = \mQ\mM\mQ$.
 \State\label{step:ch2:colsums} Compute
-  $\hat{S} = \sqrt{\sum_{j,k \in \hat{I}} \widetilde{X}_{jk}}$
+  $\hat{S} = \sqrt{\sum_{j,k \in \hat{I}} \widetilde{M}_{jk}}$
   and for each $j \in [n]$ set
-  $\hat{v}_j = \bigl(\sum_{k\in\hat{I}}\widetilde{X}_{jk}\bigr) \big/
+  $\hat{v}_j = \bigl(\sum_{k\in\hat{I}}\widetilde{M}_{jk}\bigr) \big/
   \bigl(\hat{S}\sqrt{\lambdahat}\bigr)$,
   where $\widetilde{M}_{jk}$ denotes entry $(j,k)$ of $\wtM$.
 \State\label{step:ch2:combine} For each $j \in [n]$: if
@@ -473,22 +401,32 @@ would remove it.
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:ch2:rank-one} has two phases. Phase~1
-(Steps~\ref{step:ch2:topeig}--\ref{step:ch2:pickalpha}) uses the spectral
-estimate to identify the subset $\hat{I}$ of large entries. Phase~2
-(Steps~\ref{step:ch2:sign}--\ref{step:ch2:combine}) forms an improved estimate
-using the column sums of the sign-adjusted matrix restricted to $\hat{I}$. The
-intuition is that for indices $j \notin \hat{I}$ (small entries of $\vustar$),
-the spectral estimate $u_j$ is already accurate enough; for indices $j \in
-\hat{I}$ (large entries), the column-sum estimate $\hat{v}_j$ achieves a
-better rate by averaging over a larger signal.
+\begin{remark}
+\label{rem:ch2:gap}
+Assumption~\ref{assump:ch2:gap} and the $\epsilon_0$-dependence in
+Assumption~\ref{assump:ch2:lambda} are technical requirements to ensure that,
+with high probability, $\hat{I}$ coincides with the deterministic set
+$I_{\alpha_0}$, avoiding the complicated dependence between $\hat{I}$ and
+$\mW$. Empirically, Algorithm~\ref{alg:ch2:rank-one} performs well without
+these conditions. We conjecture that both can be removed; see
+Section~\ref{sec:ch2:numerics} for further discussion.
+\end{remark}
 
-\subsection{Main upper bound: rank-one case}
-\label{subsec:ch2:thm-rankone}
+Algorithm~\ref{alg:ch2:rank-one} consists of two phases. Phase~1
+(Steps~\ref{step:ch2:topeig}--\ref{step:ch2:pickalpha}) uses the leading
+eigenvector to identify the data-driven subset $\hat{I}$ of large entries of
+$\vustar$. Phase~2 (Steps~\ref{step:ch2:sign}--\ref{step:ch2:combine}) forms
+an improved estimate from the column sums of the sign-adjusted submatrix
+indexed by $\hat{I}$: for indices $j \notin \hat{I}$ (small entries of
+$\vustar$), the spectral estimate $u_j$ is retained; for indices $j \in
+\hat{I}$ (large entries), the column-sum estimate $\hat{v}_j$ achieves a
+better rate by aggregating signal from a large block. The main computational
+bottleneck is computing the leading eigenvector of $\mM$, so the runtime is
+essentially the same as for standard spectral methods.
 
 \begin{theorem}[Coherence-free rank-one estimation]
 \label{thm:ch2:rank-one}
-Under the model in Equation~\eqref{eq:ch2:model} and
+Under the model in Equation~\eqref{eq:ch2:intro:model} and
 Assumptions~\ref{assump:ch2:gauss}--\ref{assump:ch2:lambdahat}, for
 all sufficiently large $n$, the estimator $\vuhat$ produced by
 Algorithm~\ref{alg:ch2:rank-one} satisfies
@@ -511,8 +449,7 @@ estimate error for $j \notin \hat{I}$ separately.
 \begin{remark}
 \label{rem:ch2:upper}
 Theorem~\ref{thm:ch2:rank-one} achieves the minimax lower bound
-in Equation~\eqref{eq:ch2:trivial-lower} (stated below in
-Section~\ref{sec:ch2:minimax}) up to logarithmic factors in the above-BBP
+in Equation~\eqref{eq:ch2:trivial-lower} up to logarithmic factors in the above-BBP
 regime $|\lambdastar| = \Omega(\sigma\sqrt{n\log n})$, with no dependence
 on $\mu$. The signal condition $|\lambdastar| \geq C_1\sigma\sqrt{n\log n}$
 requires the spike to exceed the BBP threshold $\sigma\sqrt{n}$ by a logarithmic
@@ -524,46 +461,77 @@ more refined analysis, but we do not pursue this here.
 \subsection{Rank-\texorpdfstring{$r$}{r} extension}
 \label{subsec:ch2:alg-rankr}
 
-The rank-one algorithm extends to the rank-$r$ setting via
-Algorithm~\ref{alg:ch2:rank-r}, which applies the two-phase idea separately
-to each eigenvector direction while controlling cross-contamination between
-directions through an orthogonalization step. We state the algorithm and
-theorem here; the proof appears in Appendix~\ref{app:ch2}.
+To handle the more general case in which $\mMstar$ is rank $r$, we propose
+Algorithm~\ref{alg:ch2:rank-r}, which yields an estimate of $\mUstar$ by
+estimating the $r$ leading eigenvectors separately and combining them.
+
+Similar to the rank-one case, the top-$r$ eigenvalues $\lambda_1, \ldots,
+\lambda_r$ of $\mM$ are biased \citep{peng2012eigenvalues}. We use
+bias-corrected estimates
+\begin{equation}
+  \lambdahat_{k,c} = \tfrac{1}{2}\!\left(\lambda_k + \sqrt{\lambda_k^2 - 4n\sigma^2}\right),
+  \quad k \in [r],
+  \label{eq:ch2:debiased-k}
+\end{equation}
+as input to Algorithm~\ref{alg:ch2:rank-r}.
+
+Algorithm~\ref{alg:ch2:rank-r} is a natural extension of
+Algorithm~\ref{alg:ch2:rank-one}. It converts the problem of estimating
+$\vustar_k$ into a rank-one eigenvector estimation problem by viewing
+\[
+  \mM = \lambdastar_k \vustar_k {\vustar_k}^\top +
+        \bigl(\mMstar_{-k} + \mW\bigr),
+\]
+where $\mMstar_{-k} = \mMstar - \lambdastar_k\vustar_k{\vustar_k}^\top$.
+There are two differences from Algorithm~\ref{alg:ch2:rank-one}.
+First, the gap condition in Step~\ref{step:ch2:pickalpha} is dropped, since
+it is mainly a technical requirement (Remark~\ref{rem:ch2:gap}).
+Second, and more importantly, Algorithm~\ref{alg:ch2:rank-r} conjugates $\mM$
+by a random orthogonal matrix $\mO \in \bbO_n$ drawn from the Haar measure.
+The $(r-1)$ leading eigenvectors of $\mO\mMstar_{-k}\mO^\top$ form a random
+subspace of $\R^{n\times(r-1)}$, which allows us to treat
+$\mO\mMstar_{-k}\mO^\top$ as a noise matrix. By way of illustration, in the
+rank-$2$ case with $\mMstar_{-1} = \lambdastar_2\vustar_2{\vustar_2}^\top$,
+the vector $\mO\vustar_2$ behaves like a vector drawn uniformly from
+$\bbS^{n-1}$, so $\mO\vustar_2{\vustar_2}^\top\mO^\top$ behaves like
+$n^{-1}\vg\vg^\top$ with $\vg \sim N(0,\mI_n)$, which is ignorable relative
+to the signal from $\lambdastar_1\vustar_1{\vustar_1}^\top$ on $I_{\alpha_0}$.
 
 \begin{algorithm}[t]
 \caption{Coherence-free eigenspace estimation (rank-$r$)}
 \label{alg:ch2:rank-r}
 \begin{algorithmic}[1]
-\Require Observed matrix $\mM$; eigenvalue estimates $\lambdahat_1, \ldots,
-  \lambdahat_r$; noise level $\sighat$; parameter $\beta > 0$.
-\Ensure Eigenspace estimate $\mUhat \in \R^{n \times r}$.
-\State Compute the $r$ leading eigenvectors $\mU = [u_1, \ldots, u_r]$ of $\mM$.
-\State For each $l \in [r]$, apply Steps~\ref{step:ch2:pickalpha}--\ref{step:ch2:combine}
-  of Algorithm~\ref{alg:ch2:rank-one} with $\vu \leftarrow u_l$,
-  $\lambdahat \leftarrow \lambdahat_l$ to obtain $\hat{v}_l \in \R^n$.
-\State Set $\mUhat$ to be the matrix of leading $r$ left singular vectors
-  of $[\hat{v}_1, \ldots, \hat{v}_r]$.
+\Require Observed matrix $\mM \in \R^{n\times n}$; $k$-th eigenvalue estimate
+  $\lambdahat_k$; noise level $\sighat$.
+  If $\lambdahat_k < 0$, replace $\mM$ with $-\mM$.
+\Ensure Eigenvector estimate $\vuhat_k \in \R^n$.
+\State Draw $\mO \in \bbO_n$ from the Haar measure. Compute the top-$r$
+  eigenvectors $\widetilde{\mU}$ of $\mO\mM\mO^\top$.
+\State\label{step:ch2:rankr:sign} Set $\mQ = \diag\bigl(\sgn(\widetilde{\mU}_{\cdot,k})\bigr)$
+  and $\wtM = \mQ\mO\mM\mO^\top\mQ$.
+\State\label{step:ch2:rankr:alpha} Pick any $\hat{\alpha} \in \cA$ such that
+  $\hat{I} = \{i : |\widetilde{U}_{i,k}| \geq \hat{\alpha}\}$ satisfies
+  $|\hat{I}| \geq 1/(\hat{\alpha}^2\log^2 n)$.
+\State Compute $\hat{S} = \bigl(\sum_{j,\ell\in\hat{I}}\widetilde{M}_{j\ell}\bigr)^{1/2}$
+  and set $\hat{v}_j = \sum_{\ell\in\hat{I}}\widetilde{M}_{j\ell} \big/
+  \bigl(\hat{S}\sqrt{\lambdahat_k}\bigr)$ for $j \in [n]$.
+\State Let $\mU = \mO^\top\widetilde{\mU}$. For each $j \in [n]$, set
+  $\hat{u}_{k,j} = U_{k,j}$ if $|U_{k,j}| \leq (\sighat/|\lambdahat_k|)\log n$,
+  and $\hat{u}_{k,j} = (\mO^\top\mQ\hat{\boldsymbol{v}})_j$ otherwise.
 \end{algorithmic}
 \end{algorithm}
 
-\begin{theorem}[Coherence-free rank-$r$ estimation]
-\label{thm:ch2:rank-r}
-Under the model in Equation~\eqref{eq:ch2:model}, Assumption~\ref{assump:ch2:gauss},
-and analogues of Assumptions~\ref{assump:ch2:gap}--\ref{assump:ch2:lambdahat}
-for each eigenvector, with $|\lambdastar_r| \geq C_1 \sigma\sqrt{n\log n}$
-and eigengap $\Delta_l = |\lambdastar_l| - |\lambdastar_{l+1}|$ for $l \in [r]$
-(setting $\lambdastar_{r+1} = 0$), for all sufficiently large $n$ the
-estimator $\mUhat$ from Algorithm~\ref{alg:ch2:rank-r} satisfies
-\begin{equation}
-  \dtti{\mUhat}{\mUstar}
-  \;\leq\;
-  \frac{C\sigma(\log n)^{5/2}}{\min_{l\in[r]}\Delta_l}
-\end{equation}
-with probability at least $1 - O(n^{-8}\log n)$.
-\end{theorem}
-
-The bound has no dependence on $\mu$. The eigengap condition on $\Delta_l$
-is standard and ensures that the eigenvectors are separable.
+Empirically, Algorithm~\ref{alg:ch2:rank-r} performs well across a range of
+signal strengths and coherence levels; see Section~\ref{sec:ch2:numerics}.
+Theoretically, however, it is not expected to be a fully coherence-free
+algorithm: the Haar rotation suppresses the cross-eigenvector interference but
+does not eliminate it, and the breaking of Assumption~\ref{assump:ch2:gap} by
+the random orthogonal transformation introduces a complicated dependence
+structure that resists a clean analysis.
+A complete coherence-free theory for the rank-$r$ case is established in
+Chapter~\ref{ch:aistats} under a different noise model, where additional
+structure allows a sharper analysis.
+For the present chapter we restrict attention to empirical results.
 
 
 %% --------------------------------------------------------------------------
@@ -571,34 +539,62 @@ is standard and ensures that the eigenvectors are separable.
 \label{sec:ch2:minimax}
 %% --------------------------------------------------------------------------
 
+Theorem~\ref{thm:ch2:rank-one} shows that coherence dependence can be
+eliminated above the BBP threshold. A natural companion question is whether
+coherence is a genuine statistical barrier below it, or merely an artifact of
+the proof technique. This section addresses that question in two steps.
+Section~\ref{subsec:ch2:classical-lower} recalls the classical minimax lower
+bound from Section~\ref{subsec:ch2:intro:minimax} and identifies the regime
+in which it fails to capture the role of coherence.
+Sections~\ref{subsec:ch2:packing} and~\ref{subsec:ch2:minimax-thm} then
+derive a sharper bound via a direct metric entropy argument under
+$\dtti{\cdot}{\cdot}$, showing that coherence is a genuine obstacle when
+$|\lambdastar_r| = O(\sigma\sqrt{n})$.
+
 \subsection{The classical baseline}
 \label{subsec:ch2:classical-lower}
 
-As discussed in Section~\ref{subsec:ch2:intro:minimax}, the standard minimax
-lower bound for $\ell_{2,\infty}$ eigenspace estimation is derived from the
-Frobenius-norm lower bound via the trivial inequality~\eqref{eq:ch2:trivial-ineq},
-giving Equation~\eqref{eq:ch2:trivial-lower}.
-When $\mu = O(1)$, this lower bound is achieved by the spectral estimator in
-the above-BBP regime. When $|\lambdastar_r| = o(\sigma\sqrt{n})$ and
-$\mu = \omega(1)$, the bound is stuck at $\sqrt{r/n}$ regardless of the
-coherence, which is a consequence of the naive reduction from Frobenius to
-$\ell_{2,\infty}$ distance. This $\sqrt{r/n}$ floor is not tight for large
-$\mu$.
+As discussed in Section~\ref{subsec:ch2:intro:minimax}, existing minimax
+lower bounds for $\ell_{2,\infty}$ eigenspace estimation are derived from
+the Frobenius-norm minimax lower bound via the trivial
+inequality~\eqref{eq:ch2:trivial-ineq}, giving
+Equation~\eqref{eq:ch2:trivial-lower}. When $\mu = O(1)$, this lower bound
+is achieved by the spectral estimator in the above-BBP regime.
+Theorem~\ref{thm:ch2:rank-one} shows that when
+$|\lambdastar| = \Omega(\sigma\sqrt{n\log n})$ and $\mu = \omega(1)$, the
+coherence dependence can be removed entirely, matching
+Equation~\eqref{eq:ch2:trivial-lower} up to logarithmic factors.
+
+This leaves open the case $\mu = \omega(1)$ and
+$|\lambdastar_r| = o(\sigma\sqrt{n})$. In this regime,
+Equation~\eqref{eq:ch2:trivial-lower} cannot exceed $\sqrt{r/n}$, which
+seems sub-optimal since we expect the estimation error to grow with
+$\|\mUstar\|_{2,\infty}$ when the signal is weak. This sub-optimality
+arises from the na\"{i}ve reduction from the Frobenius norm to
+$\ell_{2,\infty}$ in Equation~\eqref{eq:ch2:trivial-ineq}.
+In Theorem~\ref{thm:ch2:minimax}, we improve this lower bound by deriving
+novel metric entropy bounds for singular subspaces under $\dtti{\cdot}{\cdot}$,
+removing the $\sqrt{r/n}$ floor.
 
 \subsection{Metric entropy of the constrained Stiefel manifold}
 \label{subsec:ch2:packing}
 
-The improvement to Equation~\eqref{eq:ch2:trivial-lower} requires a direct
-packing argument under $\dtti{\cdot}{\cdot}$. For given $r \in [n]$ and
-$1 \leq \mu \leq n/r$, define the coherence-constrained parameter space
+Recall that for a semi-metric $\rho$ on a parameter set $\Theta$, the packing
+$\delta$-entropy $\log\calM(\Theta, \rho, \delta)$ captures the complexity of
+$\Theta$, and a lower bound on the entropy translates into a lower bound on
+the minimax estimation error \citep{wainwright2019high}.
+For given $r \in [n]$ and $1 \leq \mu \leq n/r$, define the
+coherence-constrained parameter space
 \begin{equation}
   \bbKrmu
   = \left\{\mU \in \R^{n\times r} : \mU^\top\mU = \mI_r,\;
     \|\mU\|_{2,\infty} \leq \sqrt{r\mu/n}\right\}.
   \label{eq:ch2:Krmu}
 \end{equation}
-The following lemma lower bounds the packing entropy of $\bbKrmu$ under
-$\dtti{\cdot}{\cdot}$.
+We focus on the range $r/n \lesssim \delta^2 \lesssim \mu r/n$: the lower
+bound in Equation~\eqref{eq:ch2:trivial-lower} shows that $\delta^2 \ll r/n$
+is not achievable when $|\lambdastar_r| = O(\sigma\sqrt{n})$, while
+$\delta^2 \gg \mu r/n$ is achieved by the trivial all-zero estimate.
 
 \begin{lemma}[Packing lower bound for $\bbKrmu$]
 \label{lem:ch2:packing}
@@ -618,41 +614,43 @@ and all sufficiently large $n$,
 \end{lemma}
 
 \begin{proof}[Proof sketch]
-The proof restricts to the row-sparse sub-manifold $\mathbb{K}_s \subset \bbKrmu$
-consisting of matrices whose last $n-s$ rows are zero, where $s = \lceil
-n/\mu\rceil$. On $\mathbb{K}_s$, the $\ell_{2,\infty}$ distance is related to the
-Frobenius distance via $\dtti{\mUhat}{\mUstar} \geq s^{-1/2}\|\mUhat -
-\mUstar\|_{\mathrm{F}}$, which is tighter than the trivial $n^{-1/2}$
-factor. Controlling the packing number of $\mathbb{K}_s$ under the Frobenius
-distance and pulling back to $\bbKrmu$ under $\dtti{\cdot}{\cdot}$ gives
+The proof restricts to the row-sparse sub-manifold $\mathbb{K}_s \subset
+\bbKrmu$ of matrices whose last $n-s$ rows are zero, where $s = \lceil
+n/\mu\rceil$. On $\mathbb{K}_s$ the $\ell_{2,\infty}$ distance satisfies
+$\dtti{\mUhat}{\mUstar} \geq s^{-1/2}\|\mUhat - \mUstar\|_{\mathrm{F}}$,
+which is tighter than the trivial $n^{-1/2}$ factor. Controlling the packing
+number of $\mathbb{K}_s$ under the Frobenius distance and pulling back to
+$\bbKrmu$ under $\dtti{\cdot}{\cdot}$ gives
 Equation~\eqref{eq:ch2:packing-lower}. Full details are in
 Appendix~\ref{app:ch2}.
 \end{proof}
 
 \begin{remark}
-The lower bound in Lemma~\ref{lem:ch2:packing} applies when $\mu \gtrsim
-\log n$. When $\mu \lesssim \log n$ any $\mU \in \bbKrmu$ is nearly
-incoherent and the classical lower bound is essentially tight. A matching
-upper bound on $\log\calM(\bbKrmu, \dtti{\cdot}{\cdot}, \delta)$ (up to
-logarithmic factors) can be derived by a covering argument; see
-Appendix~\ref{app:ch2}.
+Lemma~\ref{lem:ch2:packing} applies when $\mu \gtrsim \log n$. When
+$\mu \lesssim \log n$, any $\mU \in \bbKrmu$ is nearly incoherent and
+Equation~\eqref{eq:ch2:trivial-lower} is essentially tight. A matching upper
+bound on $\log\calM(\bbKrmu, \dtti{\cdot}{\cdot}, \delta)$ (up to logarithmic
+factors) is derived by a covering argument in Appendix~\ref{app:ch2}.
 \end{remark}
 
 \subsection{Improved minimax lower bound}
 \label{subsec:ch2:minimax-thm}
 
-Using the packing lemma and the Yang--Barron method
-\citep{yang1999information}, we obtain the following improvement to
+Lemma~\ref{lem:ch2:packing} implies an improved minimax lower bound.
+Consider the parameter space
+$\Omega(\lambdastar, \mu, r) = \{(\mLambdastar, \mUstar) :
+\mLambdastar = \lambdastar\mI_r,\, \mUstar \in \bbKrmu\}$.
+Applying the Yang--Barron method \citep{yang1999information} to the packing
+in Lemma~\ref{lem:ch2:packing} gives the following improvement to
 Equation~\eqref{eq:ch2:trivial-lower}.
 
 \begin{theorem}[Minimax lower bound below BBP]
 \label{thm:ch2:minimax}
 Under Assumption~\ref{assump:ch2:gauss} and the conditions of
 Lemma~\ref{lem:ch2:packing}, for any $0 < \lambdastar \leq
-(6\sqrt{C_0})^{-1}\sigma\sqrt{n}$ where $C_0 > 0$ is a universal constant,
-and for $\Omega(\lambdastar, \mu, r) = \{(\mLambdastar, \mUstar) :
-\mLambdastar = \lambdastar \mI_r,\, \mUstar \in \bbKrmu\}$, there exists
-$c > 0$ such that for all sufficiently large $n$,
+(6\sqrt{C_0})^{-1}\sigma\sqrt{n}$ where $C_0 > 0$ is a universal constant
+related to covering numbers of Grassmann manifolds, there exists $c > 0$
+such that for all sufficiently large $n$,
 \begin{equation}
   \inf_{\mUhat \in \R^{n\times r}}
   \sup_{(\mLambdastar, \mUstar) \in \Omega(\lambdastar,\mu,r)}
@@ -664,27 +662,34 @@ $c > 0$ such that for all sufficiently large $n$,
 \end{equation}
 \end{theorem}
 
-The proof applies the Yang--Barron / Fano method to the packing constructed
-in Lemma~\ref{lem:ch2:packing}; see Appendix~\ref{app:ch2}.
+The proof is given in Appendix~\ref{app:ch2}.
 
 \begin{remark}
 \label{rem:ch2:minimax}
 Theorem~\ref{thm:ch2:minimax} removes the $\sqrt{r/n}$ floor in
 Equation~\eqref{eq:ch2:trivial-lower} and replaces it with
-$\sqrt{\mu r/(n\log(n/\mu))}$, which grows with $\mu$. This makes
-explicit that coherence is a genuine statistical barrier in the below-BBP
-regime: no estimator, not even a computationally infeasible one, can achieve
-the rate $\sqrt{r/n}$ uniformly over $\bbKrmu$ when $\mu = \omega(1)$.
+$\sqrt{\mu r/(n\log(n/\mu))}$, which grows with $\mu$. This makes explicit
+that coherence is a genuine statistical barrier in the below-BBP regime:
+no estimator, not even a computationally infeasible one, can achieve the rate
+$\sqrt{r/n}$ uniformly over $\bbKrmu$ when $\mu = \omega(1)$.
 The lower bound holds for $|\lambdastar| \leq c\sigma\sqrt{n}$, i.e., below
-the BBP threshold; above that threshold ($|\lambdastar| = \Omega(\sigma\sqrt{n\log n})$),
-Theorems~\ref{thm:ch2:rank-one} and~\ref{thm:ch2:rank-r} show coherence-free
-rates are achievable. This below-BBP regime is not well studied, as the BBP
-transition implies that spectral methods fail; unfortunately, any algorithm
-achieving the lower bound in Theorem~\ref{thm:ch2:minimax} is likely to be
-computationally expensive, given the general belief that no polynomial-time
-algorithm can succeed when $|\lambdastar| \leq \sigma\sqrt{n}$
+the BBP threshold. This regime is not well studied, since the BBP transition
+implies that spectral methods fail; other algorithms might in principle
+achieve the lower bound---for example, signal detection is possible if
+additional structure is present \citep{ahmed2020fundamental}---but any such
+algorithm is likely to be computationally expensive, given the general belief
+that no polynomial-time algorithm can succeed when $|\lambdastar| \leq \sigma\sqrt{n}$
 \citep{krzakala2016mutual,banks2018information}. We leave further exploration
 of this regime to future work.
+\end{remark}
+
+\begin{remark}
+\label{rem:ch2:condnumber}
+The parameter space $\Omega(\lambdastar, \mu, r)$ in
+Theorem~\ref{thm:ch2:minimax} contains only signal matrices with condition
+number $\kappa = 1$, i.e., all non-zero eigenvalues equal $\lambdastar$.
+A full accounting of the interplay between condition number and coherence is a
+promising direction for future work.
 \end{remark}
 
 
@@ -693,60 +698,126 @@ of this regime to future work.
 \label{sec:ch2:numerics}
 %% --------------------------------------------------------------------------
 
-We present two sets of simulations to illustrate the theory. All experiments
-were run on commodity hardware; each data point averages $300$ independent
+We present two sets of simulations to illustrate the theory, followed by a
+brief comparison with approximate message passing. All experiments were run
+on commodity hardware; each reported value is the mean of $20$ independent
 trials.
 
 \subsection{Rank-one estimation}
 \label{subsec:ch2:num-rankone}
 
-We set $\mMstar = \lambdastar\vustar{\vustar}^\top$ with $\lambdastar =
-\sqrt{n\log n}$ and $\sigma^2 = 1$. The signal vector $\vustar$ is
-generated with $\|\vustar\|_\infty = a \in \{0.3, 0.55, 0.8\}$ via
-a random rotation trick that controls $\mu = na^2$ while preserving the
-unit norm. Three noise distributions are considered: Gaussian $N(0,1)$,
-Laplace, and Rademacher, all rescaled to variance one. We compare
-Algorithm~\ref{alg:ch2:rank-one} to the plain spectral estimator $\vu$
-under $\dinf{\cdot}{\vustar}$ across dimensions $n \in \{100, 500, 1500,
-5100, 15100\}$.
+We observe $\mM = \mMstar + \mW = \lambdastar\vustar{\vustar}^\top + \mW$ and
+wish to recover $\vustar \in \bbS^{n-1}$. We take $\lambdastar = \sqrt{n\log n}$
+in all experiments, matching the rate in Remark~\ref{rem:ch2:lambda}, and
+$\sigma^2 = 1$. The entries of $\mW$ are drawn from one of three
+distributions---Gaussian, Rademacher, or Laplace---all scaled to variance
+one. We set a random entry of $\vustar$ to $a \in \{0.3, 0.55, 0.8\}$ and
+generate the remaining entries by one of two schemes:
+\begin{enumerate}
+  \item \emph{Haar}: draw the remaining $n-1$ entries uniformly from
+    $\sqrt{1-a^2}\,\bbS^{n-2}$.
+  \item \emph{Bernoulli}: draw the remaining $n-1$ entries uniformly from
+    $\{\pm 1\}^{n-1}$ then rescale to have $\ell_2$ norm $\sqrt{1-a^2}$.
+\end{enumerate}
+In both cases $\|\vustar\|_\infty = a$ and $\mu = a^2 n$ with high
+probability. We take $a = \Theta(1)$ since, in finite samples, nearly
+incoherent signals (e.g.\ $\|\vustar\|_\infty \approx C n^{-1/2}\log n$) are
+hard to distinguish from constant-$a$ signals at moderate $n$.
 
-Figure~\ref{fig:ch2:rank-one} summarizes the results. The spectral
-estimator's error grows visibly with $\mu$, consistent with the coherence
-dependence in Equation~\eqref{eq:ch2:spectral-ub}. Algorithm~\ref{alg:ch2:rank-one}
-shows no discernible dependence on $\mu$ for Gaussian noise: the error curves
-for all three values of $a$ are nearly indistinguishable. The improvement is
-largest when $\mu$ is large and when $n$ is small (where coherence effects are
-most pronounced).
+When running Algorithm~\ref{alg:ch2:rank-one}, we use the bias-corrected
+eigenvalue estimate $\lambdahat_c$ from Equation~\eqref{eq:ch2:lambdahatc},
+with $\sigma^2$ replaced by the plug-in estimator
+$\sighat^2 = \frac{2}{n(n+1)}\sum_{i\leq j}(M_{ij} - \hat{M}_{ij})^2$.
+We set $\beta = 0$, eliminating the gap condition in
+Step~\ref{step:ch2:pickalpha}. We also apply the same Haar rotation used in
+Algorithm~\ref{alg:ch2:rank-r}: conjugate $\mM$ by a random $\mO \in \bbO_n$,
+run the algorithm on $\mO\mM\mO^\top$, and return $\mO^\top\vuhat$.
+Under this rotation, $\mO\vustar$ is nearly uniformly distributed on
+$\bbS^{n-1}$ regardless of the generating scheme, so we set $\hat{\alpha}$ to
+the median of $|\widetilde{\vu}|$ (half the entries exceed the median,
+satisfying Equation~\eqref{eq:ch2:Ibound} automatically).
+This implementation further illustrates that Assumption~\ref{assump:ch2:gap}
+is a technical artifact: after a random rotation, $\mO\vustar$ violates
+Assumption~\ref{assump:ch2:gap} with high probability, yet the algorithm
+performs well.
+
+Figure~\ref{fig:ch2:rank-one} compares the $d_\infty$ error of the spectral
+estimator (blue) and Algorithm~\ref{alg:ch2:rank-one} (orange) across
+$n \in \{100, 500, 1500, 5100, 15100\}$. Across all settings,
+Algorithm~\ref{alg:ch2:rank-one} achieves substantially smaller error,
+especially when $\|\vustar\|_\infty$ (i.e., coherence $\mu$) is large.
+Under Gaussian noise (left column), Algorithm~\ref{alg:ch2:rank-one} shows
+no visible dependence on $\mu$. Under Rademacher noise (middle column), its
+$\mu$-dependence appears slightly reversed relative to the spectral estimator.
+Under Laplace noise (right column), there is a slight $\mu$-dependence that
+is expected to be asymptotically smaller than the rate in
+Theorem~\ref{thm:ch2:rank-one}. The Haar rows (bottom) confirm that the gap
+assumption is not necessary in practice.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.65\linewidth]{neurips2024/figs/bern_gauss_ec.png}
-  \caption{$\ell_\infty$ estimation error as a function of $n$ for the
-  spectral estimator and Algorithm~\ref{alg:ch2:rank-one} under three
-  coherence levels $\mu = na^2$ (Bernoulli signal, Gaussian noise).
-  Each line is a fitted linear trend over $300$ trials.
-  Shaded bands are $95\%$ bootstrap confidence intervals.}
+  \includegraphics[width=\linewidth]{neurips2024/figs/combined_ec.png}
+  \caption{Estimation error measured in $d_\infty$ as a function of
+  dimension $n$, by the leading eigenvector (blue) and
+  Algorithm~\ref{alg:ch2:rank-one} (orange), for $\|\vustar\|_\infty$ equal
+  to $0.8$, $0.55$, and $0.3$ (dotted, dashed, and solid lines,
+  respectively). The top row uses $\vustar$ from the Bernoulli scheme and
+  the bottom row from the Haar scheme. Columns correspond to Gaussian (left),
+  Rademacher (middle), and Laplace (right) noise. Shaded bands are $95\%$
+  bootstrap confidence intervals.}
   \label{fig:ch2:rank-one}
 \end{figure}
 
 \subsection{Rank-\texorpdfstring{$r$}{r} estimation}
 \label{subsec:ch2:num-rankr}
 
-We take $r = 2$, set both eigenvalues to $\lambdastar = \sqrt{n\log n}$
-with eigengap $\Delta_k = 0.5\sqrt{n\log n}$, and vary $\|\mUstar\|_{2,\infty}$.
-Figure~\ref{fig:ch2:rank-r} compares Algorithm~\ref{alg:ch2:rank-r} against
-the spectral estimator $\mU$ under $\dtti{\cdot}{\mUstar}$. The pattern is
-qualitatively the same as the rank-one case: Algorithm~\ref{alg:ch2:rank-r}
-shows substantially reduced coherence dependence.
+For the rank-$r$ setting we observe $\mM = \mUstar\mLambdastar{\mUstar}^\top
++ \mW$, where $\mLambdastar = \diag(\lambdastar_1,\ldots,\lambdastar_r)$,
+and wish to recover $\mUstar \in \R^{n\times r}$.
+We take $\sigma = 1$, $\lambdastar_r = \sqrt{n\log n}$, and eigengap
+$\Delta_k = 0.5\sqrt{n\log n}$ for all $k \in [r]$, giving
+$\lambdastar_k = 0.5(r-k+2)\sqrt{n\log n}$.
+The columns of $\mUstar$ are generated sequentially: for each $k \in [r]$,
+set a random entry of $\vv \in \R^n$ to $a \in \{0.3, 0.55, 0.8\}$, draw
+the remaining entries from $\sqrt{1-a^2}\,\bbS^{n-2}$, project $\vv$ onto
+the complement of the already-estimated columns, then normalize to obtain
+$\vustar_k$. Each $\vustar_k$ has coherence approximately $a^2 n$; since the
+large entries of different $\vustar_k$ are unlikely to coincide in the same
+rows, $\mUstar$ also has coherence approximately $a^2 n$.
+We take $r = 2$ and vary $n$ from $100$ to $15100$ in increments of $1000$.
+
+Figure~\ref{fig:ch2:rank-r} shows the $d_\infty$ error for estimating each
+$\vustar_k$, using the spectral estimator (blue/purple) and
+Algorithm~\ref{alg:ch2:rank-r} (orange/red), under Gaussian (left),
+Rademacher (middle), and Laplace (right) noise.
+In all settings Algorithm~\ref{alg:ch2:rank-r} improves markedly on the
+spectral estimator. Under Gaussian noise, it shows no visible dependence on
+$\mu$. Under Rademacher noise, its $\mu$-dependence is the reverse of the
+spectral estimator. Under Laplace noise it shows slight $\mu$-dependence,
+again expected to be asymptotically negligible.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.65\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
-  \caption{$\ell_{2,\infty}$ estimation error for rank-$r=2$ estimation as
-  a function of $n$. Colors indicate coherence level. Shaded bands are
-  $95\%$ bootstrap confidence intervals.}
+  \includegraphics[width=\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
+  \caption{Estimation error measured in $d_\infty$ as a function of $n$,
+  by the $k$-th spectral eigenvector (blue/purple) and
+  Algorithm~\ref{alg:ch2:rank-r} (orange/red), for $\|\vustar\|_\infty$
+  equal to $0.8$ (dotted), $0.55$ (dashed), or $0.3$ (solid) with Gaussian
+  (left), Rademacher (middle), or Laplace (right) noise.
+  Shaded bands are $95\%$ bootstrap confidence intervals.}
   \label{fig:ch2:rank-r}
 \end{figure}
+
+\subsection{Comparison with approximate message passing}
+\label{subsec:ch2:amp}
+
+To the best of our knowledge, this chapter is the first to consider
+non-spectral entrywise eigenvector estimation. The nearest competing method
+is approximate message passing (AMP; see \citealt{feng2022unifying} for an
+overview). Experiments reported in Appendix~\ref{app:ch2} indicate that
+while AMP performs well for $\ell_2$ eigenvector recovery, both
+Algorithm~\ref{alg:ch2:rank-one} and Algorithm~\ref{alg:ch2:rank-r}
+outperform it under $d_\infty$ and $\dtti{\cdot}{\cdot}$ error.
 
 
 %% --------------------------------------------------------------------------
@@ -755,10 +826,10 @@ shows substantially reduced coherence dependence.
 %% --------------------------------------------------------------------------
 
 This chapter has studied fine-grained eigenspace estimation in the symmetric
-spiked Wigner model under Gaussian noise. The central findings are:
+spiked Wigner model under sub-Gaussian noise. The central findings are:
 \begin{enumerate}[nosep]
   \item The spectral estimator's coherence dependence, captured by the
-    $\sqrt{\mu}$ term in Equation~\eqref{eq:ch2:spectral-ub}, is tight: the
+    $\sqrt{\mu}$ term in Equation~\eqref{eq:ch2:spectral-upper}, is tight: the
     BBP phase transition forces $\dinf{\vu}{\vustar} \gtrsim
     \sigma^2\sqrt{n\mu}/|\lambdastar|^2$ almost surely for the worst-case
     signal direction.
@@ -773,11 +844,12 @@ spiked Wigner model under Gaussian noise. The central findings are:
     floor of the classical lower bound.
 \end{enumerate}
 
-An important limitation of this chapter is the Gaussian noise assumption.
-The analysis relies on Assumption~\ref{assump:ch2:gauss} in two places: the
+An important limitation of this chapter is the use of Gaussian noise in parts
+of the analysis. While Assumption~\ref{assump:ch2:gauss} is stated for
+sub-Gaussian noise, two results require the stronger Gaussian condition: the
 BBP transition (Lemma~\ref{lem:ch2:tight}) requires Gaussianity for its
 asymptotic statement, and the debiased eigenvalue estimator in
-Equation~\eqref{eq:ch2:spectral-ub} uses the specific bias formula
+Equation~\eqref{eq:ch2:lambdahatc} uses the specific bias formula
 $\lambda = \lambdastar + n\sigma^2/\lambdastar + O(\sigma\sqrt{\log n})$.
 More broadly, the column-sum argument in Algorithm~\ref{alg:ch2:rank-one}
 exploits homoscedasticity: the variance of $\sum_{k\in\hat{I}}W_{jk}$
@@ -785,10 +857,10 @@ is $\sigma^2|\hat{I}|$ only when all noise entries have the same variance.
 
 This homoscedastic assumption is natural for the symmetric Wigner model but
 is violated in many applied settings. Matrix completion, for example, produces
-noise matrices with heterogeneous entry variances: observed entries have
-variance proportional to the unknown $M^\star_{ij}$, while missing entries
-contribute zero noise. Community detection in weighted networks similarly
-produces noise with entry-varying variance. The natural question---whether
-coherence dependence can be reduced or eliminated when entry variances differ---
-motivates Chapter~3, which studies this problem under a general heteroscedastic
-noise model.
+noise matrices with heterogeneous entry variances: observed entries carry
+noise of variance $\sigma^2$, while missing entries contribute zero noise.
+Community detection in weighted networks similarly produces noise with
+entry-varying variance. The natural question---whether coherence dependence
+can be reduced or eliminated when entry variances differ---motivates
+Chapter~\ref{ch:aistats}, which studies this problem under a general
+heteroscedastic noise model.

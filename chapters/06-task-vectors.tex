@@ -667,6 +667,8 @@ better described by exact Bayes; later in training and at higher diversity it
 is better described by the approximate solution.
 The transition boundary is roughly diagonal, indicating that greater task
 diversity induces the shift earlier in training.
+These results echo findings in \citet{raventos2023pretraining} that greater
+task diversity shifts transformers from memorization toward in-context learning.
 
 \begin{figure}[t]
 \centering
@@ -687,15 +689,14 @@ diversity induces the shift earlier in training.
   \includegraphics[width=\linewidth]%
     {representation_geometry_two_modes/Figs/kl_two_bayes_latent.png}
 \end{subfigure}
-\caption{\textbf{Transition from exact to approximate inference.}
+\caption{\textbf{Phase transition between two inference modes.}
 Panels (left to right): \texttt{E1}, \texttt{E2}, \texttt{E3}.
 The horizontal axis is training step and the vertical axis is task diversity.
-Color encodes $\log(\mathrm{KL}_{\mathrm{exact}} /
-\mathrm{KL}_{\mathrm{approx}})$: blue (negative) indicates the model is
-closer to the exact posterior, red (positive) closer to the approximate
-solution.
-Across all three settings, the model moves from the exact to the approximate
-regime as training time and task diversity increase.}
+Color encodes $\log(\mathrm{KL}_{\mathrm{M1}} / \mathrm{KL}_{\mathrm{M2}})$:
+blue (negative) indicates the model is closer to Bayesian task retrieval
+(\texttt{M1}), red (positive) indicates closer to extrapolative task learning
+(\texttt{M2}), and white indicates no clear preference.
+Higher task diversity generally promotes \texttt{M2}.}
 \label{fig:ch5:kl-transition}
 \end{figure}
 
@@ -820,15 +821,16 @@ major-task in-context learning and causally disjoint from the OOD and minor
 inference modes.
 
 \paragraph{Orthogonal subspace ablation.}
-We next test whether OOD and minor in-context learning resides in the
-orthogonal complement of the task subspace.
-Following Section~\ref{app:ch5:ortho-ablation}, we optimize directions
-$\hat{\mV}_{\mathrm{opt}} \in \operatorname{col}(\mU_\perp)$ to maximally
+We next test whether OOD and minor in-context learning resides in directions
+orthogonal to the task subspace.
+Following Section~\ref{app:ch5:ortho-ablation}, we optimise a low-rank subspace
+$\hat{\mV}_{\mathrm{opt}}$ lying in the orthogonal complement of both the task
+and token subspaces via gradient-based optimisation on OOD sequences to maximally
 disrupt minor-task prediction, and apply
 $\vh \leftarrow \vh - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^\top\vh$
 (right block of Table~\ref{tab:ch5:interventions}).
-As a control, we repeat with random same-rank directions from
-$\operatorname{col}(\mU_\perp)$.
+As a control, we repeat with random same-rank directions from the same orthogonal
+complement.
 The optimized directions produce large, selective loss increases for OOD and
 minor tasks---approaching or exceeding $g_{\mathrm{ood}}$ and
 $g_{\mathrm{min}}$---while major-task loss remains near zero across all
@@ -836,6 +838,16 @@ layers and settings.
 The random baseline is an order of magnitude smaller, confirming the effect is
 specific to the optimized subspace rather than a generic consequence of
 orthogonal projections.
+
+\paragraph{Mechanism of the orthogonal subspace.}
+Linear probes fitted on separately-held samples show that
+$\hat{\mV}_{\mathrm{opt}}^\top\vh$ linearly encodes prediction-relevant context
+statistics with high held-out $R^2$ across layers, confirming the effect is not
+an artifact of overfitting.
+This suggests that the orthogonal complement stores a running predictive estimate
+that drives extrapolative task learning, consistent with the statistical induction
+head mechanism studied in \citet{edelman2024evolution}.
+Full details are in Section~\ref{app:ch5:ortho-ablation}.
 
 \paragraph{Double dissociation.}
 Together, the two experiments reveal a clean double dissociation:

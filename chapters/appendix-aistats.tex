@@ -50,7 +50,7 @@ the $\|\vx\|_\infty$ factor vanish in the $\sigma$-term.
 A union bound over $O(\log^2 n)$ pairs and over $k = 2,\ldots,20\log n$
 gives probability $1 - \widetilde{O}(n^{-40})$. \qed
 
-\section{Mean Bound and Proof of Remark~\ref{rem:ch3:mean}}
+\section{Mean Bound and Proof of Lemma~\ref{lem:ch3:mean}}
 \label{app:ch3:mean-bound}
 
 The mean bound $|\E\vx^\top\mH^k\vy|$ under $L \ll \sigma\sqrt{n/\log^3 n}$
@@ -81,7 +81,7 @@ and the semicircle law. \qed
 \label{app:ch3:ev}
 
 Insert the Neumann expansion (Theorem~\ref{thm:ch3:neumann}) and apply
-Remark~\ref{rem:ch3:mean} (Equation~\eqref{eq:ch3:full-bound}) term by
+Lemma~\ref{lem:ch3:mean} (Equation~\eqref{eq:ch3:full-bound}) term by
 term. Truncate at $k_0$ from Equation~\eqref{eq:ch3:k0}: for $k \leq k_0$,
 bound $|\va^\top\mH^k\vustar|$ using Equation~\eqref{eq:ch3:full-bound};
 for $k > k_0$, use the spectral norm bound from Lemma~\ref{lem:ch3:spectral-norm}

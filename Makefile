@@ -9,16 +9,16 @@ all: pdf
 
 pdf:
 ifdef LATEXMK
-	latexmk -pdf $(TEX)
+	latexmk -pdf -synctex=1 $(TEX)
 else
-	pdflatex -interaction=nonstopmode $(TEX)
+	pdflatex -synctex=1 -interaction=nonstopmode $(TEX)
 	bibtex $(BASENAME)
-	pdflatex -interaction=nonstopmode $(TEX)
-	pdflatex -interaction=nonstopmode $(TEX)
+	pdflatex -synctex=1 -interaction=nonstopmode $(TEX)
+	pdflatex -synctex=1 -interaction=nonstopmode $(TEX)
 endif
 
 quick:
-	pdflatex -interaction=nonstopmode $(TEX)
+	pdflatex -synctex=1 -interaction=nonstopmode $(TEX)
 
 clean:
 ifdef LATEXMK
