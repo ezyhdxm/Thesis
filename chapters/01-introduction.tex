@@ -15,43 +15,46 @@ In many high-dimensional settings (gene expression profiles, network adjacency m
 This perspective reflects a statistical modeling assumption: the apparent complexity of high-dimensional data is driven by a lower-dimensional signal.
 By positing such structure, one obtains representations that are more tractable, more interpretable, and more amenable to comparison across conditions or experiments.
 
-% TODO:More on Latent Structure and Embeddings in general here
+Social network analysis offers a concrete illustration.
+Individuals with similar interests or backgrounds are more likely to form connections.
+This pattern can be modeled by assigning each person a latent position in a low-dimensional space, so that the probability of a connection between two individuals depends on the proximity of their positions.
+These latent positions are properties of the data-generating process and are not directly observed.
+To recover them from the observed network, one applies an embedding method: for instance, a spectral decomposition of the adjacency matrix or a graph neural network, each of which assigns every node a vector in a low-dimensional space.
+The same pattern recurs across genomics, natural language processing, and many other fields: a latent signal generates the high-dimensional observations, and an embedding procedure is used to recover it.
 
-To avoid confusion, it is worth distinguishing two concepts that are often conflated: \emph{latent structure} and \emph{embeddings}.
-Latent structure is a property of the data-generating process itself, not produced by any algorithm.
-A network may have a community structure that determines which nodes are likely to connect; a text corpus may be governed by a small number of latent topics; a large covariance matrix may be driven by a few common factors.
-An embedding, by contrast, is an algorithmic output: a set of vectors produced by a computational procedure---principal components, factor scores, spectral embeddings of a graph, or the hidden representations of a neural network.
-As raw numerical outputs, embeddings do not carry inherent meaning; a single row of the top-$r$ eigenvector matrix is just a tuple of real numbers, meaningful only to the extent that it faithfully reflects the underlying latent structure.
-The gap between the two is where statistical theory enters.
-The remainder of this introductory chapter first distinguishes two broad categories of embedding methods---linear and nonlinear---that require very different approaches (Section~\ref{sec:lin-nonlin}), and then organizes the dissertation around three themes: fine-grained spectral estimation, latent structure across related datasets, and latent directions in learned representation spaces.
+This example highlights a distinction worth making precise, because the two concepts involved are often conflated: \emph{latent structure} and \emph{embeddings}.
+Latent structure is a property of the data-generating process itself (the community memberships, the latent topics governing a text corpus, or the common factors driving a covariance matrix) and is not produced by any algorithm.
+An embedding, by contrast, is an algorithmic output: a set of vectors produced by a computational procedure.
+As raw numerical outputs, embeddings do not carry inherent meaning; they are useful only to the extent that they faithfully reflect the underlying latent structure.
+Understanding when and how well an embedding recovers the latent structure is the role of statistical theory.
+The remainder of this introductory chapter first distinguishes two broad categories of embedding methods, linear and nonlinear, that require very different approaches (Section~\ref{sec:lin-nonlin}), and then organizes the dissertation around three themes: fine-grained spectral estimation, latent structure across related datasets, and latent directions in learned representation spaces.
 
 \section{Linear and Nonlinear Embeddings}\label{sec:lin-nonlin}
 
 Embedding methods fall into two broad categories, linear and nonlinear, which differ not only in expressive power but in how the embedding relates to the underlying latent structure.
 
 \paragraph{The linear setting.}
-%TODO: add some citations on the things we mention here
-In a broad class of problems, including principal component analysis, factor modeling, adjacency spectral embedding, and low-rank matrix completion,
+In a broad class of problems, including principal component analysis \citep{jolliffe2002principal}, factor modeling \citep{bai2003inferential}, adjacency spectral embedding \citep{sussman2013consistent}, and low-rank matrix completion \citep{candes2009exact},
 one adopts an explicit generative model in which the observed matrix arises as $\mM = \mMstar + \mW$, where $\mMstar$ is a low-rank signal and $\mW$ is noise.
 The latent structure of interest (community assignments in networks, shared gene functions in expression data, user and item profiles in matrix completion) is encoded in the leading eigenspace or singular subspace of $\mMstar$, so that spectral decomposition of $\mM$ becomes a principled estimation strategy.
 We call this the \emph{linear} setting because the embedding is determined by the leading eigenvectors or singular vectors of $\mM$.
 Because the model places latent information in these spectral directions, the individual eigenvector coordinates are often directly interpretable, making them objects of direct inferential interest rather than mere linear algebra objects.
 For this class of methods, the theory connecting embeddings to latent structure is well developed: low-rank denoising \citep{donoho2014minimax}, factor modeling \citep{fan2021robust,zhang2022heteroskedastic}, community detection \citep{rohe2011spectral,sussman2013consistent}, ranking from pairwise comparisons \citep{negahban2017rank}, and matrix completion \citep{candes2009exact,athey2021matrix} can all be formulated in terms of a matrix whose leading eigenspace or singular subspace encodes the dominant signal \citep{chen2021spectral}.
-Theory characterizes how faithfully spectral embeddings recover this signal, both globally through subspace angles and operator norms and locally through individual row or entry errors %TODO: add more classical citations here
- \citep{chen2021spectral}.
+Theory characterizes how faithfully spectral embeddings recover this signal, both globally through subspace angles and operator norms \citep{daviskahan1970,wedin1972,yu2014useful} and locally through individual row or entry errors \citep{cape2019two-to-infinity,abbe2020entrywise,chen2021spectral}.
 This local, fine-grained perspective is the main focus of this dissertation for the linear setting, because many applications call for precise coordinate-level guarantees rather than just asymptotic consistency.
 The interpretability of spectral embeddings, together with a mature theoretical toolkit (perturbation bounds, minimax risk, incoherence conditions), is the principal strength of the linear setting, but it comes at the cost of expressiveness: a single global linear map cannot capture many forms of real-world structure.
 
 \paragraph{The nonlinear setting.}
 Methods for nonlinear dimension reduction and representation learning can capture complex dependencies that no low-rank linear model can express.
-Deep learning embeddings now underpin recommendation systems, multimodal data alignment, document retrieval, and large-scale language modeling, making them the dominant paradigm across many applied domains.
-This expressiveness, however, comes with a loss of the guarantees enjoyed by linear methods: nonlinear embeddings generally lack comparable perturbation theory, and even interpreting what the learned coordinates represent can require substantial effort.
-When an embedding is produced by a complex nonlinear system, such as a large neural model, the inferential direction reverses: the embeddings are given, and the question is what latent structure, if any, they reflect.
-This interpretive direction is less supported by formal theory, but it is not without regularity. %TODO: fix this sentence 
+Deep learning embeddings now underpin recommendation systems \citep{covington2016deep}, multimodal data alignment \citep{radford2021learning}, document retrieval \citep{reimers2019sentence,lewis2020retrieval}, and large-scale language modeling \citep{brown2020language}, making them the dominant paradigm across many applied domains.
+This expressiveness, however, comes with a loss of the guarantees enjoyed by linear methods: nonlinear embeddings generally lack comparable perturbation theory, and even interpreting what the learned coordinates represent can require nontrivial effort.
+When an embedding is produced by a complex nonlinear system, often a reverse question arises: the embeddings are given, and the question is what latent structure, if any, they reflect.
+The question is genuine: for instance, t-SNE visualizations can produce apparent clusters even from structureless data \citep{wattenberg2016how,bergam2026tsne}, illustrating how an embedding can suggest latent organization that does not exist.
+Although formal theory for this setting is far less developed, empirical evidence increasingly suggests that interpretable structure persists and can be validated through careful empirical investigation.
 A well-known early example is word2vec \cite{mikolov2013word2vec},
 where arithmetic on word embedding vectors captures semantic analogies (e.g., ``king $-$ man $+$ woman $\approx$ queen''), suggesting that meaningful concepts align with directions in the learned space.
-More broadly, empirical work has found that concepts \citep{park2024linear}, functions \citep{todd2024function}, and behaviors tend to align with approximately linear directions in activation space \citep{elhage2022superposition,ilharco2023editing}, suggesting that meaningful latent geometry can be recovered even from representations that were never designed with a probabilistic or linear generative model in mind.
-A precise statistical language for this phenomenon does not yet exist, but the same conceptual distinction applies: the embedding is an algorithmic output, and asking whether it captures genuine latent structure is a substantive question that requires evidence beyond the embedding itself.
+More broadly, empirical work has found that concepts \citep{park2024linear}, functions \citep{todd2024function}, and features tend to align with approximately linear directions in activation space \citep{elhage2022superposition,ilharco2023editing}, suggesting that meaningful latent geometry can be recovered even from representations that were never designed with a probabilistic or linear generative model in mind.
+These findings are encouraging, but a formal theory comparable to spectral perturbation analysis does not yet exist for nonlinear embeddings, and verifying that a learned direction reflects genuine latent structure rather than an artifact of training remains a challenge that requires careful empirical evidence.
 Given the practical importance of nonlinear methods and the recurring presence of interpretable linear structure within them, this dissertation devotes part of its effort to understanding and evaluating such structure empirically, bringing the latent-geometry perspective developed for the linear setting into contact with learned representations.
 
 Together, the two settings motivate the three lines of work in this dissertation.
@@ -77,9 +80,9 @@ These results clarify how estimation error is distributed across coordinates and
 They have become especially relevant in settings such as sparse principal component analysis, heterogeneous factor models, network embeddings, and matrix completion, where local geometry is part of the inferential target rather than a secondary detail.
 
 Another recurring theme is the role of incoherence, or coordinate concentration, in fine-grained perturbation bounds.
-%TODO: explain in words what the notations really mean, like \mu, \lambdastar, \sigma, etc.
-The incoherence parameter $\mu$ quantifies how concentrated the latent subspace is on a small set of coordinates, and many entrywise and two-to-infinity bounds deteriorate as $\mu$ grows \citep{chen2021asymmetry,cheng2021tackling,bhardwaj2024matrix}.
+The incoherence parameter $\mu$ measures how unevenly the true latent directions load across coordinates: when $\mu$ is large, the signal subspace is concentrated on a small subset of rows or entries, and many entrywise and two-to-infinity bounds deteriorate as $\mu$ grows \citep{chen2021asymmetry,cheng2021tackling,bhardwaj2024matrix}.
 A central question is whether this $\mu$-dependence reflects a genuine statistical barrier or merely an artifact of the spectral method.
+In the usual signal-plus-noise matrix model, $n$ denotes the ambient dimension (matrix size), $\sigma$ denotes a scale for the noise (for instance, a typical entrywise standard deviation), and $\lambdastar$ denotes the magnitude of the dominant signal eigenvalue, which measures how strong the low-rank signal is relative to random fluctuations.
 The Baik--Ben Arous--P\'{e}ch\'{e} (BBP) phase transition \citep{baik2005bbp} suggests the answer is regime-dependent: above the detection threshold $|\lambdastar| \asymp \sigma\sqrt{n}$, the spectral estimator's coherence dependence is tight and cannot be improved \emph{for that estimator}, yet an alternative estimator may still achieve coherence-free rates. 
 Below the threshold, spectral methods fail entirely and coherence becomes a fundamental statistical barrier that no estimator can overcome.
 Far from being a pathological edge case, this regime arises naturally in matrix completion, network models with unequal cluster sizes, and sparse PCA.
