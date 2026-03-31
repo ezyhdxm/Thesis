@@ -1,6 +1,20 @@
 
-\subsection{Additive separability: methodology and additional results}
+\subsection{Long-context decoupling and additive separability}
 \label{app:additive-separability}
+
+\paragraph{Residual variance ratio across context positions.}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{Figs/task_vector_r2_combined.png}
+\caption{\textbf{Latent task and last token explain most variance in hidden states at large $t$.}
+Residual variance ratio $\mathrm{SS}_{\mathrm{within}} / \mathrm{SS}_{\mathrm{total}} = \widehat{\mathrm{Var}}(\vh_t \mid z, s_t) / \widehat{\mathrm{Var}}(\vh_t)$ as a function of context position for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3} (right).
+Each curve corresponds to one layer (post-MLP).
+The ratio decreases as context grows (the model gradually infers the latent) and is smaller in later layers (depth aids task inference).}
+\label{fig:task_vector_r2}
+\end{figure}
+
+Figure~\ref{fig:task_vector_r2} reports the full residual-ratio curves across context positions; Table~\ref{tab:p0_p1_combined}(a) (main text) summarises the values at the last position.
 
 We test whether the conditional mean $\hat \vmu_{t,k,a} := \hat \E[\vh_t \mid z=k, s_t=a]$ decomposes additively as $\hat \vmu_{t,k,a} \approx \hat \vmu_t + \hat \vtheta_k + \hat \vnu_a$, where the task effect $\hat \vtheta_k$ and token effect $\hat \vnu_a$ do not interact. The key idea is to compare an \emph{additive} model against a \emph{full} model that includes a task--token interaction term.
 
@@ -31,21 +45,7 @@ In both cases, we measure the \emph{interaction proportion}: the fraction of exp
 
 \begin{figure}[h]
 \centering
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/coin_anova_interaction.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/linear_ancova_gap.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/latent_anova_interaction.png}
-\end{subfigure}
-\caption{\textbf{Additive separability of task and token effects.} All three panels show the interaction proportion $\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due to the task--token interaction term. Left (\texttt{E1}): two-way ANOVA on discrete tokens. Middle (\texttt{E2}): ANCOVA on continuous covariates, $\eta^2_{\mathrm{interaction}} = (R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$. Right (\texttt{E3}): two-way ANOVA on discrete tokens. Small values confirm that the additive model is accurate. Additivity holds broadly, with significant departures in late layers of \texttt{E2}.
-}
+\includegraphics[width=\linewidth]{Figs/anova_interaction_combined.png}
+\caption{\textbf{Additive separability of task and token effects.} All three panels show the interaction proportion $\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due to the task--token interaction term. Left (\texttt{E1}): two-way ANOVA on discrete tokens. Middle (\texttt{E2}): ANCOVA on continuous covariates, $\eta^2_{\mathrm{interaction}} = (R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$. Right (\texttt{E3}): two-way ANOVA on discrete tokens. Small values confirm that the additive model is accurate. Additivity holds broadly, with significant departures in late layers of \texttt{E2} and \texttt{E3}.}
 \label{fig:additive_sep}
 \end{figure}

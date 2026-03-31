@@ -1,14 +1,4 @@
-% Local macros for this chapter.
-\providecommand{\cA}{\mathcal{A}}
-\providecommand{\calM}{\mathcal{M}}
-\providecommand{\frobnorm}{\mathrm{F}}
-\providecommand{\sighat}{\widehat{\sigma}}
-% \vone defined in thesis.tex preamble
-\providecommand{\sgn}{\operatorname{sgn}}
-\newcommand{\mQ}{\boldsymbol{Q}}
-\newcommand{\wtM}{\widetilde{\mM}}
-\newcommand{\bbKrmu}{\mathbb{K}_{r,\mu}}
-\newcommand{\vg}{\boldsymbol{g}}
+% !TEX root = ../thesis.tex
 
 % \chapterpreface{%
 %   This chapter is based on joint work with Keith Levin and adapts the paper
@@ -27,8 +17,7 @@ eigenvectors. Under sub-Gaussian noise and a mild gap condition on
 the eigenvector entry magnitudes (Assumption~\ref{assump:ch2:gap}), this
 chapter presents a new estimator that
 eliminates this coherence dependence entirely above the
-Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold, and shows that coherence is
-a genuine statistical barrier below it.
+Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold, and shows that coherence is a genuine statistical barrier below it.
 
 %% --------------------------------------------------------------------------
 \section{Introduction}
@@ -85,10 +74,11 @@ $1 - O(n^{-8})$, the leading eigenvector $\vu$ of $\mM$ satisfies
   = \frac{\sigma\bigl(\sqrt{\log n} + \sqrt{\mu}\bigr)}{|\lambdastar|}.
   \label{eq:ch2:spectral-upper}
 \end{equation}
-Since $\mu$ can be as large as $\Theta(n)$, this bound is large for large $\mu$.
+Since $\mu$ can be as large as $\Theta(n)$, this bound degrades substantially
+for coherent signals.
 When $\sigma\sqrt{n} \lesssim |\lambdastar| \lesssim \sigma\sqrt{n\log n}$,
 Lemma~\ref{lem:ch2:tight} shows that Equation~\eqref{eq:ch2:spectral-upper} is
-not improvable up to logarithmic factors, as a result of the BBP phase transition
+tight up to logarithmic factors, as a consequence of the BBP phase transition
 \citep{baik2005bbp}.
 
 \begin{lemma}[Tightness of the spectral estimator]
@@ -124,16 +114,22 @@ about $\vustar$.
 By applying Equation~\eqref{eq:ch2:bbp} to signal vectors that concentrate
 mass on a small set of coordinates, the $\ell_\infty$ error of the spectral
 estimator can be bounded below in terms of $\mu$.
-Fix $s = \lceil n/\mu \rceil$ and take $\vustar$ to be the uniform unit vector
-on $[s]$, i.e., $u^\star_i = s^{-1/2}$ for $i \in [s]$ and zero otherwise, so
-that $\|\vustar\|_\infty = s^{-1/2} \approx \sqrt{\mu/n}$. The BBP transition
-in Equation~\eqref{eq:ch2:bbp} gives $\langle \vu, \vustar \rangle^2 \to
-1 - \theta^{-2}$. Writing $\alpha = \langle \vu, \vustar \rangle$, one
-uses $|u^\star_1 - u_1| \geq s^{-1/2}(1-\alpha)$ and
-$\|\vustar\|_\infty = s^{-1/2}$ to convert
-the inner-product asymptotics into the lower bound
-$\dinf{\vu}{\vustar} \gtrsim \|\vustar\|_\infty(1-\alpha^2) \to
-\sqrt{\mu/n} \cdot \theta^{-2} = \sigma^2\sqrt{n\mu}/(2\sqrt{2}|\lambdastar|^2)$.
+Fix $s = \lceil n/\mu \rceil$ and take $\vustar$ to be the uniform unit
+vector on $[s]$: set $u^\star_i = s^{-1/2}$ for $i \in [s]$ and zero
+otherwise, so that
+$\|\vustar\|_\infty = s^{-1/2} \approx \sqrt{\mu/n}$.
+The BBP transition in Equation~\eqref{eq:ch2:bbp} gives
+$\langle \vu, \vustar \rangle^2 \to 1 - \theta^{-2}$.
+Writing $\alpha = \langle \vu, \vustar \rangle$ and using
+$|u^\star_1 - u_1| \geq s^{-1/2}(1-\alpha)$, the inner-product
+asymptotics yield
+\[
+  \dinf{\vu}{\vustar}
+  \;\gtrsim\;
+  \|\vustar\|_\infty(1-\alpha^2)
+  \;\to\;
+  \frac{\sigma^2\sqrt{n\mu}}{2\sqrt{2}\,|\lambdastar|^2}.
+\]
 Full details are in Appendix~\ref{app:ch2}.
 \end{proof}
 
@@ -151,15 +147,16 @@ achieving coherence-free rates.
 
 Equation~\eqref{eq:ch2:tight} shows that the spectral estimate $\vu$ has an
 intrinsic dependence on $\mu$, with especially poor performance when $\mu$ is
-large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$. The large-$\mu$
-regime corresponds to eigenvectors with entries concentrated on a small subset
-of coordinates; this concentration creates a row- and column-sparse signal
-pattern in $\mMstar$ that spectral methods do not exploit, since they aggregate
-information from all $n^2$ entries of $\mM$ equally. This suggests that the
-$\mu$-dependence in Equation~\eqref{eq:ch2:spectral-upper} is a shortcoming
-of the spectral estimator rather than a fundamental limit. In
-Section~\ref{sec:ch2:algorithm}, we present a new estimator that removes this
-dependence; Theorem~\ref{thm:ch2:rank-one} shows that, up to logarithmic
+large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$.
+Large $\mu$ corresponds to eigenvectors whose entries are concentrated on a
+small subset of coordinates, creating a row- and column-sparse signal in
+$\mMstar$ that spectral methods fail to exploit because they weight all
+$n^2$ entries equally.
+This suggests that the $\mu$-dependence in
+Equation~\eqref{eq:ch2:spectral-upper} is a shortcoming of the spectral
+estimator rather than a fundamental limit.
+In Section~\ref{sec:ch2:algorithm}, we present a new estimator that removes
+this dependence; Theorem~\ref{thm:ch2:rank-one} shows that, up to logarithmic
 factors, it achieves the minimax lower bound discussed below.
 
 In the rank-$r$ case with Gaussian noise, Theorem~4.2 of \citet{chen2021spectral}
@@ -207,13 +204,14 @@ When $\mUstar$ is incoherent ($\mu = O(1)$), this lower bound is achieved by
 the spectral estimator when $|\lambdastar_r| = \Omega(\sigma\sqrt{n\log n})$,
 and is achieved trivially by $\mUhat = \mathbf{0}$ when $|\lambdastar_r| =
 o(\sigma\sqrt{n})$. On the other hand, when $\mUstar$ is coherent
-($\mu = \omega(1)$) and $|\lambdastar_r| = o(\sigma\sqrt{n})$, the bound cannot
-exceed $\sqrt{r/n}$ regardless of coherence. This seems suboptimal, as we
-expect the minimax risk to depend on $\|\mUstar\|_{2,\infty}$ when
-$|\lambdastar_r|$ is small. The suboptimality arises from the naive
-inequality~\eqref{eq:ch2:trivial-ineq}. In Section~\ref{sec:ch2:minimax}, we
-improve upon Equation~\eqref{eq:ch2:trivial-lower}, removing the $\sqrt{r/n}$
-floor.
+($\mu = \omega(1)$) and $|\lambdastar_r| = o(\sigma\sqrt{n})$, the bound
+cannot exceed $\sqrt{r/n}$ regardless of coherence.
+This appears suboptimal: the minimax risk should depend on
+$\|\mUstar\|_{2,\infty}$ when the signal is weak.
+The suboptimality arises from the na\"{\i}ve
+inequality~\eqref{eq:ch2:trivial-ineq}.
+In Section~\ref{sec:ch2:minimax}, we improve upon
+Equation~\eqref{eq:ch2:trivial-lower}, removing the $\sqrt{r/n}$ floor.
 
 The remainder of this chapter is organized as follows.
 Section~\ref{sec:ch2:algorithm} introduces the coherence-free estimator.
@@ -464,7 +462,6 @@ more refined analysis, but we do not pursue this here.
 To handle the more general case in which $\mMstar$ is rank $r$, we propose
 Algorithm~\ref{alg:ch2:rank-r}, which yields an estimate of $\mUstar$ by
 estimating the $r$ leading eigenvectors separately and combining them.
-
 Similar to the rank-one case, the top-$r$ eigenvalues $\lambda_1, \ldots,
 \lambda_r$ of $\mM$ are biased \citep{peng2012eigenvalues}. We use
 bias-corrected estimates
@@ -756,7 +753,7 @@ assumption is not necessary in practice.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=\linewidth]{neurips2024/figs/combined_ec.png}
+  \includegraphics[width=0.8\linewidth]{neurips2024/figs/combined_ec.png}
   \caption{Estimation error measured in $d_\infty$ as a function of
   dimension $n$, by the leading eigenvector (blue) and
   Algorithm~\ref{alg:ch2:rank-one} (orange), for $\|\vustar\|_\infty$ equal
@@ -798,7 +795,7 @@ again expected to be asymptotically negligible.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
+  \includegraphics[width=0.8\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
   \caption{Estimation error measured in $d_\infty$ as a function of $n$,
   by the $k$-th spectral eigenvector (blue/purple) and
   Algorithm~\ref{alg:ch2:rank-r} (orange/red), for $\|\vustar\|_\infty$
@@ -856,11 +853,13 @@ exploits homoscedasticity: the variance of $\sum_{k\in\hat{I}}W_{jk}$
 is $\sigma^2|\hat{I}|$ only when all noise entries have the same variance.
 
 This homoscedastic assumption is natural for the symmetric Wigner model but
-is violated in many applied settings. Matrix completion, for example, produces
-noise matrices with heterogeneous entry variances: observed entries carry
-noise of variance $\sigma^2$, while missing entries contribute zero noise.
-Community detection in weighted networks similarly produces noise with
-entry-varying variance. The natural question---whether coherence dependence
-can be reduced or eliminated when entry variances differ---motivates
-Chapter~\ref{ch:aistats}, which studies this problem under a general
-heteroscedastic noise model.
+is violated in many applied settings.
+Matrix completion, for example, produces noise with heterogeneous entry
+variances: observed entries carry noise of variance $\sigma^2$, while
+missing entries contribute zero.
+Community detection in weighted networks similarly produces entry-varying
+noise variances.
+The natural question---whether coherence dependence can be reduced or
+eliminated when entry variances differ---motivates Chapter~\ref{ch:aistats},
+which develops a general concentration inequality under heteroscedastic noise
+and uses it to obtain improved eigenvector and eigenvalue perturbation bounds.

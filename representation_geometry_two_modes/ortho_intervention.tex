@@ -5,7 +5,7 @@ To further support our hypothesis, we conduct interventions to analyze the causa
 %We conduct two complementary intervention experiments across all three settings \texttt{E1}--\texttt{E3}.
 
 Let $\Delta\gL_m = \bar{\gL}_{m,\mathrm{int}} - \bar{\gL}_{m,\mathrm{base}}$
-denote the change in loss for task type $m \in \{\mathrm{maj},\mathrm{ood},\mathrm{min}\}$
+denote the change in loss for task type $m \in \{\mathrm{maj},\mathrm{ood}\}$
 after an intervention, where $\bar{\gL}_{m,\mathrm{base}}$ is the baseline loss under
 no intervention.
 We use $g_m = \bar{\gL}_{m,0} - \bar{\gL}_{m,\mathrm{base}}$ as an upper reference
@@ -18,30 +18,57 @@ $\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$ at inference
 (left half of Table~\ref{tab:interventions}).
 Across all three experiments, suppressing the task subspace substantially degrades
 major-task performance---recovering a large fraction of $g_\mathrm{maj}$---while
-OOD and minor losses remain near zero or slightly \emph{decrease}.
-{\color{blue} The small negative values in \texttt{E3} (layers~3--4) and \texttt{E2}
-(layers~9--12) reveal mild cross-task interference: the task subspace slightly
-suppresses OOD and minor performance at those layers, so the intervention yields a
-small benefit.
-These results establish that the task subspace is causally sufficient for major-task
-in-context learning and causally disjoint from the OOD and minor inference modes.} \YZ{Do we remove minority intervention from the main text? Putting it in the appendix and adding explanations there?}
+OOD %and minor 
+losses remain near zero or slightly \emph{decrease}. 
+More details are discussed in Appendix~\ref{app:intervention_perlayer}.
+%{\color{blue} The small negative values in \texttt{E3} (layers~3--4) and \texttt{E2}
+%(layers~9--12) reveal mild cross-task interference: the task subspace slightly
+%suppresses OOD and minor performance at those layers, so the intervention yields a
+%small benefit.
+%These results establish that the task subspace is causally sufficient for major-task
+%in-context learning and causally disjoint from the OOD and minor inference modes.} 
+\YZ{Do we remove minority intervention from the main text? Putting it in the appendix and adding explanations there?} \HY{Removed minority and move to appendix. TODO, add more details in appendix}
 
-\paragraph{Orthogonal Subspace Ablation.}
-We next ask whether OOD and minor in-context learning resides in the orthogonal
-complement of the task subspace.
-Following Appendix~\ref{app:orth_ablation}, we optimise directions
-$\hat{\mV}_\mathrm{opt} \in \operatorname{col}(\mU_\perp)$ to maximally
-disrupt minor prediction, and apply
-$\vh \leftarrow \vh - \gamma\hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top\vh$
-(right half of Table~\ref{tab:interventions}).
-As a control, we repeat with random same-rank directions from
-$\operatorname{col}(\mU_\perp)$.
-The optimised directions produce large, selective loss increases for OOD and
-minor tasks---approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$---while
-major-task loss remains near zero across all layers and settings.
-{\color{blue} The random baseline is an order of magnitude smaller, confirming the effect is
-specific to the optimised subspace rather than a generic consequence of orthogonal projections. 
-Appendix~\ref{app:orth_decomp} provides detailed investigation into what information the orthogonal directions encode. We found that the orthogonal directions mostly encode prediction information.} \YZ{What is the rank of the orthogonal subspace. Say that the orthogonal subspace is discovered via XXX optimization which admits an interpretable structure using separately-held training samples (thus no overfitting).} 
+\paragraph{Orthogonal Subspace Intervention.}
+We next examine whether OOD in-context learning resides in directions orthogonal
+to the task subspace.
+Following Appendix~\ref{app:orth_ablation}, we optimise a low-rank subspace
+$\hat{\mV}_\mathrm{opt}$ (rank varies per experiment; see Appendix~\ref{app:orth_ablation})
+lying in the orthogonal complement of both the task and token subspaces via
+gradient-based optimisation on OOD sequences to maximally disrupt minor-task
+prediction, and apply the intervention
+$\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$,
+shown in the right half of Table~\ref{tab:interventions}.
+As a control, we instead sample random directions of the same rank (without
+optimisation) from this orthogonal complement and apply the same intervention.
+The optimised directions induce large and selective increases in loss for OOD
+tasks, approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$, while
+the major-task loss remains near zero across all layers and settings. 
+%We next ask whether OOD %and minor 
+%in-context learning resides in the orthogonal complement of the task subspace.
+%Following Appendix~\ref{app:orth_ablation}, we optimise directions
+%$\hat{\mV}_\mathrm{opt}$ orthogonal to both task and token subspace to maximally
+%disrupt minor prediction, and apply
+%$\vh \leftarrow \vh - \gamma\hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top\vh$
+%(right half of Table~\ref{tab:interventions}).
+%As a control, we repeat with random same-rank directions from
+%$\operatorname{col}(\mU_\perp)$.
+%The optimised directions produce large, selective loss increases for OOD tasks---approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$---while
+%major-task loss remains near zero across all layers and settings.
+%{\color{blue} The random baseline is an order of magnitude smaller, confirming the effect is
+%specific to the optimised subspace rather than a generic consequence of orthogonal projections. 
+%Appendix~\ref{app:orth_decomp} provides detailed investigation into what information the orthogonal directions encode. We found that the orthogonal directions mostly encode prediction information.} 
+\YZ{What is the rank of the orthogonal subspace. Say that the orthogonal subspace is discovered via XXX optimization which admits an interpretable structure using separately-held training samples (thus no overfitting).} 
+
+\paragraph{Mechanism of Orthogonal Subspace.}
+Linear probes fitted on separately-held samples show that
+$\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes prediction-relevant context
+statistics with high held-out $R^2$ across layers, confirming the effect is not
+an artefact of overfitting.
+This suggests that the orthogonal complement stores a running predictive estimate
+that drives extrapolative task learning, consistent with the statistical induction
+head mechanism studied in \citet{edelman2024evolution}.
+Full details are in Appendix~\ref{app:orth_decomp}.\YZ{Briefly explain. Either put a few sentences here or leave the description to the appendix. We can refer to this if reviewers want it.} \HY{Do we need to mention induction head?}
 
 \paragraph{Conclusions.} Together, the complementary interventions reveals that the two inference modes \texttt{M1}, \texttt{M2} depend on the majority task subspace and an orthogonal subspace respectively. Thus, in-distribution vs.~OOD generalization behaviors are represented by near-orthogonal subspaces, confirming our hypothesis. \YZ{Try to save space...}
 %\paragraph{Double dissociation.}
@@ -69,19 +96,26 @@ orthogonal subspace intervention (right block).
 %mean over 5 random same-rank directions from $\operatorname{col}(\mU_{\perp})$.
 }
 \label{tab:interventions}
-\begin{tabular}{l l ccc cccc}
+\begin{tabular}{l l cc ccc}
 \toprule
 & &
-\multicolumn{3}{c}{Task Subspace Interv.\ (\%)} &
-\multicolumn{4}{c}{Orth.\ Subspace Interv. (\%)} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+\multicolumn{2}{c}{Task Subspace Interv.\ (\%)} &
+\multicolumn{3}{c}{Orth.\ Subspace Interv. (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
 Exp. & Layers &
-\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & \multicolumn{1}{c}{Min.} &
-\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & \multicolumn{1}{c}{Min.} & \multicolumn{1}{c}{Rand.} \\
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} &
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} & 
+\multicolumn{1}{c}{Rand.} \\
 \midrule
-\texttt{E1} & $1$--$4$  & 211.1 &    12.1 &    14.2 & 4.0 &  95.8 & 103.4 & 2.9 \\
-\texttt{E3} & $2$--$4$  & 132.0 &    13.1 &    10.7 & 2.1 &  99.6 & 106.5 & 3.0 \\
-\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & $-$1.4  & 3.0 & 85.4 & 83.9 & 1.9 \\
+\texttt{E1} & $1$--$4$  & 211.1 &    12.1 &    %14.2 & 
+4.0 &  95.8 & %103.4 & 
+2.9 \\
+\texttt{E3} & $2$--$4$  & 132.0 &    13.1 &    %10.7 & 
+2.1 &  99.6 & %106.5 & 
+3.0 \\
+\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & %$-$1.4  & 
+3.0 & 85.4 & %83.9 & 
+1.9 \\
 \bottomrule
 \end{tabular}
 \end{table}

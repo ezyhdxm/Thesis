@@ -1,0 +1,157 @@
+
+\subsection{OLS probe decomposition for experiment \texttt{E3}}
+\label{app:ols-probe-e3}
+
+To complement the ANOVA analysis of additive separability, we fit an
+ordinary-least-squares (OLS) probe that attributes variance in the raw
+residual-stream representation $\vh_t$ to three substantive feature
+groups---task identity, current token, and the model's output logit---plus
+a position nuisance block.
+Concretely,
+\begin{equation}
+  \vh_t
+  \;=\;
+  \mW_z\,\tilde{\ve}_z
+  \;+\;
+  \mW_s\,\tilde{\ve}_{s_t}
+  \;+\;
+  \mW_\ell\,\hat{\vp}_t
+  \;+\;
+  \mW_p\,\tilde{\ve}^{(\mathrm{pos})}_t
+  \;+\;
+  \vb
+  \;+\;
+  \vepsilon_t,
+  \label{eq:ols-probe}
+\end{equation}
+where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ is the one-hot encoding of the
+ground-truth task $z\in[K]$ with the last column dropped (to avoid the
+dummy-variable trap), $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ is the
+analogously truncated one-hot of the current token $s_t$,
+$\hat{\vp}_t\in\R^V$ is the model's output logit vector,
+$\tilde{\ve}^{(\mathrm{pos})}_t\in\{0,1\}^{P-1}$ is the truncated one-hot
+of the probe position index among the $P$ evaluation positions,
+$\vb\in\R^d$ is an intercept vector (one scalar per hidden dimension in
+the multivariate OLS fit), and $\vepsilon_t$ is the residual.
+We do \emph{not} subtract empirical means of $\vh_t$ at each context
+index: the response is the raw residual-stream activation, and
+$\tilde{\ve}^{(\mathrm{pos})}_t$ absorbs additive dependence on the probe
+position within $[170,190]$ in the linear model.
+We evaluate at positions $t\in[170,190]$ on $2^{13}$ sequences from the
+fully trained model for experiment \texttt{E3} ($K{=}3$ major tasks,
+no minor tasks, post-MLP extraction).
+
+\paragraph{Marginal \texorpdfstring{$R^2$}{R2} and partial \texorpdfstring{$R^2$}{R2}.}
+We report two complementary statistics.
+The \emph{marginal $R^2$} of a feature group $A$ is the $R^2$ from
+regressing $\vh_t$ on $A$ together with the position nuisance block
+$\tilde{\ve}^{(\mathrm{pos})}_t$, but excluding the other two substantive
+groups.
+The \emph{partial $R^2$} measures the \emph{unique} contribution of
+group $A$ after accounting for all other groups:
+\begin{equation}
+  \Delta R^2_A
+  \;=\;
+  \frac{R^2_{\mathrm{joint}} - R^2_{-A}}{1 - R^2_{-A}},
+  \label{eq:partial-r2}
+\end{equation}
+where $R^2_{-A}$ denotes the $R^2$ of the \emph{reduced} model obtained
+from~\eqref{eq:ols-probe} by dropping only the regressors in group $A$
+(task, token, or logit), while keeping the intercept $\vb$, the position
+nuisance block $\mW_p\tilde{\ve}^{(\mathrm{pos})}_t$, and the remaining
+two substantive groups (read the subscript ``$-A$'' as ``without $A$'').
+Partial $R^2$ isolates a feature's contribution from shared variance:
+a group achieves high partial $R^2$ only when it carries information
+about $\vh_t$ that \emph{cannot} be inferred from the remaining
+regressors.
+Task and token indicators remain nearly orthogonal
+($R^2_{\mathrm{task}\leftrightarrow\mathrm{token}}{=}0.062$), so their
+partial $R^2$'s are comparatively stable.
+By contrast, task identity and logits exhibit moderate overlap
+($R^2_{\mathrm{task}\leftrightarrow\mathrm{logit}}{=}0.47$), and tokens
+and logits overlap as well
+($R^2_{\mathrm{token}\leftrightarrow\mathrm{logit}}{=}0.51$); thus the
+unique task and logit contributions should be read as \emph{conditional}
+on the linear span of the other groups, not as independence statements.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{Figs/probe_e3.png}
+\caption{
+\textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
+\emph{Left}: marginal $R^2$ of each substantive group together with the
+position nuisance encoding (excluding the other two groups).
+\emph{Right}: partial $R^2$ (unique contribution, Eq.~\ref{eq:partial-r2})
+of each group after controlling for the other two substantive blocks and
+the position nuisance encoding.
+Results are shown layer-by-layer (post-MLP, layers~$0$--$5$) at context
+positions $t\in[170,190]$, with $\vh_t$ used \emph{without}
+per-position mean subtraction.
+}
+\label{fig:ols-probe-e3}
+\end{figure}
+
+\paragraph{Results.}
+Figure~\ref{fig:ols-probe-e3} summarises the layer-by-layer
+decomposition.
+\begin{enumerate}[
+  wide,
+  labelwidth=!,
+  leftmargin=*,
+  label=\textbf{\arabic*.},
+  itemsep=0.55em,
+  topsep=0.35em,
+  parsep=0pt,
+  partopsep=0pt,
+]
+  \item \textit{Joint fit.}
+  The joint model~\eqref{eq:ols-probe} achieves
+  $R^2_{\mathrm{joint}}\in[0.91,0.96]$ across all layers, so task
+  identity, token identity, and the output logit together give a
+  near-complete linear account of $\vh_t$ at late context positions.
+  \item \textit{Token.}
+  Marginal $R^2$ for the token alone starts very high ($\sim\!0.93$ at
+  layer~0) but falls to about $0.41$ by layer~5 as logits explain much
+  of the same variation.
+  Partial $R^2$ is still largest at every depth---around
+  $0.90$--$0.91$ through layer~3 and declining to about $0.67$ by
+  layer~5---so the current token retains substantial \emph{unique}
+  information about $\vh_t$ after controlling for task and logit,
+  confirming property~\textbf{P1}: the hidden state encodes the token
+  alongside task content.
+  \item \textit{Task identity.}
+  The marginal $R^2$ of $\tilde{\ve}_z$ is negligible in early layers
+  (about $0.02$ at layer~0 and $0.07$ at layer~2), rises to $0.24$ at
+  layer~3, then falls to $0.16$ and $0.12$ at layers~4--5.
+  Partial $R^2$ increases from $0.07$ at layer~0 to $0.39$ at layer~2,
+  peaks at $0.68$ at layer~3, and decays to about $0.44$ at layer~4 and
+  $0.41$ at layer~5.
+  This non-monotone profile suggests an explicit task representation is
+  strongest at layer~3 and is subsequently folded into the model's output
+  computation.
+  \item \textit{Logit.}
+  The marginal $R^2$ of $\hat{\vp}_t$ is moderate and fairly flat in
+  early layers (about $0.46$ at layers~0--2), then climbs to $0.49$ at
+  layer~3 and $0.77$ at layer~5---a pattern distinct from the very high
+  early marginal $R^2$ of the token, and consistent with logits
+  summarising more of the residual stream only once depth increases.
+  Partial $R^2$ is small at layers~0--2 ($0.05$--$0.14$), then rises
+  sharply to $0.66$ at layer~3, about $0.78$ at layer~4, and $0.88$ at
+  layer~5.
+  By the final layer the logit is the dominant unique predictor, aligned
+  with tight coupling between the deepest representations and the
+  immediate next-token prediction.
+\end{enumerate}
+
+\paragraph{Connection to non-additivity.}
+The decay of the task-identity partial $R^2$ after layer~3 is consistent
+with the growing interaction proportion $\eta^2_{\mathrm{interaction}}$
+reported in Table~\ref{tab:p0_p1_combined}(b) and
+Figure~\ref{fig:additive_sep}:
+as late layers develop task-specific token encodings, the portion of
+$\vh_t$ uniquely attributable to the discrete task label---beyond what
+is already encoded in the logit---decreases.
+Equivalently, $\hat{\vp}_t$ at late layers absorbs information about
+both the task $z$ and the current token $s_t$, making the raw task
+identity redundant given the logit, and degrading the fit of the
+additive model in Eq.~\eqref{eq:additive_interp_main}.

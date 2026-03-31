@@ -1,0 +1,148 @@
+% ============================================================
+%  Minimax lower bounds for support recovery — theorem statements
+%  Included from chapters/04-multiple-networks.tex §4.4.1.
+%  Proofs are in node-sparse/support_minimax.tex (Appendix).
+% ============================================================
+
+We establish minimax lower bounds for recovering the node support
+$\Istar$ under the benchmark model in
+Equation~\eqref{eq:ch4:mYtil:benchmark}.
+Let $\veta^\star \in \{0,1\}^n$ denote the binary support indicator
+$\eta^\star_i = \indic\{i \in \Istar\}$, and write
+$\veta_{\sim i}^\star = (\eta_j^\star)_{j \in [n]\setminus\{i\}}$.
+Support recovery is at least as hard as simultaneously solving the
+collection of conditional testing problems
+\begin{equation*}
+  H_{i,0}: \eta_i^\star=0 \quad \text{vs} \quad
+  H_{i,1}: \eta_i^\star = 1, \quad
+  \text{given } \veta_{\sim i}^\star,
+  \quad \text{for } i=1,2,\dots,n,
+\end{equation*}
+each of which is equivalent to testing whether node $i$ has any
+nonzero interaction with nodes outside the support,
+\begin{equation*}
+  H_{i,0}: (B^\star_{ij})_{j \in ([n]\setminus\Istar)\cup \{i\}} = 0
+  \quad \text{vs} \quad
+  H_{i,1}: (B^\star_{ij})_{j \in ([n]\setminus\Istar)\cup \{i\}} \neq 0.
+\end{equation*}
+This motivates the following parameter class of node-sparse symmetric
+matrices with minimum signal strength:
+\begin{equation} \label{eq:ch4:calBS:define}
+  \calB_S(b, n, m) := \left\{
+    \mB \in \Sym(n),\; |I_{\mB}| \leq m :
+    \begin{array}{cc}
+      \|\tilde{\vb}_i\|_2 \geq b,\;
+        \|\mB_{i,\cdot}\|_{0} \geq m+1
+        & \forall\, i \in I \\
+      B_{ij} = 0
+        & \forall\, i, j \in I^c
+    \end{array}
+  \right\},
+\end{equation}
+where
+$\tilde{\vb}_i = (B_{ij})_{j \in ([n]\setminus I_{\mB})\cup\{i\}}$
+and $I_{\mB}$ denotes the node support
+(Definition~\ref{def:ch4:IB}).
+
+Let $\veta \in \{0,1\}^n$ be the binary support indicator associated
+with $\mB$, defined analogously to $\veta^\star$ with $I_{\mB}$ in
+place of $\Istar$.
+For any estimator $\vetahat \in [0,1]^n$ derived from the observation
+$\mYtil = \mBstar + \mW$, we measure the estimation error using the
+Hamming distance,
+\begin{equation*}
+  \|\vetahat - \veta \|_{\rmH}
+  = \sum_{j=1}^n |\hat{\eta}_j - \eta_j|.
+\end{equation*}
+Since $\|\vetahat - \veta\|_{\rmH} \leq n$, any bound of the form
+$\Pr(\vetahat \neq \veta) \leq \alpha$ implies
+$\E_{\mBstar}\|\vetahat - \veta\|_{\rmH} \leq n\alpha$.
+The following theorem gives a minimax lower bound for the expected
+Hamming error over $\calB_S(b,n,m)$; a sharper but less transparent
+version is stated and proved in
+Appendix~\ref{app:ch4:support:minimax}
+(Theorem~\ref{thm:symmetric:minimax}).
+
+\begin{theorem}[Minimax lower bound for support recovery]
+\label{cor:ch4:minimax:recoverable}
+  Suppose we observe $N \geq 1$ independent samples of the form
+  $\mYtil_{\ell} = \mBstar + \mW_\ell$, $\ell = 1,\dots,N$,
+  where $\{\mW_\ell : \ell \in [N]\}$ are independent symmetric
+  noise matrices with entries $(W_{\ell,ij})_{1\leq i\leq j\leq n}$
+  drawn i.i.d.\ from $\calN(0, \sigma^2)$.
+  Assume $|\Istar| = m < n/3$.
+  Then there exists a universal constant $C > 0$ such that for
+  sufficiently large $n$ and any $m' \in [1,m]$, if
+  \[
+    b < \frac{C \sigma n^{1/4}
+      \log^{1/4}(n/3m')}{\sqrt{N}},
+  \]
+  then
+  \begin{equation} \label{eq:ch4:final-lower-risk}
+    \inf_{\vetahat \in [0,1]^{n}}
+    \sup_{\mBstar \in \calB_S(b, n, m)}
+    \E_{\mBstar}\|\vetahat - \veta\|_{\rmH}
+    \geq 4m'
+    \left[\frac{1}{8}
+      - \exp\!\left\{-\frac{(m-m')^2}{2m}\right\}
+    \right].
+  \end{equation}
+\end{theorem}
+
+The proof constructs a hierarchical prior over $\calB_S(b,n,m)$,
+reduces the Bayes risk to a collection of $n$ binary hypothesis
+testing problems (one per node), and derives a lower bound on each
+testing risk via a Gaussian mixture argument.
+Full details are in Appendix~\ref{app:ch4:support:minimax}.
+
+\begin{remark}[Exact and partial recovery thresholds]
+\label{rem:ch4:minimax:snr}
+  Taking $m' = 1$ in Equation~\eqref{eq:ch4:final-lower-risk} (with
+  $m \geq 6$) yields a positive lower bound on the minimax risk
+  provided that 
+  $$
+  b < C N^{-1/2} \sigma n^{1/4}\log^{1/4}(n/3).
+  $$
+  To express this condition in terms of the signal-to-noise ratio,
+  define
+  \[
+    \SNR = \frac{
+      \min_{i \in \Istar}
+      \sqrt{\sum_{j \in ([n]\setminus\Istar)\cup\{i\}}
+        {B^\star_{ij}}^2}
+    }{\sigma / \sqrt{N}}.
+  \]
+  Our results imply that no estimator can achieve exact recovery
+  of $\Istar$ when
+  \[
+    \SNR < C n^{1/4} \log^{1/4} n
+  \]
+  for a universal constant $C > 0$.
+  We call $\Omega(n^{1/4} \log^{1/4} n)$ the \emph{exact recovery
+  threshold}.
+
+  Moreover, taking $m' = m/2$ in
+  Equation~\eqref{eq:ch4:final-lower-risk} yields
+  \[
+    \inf_{\vetahat \in [0,1]^{n}}
+    \sup_{\mBstar \in \calB_S(b, n, m)}
+    \E_{\mBstar}\|\vetahat - \veta\|_{\rmH}
+    \geq \tfrac{1}{8}\, m,
+  \]
+  provided that
+  $b < C N^{-1/2} \sigma n^{1/4}\log^{1/4}(2n/3m)$ and $m \geq 25$.
+  Therefore, to recover a \emph{non-trivial} fraction of $\veta$
+  correctly, we require
+  $\SNR = \Omega(n^{1/4} \log^{1/4}(n/m))$.
+  We refer to this lower bound as the \emph{partial recovery
+  threshold}.
+\end{remark}
+
+Both the exact recovery threshold and the partial recovery threshold
+can be achieved by the LSE when the noise satisfies $L \asymp \sigma$,
+as established in Appendix~\ref{app:ch4:mle}.
+Consequently, the LSE is minimax rate-optimal in recovering $\Istar$
+under this regime.
+This motivates the development of computationally tractable methods
+that achieve the same thresholds; we turn to semidefinite programming
+relaxations in the following subsection.

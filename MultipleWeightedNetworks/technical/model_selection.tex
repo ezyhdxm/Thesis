@@ -1,7 +1,7 @@
-An important practical consideration is the selection of the parameter $m$, which we now discuss.
-Under a homoscedastic Gaussian model, the entries of $\mYtil$ outside the support of $\mBstar$ follow a noncentral chi-squared distribution, specifically $\chi^2_1(\Delta^2_{ij})$, where $\mDelta$ is the residual matrix defined in Equation~\eqref{eq:mDelta:define}. 
-Assume without loss of generality that the set $\calU$ in Step~\ref{alg:general:step:select} is $[n]$. %TODO: we should be able to ref to elsewhere in the paper where we establish that this is actually wlog.
-For all $i \in \Istarcomp$, it follows from Theorem~\ref{thm:delta_row} and $\chi^2$-concentration inequalities that with high probability,
+An important practical consideration is the selection of the parameter $m$.
+Under a homoscedastic Gaussian model, the entries of $\mYtil$ outside the support of $\mBstar$ follow a noncentral chi-squared distribution $\chi^2_1(\Delta^2_{ij})$, where $\mDelta$ is the residual matrix defined in Equation~\eqref{eq:mDelta:define}.
+Assuming without loss of generality that $\calU = [n]$ in Step~\ref{alg:general:step:select},
+it follows from Theorem~\ref{thm:delta_row} and $\chi^2$-concentration inequalities that for all $i \in \Istarcomp$, with high probability,
 \begin{equation*}
 \left|\sum_{j\in I_\star^c} \Ytil^2_{ij} - \sigma^2 (n-m)\right|
 \leq C \sigma^2 \sqrt{(n-m)\log n} + C \sigma^2 \kappa^4 \mut r + C \sigma^2 r \log n .
@@ -43,8 +43,8 @@ The above procedure combines an SDP with a hard-thresholding step.
 While hard-thresholding alone is generally insufficient for recovering the support of $\mBstar$, it remains a useful diagnostic tool for detecting signal components that may be excluded from the estimated support set $\Ihat$.
 In particular, evaluating the maximum row sum over $\Ihat^c$ can help identify whether the current choice of $m$ is too small.
 To implement the thresholding rule, one may estimate the noise variance $\widehat{\sigma}^2$ using the same approach employed in constructing the truncation threshold for the SDP in Appendix~\ref{apx:truncated-sdp}.
-In this work, we assume that either $m$ is known a priori or there is a preferred choice based on domain knowledge.
-More thorough investigation of a data-driven selection procedure is an interesting direction for future research, but we do not pursue it here.
+In this work, we assume that $m$ is either known a priori or chosen based on domain knowledge.
+A thorough investigation of data-driven selection procedures is an interesting direction for future work.
 
 %In Appendix~\ref{apx:glasso-hardthresh}, we further explore how hard-thresholding and LASSO-based approaches may reduce the computational burden of SDP.
 %We show that the improvement in computational speed comes at the cost of breadth of applicability.

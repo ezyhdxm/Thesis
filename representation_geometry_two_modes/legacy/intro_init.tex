@@ -1,0 +1,44 @@
+\section{Introduction}
+
+Despite remarkable performance of LLMs, a lack of fundamental understanding remains: is there a clear definition of memorization and generalization? If so, how do models achieve the two? What are the internal representations encoding the two modes of inference? 
+
+Partial progress has been made by the research community in the past few years. (i) A type of memorization and generalization co-exist: task retrieval recalls seen tasks and task generalization---a form of out-of-distribution (OOD) generalization---solves novel tasks. (ii) Studies on in-context learning show that the context enacts both Bayesian updates for task memorization and gradient descent for task generalization. (iii) Linear representation hypothesis, concepts /tasks are encoded by linear subspaces (including vectors) in hidden states space, evidenced by applications in activation steering and alignment. 
+
+However, the \textbf{\textit{emergence}} of both generalization behaviors and internal geometry from training dynamics is much less understood. Pretraining is prohibitive resource-consuming; unlike classical machine learning and statistics, unambiguous definitions of memorization and generalization are elusive for natural languages.
+
+In this paper, we focus on synthetic experiments where we train small transformers from scratch on synthetic data. This synthetic setup allows us to examine model behaviors and internal geometry with fine-grained measurements---sometimes challenging unverified assumption---without being entangled by the ambiguity of natural languages. Our central thesis in this paper about generalization behaviors and representation geometry: \textit{the former is a manifestation of the latter, and both are shaped by the structure of the training data}.
+
+\paragraph{Memorization and generalization: a latent variable perspective.} We will examine 4 synthetic setups, and for each one, we view tasks as latents in a space $\mathcal{Z}$. These latents may represent, for example, latent topics of a text block from a Wikipedia page.
+%, or specific functionalities of a code chunk from a GitHub repository. 
+We generate each input sequence as a mixture of distributions: first we sample a latent $z \in \gZ$, which is not observed by the model, and then sample the sequence according to a probability distribution $p_z$. For training, latents are restricted to a subset $\gZ_{\mathrm{train}} \subset \gZ$. Our data generation scheme echos the ``multitask learner'' heuristics from the GPT-2 era \cite{}. %This scheme allows a clear definition of memorization and generalization are clearly defined in the latent space: a model 
+We say that a model achieves task memorization if it achieves high accuracy for $z \in \gZ_{\mathrm{train}}$, and OOD generalization for $z \in \gZ\setminus \gZ_{\mathrm{train}}$. In this regards, OOD generalization amounts to extrapolation in the latent space.
+
+\paragraph{Task vectors geometrize latents.} As exemplars of the linear representation hypothesis, task vectors are task-encoding vectors in the hidden state space that follow semantic arithmetic. For example, a toxicity-encoding vector $\vv_{\mathrm{toxicity}}$ allows one to steer an LLM towards less toxic generation by modifying hidden states $\vh \leftarrow \vh - \vv_{\mathrm{toxicity}}$. From our latent-variable perspective, a performant model memorizes a task-representing latent $z \in \gZ_{\mathrm{train}}$ by encoding it as a task vector $\vv_z$ in the hidden states space. In this view, a model represents the training distribution by geometrizing latents as task vectors $(\vv_z)_{z \in \gZ_{\mathrm{train}}}$, and it infers the underlying latent $z$ given a test sequence.
+
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.9\textwidth]{main-Figs/representation-geometry-main.png}
+%\includegraphics[width=0.9\textwidth]{Figs/coin_representation_0.png}
+\caption{
+\textbf{Top: an illustration shows that task vectors encode latents.} 
+%\textbf{Task diversity shapes representation geometry}.\textbf{Top:} 
+In a synthetic \textit{rolling biased dice} experiment, each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents.
+ %\textbf{Bottom: hidden state trajectories exhibit distinct geometry under low vs.~high task diversity.} 
+ \textbf{Bottom: Task diversity shapes representation geometry.} 
+ %We train transformers under two the settings: low task diversity on the left ($3$ distinct latents) and high task diversity on the right ($1027$ distinct latents). 
+ We project hidden states of trained transformers across token positions onto the subspace spanned by $3$ major task vectors. In-distribution hidden states converge quickly to task vectors. With low task diversity (left, 3 distinct latents), OOD hidden states stay aligned with the task subspace, whereas with high task diversity (right, 1027 latents), OOD hidden states become nearly orthogonal to the task subspace.
+ %We find that (i) in-distribution hidden states converge quickly to task vectors; (ii) out-of-distribution (OOD) hidden states show high alignment (large $R^2$) with the task subspace under low task diversity, and (iii) near orthogonality (small $R^2$) under high task diversity.
+ \YZ{Larger legends and tickmarks, remove minority tasks, say that marker size represents projection $R^2$. Add annotation to label ``task vector 1'', ``task vector 2'', ``task vector 3'', and token positions.} \HY{I have updated figures, please take a look at Figs/coin\_representation\_0.png and Figs/coin\_representation\_4096.png and let me know if they are good.} 
+}\label{def:fig1}
+\end{figure}
+
+\paragraph{Phase transitions of the two inference modes.} Existing research shows the existence of two inference modes: task retrieval where an LLM ``retrieves'' a memorized task $z \in \gZ_{\mathrm{train}}$, and task learning where an LLM ``learns'' from context to generalize even for $z \in \gZ \setminus \gZ_{\mathrm{train}}$. \cite{} shows that there are two learning phases of the two inference modes. Yet, it is unclear how a model internally represents the two mechanisms, and how its internal geometry manifests in the two inference modes.
+
+We summarize our main contributions below.
+\begin{enumerate}
+    \item  We provide a unified perspective by casting memorization and OOD generalization as inference over the latent space, thereby
+    building the connections between data distributions and a model's generalization behaviors.
+    \item We examine the conditions for which latents are represented by task vectors, and identify data distributions (Dyck language) that do not admit task vectors.
+    \item We find that both training time and task diversity drive the emergence of two inference modes (task memorization and generalization), which have matching correspondence to the emergent representation geometry. Moreover, models tend to represent the two inference modes with orthogonal subspaces.
+\end{enumerate}

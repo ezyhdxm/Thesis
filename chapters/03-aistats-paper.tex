@@ -1,0 +1,926 @@
+% !TEX root = ../thesis.tex
+
+% \chapterpreface{%
+%   This chapter is based on joint work with Keith Levin and adapts the paper
+%   ``Improved Dependence on Coherence in Eigenvector and Eigenvalue Estimation
+%   Error Bounds,'' published at the Twenty-eighth International Conference on
+%   Artificial Intelligence and Statistics (AISTATS 2025).
+% }
+
+Chapter~2 showed that coherence is not a fundamental statistical
+barrier to eigenvector estimation in the above-BBP regime, disproving the
+conjecture of \citet{bhardwaj2024matrix} for symmetric homoscedastic noise.
+That analysis, however, relied on homoscedasticity and on the specific
+structure of the column-sum estimator.
+The present chapter takes a complementary approach: rather than designing
+a new estimator, we derive sharper concentration inequalities for powers
+of the noise matrix that improve the coherence dependence of standard
+spectral bounds, while relaxing the noise model to allow heteroscedastic
+and asymmetric entries.
+
+%% --------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:ch3:intro}
+%% --------------------------------------------------------------------------
+
+\subsection{Background}
+\label{subsec:ch3:background}
+
+This chapter studies the signal-plus-noise model
+\begin{equation}
+  \mM = \mMstar + \mH \;\in \R^{n\times n},
+  \label{eq:ch3:model}
+\end{equation}
+where $\mH \in \R^{n\times n}$ is an asymmetric noise matrix with
+independent entries; the symmetric noise case is treated in
+Section~\ref{sec:ch3:symmetric}.
+Throughout this chapter, we assume that $\mMstar$ is a rank-$r$ symmetric
+matrix with spectral decomposition $\mMstar = \mUstar\mLambdastar{\mUstar}^\top$,
+where $\mUstar \in \R^{n\times r}$ has orthonormal columns and
+$\mLambdastar = \diag(\lambdastar_1,\dots,\lambdastar_r)$ is diagonal.
+Without loss of generality, $\lambdastar_{\max} = |\lambdastar_1| \geq \cdots
+\geq |\lambdastar_r| = \lambdastar_{\min}$.
+We let $\lambda_1,\dots,\lambda_r$ denote the top $r$ eigenvalues of $\mM$,
+indexed so that $|\lambda_1| \geq \cdots \geq |\lambda_r|$, with corresponding
+normalized eigenvectors $\vu_1,\dots,\vu_r$.
+When $r = 1$, we let $\mMstar = \lambdastar\vustar{\vustar}^\top$ and denote
+the leading eigenvalue and eigenvector of $\mM$ as $\lambda$ and $\vu$.
+
+The incoherence parameter of a rank-$r$ symmetric matrix
+$\mMstar = \mUstar\mLambdastar{\mUstar}^\top$ is defined as
+\begin{equation}
+  \mu_0 = n\|\mUstar\|_\infty^2 \in [1,n],
+  \label{eq:ch3:intro:mu}
+\end{equation}
+where $\|\cdot\|_\infty$ denotes the entrywise $\ell_\infty$ norm.
+Broadly speaking, $\mu_0$ quantifies how the mass is distributed within
+the eigenspace of $\mMstar$: larger $\mu_0$ indicates greater alignment
+with the standard basis, making $\mMstar$ nearly sparse and more
+susceptible to noise.
+
+\begin{remark}
+  \label{rem:ch3:coh-def}
+  We remind the reader of an alternative incoherence definition
+  \citep{candes2012exact}:
+  \[
+    \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1, n/r],
+  \]
+  where $\|\cdot\|_{2,\infty}$ denotes the maximum row-wise $\ell_2$ norm.
+  These two definitions satisfy $\mu \leq \mu_0 \leq r\mu$ and agree in
+  the rank-one case.
+  Since our primary focus is eigenvector recovery rather than eigenspace
+  recovery, we adopt the definition in Equation~\eqref{eq:ch3:intro:mu}.
+  The parameter $\mu$ is the incoherence used in Chapters~2 and~4.
+\end{remark}
+
+Many eigenvector and eigenvalue perturbation bounds depend on $\mu_0$.
+For instance, when $\mMstar$ is rank-one and Assumption~\ref{assump:ch3}
+holds, Corollary~1 of \citet{chen2021asymmetry} gives
+\begin{equation}
+  |\lambda - \lambdastar|
+  \;\lesssim\;
+  \max\!\bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}\sqrt{\frac{\mu_0}{n}},
+  \label{eq:ch3:old-bound}
+\end{equation}
+where $\sigma^2$ is an upper bound on the variance of the noise entries of
+$\mH$, and $L$ controls their magnitude (precise definitions are given in
+Assumption~\ref{assump:ch3}).
+In settings such as stochastic block models with unequal cluster sizes
+\citep{mukherjee2023recovering}, sparse PCA \citep{agterberg2022entrywise},
+and matrix completion
+\citep{chen2014coherent,yan2024entrywiseinferencemissingpanel},
+$\mu_0$ can be large and the bound in Equation~\eqref{eq:ch3:old-bound}
+appears improvable.
+Many papers sidestep this by assuming $\mu_0 = O(1)$
+\citep{xie2024higherorderentrywise,agterberg2024estimating,
+mao2021estimatingmixed,lei2016goodness,rubin2022statistical}, leaving
+open whether similar results hold for large $\mu_0$.
+
+A related but distinct line of work studies the noisy power method
+\citep[see, e.g.,][]{HarPri2014}, which assumes access only to a
+subsample of the entries, rather than the full matrix $\mM$ as here.
+
+Our aim is to improve the dependence on $\mu_0$, clarifying how
+estimation error depends on eigenspace structure and noise tail behavior.
+Corollary~\ref{cor:ch3:eigenvalue} and
+Equation~\eqref{eq:ch3:eigenvalue-free} show that a coherence-free version
+of Equation~\eqref{eq:ch3:old-bound} is attainable for a wide range of
+noise distributions.
+The key tools, developed in Section~\ref{sec:ch3:concentration}, are:
+(i) a refined combinatorial argument using graphical techniques to bound
+high-order moments of $\mH$; and
+(ii) a novel decomposition of any unit vector $\vx$ into summands with
+controlled $\ell_\infty$-norms.
+
+The remainder of this chapter is organized as follows.
+Section~\ref{sec:ch3:model} introduces the model and assumptions.
+Section~\ref{sec:ch3:concentration} establishes concentration results
+for asymmetric and symmetric noise.
+Section~\ref{sec:ch3:applications} derives improved eigenvector and
+eigenvalue bounds.
+Section~\ref{sec:ch3:numerics} presents numerical experiments, and
+Section~\ref{sec:ch3:conclusion} concludes.
+
+%% --------------------------------------------------------------------------
+\section{Model and Assumptions}
+\label{sec:ch3:model}
+%% --------------------------------------------------------------------------
+
+We work with the model in Equation~\eqref{eq:ch3:model} and the
+notation from Section~\ref{subsec:ch3:background}.
+Asymmetric noise arises naturally when multiple symmetric copies of a
+signal-plus-noise model are combined, as in the multi-graph setting of
+Chapter~4.
+The symmetric noise case $\mM = \mMstar + \mW$, $\mW = \mW^\top$, is
+treated in Section~\ref{sec:ch3:symmetric}.
+
+\subsection{Assumptions}
+\label{subsec:ch3:assumptions}
+
+The entries $(H_{ij})_{1\leq i,j\leq n}$ are independent but need not be
+identically distributed or homoscedastic.
+
+\begin{assumption}
+\label{assump:ch3}
+\hfill
+\begin{enumerate}
+  \item\label{assump:center} \textbf{(Zero mean)} $\E[H_{ij}] = 0$
+    for all $1 \leq i,j \leq n$;
+  \item\label{assump:var} \textbf{(Variance)}
+    $\mathrm{Var}(H_{ij}) = \E[H_{ij}^2] = \sigma_{ij}^2 \leq \sigma^2$
+    for all $1 \leq i,j \leq n$;
+  \item\label{assump:mag} \textbf{(Magnitude)} Each $H_{ij}$
+    $(1 \leq i,j \leq n)$ satisfies at least one of the following conditions:
+    \begin{enumerate}[label=(\alph*),ref=\theenumi{} (\alph*)]
+      \item\label{item:assump-3a} $|H_{ij}| \leq L$;
+      \item\label{item:assump-3b}
+        $\Pr\{|H_{ij}| > L\} \leq c_b n^{-12}$ for some universal
+        constant $c_b > 0$.
+    \end{enumerate}
+  \item\label{assump:symm} \textbf{(Symmetry)} $H_{ij}$ has a symmetric
+    distribution about $0$ for all $1 \leq i,j \leq n$.
+\end{enumerate}
+\end{assumption}
+
+We assume Condition~\ref{item:assump-3a} for simplicity; all results
+extend to Condition~\ref{item:assump-3b} via a standard truncation
+argument.
+Both $\sigma = \sigma_n$ and $L = L_n$ may depend on $n$, but we
+suppress this dependence for brevity.
+
+\begin{remark}
+\label{rem:ch3:assump}
+Conditions~\ref{assump:center}--\ref{assump:mag} follow
+\citet{chen2021asymmetry} and are standard
+\citep{cheng2021tackling,zhou2023deflated}.
+The symmetry condition~\ref{assump:symm} simplifies the moment
+structure used in Theorem~\ref{thm:ch3:moment} and
+Lemma~\ref{lem:ch3:catalan}.
+We expect similar results without Condition~\ref{assump:symm}, at the
+cost of a more involved combinatorial argument;
+Section~\ref{sec:ch3:numerics} provides supporting evidence.
+\end{remark}
+
+It often suffices to consider the setting where
+\begin{equation}
+  L \ll \sigma\sqrt{\frac{n}{\log^3 n}},
+  \label{eq:ch3:Lsigma}
+\end{equation}
+as the following two examples illustrate.
+
+\begin{example}[Low-rank matrix completion]
+\label{ex:ch3:completion}
+In matrix completion with random sampling, $\mM$ is given by
+\begin{equation*}
+  M_{ij} = \begin{cases}
+    \dfrac{1}{p}M^\star_{ij}, & \text{with probability } p \\[4pt]
+    0, & \text{with probability } 1-p.
+  \end{cases}
+\end{equation*}
+Each entry of $\mMstar$ is observed independently with probability $p$;
+unobserved entries are set to zero.
+When $\mMstar = \lambdastar\vustar{\vustar}^\top$ is rank-one,
+$L = \lambdastar\mu_0/(np)$ and $\sigma = \lambdastar\mu_0/(n\sqrt{p})$.
+Since $p \gtrsim (\mu_0\log^2 n)/n$ is typically required
+\citep{chen2014coherent}, Equation~\eqref{eq:ch3:Lsigma} is reasonable.
+The dependence on $\mu_0$ arises because a highly coherent $\vustar$
+makes $\mMstar$ nearly sparse, so more entries must be sampled.
+\end{example}
+
+\begin{example}[Low-rank networks]
+\label{ex:ch3:network}
+In network analysis, $A_{ij} \sim \operatorname{Bernoulli}(P_{ij})$ for
+$i,j \in [n]$, giving $L = 1$ and $\sigma = \sqrt{\rho}$ with
+$\rho = \max_{i,j}P_{ij}$.
+Since $\rho = \omega(\log n/n)$ is typically required for meaningful
+estimation \citep{abbe2020entrywise,chen2021spectral},
+Equation~\eqref{eq:ch3:Lsigma} is reasonable.
+\end{example}
+
+\subsection{Preliminaries}
+\label{subsec:ch3:prelim}
+
+Under Condition~\ref{assump:mag}, the higher-order moments of $H_{ij}$
+satisfy
+\begin{equation}
+  \E|H_{ij}|^\ell \leq L^{\ell-2}\E H_{ij}^2 \leq \sigma^2 L^{\ell-2},
+  \quad \ell \geq 2,
+  \label{eq:ch3:high-moment}
+\end{equation}
+which is a Bernstein moment condition
+\citep[see Equation~(2.15) in][]{wainwright2019high}.
+An immediate consequence is the following spectral norm bound.
+
+\begin{lemma}
+\label{lem:ch3:spectral-norm}
+Under Assumption~\ref{assump:ch3}, there exists a universal constant $c_1$
+such that with probability at least $1 - O(n^{-20})$,
+\begin{equation}
+  \|\mH\| \leq c_1\max\!\bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}.
+  \label{eq:ch3:spec-norm}
+\end{equation}
+The same bound also holds for $\|\mW\|$.
+\end{lemma}
+
+This follows from the matrix Bernstein inequality; see Theorem~3.4 in
+\citet{chen2021spectral}.
+The following classic result is useful for deriving spectral estimator
+bounds \citep{eldridge2018unperturbed}; see \citet{chen2021asymmetry}
+for a proof.
+
+\begin{theorem}[Neumann trick]
+\label{thm:ch3:neumann}
+Consider the model in Equation~\eqref{eq:ch3:model} and suppose that
+$\|\mH\| \leq |\lambda_l|$ for some $l \in [r]$.
+Then
+\begin{equation}
+  \vu_l = \sum_{j=1}^r \frac{\lambdastar_j}{\lambda_l}
+  \bigl({\vustar_j}^\top\vu_l\bigr)
+  \left\{\sum_{k=0}^\infty \frac{1}{\lambda_l^k}\mH^k\vustar_j\right\}.
+  \label{eq:ch3:neumann-rankr}
+\end{equation}
+In particular, if $\mMstar$ is rank-one and $\|\mH\| \leq |\lambda_1|$, then
+\begin{equation}
+  \vu_1 = \frac{\lambdastar_1}{\lambda_1}\bigl({\vustar_1}^\top\vu_1\bigr)
+  \left\{\sum_{k=0}^\infty \frac{1}{\lambda_1^k}\mH^k\vustar_1\right\}.
+  \label{eq:ch3:neumann}
+\end{equation}
+\end{theorem}
+
+
+%% --------------------------------------------------------------------------
+\section{A Concentration Inequality for Powers of the Noise Matrix}
+\label{sec:ch3:concentration}
+%% --------------------------------------------------------------------------
+
+By Theorem~\ref{thm:ch3:neumann}, eigenvector perturbation bounds reduce
+to controlling $\vx^\top\mH^k\vy$ for fixed vectors $\vx$, $\vy$.
+Existing results
+\citep{tao2013outliers,erdos2013spectral,mao2021estimatingmixed,
+chen2021asymmetry,fan2022asymptotic,xie2024higherorderentrywise}
+lack the precision for optimal $\mu_0$-dependence.
+We present refined bounds under both asymmetric and symmetric noise;
+Section~\ref{sec:ch3:applications} applies them to eigenvector and
+eigenvalue estimation.
+
+\subsection{Asymmetric noise matrix}
+\label{subsec:ch3:moment}
+
+Adapting the strategy of Lemma~6.5 in \citet{erdos2013spectral}, we first
+obtain a higher-order moment bound.
+
+\begin{theorem}
+\label{thm:ch3:moment}
+Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries
+satisfying Assumption~\ref{assump:ch3} and the bound in
+Equation~\eqref{eq:ch3:Lsigma}.
+For any fixed vectors $\vx, \vy \in \R^n$, any integer $k \geq 2$ and any
+even integer $p \geq 2$ such that $kp \leq \log^3 n$, it holds for all
+suitably large $n$ that $\E(\vx^\top\mH^k\vy - \E\vx^\top\mH^k\vy)^p$ is
+bounded, up to a universal constant, by
+\begin{equation}
+\label{eq:ch3:moment-bound}
+\begin{aligned}
+&2^{(k+1)p}(kp)^{kp}\,p\,(\|\vx\|_\infty\|\vy\|_\infty)^p \max\biggl\{
+  \frac{\sigma^{kp}n^{kp/2}(\|\vx\|_0\|\vy\|_0)^{p/2}}{n^{p/2}(kp)^{kp/2}},\;
+  \frac{L^{pk}\sigma^{2k}n^k\|\vx\|_0\|\vy\|_0}{L^{2k}n(kp)^k}
+\biggr\}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+The proof expands the moment into a sum of products of entries from
+$\mH$, $\vx$, and $\vy$.
+Many terms vanish by zero-mean independence; the surviving terms are
+bounded using graphical tools that enforce index constraints and
+facilitate counting.
+Full details are in Appendix~\ref{app:ch3}.
+
+Applying a higher-order Markov inequality and a union bound over all
+integers $2 \leq k \leq 20\log n$, we can translate
+Theorem~\ref{thm:ch3:moment} into a high-probability bound.
+
+\begin{corollary}
+\label{cor:ch3:premoment}
+Under the same setting as Theorem~\ref{thm:ch3:moment}, for all integers
+$2 \leq k \leq 20\log n$,
+\begin{equation}
+\label{eq:ch3:premoment}
+\begin{aligned}
+  \bigl|\vx^\top\mH^k\vy - \E\vx^\top\mH^k\vy\bigr|
+  \;\lesssim\;
+  c_2^k\|\vx\|_\infty\|\vy\|_\infty
+  \max\!\biggl\{
+    (\sigma^2 n\log^3 n)^{k/2}\sqrt{\frac{\|\vx\|_0\|\vy\|_0}{n}},\;
+    (L\log^3 n)^k
+  \biggr\}
+\end{aligned}
+\end{equation}
+holds with probability at least $1 - \widetilde{O}(n^{-40})$, where
+$c_2 > 0$ is a universal constant.
+\end{corollary}
+
+The second key tool is a decomposition of any unit vector into summands
+with controlled $\ell_\infty$-norms.
+
+\begin{lemma}[Unit vector decomposition]
+\label{lem:ch3:decomp}
+For any $\vx \in \bbS^{n-1}$, there exist $m = O(\log n)$ vectors
+$\vx^{(1)}, \ldots, \vx^{(m)}$ summing to $\vx$ such that, for each
+$i \in [m]$, $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$.
+\end{lemma}
+
+Using this decomposition, our main moment bound follows immediately from
+Corollary~\ref{cor:ch3:premoment}.
+Proof details, including the unit vector decomposition, are in
+Appendix~\ref{app:ch3}.
+
+\begin{theorem}
+\label{thm:ch3:main}
+Under the same setting as Theorem~\ref{thm:ch3:moment}, for any fixed unit
+vectors $\vx, \vy \in \bbS^{n-1}$, it holds with probability at least
+$1 - \widetilde{O}(n^{-40})$ that for all integers $2 \leq k \leq 20\log n$,
+\begin{equation}
+\label{eq:ch3:main}
+\begin{aligned}
+  \bigl|\vx^\top\mH^k\vy - \E\vx^\top\mH^k\vy\bigr|
+  \;\lesssim\;
+  c_2^k(\log n)^2
+  \max\!\biggl\{
+    \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+  \biggr\}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+The above results control the deviation of $\vx^\top\mH^k\vy$ from its
+mean.
+To bound $\vx^\top\mH^k\vy$ itself, it remains to control
+$\E\vx^\top\mH^k\vy$.
+The following lemma, proved via the same decomposition strategy in
+Appendix~\ref{app:ch3}, provides such a bound.
+
+\begin{lemma}
+\label{lem:ch3:mean}
+Under the same setting as Theorem~\ref{thm:ch3:main}, for all $k$ such
+that $2 \leq k \leq 20\log n$,
+\begin{equation}
+\label{eq:ch3:mean-bound}
+  \bigl|\E\bigl[\vx^\top\mH^k\vy\bigr]\bigr|
+  \;\lesssim\;
+  (\log n)^2(2k)^k
+  \max\!\left\{
+    \frac{\sigma^2 L^{k-2}}{k},\;
+    \left(\frac{\sigma^2 n}{k}\right)^{k/2-2}
+  \right\}.
+\end{equation}
+\end{lemma}
+
+\begin{remark}
+\label{rem:ch3:main}
+Under Equation~\eqref{eq:ch3:Lsigma}, the mean bound~\eqref{eq:ch3:mean-bound}
+is of smaller order than~\eqref{eq:ch3:main} for all $k \geq 2$, giving
+\begin{equation}
+\label{eq:ch3:full-bound}
+\begin{aligned}
+  \bigl|\vx^\top\mH^k\vy\bigr|
+  \;\lesssim\;
+  c_2^k(\log n)^2
+  \max\!\biggl\{
+    \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+  \biggr\}
+\end{aligned}
+\end{equation}
+with probability at least $1 - \widetilde{O}(n^{-40})$.
+We work with the centered quantity
+$\vx^\top\mH^k\vy - \E\vx^\top\mH^k\vy$ because this formulation
+extends to the symmetric noise case in Section~\ref{sec:ch3:symmetric}.
+\end{remark}
+
+Intuitively, the two terms in Equation~\eqref{eq:ch3:full-bound} reflect
+distinct mechanisms.
+The $L$-term dominates when $\vx$ and $\vy$ are localized (large
+$\|\cdot\|_\infty$), so that too few noise entries contribute to
+concentration; hence $L$ appears jointly with $\|\vx\|_\infty$ and
+$\|\vy\|_\infty$.
+The $\sigma$-term captures aggregate variance and is independent of
+vector localization, as expected.
+
+Finally, we control $\vx^\top\mH^k\vy$ when $k = 1$, which can be easily
+established by Bernstein's inequality.
+
+\begin{lemma}
+\label{lem:ch3:kone}
+Under the same setting as Theorem~\ref{thm:ch3:main},
+\begin{equation}
+\label{eq:ch3:kone}
+  \bigl|\vx^\top\mH\vy\bigr|
+  \leq c_2\max\!\bigl\{
+    \sigma\sqrt{\log n},\;
+    \|\vx\|_\infty\|\vy\|_\infty L\log n
+  \bigr\}
+\end{equation}
+holds with probability at least $1 - O(n^{-40})$, where $c_2$ is the same
+universal constant as in Equation~\eqref{eq:ch3:main}.
+\end{lemma}
+
+
+\subsection{Symmetric noise matrix}
+\label{sec:ch3:symmetric}
+
+Theorem~\ref{thm:ch3:main} extends directly to symmetric noise
+$\mW = \mW^\top$.
+Theorem~\ref{thm:ch3:symm} gives concentration of
+$\vx^\top\mW^k\vy$ around its mean, and Lemma~\ref{lem:ch3:catalan}
+bounds the mean.
+
+\begin{theorem}
+\label{thm:ch3:symm}
+Consider a symmetric noise matrix $\mW \in \R^{n\times n}$ with independent
+entries $(W_{ij})_{1\leq i\leq j\leq n}$ satisfying Assumption~\ref{assump:ch3}
+and the bound in Equation~\eqref{eq:ch3:Lsigma}.
+For any fixed unit vectors $\vx, \vy \in \bbS^{n-1}$ and all integers
+$1 \leq k \leq 20\log n$,
+\begin{equation}
+\label{eq:ch3:symm}
+\begin{aligned}
+  &|\vx^\top\mW^k\vy - \E\vx^\top\mW^k\vy|
+  \;\lesssim\;
+  (2c_2)^k(\log n)^2
+  \max\!\left\{
+    \sqrt{\frac{(\sigma^2 n\log^3 n)^k}{n}},\;
+    (L\log^3 n)^k\|\vx\|_\infty\|\vy\|_\infty
+  \right\}
+\end{aligned}
+\end{equation}
+holds with probability at least $1 - \widetilde{O}(n^{-20})$, where $c_2$
+is the same universal constant as in Theorem~\ref{thm:ch3:main}.
+\end{theorem}
+
+\begin{lemma}
+\label{lem:ch3:catalan}
+Suppose that $\mW \in \R^{n\times n}$ is a symmetric matrix with independent
+entries $(W_{ij})_{1\leq i\leq j\leq n}$ satisfying Assumption~\ref{assump:ch3}.
+Let $\Poff{\mA}$ denote the operator that sets the diagonal entries of $\mA$
+to zero.
+Then for any fixed unit vectors $\vx, \vy \in \bbS^{n-1}$,
+\begin{equation}
+  \label{eq:ch3:poff-zero}
+  \E\vx^\top\Poff{\mW^k}\vy = 0.
+\end{equation}
+Further, if $k$ is odd,
+\begin{equation}
+  \label{eq:ch3:odd-zero}
+  \E\vx^\top\mW^k\vy = 0,
+\end{equation}
+and if $k$ is even,
+\begin{equation}
+  \label{eq:ch3:catalan-bound}
+  \bigl|\E\vx^\top\mW^k\vy\bigr| \;\lesssim\; C_{k/2}(\sigma^2 n)^{k/2},
+\end{equation}
+where $C_{k/2} = k!/\bigl((k/2+1)!\,(k/2)!\bigr)$ is the $(k/2)$-th
+Catalan number.
+In addition, if $\mW$ has i.i.d.\ on-diagonal and i.i.d.\ off-diagonal
+entries, then
+\begin{equation}
+  \label{eq:ch3:iid-mean}
+  \E\vx^\top\mW^k\vy = \frac{\vx^\top\vy}{n}\,\E\operatorname{tr}(\mW^k).
+\end{equation}
+\end{lemma}
+
+\begin{remark}
+\label{rem:ch3:symm}
+When $L/\sigma$ is not too large,
+Equations~\eqref{eq:ch3:symm}--\eqref{eq:ch3:catalan-bound} show that
+the dependence on $\|\vx\|_\infty$ and $\|\vy\|_\infty$ is negligible,
+so coherence-free results extend to symmetric noise; see
+\citet{fan2022asymptotic,xie2024higherorderentrywise} for applications.
+The main challenge is the bias $\E\vx^\top\mW^k\vy$, which dominates
+the deviation term and arises primarily from the diagonal of $\mW^k$
+(cf.\ Equation~\eqref{eq:ch3:poff-zero}).
+Higher-order diagonal deletion, a standard technique for $k = 2$
+\citep{zhang2022heteroskedastic,zhou2023deflated,xie2024biascorrected},
+or bias estimation via Equation~\eqref{eq:ch3:iid-mean} under i.i.d.\
+entries, are natural reduction strategies.
+\end{remark}
+
+\begin{remark}
+\label{rem:ch3:limit-law}
+Lemma~\ref{lem:ch3:catalan} follows from classical moment results for
+symmetric matrices related to the semicircle law
+\citep{tao2012topics,bai2010spectral}.
+Analogous results for asymmetric $\mH$ are scarcer
+\citep{byun2024spectral}, since the circular law
+\citep{bai1997circular} cannot be established by moment methods;
+see Section~2.8 of \citet{tao2012topics}.
+\end{remark}
+
+
+%% --------------------------------------------------------------------------
+\section{Applications to Eigenvector and Eigenvalue Estimation}
+\label{sec:ch3:applications}
+%% --------------------------------------------------------------------------
+
+We now apply Theorem~\ref{thm:ch3:main} to eigenvector and eigenvalue
+estimation under asymmetric noise.
+Symmetric noise applications follow from Remark~\ref{rem:ch3:symm} and
+are left to future work.
+
+\subsection{Rank-one perturbation analysis}
+\label{subsec:ch3:ev-rankone}
+
+Our new concentration result in Theorem~\ref{thm:ch3:main} directly improves
+upon Theorem~3 in \citet{chen2021asymmetry}.
+
+\begin{theorem}
+\label{thm:ch3:ev}
+Consider a rank-one symmetric matrix $\mMstar = \lambdastar\vustar{\vustar}^\top$
+with incoherence parameter $\mu_0$.
+Suppose $\mH$ satisfies Assumption~\ref{assump:ch3}, and let $C_1 > 0$ be
+a constant obeying
+\begin{equation}
+  |\lambdastar| \;\geq\; C_1\max\!\bigl\{\sigma\sqrt{n\log^3 n},\, L\log^3 n\bigr\}.
+  \label{eq:ch3:lambda-cond}
+\end{equation}
+Let
+\begin{equation}
+  k_0
+  = \left\lceil
+    \frac{\log\mu_0 + 2\log\|\va\|_\infty}{2\log(\sigma/L) + \log n - 3\log\log n}
+  \right\rceil.
+  \label{eq:ch3:k0}
+\end{equation}
+Then for any fixed vector $\va \in \R^n$ with $\|\va\|_2 = 1$, with
+probability at least $1 - O(n^{-20})$,
+\begin{equation}
+\label{eq:ch3:ev-bound}
+\begin{aligned}
+  &\left|\va^\top\!\left(\vu - \frac{{\vustar}^\top\vu}{\lambda/\lambdastar}\vustar\right)\right|
+  \;\lesssim\;
+  \frac{\log^2 n}{\sqrt{n}}
+  \max\!\left\{
+    \frac{L\|\va\|_\infty\mu_0^{1/2}\log^3 n}{|\lambdastar|},\;
+    \left(\frac{\sigma\sqrt{n}\log^{3/2} n}{|\lambdastar|}\right)^{\!k_0}
+  \right\}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+\label{rem:ch3:coherence-free}
+Compared to the analogous bound in Equation~(15) of
+\citet{chen2021asymmetry}, the key improvement is removing the dependence
+on $\mu_0$ from the $\sigma$-term.
+When $L = \widetilde{O}(\sigma)$ (e.g., Gaussian noise or any distribution
+with standard deviation comparable to its Orlicz-$1$ norm), this yields
+\begin{equation}
+  \left|\va^\top\!\left(\vu - \frac{{\vustar}^\top\vu}{\lambda/\lambdastar}\vustar\right)\right|
+  \;\lesssim\;
+  \frac{\sigma\log^5 n}{|\lambdastar|},
+  \label{eq:ch3:coherence-free}
+\end{equation}
+a coherence-free result not previously established.
+More generally, Equation~\eqref{eq:ch3:coherence-free} holds whenever
+$L\|\va\|_\infty \lesssim \sigma\sqrt{n/\mu_0}$.
+The additional logarithmic factors relative to \citet{chen2021asymmetry}
+are conjectured to be removable; when $\mu_0$ is small, taking the
+minimum of the two bounds recovers the better logarithmic dependence.
+\end{remark}
+
+\subsubsection{Eigenvalue perturbation: Rank-one}
+\label{subsec:ch3:eigenvalue}
+
+Theorem~\ref{thm:ch3:ev} yields an improved perturbation bound for the
+leading eigenvalue $\lambda$ of $\mM$.
+
+\begin{corollary}
+\label{cor:ch3:eigenvalue}
+Under the assumptions of Theorem~\ref{thm:ch3:ev}, with probability at
+least $1 - O(n^{-20})$,
+\begin{equation}
+\label{eq:ch3:eigenvalue}
+\begin{aligned}
+  &|\lambda - \lambdastar|
+  \;\lesssim\;
+  \max\!\left\{
+    \frac{L\mu_0\log^5 n}{n},\;
+    \left(\frac{\sigma\sqrt{n}\log^{3/2} n}{|\lambdastar|}\right)^{\!k_0}
+    \frac{|\lambdastar|\log^2 n}{\sqrt{n}}
+  \right\}.
+\end{aligned}
+\end{equation}
+\end{corollary}
+
+\begin{remark}
+When $L = \widetilde{O}(\sigma)$,
+Equation~\eqref{eq:ch3:eigenvalue} simplifies to
+\begin{equation}
+  |\lambda - \lambdastar| \;\lesssim\; \sigma\log^5 n,
+  \label{eq:ch3:eigenvalue-free}
+\end{equation}
+matching the minimax lower bound in \citet{chen2021asymmetry} up to
+logarithmic factors.
+More generally, this holds under $L \lesssim \sigma n/\mu_0$, so the
+leading eigenvalue can be estimated accurately for
+$\mu_0 = O(\sqrt{n})$.
+\end{remark}
+
+\subsection{Rank-\texorpdfstring{$r$}{r} perturbation analysis}
+\label{subsec:ch3:rankr}
+
+We now extend to rank $r$, with
+$\lambdastar_{\max} = |\lambdastar_1| \geq \cdots \geq |\lambdastar_r|
+= \lambdastar_{\min}$.
+
+\begin{theorem}
+\label{thm:ch3:rankr}
+Consider a rank-$r$ symmetric matrix $\mMstar \in \R^{n\times n}$ with
+incoherence parameter $\mu_0$.
+Define $\kappa := \lambdastar_{\max}/\lambdastar_{\min}$.
+Suppose $\mH$ satisfies Assumption~\ref{assump:ch3}, and assume there exists
+a sufficiently large constant $C_2 > 0$ such that
+\begin{equation}
+  \frac{\lambdastar_{\max}}{\kappa}
+  \;\geq\; C_2\max\!\bigl\{\sigma\sqrt{n\log^3 n},\, L\log^3 n\bigr\}.
+  \label{eq:ch3:rankr-cond}
+\end{equation}
+Then for any fixed unit vector $\va \in \bbS^{n-1}$ and any $l \in [r]$,
+with probability at least $1 - O(rn^{-20})$,
+\begin{equation}
+\label{eq:ch3:rankr-ev}
+\begin{aligned}
+  &\left|
+    \va^\top\vu_l
+    \!-\! \sum_{j=1}^r \frac{\lambdastar_j({\vustar_j}^\top\vu_l)}{\lambda_l}
+      \va^\top\vustar_j
+  \right|
+  \!\lesssim\!
+  \sqrt{\frac{\kappa^2 r\log^4 n}{n}}
+  \max\!\left\{
+    \frac{\mu_0^{1/2}L\log^3 n}{\lambdastar_{\min}}\|\va\|_\infty, \!
+    \left(\frac{\sigma\sqrt{n\log^3 n}}{\lambdastar_{\min}}\right)^{\!k_0}
+  \right\}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+\label{rem:ch3:rankr}
+As in the rank-one case, the $\sigma$-term is coherence-free.
+The dependence on $\kappa$ is likely an artifact of the proof.
+This result should improve the bounds of \citet{cheng2021tackling}
+for entrywise eigenvector estimation at rank $r$, but the additional
+debiasing step \citep[Section~3.2 of][]{cheng2021tackling} adds
+complexity; we leave this to future work.
+\end{remark}
+
+\subsubsection{Eigenvalue perturbation: Rank-\texorpdfstring{$r$}{r}}
+\label{subsec:ch3:rankr-ev}
+
+As a final application, we improve Theorem~2 of
+\citet{cheng2021tackling}.
+For rank $r > 1$, the eigen-gap is
+\begin{equation}
+  \Delta_l^\star := \begin{cases}
+    \displaystyle\min_{\substack{1 \leq k \leq r \\ k \neq l}}
+      |\lambdastar_l - \lambdastar_k|, & \text{if } r > 1, \\[6pt]
+    \infty, & \text{otherwise.}
+  \end{cases}
+  \label{eq:ch3:eigengap-def}
+\end{equation}
+Combining Theorem~\ref{thm:ch3:main} with random matrix theory tools
+yields the following.
+
+\begin{theorem}
+\label{thm:ch3:rankr-ev}
+Suppose that the noise parameters defined in Assumption~\ref{assump:ch3}
+satisfy
+\begin{equation}
+\label{eq:ch3:rankr-eigengap}
+\begin{aligned}
+  \Delta_l^\star \;\geq\;
+  c_3 r^2\max\!\left\{
+    \frac{\kappa\mu_0 L\log^3 n}{n},\;
+    \frac{(\kappa\sigma\sqrt{n\log^3 n})^{k_0}}
+         {(\lambdastar_{\max})^{k_0-1}\sqrt{n}}
+  \right\}
+\end{aligned}
+\end{equation}
+and $\lambdastar_{\max}$ satisfies Equation~\eqref{eq:ch3:rankr-cond} for
+sufficiently large constants $c_3 > 0$ and $C_2 > 0$.
+Then for any $l \in [r]$, with probability $1 - O(r^2 n^{-20})$, the
+eigenvalue $\lambda_l$ is real-valued and
+\begin{equation}
+\label{eq:ch3:rankr-eigenvalue}
+  |\lambda_l - \lambdastar_l|
+  \;\lesssim\;
+  c_3 r^2\max\!\left\{
+    \frac{\kappa\mu_0 L\log^3 n}{n},\;
+    \frac{(\kappa\sigma\sqrt{n\log^3 n})^{k_0}}
+         {(\lambdastar_{\max})^{k_0-1}\sqrt{n}}
+  \right\}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+\label{rem:ch3:asymm}
+Under asymmetric noise, the Bauer--Fike theorem
+\citep[Theorem~1 in][]{chen2021asymmetry} replaces Weyl's inequality but
+does not pin down the locations of individual eigenvalues.
+Random matrix theory tools are needed to show $\lambda_l \approx
+\lambdastar_l$ for all $l \in [r]$ with high probability.
+\end{remark}
+
+
+
+
+%% --------------------------------------------------------------------------
+\section{Numerical Experiments}
+\label{sec:ch3:numerics}
+%% --------------------------------------------------------------------------
+
+We verify Corollary~\ref{cor:ch3:eigenvalue} on three rank-one examples
+($\mMstar = \lambdastar\vustar{\vustar}^\top$), examining how the
+eigenvalue estimation error $|\lambda - \lambdastar|$ depends on $\mu_0$.
+To generate $\vustar$ for a given $\mu_0$, we consider two schemes:
+\begin{enumerate}
+  \item\label{item:ch3:scheme-I}
+    Pick a random sparse unit vector $\vustar \in \R^n$ with
+    $\|\vustar\|_0 = \lfloor n/\mu_0 \rfloor =: m$.
+    Its nonzero entries are sampled uniformly over $\bbS^{m-1}$.
+  \item\label{item:ch3:scheme-II}
+    Generate an $m$-sparse vector $\vv^{(1)} \in \R^n$ whose nonzero
+    entries are $\pm 1/\sqrt{m}$ with equal probability.
+    Generate another random unit vector $\vv^{(2)} \in \bbS^{n-1}$ and set
+    $\vustar$ to be the normalization of $0.7\vv^{(1)} + 0.3\vv^{(2)}$.
+\end{enumerate}
+Both schemes guarantee that $\|\vustar\|_\infty \asymp \sqrt{\mu_0/n}$ with
+high probability, up to logarithmic factors.
+
+\subsection{Gaussian matrix denoising}
+\label{subsec:ch3:num-gauss}
+
+Let $H_{ij} \sim \mathcal{N}(0, \sigma_{ij}^2)$ independently, with
+$\sigma_{ij} \sim \text{Uniform}[0.7, 1]$, so $\sigma = 1$ and
+$L \asymp \sigma\sqrt{\log n}$.
+We set $\lambdastar = \sqrt{n\log n}$ and generate $\vustar$ via
+Scheme~\ref{item:ch3:scheme-I}.
+Figure~\ref{fig:ch3:gauss} shows that the estimation error remains in
+$[0.6, 0.8]$ across all $n$ and $\mu_0$ values, with no noticeable
+coherence dependence, consistent with
+Equation~\eqref{eq:ch3:eigenvalue}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\linewidth]{aistats2025/figs/ev_gauss.png}
+  \caption{Eigenvalue estimation error by the sample eigenvalue of $\mM$ as
+  a function of $n$. Different colors represent different levels of coherence
+  $\mu_0 \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. Each point represents
+  the average error over $300$ independent trials. Shaded bands indicate
+  $95\%$ bootstrap CIs for the fitted lines.}
+  \label{fig:ch3:gauss}
+\end{figure}
+
+\subsection{Rank-one matrix completion}
+\label{subsec:ch3:num-mc}
+
+Consider Example~\ref{ex:ch3:completion} with $\lambdastar = 1$.
+Although Condition~\ref{assump:symm} is violated, we expect similar
+behavior.
+Setting $p = \mu_0^2\log n/n$ (restricting $\mu_0 \in [1, \sqrt{n}]$),
+Equation~\eqref{eq:ch3:eigenvalue} predicts, up to logarithmic factors,
+\begin{equation}
+  |\lambda - \lambdastar| \lesssim \frac{1}{\sqrt{n}},
+  \label{eq:ch3:mc-rate}
+\end{equation}
+a coherence-free rate.
+Figure~\ref{fig:ch3:mc} confirms this: error lines for different $\mu_0$
+are nearly parallel, showing minimal coherence dependence.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\linewidth]{aistats2025/figs/ev_mc.png}
+  \caption{Eigenvalue estimation error as a function of $n$. Different
+  colors represent varying levels of $\mu_0 \in \{O(1), O(n^{0.1}),
+  O(n^{0.2}), O(n^{0.3})\}$. The dashed lines correspond to the predicted
+  rate from Equation~\eqref{eq:ch3:mc-rate}. Shaded bands indicate $95\%$
+  bootstrap CIs.}
+  \label{fig:ch3:mc}
+\end{figure}
+
+\subsection{Random rank-one network estimation}
+\label{subsec:ch3:num-net}
+
+Consider Example~\ref{ex:ch3:network} with
+$\mP = \lambdastar\vustar{\vustar}^\top$, so
+$\rho \asymp \lambdastar\mu_0/n$.
+Setting $\lambdastar = \max\{\mu_0, \log n\}$ and restricting
+$\mu_0 \in [1, \sqrt{n}]$, Equation~\eqref{eq:ch3:eigenvalue} predicts
+\begin{equation}
+  |\lambda - \lambdastar| \lesssim \frac{\mu_0}{\sqrt{n}},
+  \label{eq:ch3:net-rate}
+\end{equation}
+improving over the $O(\mu_0^{3/2}/\sqrt{n})$ rate from
+Equation~\eqref{eq:ch3:old-bound}.
+Our bound implies decreasing error for all
+$\mu_0 \in [1, \sqrt{n}]$, whereas the prior bound predicts increasing
+error when $\mu_0 = \Omega(n^{1/3})$.
+Figure~\ref{fig:ch3:net} supports our prediction, with minor deviations
+attributable to logarithmic factors and small $n$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.58\linewidth]{aistats2025/figs/ev_net.png}
+  \caption{Eigenvalue estimation error as a function of $n$. Different
+  colors represent different levels of coherence $\mu_0 \in \{O(1),
+  O(n^{1/3}), O(n^{2/5})\}$. The dashed lines indicate the predicted rate
+  from Equation~\eqref{eq:ch3:net-rate}. Shaded bands indicate $95\%$
+  bootstrap CIs.}
+  \label{fig:ch3:net}
+\end{figure}
+
+
+%% --------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:ch3:conclusion}
+%% --------------------------------------------------------------------------
+
+This chapter has developed a new concentration inequality for bilinear forms
+$\vx^\top\mH^k\vy$ of powers of heteroscedastic noise matrices, and used it
+to improve the coherence dependence of eigenvector and eigenvalue perturbation
+bounds. The key findings are:
+\begin{enumerate}[nosep]
+  \item A higher-order moment bound (Theorem~\ref{thm:ch3:moment}), proved
+    by counting connected multigraph index walks, extends the reach of matrix
+    Bernstein-type inequalities to bilinear forms of matrix powers.
+  \item A unit vector decomposition (Lemma~\ref{lem:ch3:decomp}) eliminates
+    coherence from the $\sigma$-term of the concentration bound by ensuring
+    each summand satisfies $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$.
+  \item The resulting concentration inequality (Theorem~\ref{thm:ch3:main})
+    precisely separates the roles of $\sigma$ and $L$: the $\sigma$-term is
+    coherence-free, and the $L$-term retains coherence. When $L = \widetilde{O}(\sigma)$,
+    all coherence dependence vanishes.
+  \item Applications to the Neumann expansion yield coherence-free eigenvector
+    and eigenvalue bounds (Theorem~\ref{thm:ch3:ev},
+    Corollary~\ref{cor:ch3:eigenvalue}) that match existing minimax lower
+    bounds up to logarithmic factors when $L = \widetilde{O}(\sigma)$.
+    The rank-$r$ extensions (Theorems~\ref{thm:ch3:rankr}
+    and~\ref{thm:ch3:rankr-ev}) establish analogous coherence-free bounds
+    under a condition number and eigengap assumption.
+  \item Symmetry of the noise introduces non-zero even-order means, bounded
+    by Catalan numbers (Lemma~\ref{lem:ch3:catalan}), pointing to diagonal
+    deletion as the natural bias reduction strategy.
+\end{enumerate}
+
+\paragraph{Coherence as barrier versus artifact.}
+Together with Chapter~2, these results characterize when coherence is an
+intrinsic barrier versus a proof artifact.
+The two terms in Theorem~\ref{thm:ch3:main} make the distinction precise:
+the coherence-free $\sigma$-term captures aggregate variance, while the
+$L$-term depends on entry magnitude and vector localization.
+When $L = \widetilde{O}(\sigma)$, the $L$-term is negligible and all
+coherence dependence vanishes; when $L$ is large and the signal is
+concentrated, coherence genuinely limits accuracy.
+This explains why coherence appears under fine-grained metrics
+($\ell_\infty$, $\ell_{2,\infty}$) but not global ones (operator norm,
+Frobenius norm): global cancellations dilute localized noise.
+Chapter~2 achieved this insight algorithmically via subset restriction;
+the present chapter establishes it at the proof level for arbitrary
+estimators.
+
+A limitation is the symmetry condition on $H_{ij}$
+(Condition~\ref{assump:symm}), whose removal requires tracking signed
+contributions in the combinatorics.
+Section~\ref{sec:ch3:numerics} suggests the results hold without it.
+
+These tools extend readily to multiple observations.
+Given $T$ independent copies sharing the same $\mMstar$, the entrywise
+average has independent entries with variance $\sigma^2/T$, so
+Theorem~\ref{thm:ch3:main} applies with $\sigma$ replaced by
+$\sigma/\sqrt{T}$.
+Chapter~4 exploits this observation, combining the concentration
+machinery of this chapter with spectral initialization and semidefinite
+programming to jointly estimate shared latent structure and node-sparse
+differences across multiple weighted networks.

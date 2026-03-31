@@ -1,0 +1,72 @@
+\subsection{Simplex trajectories of hidden state projections}
+\label{app:traj-simplex}
+
+Figure~\ref{fig:ood_r2_combined} in the main text summarises the orthogonality of OOD representations via a scalar $R^2$ curve.
+Here we provide a complementary geometric view that makes the separation between major-task and OOD representations explicit.
+
+We extract hidden states from the residual stream \emph{after} the MLP at a representative intermediate layer (cf.\ Appendix~\ref{sec:extracting-hiddens}).
+Task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$ are estimated by averaging the major-task hidden states over a late-context window and centering by the grand mean (rather than by OLS probe fitting as in the main analysis).
+For each position $t$ we apply the same affine, sum-to-one projection described in Appendix~\ref{app:lambda-computation} (Step~1) to the batch-mean centered hidden state, obtaining coordinates $\lambda_{t,k}$ that are visualised as a point in the barycentric frame of $\Delta^2$ with vertices at $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+Because no nonnegativity is enforced, coordinates may be negative; nevertheless, major-task hidden states tend to fall \emph{roughly inside} the simplex, confirming that $\operatorname{col}(\hat{\mTheta})$ genuinely captures their structure.
+Marker size encodes the projection $R^2$; lines trace the trajectory as context grows, with positions sub-sampled for clarity.
+
+\paragraph{Results.}
+Figure~\ref{fig:traj_simplex_combined} shows results for \texttt{E1}--\texttt{E3} under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$ minor tasks).
+As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and major-task representations becomes pronounced: OOD projections (red dashed lines) move to coordinates far outside the simplex and carry smaller $R^2$, indicating that OOD hidden states are increasingly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
+
+\begin{figure}[!htbp]
+  \centering
+  % ---- Row 1: E1 (Dice / Coin) ----
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/coin_traj_0.png}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/coin_traj_1024.png}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  % ---- Row 2: E2 (Linear Regression) ----
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/linear_traj_0.png}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/linear_traj_1024.png}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  % ---- Row 3: E3 (Latent Markov Chain) ----
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/latent_traj_0.png}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figs/latent_traj_1024.png}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \caption{%
+    \textbf{Affine projection trajectories onto the task-vector simplex for \texttt{E1}--\texttt{E3}.}
+    Each panel plots the affine OLS coordinates $(\lambda_{t,1},\lambda_{t,2},\lambda_{t,3})$ (sum-to-one, no nonnegativity constraint) of the batch-mean centered hidden state at an intermediate layer onto the barycentric frame defined by the three averaging-based task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex vertices, $\bigstar$).
+    Solid lines (blue shades) trace each major task's trajectory as context grows; dashed red lines show OOD trajectories.
+    Marker size encodes projection $R^2$: larger markers indicate that $\operatorname{col}(\hat{\mTheta})$ explains more of the hidden-state variance.
+    \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse; both major and OOD points carry low $R^2$.
+    \emph{Right column} ($N_{\mathrm{min}}=1024$): major-task trajectories converge toward the simplex vertices with high $R^2$; despite having no nonnegativity constraint, the affine coordinates of major-task points lie approximately inside the simplex.
+    OOD coordinates, by contrast, fall far outside the simplex with smaller $R^2$---directly reflecting their near-orthogonality to $\operatorname{col}(\hat{\mTheta})$ at high task diversity.%
+  }
+  \label{fig:traj_simplex_combined}
+\end{figure}

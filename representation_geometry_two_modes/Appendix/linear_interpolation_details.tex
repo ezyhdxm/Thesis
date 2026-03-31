@@ -51,13 +51,25 @@ As another baseline, we compare against a \emph{mode output}, defined as the pre
 \[
 k^\star = \arg\max_k \alpha_{t,k}^{*}.
 \]
-In this baseline, the model output is replaced with the prediction associated with the pure task $k^\star$, effectively ignoring the mixture structure of $\alpha^*$.  
+In this baseline, the model output is replaced with the prediction associated with the pure task $k^\star$, effectively ignoring the mixture structure of $\valpha^*$.  
 Figure~\ref{fig:injection_simplex_compare} shows the outputs obtained under different target task mixtures (points in the simplex).  
 Across experiments \texttt{E1}, \texttt{E2}, and \texttt{E3}, the outputs produced after the simplex intervention closely match the theoretical targets corresponding to the substituted mixture coefficients.  
 In contrast, the mode-output baseline exhibits substantially larger errors (measured by KL divergence or RMSE).  
 These results provide causal evidence that the model encodes tasks within a continuous task-vector simplex and that downstream predictions depend smoothly on the interpolation coefficients.
+The figure reveals two further properties.
+First, the simplex intervention strictly generalises task-vector injection: a pure task-vector injection corresponds to steering to a vertex of the simplex ($\valpha^* = \ve_k$), whereas the simplex intervention can target any mixture in the interior.
+The mode-output baseline is precisely vertex injection at the dominant task $k^\star$ and, notably, represents an \emph{idealised} version of task-vector injection: it uses the model's own pure-task output rather than an estimated task vector $\hat{\vtheta}_{k^\star}$, sidestepping the approximation error that a real injection would incur.
+As a result, the mode baseline sets an optimistic upper bound on what task-vector injection can achieve; a real injection with estimated vectors would perform worse even near the vertices.
+Consistent with this view, the mode baseline performs well near vertices where one task dominates, but degrades substantially toward the interior---as shown by the darker regions in the ``Mode task $k^\star$'' panels of Figure~\ref{fig:injection_simplex_compare}---because it cannot represent balanced mixtures.
+Second, simplex steering produces more uniform error across the entire simplex $\Delta^{K-1}$, confirming that the model's task representation is genuinely continuous and interpolable.
 
-\begin{figure}[H] \centering \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/coin_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/linear_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/latent_mode_injection_compare.png} \end{subfigure} \caption{\textbf{Intervention on interpolation coefficients show causal effects of task-vector simplex:} In experiments \texttt{E1, E2, E3}, we steer the model output by substituting the interpolation coefficients $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$, effectively changing to a new representation in the task-vector simplex. Under various new task mixtures (points in simplex plots), steered model outputs are also more aligned with theoretical target outputs compared with the mode outputs that outputs with respect to the task $k^\star$ with the largest $\alpha_{t,k}^*$. } \label{fig:injection_simplex_compare} \end{figure}
+\begin{figure}[H] \centering 
+%\begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/coin_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/linear_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/latent_mode_injection_compare.png} \end{subfigure} 
+\includegraphics[width=\linewidth]{Figs/mode_task_comparison_combined.png}
+\caption{\textbf{Simplex steering outperforms the mode-output baseline across the entire task simplex.}
+Each panel pair shows error (KL divergence or RMSE) under simplex steering (\emph{Steered}) and the mode-output baseline (\emph{Mode task $k^\star$}) for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3} (right).
+Simplex steering achieves uniformly low error throughout the simplex interior, whereas the mode baseline---which selects the pure-task output for the dominant task and is equivalent to an idealised task-vector injection---performs well only near the vertices and degrades in the interior where task mixtures are more balanced.}
+\label{fig:injection_simplex_compare} \end{figure}
 
 
 \subsection{Additional posterior alignment results}\label{app:posterior-alignment-layers}
@@ -70,23 +82,10 @@ At later layers the projection coefficients track the Bayesian posterior $\alpha
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/coin_beta_alpha_traj_later.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/linear_beta_alpha_traj_later.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/latent_beta_alpha_traj_later.png}
-\end{subfigure}
+\includegraphics[width=\linewidth]{Figs/beta_alpha_traj_c5_l15_t5_simplex.png}
 \caption{Posterior alignment at later layers: simplex-projected coefficients $\beta_{t,k}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded 10--90\textsuperscript{th} percentile bands) for data generated from task~1.
 Compared to the middle-layer results in Figure~\ref{fig:beta_alpha_trajectory}, the agreement is tighter across all three tasks.
-Left: Dice (\texttt{E1}). Middle: linear regression (\texttt{E2}). Right: latent Markov (\texttt{E3}).}
+Left: Dice (\texttt{E1}, layer~5). Middle: linear regression (\texttt{E2}, layer~15). Right: latent Markov (\texttt{E3}, layer~5).}
 \label{fig:beta_alpha_later_layers}
 \end{figure}
 
@@ -96,22 +95,9 @@ The close match with the posterior even before simplex projection confirms that 
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/coin_beta_alpha_traj_raw.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/linear_beta_alpha_traj_raw.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.32\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{Figs/latent_beta_alpha_traj_raw.png}
-\end{subfigure}
+\includegraphics[width=\linewidth]{Figs/beta_alpha_traj_c3_l9_t3_nosimplex.png}
 \caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded percentile bands).
 No simplex projection is applied; coefficients may be negative or exceed~1.
-Left: Dice (\texttt{E1}). Middle: linear regression (\texttt{E2}). Right: latent Markov (\texttt{E3}).}
+Left: Dice (\texttt{E1}, layer~3). Middle: linear regression (\texttt{E2}, layer~9). Right: latent Markov (\texttt{E3}, layer~3).}
 \label{fig:beta_alpha_raw}
 \end{figure}

@@ -1,51 +1,40 @@
 
-Recall that to estimate the linear form $\va^\top \vustar_l$, we use the estimator in Equation~\eqref{eq:linear-form:est}, adapted from \cite{cheng2021tackling}.
-Our analysis builds on a combination of techniques from \cite{yan2025improved} and \cite{cheng2021tackling},
-and improves the original results in \cite{cheng2021tackling} in terms of the dependence on the coherence parameter $\mub$ of $\mMstar$ (see Equation~\eqref{eq:mub:define} for the reason to use the notation $\mub$ rather than $\mu$).
-
-Before presenting the formal result, we provide some intuition behind the estimator.
+We prove the perturbation bounds stated in Theorem~\ref{thm:ch4:eigenvec}
+and the improved linear-form estimate in Theorem~\ref{thm:ch4:linear-form}.
 By the standard Neumann expansion (see Lemma~\ref{lem:neumann} in Appendix~\ref{sec:improved}),
 we have
 \begin{equation} \label{eq:neumann}
     \vu_l = \sum_{j=1}^r \frac{\lambdastar_j}{\lambda_l} \left(\vustart_j \vu_l\right) \vustar_j + \sum_{j=1}^r \frac{\lambdastar_j}{\lambda_l} \left(\vustart_j \vu_l\right) \left\{\sum_{s=1}^\infty \frac{1}{\lambda_l^s} \mH^s \vustar_j\right\}.
 \end{equation}
 From Theorem~\ref{thm:eigenvalue:rank-r} in Appendix~\ref{sec:improved}, we know that $\lambda_l \approx \lambdastar_l$.
-Therefore, when the condition number $\kappa$ obeys $\kappa = O(1)$, it follows that
-\begin{equation*}
-    \vu_l \approx \sum_{j=1}^r \frac{\lambdastar_j}{\lambdastar_l} \left(\vustart_j \vu_l\right) \vustar_j + \sum_{j=1}^r O(1) \cdot \left\{\sum_{s=1}^\infty \frac{1}{\lambda_l^s} \mH^s \vustar_j\right\}.
-\end{equation*}
 Moreover, Theorem~\ref{thm:yan:main} refines this expansion and gives the sharper bound
 \begin{equation}\label{eq:first-order-approx}
     \vu_l \approx \sum_{j=1}^r \frac{\lambdastar_j}{\lambdastar_l} \left(\vustart_j \vu_l\right) \vustar_j + \Otilde\left(\frac{\sigma}{\lambdastar_{\min}}\right),
 \end{equation}
 where $\Otilde( \cdot )$ denotes that we are suppressing logarithmic factors.
-This indicates that $\vu_l$ is well-approximated to first order by a linear combination of the true eigenvectors $\{\vustar_j\}_{j \in [r]}$.
-This accurate first-order expansion guides the development of methods to perform bias-correction when estimating the linear form $\va^\top \vu_l$.
 
-\begin{theorem}\label{thm:eigenvec:l2}
-Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}. 
-Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower} and $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}.
-Then
-\begin{enumerate}
-    \item ($\ell_2$-perturbation) It holds with probability at least $1 - O(n^{-17})$ that for all $l \in [r]$,
-    \begin{equation}\label{eq:l2:perturb:norm}                                  
-    \min \left\{\|\vu_l \pm \vustar_l\|_2\right\} \lesssim \kappa \frac{\sigma\sqrt{n \log n}}{\lambdastar_{\min}} + \frac{\sigma}{\left(\delta^\star_l\right)} \kappa^2 r \log^{7/2} n ,
+\begin{proof}[Proof of Theorem~\ref{thm:ch4:eigenvec}]
+We establish the three claims---$\ell_2$-perturbation, perturbation of linear forms, and $\ell_\infty$-perturbation---in sequence.
+For reference, we record the intermediate bounds.
+For the $\ell_2$-perturbation:
+    \begin{equation}\label{eq:l2:perturb:norm}
+    \min \left\{\|\vu_l \pm \vustar_l\|_2\right\} \lesssim \kappa \frac{\sigma\sqrt{n \log n}}{\lambdastar_{\min}} + \frac{\sigma}{\left(\delta^\star_l\right)} \kappa^2 r \log^{7/2} n,
     \end{equation}
     \begin{equation}\label{eq:l2:perturb:inner:diff}
         \left|\vustart_k \vu_l\right| \lesssim \frac{\sigma \sqrt{\kappa^4 r \log^7 n}}{\delta^\star_l},
     \end{equation}
-    and
     \begin{equation}\label{eq:l2:perturb:inner:same}
-        \left|\vustart_l \vu_l\right| \geq 1 - O\left( \frac{ \sigma^2_{\max} \kappa^4 r^2 \log^7 n}{\left(\delta^\star_l\right)^2} + \frac{\kappa^2 \sigma^2_{\max} n \log n}{\left(\lambdastar_{\min}\right)^2}\right);
+        \left|\vustart_l \vu_l\right| \geq 1 - O\left( \frac{ \sigma^2_{\max} \kappa^4 r^2 \log^7 n}{\left(\delta^\star_l\right)^2} + \frac{\kappa^2 \sigma^2_{\max} n \log n}{\left(\lambdastar_{\min}\right)^2}\right).
     \end{equation}
-    \item (perturbation of linear forms) For any fixed vector $\va$ with $\|\va\|_2 = 1$ and any $l \in [r]$, with probability at least $1 - O(n^{-17})$, we have
-\begin{equation}\label{eq:naive:linear-form} 
-    \begin{aligned}                                                                     \min \left|\va^\top \! \left(\vu_l \pm \vustar_l\right)\right|                  &\lesssim %\frac{\sigma_{\min} \kappa r^2}{\lambdastar_{\min}} + \sigma_{\max} \kappa^2 r \max_{k \neq l} \frac{\left|\va^\top \vustar_k\right|}{\left|\lambdastar_l - \lambdastar_k\right|} + \frac{\sigma^2_{\max} \kappa^4 r^2}{\left(\delta_l^\star\right)^2} \left|\va^\top \vustar_l\right| + \frac{\sigma^2_{\max} \kappa^4 n}{(\lambdastar_{\max})^2} \left|\va^\top \vustar_l\right|
-	\sigma_{\max } \sqrt{\kappa^2 r \log^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
+For the perturbation of linear forms, for any fixed $\va$ with $\|\va\|_2 = 1$:
+\begin{equation}\label{eq:naive:linear-form}
+    \begin{aligned}
+	\min \left|\va^\top \! \left(\vu_l \pm \vustar_l\right)\right|
+	&\lesssim \sigma_{\max } \sqrt{\kappa^2 r \log^7 n}\left\{\frac{1}{\lambda_{\min }^{\star}}+\kappa r \max _{k: k \neq l} \frac{\left|\boldsymbol{a}^{\top} \boldsymbol{u}_k^{\star}\right|}{\left|\lambda_l^{\star}-\lambda_k^{\star}\right|}\right\} \\
         &~~~~~~+\left(\frac{\sigma_{\max }^2 \kappa^4 r^2 \log ^7 n}{\left(\delta_l^{\star}\right)^2}+\frac{\kappa^2 \sigma_{\max }^2 n \log n}{\left(\lambda_{\min }^{\star}\right)^2}\right) \left|\va^\top \vustar_l\right|.
     \end{aligned}
     \end{equation}
-\item ($\ell_\infty$-perturbation) For any $l \in [r]$, with probability at least $1 - O(n^{-17})$, we have
+For the $\ell_\infty$-perturbation:
     \begin{equation}\label{eq:naive:entrywise}
     \begin{aligned}
     \min \left\|\vu_l \pm \vustar_l\right\|_{\infty} 
@@ -55,28 +44,8 @@ Then
     &~~~~~~+ \left(\frac{\sigma_{\max }^2 \kappa^4 r^2 \log ^7 n}{\left(\deltastar_l \right)^2}+\frac{\kappa^2 \sigma_{\max }^2 n \log n}{\left(\lambda_{\min }^{\star}\right)^2}\right) \sqrt{\frac{\mub}{n}}.
     \end{aligned}
     \end{equation}
-\end{enumerate}
-\end{theorem}
-
-\begin{remark}
-By Theorem~\ref{thm:eigenvec:l2}, we have the approximation
-\begin{equation*}
-    \vustart_k \vu_l \approx \tilde{O}\left(\frac{\sigma}{\left|\lambdastar_l - \lambdastar_k\right|}\right)
-\end{equation*}
-for $k \neq l$. 
-In addition, ignoring the terms involving eigengaps, we also have
-\begin{equation*}
-    \vustart_l \vu_l \approx 1 - \tilde{O}\left(\frac{\sigma^2 n}{\left(\lambdastar_{\min}\right)^2}\right).
-\end{equation*}
-We observe that these approximations resemble the asymptotic behavior seen in the BBP phase transition limit \citep{Florent2011eigenvalues}.
-Unfortunately, deriving the precise limiting form in our setting is challenging due to the heteroscedasticity in the variance structure of $\mH$.
-\end{remark}
-
-\begin{proof}[Proof of Theorem~\ref{thm:eigenvec:l2}]
-The result largely follows from adapting results in \cite{cheng2021tackling} and using new concentration results introduced in \cite{yan2025improved}.
-We will establish the three main results of Theorem~\ref{thm:eigenvec:l2}, namely $\ell_2$-perturbation, perturbation of linear forms and $\ell_\infty$-perturbation, in sequence.
-We will only provide some key steps in the proof, and refer the reader to \cite{cheng2021tackling} for more details.
-We remind the reader that $\mH$ is an asymetric noise matrix given in Equation~\eqref{eq:M:asym}, $\lambda_l$ and $\vu_l$ are the $l$-th eigenvalue and eigenvector of $\mM$, respectively, as given in Equation~\eqref{eq:left-right-eigenvc}.
+The proof adapts the arguments of \cite{cheng2021tackling} with improved concentration bounds from \cite{yan2025improved}.
+Recall that $\mH$ is an asymmetric noise matrix given in Equation~\eqref{eq:M:asym} and $\vu_l$ is the $l$-th right eigenvector of $\mMasym$.
 
 \paragraph{$\ell_2$-perturbation.}
 By Equations (83) and (84) in \cite{cheng2021tackling}, we have
@@ -156,33 +125,7 @@ which completes the proof of Equation~\eqref{eq:naive:linear-form}.
 Setting $\va$ to the standard bases yields the bound in \eqref{eq:naive:entrywise}, which completes the proof.
 \end{proof}
 
-%\label{sec:proof:thm:improved:linear-form-bound}
-
-Using a similar argument to Theorem~\ref{thm:eigenvec:l2}, we have the following improved linear form estimate. We establish its optimality in Appendix~\ref{apx:subsec:common:linform:minimax}. 
-
-\begin{theorem}\label{thm:improved:linear-form-bound}
-Consider the model in Equation~\eqref{eq:M:asym}.
-Suppose that the noise matrix $\mH$ has independent entries satisfying
-Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
-Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower},
-$\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower}, and that
-$\kappa = O(1)$ and $r = O(1)$.
-
-Then for any $l \in [r]$, the improved estimator in
-Equation~\eqref{eq:linear-form:est} obeys
-\begin{equation*} %\label{eq:improved:linear-form-bound}
-\min \left|\widehat{u}_{\va, l} \pm \va^{\top} \vustar_l \right|
-\lesssim
-\left\{ \frac{1}{\lambda_{\min }^{\star}}
-  + \max _{k: k \neq l} \frac{\left|\va^{\top} \vustar_k \right|}
-                        {\left|\lambdastar_l-\lambdastar_k\right|}
-\right\} \sqrt{ \sigma^2 \log^7 n }
-+ \left|\va^{\top} \vustar_l \right|
-        \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2},
-\end{equation*}
-with probability at least $1 - O(n^{-17})$.
-\end{theorem}
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:ch4:linear-form}]
 %From Equation~\eqref{eq:first-order-approx}, we see that the eigenvectors of $\mM$ are linear combinations of the ground truth eigenvectors of $\mMstar$ plus some small perturbation, which are in general biased.
 We remind the reader that $\vw_l$ is the $l$-th left eigenvector of $\mM$ given in Equation~\eqref{eq:left-right-eigenvc}, and they satisfy the same results as stated in Theorem~\ref{thm:eigenvec:l2} since one can repeat the proof on $\mM^\top$ to obtain the same bounds.
 By Equation (101) in \cite{cheng2021tackling} (and also viewing from Equation~\eqref{eq:first-order-approx}), the square of $\uhat_{\va, l}$ defined in Equation~\eqref{eq:linear-form:est} is given by
@@ -333,38 +276,29 @@ On the other hand, for $s \leq 20\log n$, Theorem~\ref{thm:yan:main} implies
 Adding the two parts in equations~\eqref{eq:part-I} and~\eqref{eq:part-II} together and using the assumption on the growth rate of $L$ and $\sigma$ in Equation~\eqref{eq:L-sigma} completes the proof.
 \end{proof}
 
-\begin{corollary}\label{cor:single:eigenspace}
-Consider the model given in Equation~\eqref{eq:M:asym} and suppose that the noise matrix $\mH$ with independent entries satisfies Assumption~\ref{assump:noise} and Equation~\eqref{eq:L-sigma}.
-Assume that $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower}, $\deltastar_{\min}$ satisfies Assumption~\ref{assump:eigengap:lower} and $\kappa r = O(1)$.
-Then for any $l \in [r]$, the improved estimator in Equation~\eqref{eq:linear-form:est} satisfies
+\begin{proof}[Proof of Corollary~\ref{cor:ch4:eigenspace:single}]
+Recall the entrywise eigenvector estimate $\vuhat_l$ with
+\begin{equation}\label{eq:vuhat:def}
+\uhat_{l,i} := \sgn{u_{l, i}} \left|\uhat_{\ve_i, l}\right|, \quad i \in [n]. 
+\end{equation}
+We prove that the entrywise eigenvector estimate satisfies
 \begin{equation} \label{eq:improved:infty:eigenvec:bound}
 \min \|\vuhat_{l} \pm \vustar_l\|_{\infty}
 \lesssim 
 \sigma \left\{\frac{1}{\lambda_{\min }^{\star}} 
     + \frac{\sqrt{\mub/n}}{\delta^\star_l}\right\} \sqrt{\log^7 n}
 + \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2}
-        \sqrt{\frac{\mub}{n}}
+        \sqrt{\frac{\mub}{n}},
 \end{equation}
-with probability at least $1 - O(n^{-16})$, where $\vuhat_l$ is given by
-\begin{equation}\label{eq:vuhat:def}
-\uhat_{l,i} := \sgn{u_{l, i}} \left|\uhat_{\ve_i, l}\right|, \quad i \in [n]. 
-\end{equation}
-More generally, writing
-\begin{equation*}%\label{eq:mUhat}
-    \mUhat := \left(\vuhat_1, \vuhat_2, \dots, \vuhat_r\right),
-\end{equation*}
-we have that with probability at least $1 - O(n^{-16})$,
-\begin{equation*}%\label{eq:improved:tti:eigenspace:bound}
+and, writing $\mUhat := (\vuhat_1,\ldots,\vuhat_r)$,
+\begin{equation}\label{eq:improved:tti:eigenspace:bound}
 \min_{\substack{\mS = \diag(s_1, s_2, \dots, s_r), \\s_l \in \{-1,1\}, \; l \in [r]}}
 \left\|\mUhat \mS - \mUstar\right\|_{2,\infty} 
-\lesssim \sigma \left\{\frac{1}{\lambda_{\min }^{\star}}+ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}\right\} \sqrt{ \log^7 n } .
+\lesssim \sigma \left\{\frac{1}{\lambda_{\min }^{\star}}+ \frac{\sqrt{\mub/n}}{\deltastar_{\min}}\right\} \sqrt{ \log^7 n }
 + \frac{\sigma^2 \log^7 n}{\left(\delta^\star_{l}\right)^2} \sqrt{\frac{\mub}{n}}.
-\end{equation*}
-\end{corollary}
-\begin{proof}
-%The proof follows from Theorem~\ref{thm:improved:linear-form-bound} and auxiliary results established in Appendix~\ref{apx:subsec:common:linform}.
+\end{equation}
 The bound in Equation~\eqref{eq:improved:tti:eigenspace:bound} follows directly from Equation~\eqref{eq:improved:linear-form-bound}.
-To estabish Equation~\eqref{eq:improved:infty:eigenvec:bound}, suppose that Equations~\eqref{eq:naive:linear-form} and~\eqref{eq:improved:linear-form-bound} hold for all $\va = \ve_1, \ve_2, \cdots, \ve_n$, which is the case with probability at least $1 - O(n^{-16})$ by Theorems~\ref{thm:eigenvec:l2} and~\ref{thm:improved:linear-form-bound}.
+To establish Equation~\eqref{eq:improved:infty:eigenvec:bound}, suppose that Equations~\eqref{eq:naive:linear-form} and~\eqref{eq:improved:linear-form-bound} hold for all $\va = \ve_1, \ve_2, \cdots, \ve_n$, which is the case with probability at least $1 - O(n^{-16})$ by Theorems~\ref{thm:eigenvec:l2} and~\ref{thm:improved:linear-form-bound}.
 Then, for each $l \in [r]$, we take $\va = \ve_i$ in Equation~\eqref{eq:naive:linear-form}, there is a binary sign $s \in \{\pm 1\}$ such that
 \begin{equation*} \begin{aligned}
 \left|u_{l,i} - s u^\star_{l,i}\right| 
@@ -410,19 +344,8 @@ where the inequality follows from taking $\va = \ve_i$ for $i \in \calA^c$ in Eq
 Combining Equation~\eqref{eq:bound:I} with the above display yields the desired bound in Equation~\eqref{eq:improved:infty:eigenvec:bound}.
 \end{proof}
 
-\begin{corollary}\label{cor:single:entrywise}
-Let $\mMhat := \mUhat \mLambda \mUhat^\top$, where $\mUhat$ is given by Equation~\eqref{eq:mUhat} and $\mLambda$ is the diagonal matrix of eigenvalues of the observed matrix $\mM$ given by Equation~\eqref{eq:M:asym}.
-Suppose that $\kappa r = O(1)$.
-Under the same assumptions as Theorem~\ref{thm:eigenvec:l2}, it holds with probability at least $1 - O(n^{-16})$ that
-\begin{equation*}
-\|\mMhat - \mMstar\|_{\infty}
-\lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}}
-+ \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}}{\delta^\star_{\min}}
-        \frac{\mub}{n}.
-\end{equation*}
-\end{corollary}
-\begin{proof}
-Recall that $\mUhat$ is defined in Equation~\eqref{eq:mUhat} with its entries defined in Equation~\eqref{eq:vuhat:def}.
+\begin{proof}[Proof of Corollary~\ref{cor:ch4:entrywise:single}]
+Recall that $\mUhat := (\vuhat_1,\ldots,\vuhat_r)$ with entries defined in Equation~\eqref{eq:vuhat:def}.
 Let $\mS = \diag\left(s_1, s_2, \cdots, s_r\right)$ be a diagonal matrix, where for all $l \in [r]$,
 \begin{equation*}
     \|s_l \vuhat_{l} - \vustar_l\|_{\infty} = \min \left\{\left\|\vuhat_{l} \pm \vustar_l\right\|_{\infty}\right\}, \; s_{l} \in \{1, -1\}.

@@ -1,16 +1,14 @@
 
-%In Section~\ref{sec:minimax-support}, we established that 
-The SDP method requires Assumption~\ref{assump:homoscedastic} to recover the node support $\Istar$ of $\mBstar$ when there is only one observed copy of $\mBstar$. 
-We demonstrate that access to multiple copies allows us to relax Assumption~\ref{assump:homoscedastic} as shown in Theorem~\ref{thm:sdp:multiple}.  
-Set the node support size $m = \lceil 2\log n \rceil$ and generate $\mY_j = \mBstar + \mW_j$ for $j = 1,2$, where noise is constructed as follows:
+The SDP requires Assumption~\ref{assump:homoscedastic} when only a single copy of $\mBstar$ is observed.
+We demonstrate that access to multiple copies relaxes this requirement, as predicted by Theorem~\ref{thm:sdp:multiple}.
+We set $m = \lceil 2\log n \rceil$ and generate $\mY_j = \mBstar + \mW_j$ for $j = 1,2$, where noise is constructed as follows:
 for each row $i$, sample $\sigma_i \sim \Unif[0.8, 1.3]$;
-set the $i$-th row of $\mSig_0$ to $\sigma_i^2$. Define $\mSig = \mSig_0 + \mSig_0^\top$, generate a symmetric matrix $\mW_0$ as before and let $\mW = \mW_0 \circ \mSig$.
-This setup yields symmetric but row-heteroscedastic noise.  
-We apply two versions of SDP, where for the multiple-copy SDP, the cost matrix is $\mY_1 \circ \mY_2$, and for the single-copy SDP, the cost matrix is $\mY_{\avg} \circ \mY_{\avg}$, where $\mY_{\avg} = (\mY_1 + \mY_2)/2$.
+set the $i$-th row of $\mSig_0$ to $\sigma_i^2$; define $\mSig = \mSig_0 + \mSig_0^\top$; generate a symmetric matrix $\mW_0$ as before and set $\mW = \mW_0 \circ \mSig$.
+This yields symmetric but row-heteroscedastic noise.
+We compare the multiple-copy SDP (cost matrix $\mY_1 \circ \mY_2$) with the single-copy SDP (cost matrix $\mY_{\avg} \circ \mY_{\avg}$, where $\mY_{\avg} = (\mY_1 + \mY_2)/2$).
 
-Table~\ref{tab:exp3} shows that the single-copy SDP fails under row-heteroscedastic noise, with the false negative rate increasing in \(n\), 
-reflecting the ill-posedness of support recovery further discussed in Appendix~\ref{apx:support:minimax}.
- In contrast, the multiple-copy SDP achieves accurate recovery of $\Istar$ without Assumption~\ref{assump:homoscedastic}, consistent with Theorem~\ref{thm:sdp:multiple}.
+Table~\ref{tab:exp3} shows that the single-copy SDP fails under row-heteroscedastic noise, with the FNR increasing in $n$, reflecting the ill-posedness discussed in Appendix~\ref{apx:support:minimax}.
+In contrast, the multiple-copy SDP accurately recovers $\Istar$ without Assumption~\ref{assump:homoscedastic}, consistent with Theorem~\ref{thm:sdp:multiple}.
 
 %The results in Figure~\ref{fig:exp3} show that the single-copy SDP fails under row-heteroscedastic noise, with FNR increasing as $n$ grows. 
 %This aligns with the discussion at the beginning of Section~\ref{sec:minimax-support}, confirming that support recovery is ill-posed in the presence of row-wise heteroscedasticity.

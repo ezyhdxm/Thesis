@@ -1,11 +1,9 @@
 
-
-We examine the effect of the ratio $\rho := \deltastar_{\max}/\deltastar_{\min}$ on the estimation error rates of $\mMstar$ when using the estimator $\mMhat_2$. 
-We fix $\mu = \sqrt{n} \log n$ and $\deltastar_{\min} = \log n$ in the experiments, and vary $\deltastar_{\max} \in \{\log n, n^{1/3}, n^{1/2}\}$.  
-The result is shown in Figure~\ref{fig:exp6}. 
-Different values of $\rho$ yield overlapping error curves, indicating that changes in $\rho$ have negligible impact on the estimation error rates. 
-This empirical finding suggests that the dependence on $\deltastar_{\max}/\deltastar_{\min}$ displayed by the upper bound in Theorem~\ref{thm:improved:entrywise} is likely a technical artifact rather than a fundamental limitation. 
-We leave the pursuit of this improvement to future work.
+We examine the effect of the eigengap ratio $\rho := \deltastar_{\max}/\deltastar_{\min}$ on the estimation error of $\mMhat_2$.
+We fix $\mu = \sqrt{n} \log n$ and $\deltastar_{\min} = \log n$, and vary $\deltastar_{\max} \in \{\log n, n^{1/3}, n^{1/2}\}$.
+Figure~\ref{fig:exp6} shows that different values of $\rho$ yield overlapping error curves, indicating negligible impact on estimation accuracy.
+This suggests that the dependence on $\deltastar_{\max}/\deltastar_{\min}$ in the upper bound of Theorem~\ref{thm:improved:entrywise} is a technical artifact rather than a fundamental limitation.
+We leave the pursuit of tighter bounds to future work.
 %Previous analysis shows that when $\rho = \sqrt{n / \mu}$  
 
 \begin{figure}
@@ -18,7 +16,7 @@ We leave the pursuit of this improvement to future work.
     %\end{subfigure}
     %\begin{subfigure}[t]{0.45\textwidth}
     %    \centering
-    \includegraphics[width=0.65\textwidth]{MultipleWeightedNetworks/code/exp6matrix.png}
+    \includegraphics[width=0.55\textwidth]{MultipleWeightedNetworks/code/exp6matrix.png}
     %\caption{Estimation error of $\mMstar$ under the $\ell_{\infty}$ norm.}
     %\end{subfigure}
     \caption{Estimation errors of $\mMhat_2 := \mU \mPsihat \mLambda \mPsihat^\top \mU^\top$ as a function of $n$ under the $\ell_{\infty}$ norm. 

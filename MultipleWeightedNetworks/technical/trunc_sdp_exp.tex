@@ -1,12 +1,9 @@
 
-
-To verify the performance of the truncated SDP numerically, we consider a heavy-tailed noise setting where the entries of the noise matrix are drawn i.i.d.~according to a $t_4$ distribution rescaled to have unit variance.
-The noise matrix $\mW$ and signal matrix $\mBstar$ are otherwise generated as in the previous experiments as described in Section~\ref{sec:recovering-Bstar:experiments}.  
-We set the node support size $|\Istar|$ to $m = \lceil 2\log n \rceil$ and compare the performance of the vanilla SDP estimator with the truncated version that clips extreme entries, as described in Section~\ref{apx:truncated-sdp}.  
-As shown in Table~\ref{tab:exp4}, the truncated SDP reliably recovers $\Istar$, in agreement with the theoretical guarantees established in Theorem~\ref{thm:trunc:sdp}. 
-Specifically, truncated SDP achieves exact support recovery under heavy-tailed noise when the signal-to-noise ratio exceeds the exact recovery threshold $\Theta(n^{1/4} \log^{1/4} n)$ defined in Remark~\ref{rem:mle-snr}. 
-In contrast, the vanilla SDP fails under this setting, with its FNR diverging to 1 as $n$ increases.
-This behavior also aligns with Theorem~\ref{thm:sdp:L1-bound}, which indicates that when the noise magnitude $L$ significantly exceeds its standard deviation $\sigma$, the vanilla SDP requires a substantially higher SNR to achieve support recovery.
+We verify the truncated SDP under heavy-tailed noise by drawing the entries of $\mW$ i.i.d.\ from a $t_4$ distribution rescaled to unit variance.
+The signal matrix $\mBstar$ is generated as in Section~\ref{sec:recovering-Bstar:experiments} with $|\Istar| = m = \lceil 2\log n \rceil$.
+As shown in Table~\ref{tab:exp4}, the truncated SDP reliably recovers $\Istar$, achieving exact support recovery when the SNR exceeds the threshold $\Theta(n^{1/4} \log^{1/4} n)$ from Remark~\ref{rem:mle-snr}, in agreement with Theorem~\ref{thm:trunc:sdp}.
+The vanilla SDP fails in this setting, with its FNR diverging as $n$ grows.
+This aligns with Theorem~\ref{thm:sdp:L1-bound}: when $L$ significantly exceeds $\sigma$, the vanilla SDP requires a substantially higher SNR.
 
 %Consider a symmetric noise matrix with entries following a scaled $t_4$ distribution with unit variance. 
 %We perform both vanilla SDP and truncated SDP on the observed matrix. 

@@ -1,0 +1,8 @@
+\section{Experiments on Pretrained Language Models}
+\label{sec:real_llm}
+
+The geometry characterised in our synthetic experiments also appears in a large pretrained language model performing ICL.
+We apply our analysis to Qwen2.5-7B \citep{qwen2025qwen25technicalreport}, extracting query-position hidden states across all 28 layers for three ID word-function tasks (English$\to$French, Antonyms, Present$\to$Past) and matching OOD variants.
+Figure~\ref{fig:real_llm_traj} shows the simplex trajectories at layer~20: ID prompts begin near the simplex centre and converge steadily toward the vertex corresponding to their true task as demonstrations accumulate, while OOD prompts drift outside the simplex altogether.
+This mirrors the two-mode geometry we identify in synthetic transformers---a structured task subspace organises in-distribution inference, and OOD prompts occupy a largely orthogonal complement.
+Full experimental details---model, task-selection protocol, prompt construction, and OOD construction---are given in Appendix~\ref{app:real_llm}.

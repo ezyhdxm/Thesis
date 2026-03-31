@@ -16,11 +16,25 @@ Going beyond ICL, we use the term \textit{task vector} more broadly to denote an
 
 \begin{figure}[t!]
 \centering
-\includegraphics[width=0.9\textwidth]{main-Figs/main-drawio.png}
+\includegraphics[width=0.9\textwidth]{main-Figs/main-drawio.pdf}
 \caption{
-\textbf{An illustration shows that task vectors encode latents.} 
-In a synthetic \textit{rolling biased dice} experiment, each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents. \YZ{please help with the figure.} 
-}\label{fig:main}
+\textbf{Connections between data distribution and representation geometry.} 
+%An illustration shows that task vectors encode latents.} 
+In the synthetic \textit{rolling biased dice} experiment, each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents. Two orthogonal subspaces largely determine a model's inference mode and generalization behavior.} 
+\label{fig:main}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.45\textwidth]{main-Figs/real_llm_traj_l20.png}
+\caption{
+\textbf{Task-subspace geometry in a pretrained LLM (Qwen2.5-7B, layer~20).}
+The triangle is the simplex spanned by three task vectors $\vtheta_k$, each computed as the mean query-position hidden state over many ICL prompts for one in-distribution (ID) task (English$\to$French, Antonyms, Present$\to$Past; task vectors marked~$\star$).
+Solid colored trajectories show how individual ID prompts move inside the simplex as the number of in-context demonstrations increases, converging toward the correct task vertex.
+Dashed red trajectories show potentially out-of-distribution prompts, whose representations are near orthogonal to the simplex.
+Marker size encodes $R^2$ of the simplex projection.
+See Section~\ref{sec:real_llm} and Appendix~\ref{app:real_llm} for details.
+}\label{fig:real_llm_traj}
 \end{figure}
 
 \paragraph{Emergence of two inference modes.} Since the advent of ICL \citep{brown2020language} in LLMs, researchers have identified two distinct modes of latent-task inference \citep{pan2023context, park2024competition}, which we term as follows: (i) \textbf{Bayesian task retrieval}, in which the model uses the context to update an implicit posterior over latent tasks seen during training, effectively retrieving previously learned tasks or behaviors; and (ii) \textbf{Extrapolative task learning}, in which the model succeeds on OOD prompts associated with latents outside the support of the training distribution, effectively learning to solve novel tasks in context. However, it remains unclear what representation geometry supports their coexistence, and how these behaviors emerge over the course of training.

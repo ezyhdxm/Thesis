@@ -1,0 +1,85 @@
+\section{A mathematical framework for representation geometry and generalization}\label{sec:motivating-example}
+
+\subsection{Hidden state geometry and task vectors}
+
+Let $z \in \mathcal{Z}$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (namely residual stream) at position $t$ as a output of a mapping $\mF_t^{(\ell)}$. Throughout this section, we assume a layer is fixed and thus suppress the layer superscript $\ell$; quantities in our definitions and properties are layer dependent.  For convenience, we use indices to denote the set of training latents $\gZ_{\mathrm{train}} = \{1,2,\ldots, K\}$.  Let $\vmu_t := \E[\vh_t]$ denote the mean hidden state at position $t$. The following definition theorizes the heuristics that task vectors encode latent tasks. 
+%theorizes the heuristics that conditional hidden states encode latents, and is consistent with common practice.
+%\footnote{There are a few alternative constructions of task vectors in practice, but the hidden-state-based definition is most common and agnostic to model architectures. Also, we find that the length of task vectors are not critical to our results; see Appendix~??.} \citep{hendel2023context}. \YZ{Haolin: could you help me with this part?}
+
+\begin{defn}
+For a given layer, task vectors are $\{\vtheta_{k}\}_{k \le K} \subset \R^d$ defined below whenever the limit exists.
+\begin{equation}
+    \vtheta_{k} = \lim_{t \to \infty} \big(\E[ \vh_t \mid z = k] - \vmu_t\big)
+\end{equation}
+\end{defn}
+We include centering in the definition so that $\sum_{k \le K} \vtheta_{k} = \vzero$. We formalize the heuristics about context summarization with four ideal properties.
+%Prior studies show that transformers rely on task vectors to ``summarize'' context information \citep{hendel2023context, yang2025task}. We formalize this intuition with the following core properties.
+
+\paragraph{P0.~Long-context stability.} Denote $\vmu_{t,k,a} := \E[\vh_t \mid z=k, s_t=a]$, then the conditional variance satisfies
+\begin{equation*}
+    \mathrm{Var}(\vh_t \mid z, s_t) := \E_{z, s_t}\big\{  \E\big[ ( \vh_t - \vmu_{t,k,s_t})^2 \big] \big\}  \to 0, \qquad \text{as }t \to \infty.
+\end{equation*}
+This means that in the limit, the hidden state is a function of the latent $z$ and last token $s_t$, thereby successfully summarizing contexts into latent $z$ and last token $s_t$.
+
+\paragraph{P1.~Long-context decoupling.} The first desired property requires that given infinite context, hidden states encode two functionally distinct components besides the mean vector: $\vtheta_{z}$ means that the model successfully infers the latent $z$ from the long context, and  $\vnu_{a}$ encoding the current token $s_t = a$ is necessary for predicting the next token (for Markovian sequences). Formally, there exist token-encoding vectors $\{\vnu_a\}_{a \in \mathcal{V}} \subset \R^d$ such that
+\begin{equation}
+\Bigl\| \vh_t - (\underbrace{\vmu_t}_{\text{global mean}} + \underbrace{\vtheta_{z}}_{\text{task inference}} + \underbrace{\vnu_{s_t}}_{\text{token encoding}}) \Bigr\|_2^2 \to 0
+\qquad \text{as } t \to \infty.
+\label{eq:long_context_stability_main}
+\end{equation}
+The above linear additivity is a form of the \textit{linear representation hypothesis} \citep{parklinear}: the model decouples task inference (via $\vtheta_{z}$) and next-token prediction (via $\vnu_{s_t}$) through interpretable vectors. The property necessarily requires that $z$ and $s_t$ fully summarize (or explain) hidden states in large $t$ limit.
+
+%\begin{prop}(long-context decoupling implies stability)
+%Denote $\vmu_{t,k,a} := \E[\vh_t \mid z=k, s_t=a]$. If condition (\ref{eq:long_context_stability_main}) holds in expectation, then we have 
+%\begin{equation*}
+%    \mathrm{Var}(\vh_t \mid z, s_t) := \E_{z, s_t}\big\{  \E\big[ ( \vh_t - \vmu_{t,k,s_t})^2 \big] \big\} \to 0, \qquad \text{as }t \to \infty.
+%\end{equation*}
+%\end{prop}
+
+\paragraph{P2.~Finite-context interpolation.} The second desired property requires that given finite context, hidden states represent task inference through interpolations of task vectors. Formally, there exist nonnegative coefficients $\{\beta_{t, k}\}_{t \ge 1, k \le K}$ satisfying $\sum_{k \le K} \beta_{t, k} = 1$ (depending on context $s_1,\ldots,s_t$) such that
+\begin{equation}
+\vh_t
+\approx
+\vmu_t + \sum_{k\le K} \beta_{t,k}\,\vtheta_k + \vnu_{s_t}\,.
+\label{eq:additive_interp_main}
+\end{equation}
+This property formalizes the \textit{superposition principle} \citep{elhage2022toy}: hidden states are linear combinations of task vectors, where the coefficient $\beta_{t,z}$ reflects the model's activation strength for task $z$ at position $t$. 
+
+\paragraph{P3.~Bayesian posterior alignment.} As a stronger property, it requires that interpolation coefficients approximate the Bayesian belief state. Formally, $\beta_{t,k}$ as a function of context $s_1,\ldots,s_t$ satisfies
+\begin{equation}
+\beta_{t,k} \approx \alpha_{t,k}
+:=
+\P(z=k\mid s_1,\ldots,s_t).
+\label{eq:posterior_alignment_main}
+\end{equation}
+
+\begin{wrapfigure}{r}{0.3\textwidth}
+\vspace{-6pt}
+
+    \centering
+    \includegraphics[width=0.25\textwidth]{main-Figs/diagram.pdf}
+\vspace{-6pt}
+
+\end{wrapfigure}
+
+This property provides a mechanistic characterization of the intuition of \textit{Bayesian inference}. While the Bayesian perspective is used to explain ICL \citep{xieexplanation}, its internal representational geometry is previously unknown.
+%which is a standard interpretation of in-context learning \citep{xieexplanation}.
+%Note that \texttt{P2} and \texttt{P3} implies \texttt{P1}: the coefficients collapse to a point mass as the posterior concentrates on the true task. 
+These properties are progressively stronger; see Appendix~??? for explanations and proofs.
+
+
+\subsection{Generalization and two inference modes}
+
+Let us define two inference modes to describe ideal generalization behavior, thus going beyond the in-distribution model behavior from the previous subsection. Let $\pi_{\mathrm{train}}$ be the prior distribution over $\gZ_{\mathrm{train}} \subset \gZ$. The following formula below with $\gZ' = \gZ_{\mathrm{train}}$ gives the theoretical optimal prediction for Bayesian task mode retrieval (\texttt{M1}):
+\begin{equation}\label{eq:bayes}
+    \P(s_{t+1}=a \mid s_{\le t}) = \int_{\gZ'} \P(s_{t+1}=a \mid z, s_{\le t}) p(z \mid s_{\le t}) \, \mathrm{d}z, ~ \text{where} ~ p(z \mid s_{\le t}) = \frac{p_z(s_{\le t})\pi_{\mathrm{train}}(z)}{\int_{\gZ'} p_z(s_{\le t})\pi_{\mathrm{train}}(z)}
+\end{equation}
+Here $p(z \mid s_{\le t})$ gives the exact formula for $\alpha_{t,k}$ in Eq.~\ref{eq:posterior_alignment_main}.
+%We have shown in Sect.~\ref{sec:task-vectors} that the model implements Bayesian beliefs (right equation) by a convex combination of task vectors. 
+For extrapolative task learning mode (\texttt{M2}), we use a uniform prior $\pi_{\mathrm{unif}}$ over the \textit{entire latent space} $\gZ$ and calculate Eq.~\ref{eq:bayes} with $\gZ' = \gZ$. A model implementing \texttt{M2} is able to infer new latent $z \in \gZ\setminus\gZ_{\mathrm{train}}$ and achieves OOD generalization. Notably, the optimal prediction token (or MAP estimate) under \texttt{M2} depends solely on the context (see Sect.~\ref{app:approx-posterior} for details):
+\begin{itemize}
+    \item For \texttt{E1}, the most frequent token based on empirical unigram of $s_{\le t}$;
+    \item For \texttt{E2}, the ridge regression solution based on in-context examples of $s_{\le t}$;
+    \item For \texttt{E3}, the most frequent continuing token given $s_t$ based on empirical bigram of $s_{\le t}$.
+\end{itemize}
+In this regard, a model implementing \texttt{M2} appears to learn novel tasks in context. Motivated by prior work \citep{} \YZ{cite}, we focus on the role of task diversity $K = |\gZ_{\mathrm{train}}|$ in determining a model's inference mode and internal representations. 

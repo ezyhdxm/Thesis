@@ -1,0 +1,87 @@
+\paragraph{Model.}
+We use Qwen2.5-7B \citep{qwen2025qwen25technicalreport}, a decoder-only transformer with 7.62\,B parameters and 28 transformer layers, loaded in \texttt{bfloat16} precision via the HuggingFace \texttt{transformers} library \citep{wolf2019huggingface}.
+Hidden states are extracted at the query-token position from every layer.
+
+\paragraph{Task pool.}
+We consider 12 word-function ICL tasks drawn from the function-vectors dataset \citep{toddfunction}: \texttt{present\_to\_past}, \texttt{singular\_to\_plural}, \texttt{english\_to\_french}, \texttt{english\_to\_spanish}, \texttt{english\_to\_german}, \texttt{antonyms}, \texttt{synonyms}, \texttt{word\_to\_category}, \texttt{country\_to\_capital}, \texttt{person\_to\_occupation}, \texttt{landmark\_to\_country}, and \texttt{product\_to\_company}.
+Each task provides a set of (input, output) word pairs.
+
+\paragraph{Task selection.}
+Task vectors are only well-defined when the model reliably performs the underlying task from context.
+We therefore begin with a lightweight accuracy sweep: for each candidate task we build 20-shot prompts from a random support pool (100 pairs) and evaluate on 20 held-out queries (seed~42).
+We then select $K=3$ tasks that jointly satisfy two criteria: (i)~high ICL accuracy, so that the extracted task vectors are informative, and (ii)~semantic diversity, so that the resulting task subspace spans meaningfully different directions.
+This yielded English$\to$French, Antonyms, and Present$\to$Past. 
+
+\paragraph{Prompt construction.}
+Each prompt consists of $N=20$ in-context demonstrations, each formatted as \texttt{x: y} (input word, colon-space separator, output word), separated by newlines, followed by a query line \texttt{query\_x:~} (no answer).
+Following \citet{hendel2023context}, hidden states are extracted at the \texttt{:} separator token immediately after the query input (the second-to-last token of the prompt), which is the position at which the model must implicitly represent the task in order to predict the correct answer.
+
+Task vectors $\vtheta_k$ are computed as the mean query-position hidden state over $P=100$ support prompts per task, drawn from a held-out support pool of 200 pairs that is disjoint from evaluation.
+Evaluation uses 60 held-out prompts per task with disjoint query inputs.
+
+\paragraph{OOD task construction.}
+For each ID task $f_k$ we construct a paired OOD task of the form $(x,\, g(x))$, where $g$ is a surface-level transform applied to the \emph{input} $x$.
+Applying a syntactic manipulation to the raw input word---rather than composing with the learned ID mapping---yields tasks that are unnatural as word-function tasks: outputs such as the first letter of a word, a word with its final letter capitalised, or a word repeated twice do not correspond to meaningful linguistic relations and are unlikely to appear as coherent tasks in natural language corpora, making them plausibly out-of-distribution for a pretrained model.
+Concretely:
+\begin{itemize}
+    \item \textit{french\_input\_first}: $g(x) = $ first character of $x$ (e.g.\ ``table'' $\to$ ``t'').
+    \item \textit{antonym\_input\_cap\_last}: $g(x) = x$ with its last letter capitalised (e.g.\ ``cat'' $\to$ ``caT'').
+    \item \textit{past\_input\_double}: $g(x) = x$ concatenated with itself (e.g.\ ``run'' $\to$ ``runrun'').
+\end{itemize}
+At the same time, these transforms are applied directly to the input and are fully inferable from the 20 in-context demonstrations alone, without any prior knowledge of the ID task $f_k$.
+This ensures the model can achieve reasonable OOD accuracy (see Table~\ref{tab:real_llm_icl_perf}), making the OOD evaluation meaningful rather than a trivial failure case.
+
+\begin{table}[h]
+\centering
+\caption{ICL performance (next-token accuracy and cross-entropy loss) on ID and OOD tasks for Qwen2.5-7B with 20-shot prompts.}
+\label{tab:real_llm_icl_perf}
+\small
+\begin{tabular}{llcc}
+\toprule
+\textbf{Type} & \textbf{Task} & \textbf{Accuracy} & \textbf{Cross-Entropy Loss} \\
+\midrule
+ID  & English$\to$French   & 71.7\% & 1.172 \\
+ID  & Antonyms             & 60.0\% & 1.649 \\
+ID  & Present$\to$Past     & 96.7\% & 0.386 \\
+\midrule
+OOD & \textit{french\_input\_first}     & 33.3\% & 1.914 \\
+OOD & \textit{antonym\_input\_cap\_last} & 53.3\% & 1.501 \\
+OOD & \textit{past\_input\_double}       & 73.3\% & 0.928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Metric: simplex-projection $R^2$.}
+Following the analysis in the main paper, we project each query-position hidden state $\vh$ onto the affine hull of the $K$ task vectors and compute
+\[
+R^2 = 1 - \frac{\lVert \vh - \hat{\vh} \rVert^2}{\lVert \vh - \bar{\vh} \rVert^2},
+\]
+where $\hat{\vh}$ is the affine projection and $\bar{\vh}$ is the mean hidden state across all prompts.
+$R^2$ close to~1 indicates that the hidden state lies in the task subspace; $R^2$ near~0 indicates it is largely orthogonal.
+
+\paragraph{Trajectory visualisation.}
+To produce Figure~\ref{fig:real_llm_traj}, we treat the number of in-context demonstrations as a discrete ``time'' axis.
+For each evaluation prompt, we construct a sequence of truncated prompts containing $1, 2, \ldots, N$ demonstrations, extract the hidden state $\vh$ at the query position for each, and project it onto the 2-simplex defined by the three task vectors $\vtheta_k$ (using barycentric coordinates after affine projection).
+The trajectory of these projected points across shot counts is plotted inside the triangle.
+ID trajectories (solid, colored by task) converge toward the correct task vertex; OOD trajectories (dashed red) remain scattered outside the simplex.
+Marker size is proportional to the $R^2$ of the projection at that shot count.
+The figure shows layer~20, which exhibits the clearest task-subspace organisation.
+
+\paragraph{Posterior alignment in a pretrained LLM.}
+In the synthetic experiments, we showed that the affine coefficients $\beta_{t,k}$---obtained by projecting $\vh_t$ onto the task-vector simplex---track the Bayesian posterior over tasks as context accumulates (Property~\texttt{P3}, Eq.~\ref{eq:posterior_alignment_main}).
+To test an analogous hypothesis for the real LLM, we compute unconstrained affine coefficients $\beta_{t,k}$ (with $\sum_k \beta_{t,k} = 1$ but no non-negativity constraint) at each shot position $t$ and at each layer, using an extended basis of $K=6$ task vectors (the three ID tasks above plus \texttt{singular\_to\_plural}, \texttt{landmark\_to\_country} and \texttt{english\_to\_spanish}, whose task vectors are extracted identically).
+
+Figure~\ref{fig:real_llm_lambda_id} shows the mean $\beta_{t,k}$ at layer~20 for ID evaluation prompts.
+For each ID task (column), the coefficient for the correct task rises steeply toward~1 as demonstrations accumulate, while all other task coefficients remain near~0.
+This mirrors Property~\texttt{P3}: even without access to ground-truth Bayesian posteriors, the interpolation coefficients concentrate on the true task, providing evidence that Bayesian task retrieval is mediated by the same task-vector subspace in a real pretrained LLM.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{Figs/real_llm_lambda_id_l20.png}
+\caption{
+\textbf{Posterior alignment analog in Qwen2.5-7B (layer~20), ID prompts.}
+Each panel shows one of the $K=6$ ID tasks (columns).
+Lines show the mean affine coefficient $\beta_{t,k}$ for each task $k$ as a function of shot position $t$.
+For each ID task, $\beta_{t,k}$ for the correct task~$k$ (matching column colour) rises toward~1 as demonstrations accumulate, while coefficients for other tasks remain near~0, analogous to Bayesian posterior alignment observed in synthetic transformers (Figure~\ref{fig:beta_alpha_trajectory}).
+}\label{fig:real_llm_lambda_id}
+\end{figure}

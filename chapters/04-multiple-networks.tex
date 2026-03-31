@@ -1,0 +1,1561 @@
+% !TEX root = ../thesis.tex
+% ============================================================
+%  Chapter 4 — Multiple Weighted Networks
+%  Adapts: MultipleWeightedNetworks/main.tex and its sub-files
+% ============================================================
+
+% -----------------------------------------------------------
+
+% \chapterpreface{%
+% This chapter is based on joint work with Keith Levin and adapts the
+% manuscript \emph{Estimating Multiple Weighted Networks with Node-Sparse
+% Differences and Shared Low-Rank Structure}, currently under review.
+% }
+
+\noindent
+The preceding chapters have studied eigenspace estimation from a single
+symmetric matrix: Chapter~2 established coherence-free entrywise bounds
+under homoscedastic noise, and Chapter~3 provided powerful matrix
+concentration inequalities under heteroscedastic noise.
+In practice, however, one often observes \emph{multiple} networks
+defined on the same set of nodes, arising from different subjects,
+time points, or experimental conditions.
+This chapter asks two interrelated questions: can the extra data push
+estimation of the shared low-rank structure $\mMstar$ beyond what a
+single observation achieves, and can one identify which nodes display
+condition-specific alterations too subtle to detect individually?
+We address both questions by developing a two-group model that combines
+spectral initialization, semidefinite programming for support recovery,
+and a debiased refinement procedure.
+
+%% --------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:ch4:intro}
+%% --------------------------------------------------------------------------
+
+We revisit the methods most directly relevant to this chapter, emphasizing
+what multiple observations contribute to estimation and what each framework
+assumes about inter-network differences.
+
+\cite{levin2017central} proposed a joint embedding method for multiple
+networks with a shared low-rank mean, showing that pooling observations
+across subjects improves subspace estimation relative to analyzing each
+network in isolation.
+\cite{levin2022recovering} extended this framework to allow heterogeneous
+edge noise across graphs while maintaining the shared low-rank mean.
+Moving beyond shared mean structure, \cite{lei2023bias,lei2024computational}
+considered a multilayer SBM (MLSBM), where networks share a common community
+structure with heterogeneous edge probabilities; multiple observations lower
+the signal-to-noise threshold needed for consistent community detection.
+Further extending the MLSBM, \cite{nielsen2018multiple} considered a model
+with multiple RDPGs sharing a common eigenspace, and \cite{arroyo2021inference}
+assumed that adjacency matrices share a common invariant subspace in expectation.
+\cite{xie2024bias} proposed a bias-corrected joint spectral embedding tailored
+to this setting, where aggregating observations removes a systematic bias that
+plagues single-network spectral methods.
+In each framework, additional observations reduce variance or remove bias
+in estimating shared structure, but inter-network differences are treated
+as global parameters that affect all nodes simultaneously.
+
+Relaxing the shared-subspace assumption, \cite{macdonald2022latent} considered
+collections of networks following the generalized RDPG model
+\citep{rubin2022statistical}, where the latent position matrix of each network
+is a concatenation of shared and individual components.
+Several works have also explored incorporating auxiliary covariates into
+multilayer network models \citep[e.g.,][]{macdonald2022latent,zhang2023generalized}.
+More broadly, extensions of other models to the multilayer setting have been
+proposed; see, for example,
+\cite{gollini2016joint, chen2017multilayer, salter2017latent, d2019latent,
+sosa2022latent, he2023semiparametric}.
+Across these formulations, multiple observations primarily benefit the
+estimation of globally shared structure; none exploits additional
+observations to detect differences localized to a sparse subset of nodes.
+
+This chapter addresses the problem of modeling symmetric, weighted networks
+observed on a common set of nodes under varying conditions (i.e., each network
+belongs to one of a few discrete ``groups'').
+We introduce a model in which each network is expressed as the sum of a shared
+low-rank matrix, capturing global latent structure, and a node-sparse
+perturbation that captures localized group-specific structural differences.
+The node-level sparsity of these perturbations reflects the belief that
+condition-specific effects often impact only a small subset of entities
+(e.g., individual brain regions in connectomic data or small groups of
+individuals in social networks), whose connectivity patterns are selectively
+altered under varying conditions.
+Such sparsity assumptions are common in network estimation to promote model
+parsimony.
+For example, \cite{paul2020random} proposed a random effect SBM for
+collections of networks, in which each network-specific community assignment
+is a random perturbation of a group-level mean structure, with the assumption
+that most nodes retain their community memberships across networks in the same
+group.
+Similarly, \cite{zhang2023generalized} considered multiple networks with
+covariate information, with sparsity constraints on the coefficient tensor
+associated with the covariates.
+
+Existing frameworks assume smooth or low-rank inter-layer differences
+\citep{paul2020random,macdonald2022latent,lei2023bias} and are ill-suited
+to detect sparse, localized deviations.
+Our model targets precisely this setting, and we show that multiple
+observations yield non-trivial benefits over a single observation.
+
+To formalize the model, we begin with a simplified two-group setting.
+Let $\calG_0$ and $\calG_1$ denote two groups of networks associated with
+subjects in a study.
+We model adjacency matrices from group $\calG_0$ according to
+\begin{equation}\label{eq:ch4:intro:calG0}
+    \mYz_s = \mMstar + \mWz_s, \quad s \in \calG_0,
+\end{equation}
+and adjacency matrices of networks in group $\calG_1$ as
+\begin{equation}\label{eq:ch4:intro:calG1}
+    \mYo_s = \mMstar + \mBstar_s + \mWo_s, \quad s \in \calG_1.
+\end{equation}
+Here, $\mMstar$ captures the network structure that is shared across all
+groups, while $\mBstar_s$ encodes a network-specific perturbation for
+subject $s$ in group $\calG_1$.
+The matrices $\mWz_s$ and $\mWo_s$ correspond to mean-zero noise.
+Our primary goal is to recover the shared structure $\mMstar$ and the
+subject-specific perturbations $\mBstar_s$ for all $s \in \calG_1$.
+In general, these $\mBstar_s$ need not be the same for all $s \in \calG_1$,
+but we will see in Section~\ref{subsec:ch4:sdp:multiple} that when all
+networks in $\calG_1$ share the same perturbation, we obtain much stronger
+estimation guarantees.
+The assumption that $\mYz_s$ for $s \in \calG_0$ consists solely of
+$\mMstar$ plus noise provides a natural baseline that simplifies
+identifiability, analogous to the control group in a classical ANOVA
+framework where the aim is to characterize treatment-induced deviations.
+
+We assume that each $\mBstar_s$ exhibits \emph{node-sparsity}
+(Definition~\ref{def:ch4:nodesparse}): only a few nodes display altered
+connectivity patterns under conditions different from the baseline.
+The same notion of sparsity appears in \cite{mohan2014node} for
+graphical models and \cite{relion2019network} for network classification.
+
+Equations~\eqref{eq:ch4:intro:calG0}--\eqref{eq:ch4:intro:calG1} allow
+multiple observations per group, capturing subject-specific heterogeneity.
+The key questions are:
+\begin{itemize}
+    \item What estimation procedures are effective for recovering the shared
+          low-rank structure $\mMstar$ and the subject-specific perturbations
+          $\mBstar_s$?
+    \item How does the availability of multiple observations from $\calG_0$
+          and/or $\calG_1$ improve the recovery of $\mMstar$ or the
+          subject-specific perturbations $\mBstar_s$?
+\end{itemize}
+
+In answering these two questions, we make the following main contributions.
+\begin{enumerate}
+    \item We provide an algorithm (Algorithm~\ref{alg:ch4:general}) that
+          estimates both the shared structure $\mMstar$ under the entrywise
+          $\ell_\infty$ norm and the sparsity patterns of the perturbations
+          $\mBstar_s$ for $s \in \calG_1$ at the minimax rate (up to
+          logarithmic factors).
+    \item In Section~\ref{sec:ch4:spectral}, we show that a single observation
+          from the control group $\calG_0$ is sufficient to estimate the shared
+          low-rank structure $\mMstar$ in the $(2,\infty)$-norm at the
+          minimax-optimal rate.
+          In Section~\ref{sec:ch4:refine}, we demonstrate that having multiple
+          observations from $\calG_0$ and/or $\calG_1$ can substantially
+          improve both subspace recovery and entrywise estimation of $\mMstar$.
+    \item In Section~\ref{sec:ch4:sdp}, we show that recovering the
+          perturbation $\mBstar_s$ from a single observation in $\calG_1$
+          requires strong conditions on $\mWo_s$.
+          When multiple networks share the same $\mBstar_s$, these assumptions
+          can be significantly relaxed, leading to improved recovery guarantees.
+\end{enumerate}
+All told, these results characterize how multiple observations from $\calG_0$
+and/or $\calG_1$ contribute to the recovery of both shared and individual
+components of network structure.
+
+We also establish minimax lower bounds for both support recovery and
+low-rank estimation, demonstrating that our methods attain these bounds
+under suitable conditions.
+While we concentrate on two groups for concreteness, our methods
+can be extended to the general case of groups $\calG_0, \calG_1, \dots,
+\calG_K$.
+
+\paragraph{Chapter organization.}
+Section~\ref{sec:ch4:model} formally introduces the model,
+noise and sparsity assumptions, the identifiability proposition,
+and the three-stage algorithm.
+Section~\ref{sec:ch4:spectral} establishes row-wise and entrywise
+bounds for the spectral initialization.
+Section~\ref{sec:ch4:sdp} analyzes support recovery:
+\S\ref{subsec:ch4:minimax} establishes minimax lower bounds for
+support recovery,
+\S\ref{subsec:ch4:sdp:single} develops an SDP estimator for the
+single-observation case,
+\S\ref{subsec:ch4:sdp:multiple} shows how multiple observations
+eliminate the near-homoscedasticity assumption,
+\S\ref{sec:ch4:sdp:trunc} presents a truncated SDP robust to
+heavy-tailed noise, and
+\S\ref{sec:ch4:sdp:modelsel} discusses sparsity-level selection.
+Section~\ref{sec:ch4:refine} presents the debiased refinement procedure
+and its $\ell_{2,\infty}$ and $\ell_\infty$ guarantees.
+Section~\ref{sec:ch4:numerics} presents numerical experiments,
+including computational setup, phase-transition analysis, and
+comparisons across estimators and noise distributions.
+Section~\ref{sec:ch4:discussion} concludes with open problems and a
+bridge to the next chapter.
+Complete proofs are in Appendix~\ref{app:ch4}.
+
+\section{Model and Assumptions}
+\label{sec:ch4:model}
+
+\subsection{Observation Model}
+\label{subsec:ch4:model}
+
+We observe networks on a fixed vertex set $[n]$.
+The control group $\calG_0$ provides observations
+\begin{equation}\label{eq:ch4:model:calG0}
+  \mYz_s = \mMstar + \mWz_s, \qquad s \in \calG_0,
+\end{equation}
+and the treatment group $\calG_1$ provides observations
+\begin{equation}\label{eq:ch4:model:calG1}
+  \mYo_s = \mMstar + \mBstar_s + \mWo_s, \qquad s \in \calG_1.
+\end{equation}
+Here $\mMstar \in \R^{n \times n}$ is the symmetric, rank-$r$ shared
+signal matrix with spectral decomposition
+$\mMstar = \mUstar \mLambdastar {\mUstar}^\top$,
+where $\mLambdastar = \diag(\lambdastar_1,\ldots,\lambdastar_r)$
+with $|\lambdastar_1| \geq \cdots \geq |\lambdastar_r| > 0$.
+The condition number is $\kappa = |\lambdastar_1|/|\lambdastar_r|$,
+assumed $O(1)$ throughout.
+
+\begin{remark}[Notation for this chapter]
+Unlike Chapters~2 and~3, where a single observed matrix $\mM = \mMstar + \mW$
+sufficed, this chapter requires group-indexed observations $\mYz_s$ and
+$\mYo_s$.
+The generic observed-matrix symbol $\mM$ is therefore \emph{not} used
+for individual observations here.
+All other global conventions are preserved: $\mMstar$ is the shared
+signal, $\mWz_s$ and $\mWo_s$ are symmetric noise matrices consistent
+with Chapter~2's $\mW$ convention, and $\mBstar_s$ is the node-sparse
+perturbation.
+The coherence in this chapter uses the rowwise definition
+$\mu = (n/r)\|\mUstar\|_{2,\infty}^2$, consistent with Chapter~2.
+The noise magnitude bound is $L = \sup_{i,j}|W_{ij}|$, consistent
+with the notation introduced in Section~1.3.
+\end{remark}
+
+\subsection{Noise Assumptions}
+\label{subsec:ch4:noise}
+
+All noise matrices $\mWz_s$ and $\mWo_s$ are assumed to satisfy the
+following.
+
+\begin{assumption}[Noise]\label{assump:ch4:noise}
+  The noise matrix $\mW \in \R^{n \times n}$ is symmetric, with
+  independent entries $W_{ij}$ for $1 \leq i \leq j \leq n$.
+  Furthermore:
+  \begin{enumerate}
+    \item \textbf{(Heteroscedasticity.)}
+      For all $i,j \in [n]$,
+      $0 < \sigma_{\min}^2 \leq \E W_{ij}^2 = \sigma_{ij}^2 \leq \sigma^2$
+      with $\sigma^2/\sigma_{\min}^2 = \Theta(1)$.
+    \item \textbf{(Boundedness.)}
+      $|W_{ij}| \leq L$ almost surely for all $1 \leq i \leq j \leq n$.
+    \item \textbf{(Symmetry about zero.)}
+      $W_{ij} \overset{d}{=} -W_{ij}$ for all $1 \leq i \leq j \leq n$.
+  \end{enumerate}
+\end{assumption}
+
+This assumption mirrors Assumption~\ref{assump:ch3} from Chapter~3 and
+is standard
+\citep{chen2021asymmetry,fan2022asymptotic,zhou2025deflated}.
+The lower bound $\sigma_{\min}^2$ is needed only for minimax lower
+bounds.
+Boundedness can be relaxed to a high-probability bound
+$\Pr(|W_{ij}| \leq L) \geq 1 - o(n^{-c})$; the symmetry condition is
+for convenience and not essential.
+
+The near-homoscedasticity condition below is needed only for
+single-observation support recovery (Section~\ref{sec:ch4:sdp}).
+
+\begin{assumption}[Near-homoscedasticity]\label{assump:ch4:homoscedastic}
+  Let $\mSig = (\sigma_{ij}^2)_{1 \leq i,j \leq n}$.
+  There exists $\sigma_0 = \Theta(\sigma)$ such that
+  $\|\mSig - \sigma_0^2 \mJ\| \leq C\sigma^2\sqrt{n}$,
+  where $\mJ$ is the all-ones matrix.
+\end{assumption}
+
+\begin{remark}
+Assumption~\ref{assump:ch4:homoscedastic} constrains only the
+\emph{aggregate} behavior of the noise variances and does not require
+entrywise homoscedasticity.
+For example, let $\mSig$ be a symmetric random matrix with independent
+sub-Gaussian entries of scale $\sigma^2$ and mean
+$\E\Sigma_{ij} = \sigma_0^2$ for some $\sigma_0 \asymp \sigma$.
+Then $\E\mSig = \sigma_0^2 \mJ$, and a matrix Bernstein inequality yields
+$\|\mSig - \sigma_0^2\mJ\| \lesssim \sigma^2\sqrt{n}$,
+so Assumption~\ref{assump:ch4:homoscedastic} holds despite heteroscedastic
+entries.
+\end{remark}
+
+The rowwise coherence of $\mUstar$ is
+\begin{equation}\label{eq:ch4:coherence}
+  \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in \left[1,\frac{n}{r}\right],
+\end{equation}
+consistent with the definition in Section~1.3 and Chapter~2
+(see also the notation remark above).
+
+We impose the following $L$-$\sigma$ condition throughout:
+\begin{equation}\label{eq:ch4:L-sigma}
+  \sigma \leq L \leq C\sigma\sqrt{\frac{n}{\mu\log n}}
+\end{equation}
+for a universal constant $C > 0$.
+We focus on $L \asymp \sigma$ up to logarithmic factors, but extend to
+$L \gg \sigma$ where possible.
+Unlike the analogous condition in Chapter~3
+(Equation~\eqref{eq:ch3:Lsigma}), here the upper bound on $L$ decreases
+as $\mu$ grows: higher coherence demands a tighter ratio $L/\sigma$ for
+the row-wise localization in Theorem~\ref{thm:ch4:spectral} to go
+through.
+Without Equation~\eqref{eq:ch4:L-sigma}, errors from high-coherence
+rows can propagate to the entire estimator.
+
+\subsection{Node-Sparse Perturbations}
+\label{subsec:ch4:sparsity}
+
+\begin{definition}[Node-sparsity]\label{def:ch4:nodesparse}
+  A symmetric matrix $\mBstar$ is \emph{node-sparse} with sparsity
+  $m \leq n$ if there exists $\Istar \subseteq [n]$ with $|\Istar| = m$
+  such that $\|\mBstar_{i,\cdot}\|_2 > 0$ iff $i \in \Istar$, and
+  $B^\star_{ij} = 0$ for all $(i,j) \in \Istarcomp \times \Istarcomp$.
+  We call $\Istar$ the \emph{node-level support} of $\mBstar$.
+\end{definition}
+
+Node-sparsity captures the belief that condition-specific effects alter
+connectivity for only a small subset of nodes.
+More generally, for any symmetric $\mB \in \R^{n \times n}$, we define
+its node-level support as follows.
+
+\begin{definition}\label{def:ch4:IB}
+  For any symmetric matrix $\mB \in \R^{n \times n}$, let $I_{\mB} \subseteq [n]$
+  be the smallest index set satisfying
+  Definition~\ref{def:ch4:nodesparse} with $\mB$ in place of $\mBstar$.
+\end{definition}
+
+For all $s \in \calG_1$, we denote the node-level support of $\mBstar_s$
+by $I_{s,\star}$ and assume $|I_{s,\star}| \leq m_s$.
+An immediate question is whether $\Istar$ is uniquely determined.
+To guarantee identifiability of the node-level support, we require:
+
+\begin{assumption}[Identifiability]\label{assump:ch4:identifiable}
+  There exists $I \subset [n]$ with $|I| = m$ such that for every
+  $i \in I$, the row $\mBstar_{i,\cdot}$ has at least $m+1$ nonzero
+  entries.
+\end{assumption}
+
+\begin{proposition}[Uniqueness of node-level support]
+\label{prop:ch4:unique-support}
+  If $\mBstar$ satisfies Assumption~\ref{assump:ch4:identifiable},
+  then the minimal index set $\Istar$ satisfying
+  Definition~\ref{def:ch4:nodesparse} exists, is unique, and
+  $\Istar = I$.
+\end{proposition}
+
+\begin{proof}
+  The set $I$ guaranteed by Assumption~\ref{assump:ch4:identifiable}
+  satisfies Definition~\ref{def:ch4:nodesparse}, so
+  $|\Istar| \leq |I| = m$.
+  For any $i \in I$, Assumption~\ref{assump:ch4:identifiable} gives
+  indices $j_1,\ldots,j_{m+1}$ with $B^\star_{ij_k} \neq 0$.
+  Since Definition~\ref{def:ch4:nodesparse} requires $B^\star_{ij}=0$
+  whenever $i,j \notin \Istar$, either $i \in \Istar$ or all
+  $j_k \in \Istar$.
+  The latter contradicts $|\Istar| \leq m$, so $i \in \Istar$,
+  giving $I \subseteq \Istar$.
+  Combined with $|\Istar| \leq |I|$, we conclude $\Istar = I$.
+\end{proof}
+
+Assumption~\ref{assump:ch4:identifiable} is a simple sufficient
+condition for uniqueness; it is not necessary but is mild, requiring
+only that each perturbed row has at least $m+1$ nonzero entries.
+
+We further require that the support $\Istar$ does not overlap with
+the high-coherence rows of $\mUstar$:
+\begin{assumption}[No overlap]\label{assump:ch4:no-overlap}
+  Define $\calUstar := \{\ell \in [n] : \|\mUstar_{\ell,\cdot}\|_2
+  = O(n^{-1/4})\}$.
+  The node support satisfies $\Istar \subseteq \calUstar$.
+\end{assumption}
+
+This assumption prevents the perturbation $\mBstar_s$ from being
+confused with the high-coherence part of $\mMstar$, which is
+identifiable only under much stronger signal strength conditions.
+
+\subsection{Algorithm Overview}
+\label{subsec:ch4:alg}
+
+We now provide an overview of Algorithm~\ref{alg:ch4:general}, which also
+serves as a roadmap for the remainder of the chapter.
+The algorithm relies on three subroutines $\calA_0$, $\calA_1$, and
+$\calA_2$, described in turn below.
+
+\paragraph{Spectral initialization.}
+In Step~\ref{alg:ch4:step:A0}, subroutine $\calA_0$ is applied to the
+control-group observations $\{\mYz_s\}_{s \in \calG_0}$ to produce an
+initial estimate $\mMz = \mUz\mLambdaz\mUzt$ of the shared low-rank
+structure $\mMstar$.
+We specify $\calA_0$ to be the standard rank-$r$ truncated spectral
+estimator, so that $\mUz$ and $\mLambdaz$ estimate $\mUstar$ and
+$\mLambdastar$, respectively.
+Details and guarantees are in Section~\ref{sec:ch4:spectral}.
+
+\paragraph{Restricting to low-coherence rows.}
+In Step~\ref{alg:ch4:step:select}, we identify the set
+$\calU \subseteq [n]$ of nodes whose rows in $\mUz$ satisfy a
+low-coherence condition $\|\mUz_{i,\cdot}\|_2 \leq Cn^{-1/4}$.
+In Step~\ref{alg:ch4:step:residual}, we restrict the treatment-group
+observations $\{\mYo_s\}_{s \in \calG_1}$ to $\calU$ and subtract the
+estimated shared structure $\mMz$, yielding residual matrices
+$\mYtil_s \in \R^{\calU \times \calU}$.
+This restriction is necessary both theoretically and empirically:
+high-coherence rows of $\mUstar$ are difficult to distinguish from
+signal in $\mBstar_s$, as discussed in
+Remark~\ref{rem:ch4:nece:assump2}.
+
+\paragraph{Estimating node-level support.}
+In Step~\ref{alg:ch4:step:A1}, subroutine $\calA_1$ is applied to the
+residual matrices to estimate the node-level support $I_{s,\star}$ for
+each $s \in \calG_1$.
+In Section~\ref{sec:ch4:sdp}, we implement $\calA_1$ via semidefinite
+programming, which provides both computational efficiency and minimax
+optimality guarantees.
+
+\paragraph{Refining the shared structure estimate.}
+In Step~\ref{alg:ch4:step:zero}, we zero out the rows and columns in each
+estimated support $\Ihat_s$ from $\mYo_s$, producing masked matrices
+$\mM_s$.
+In Step~\ref{alg:ch4:step:A2}, subroutine $\calA_2$ is applied to
+$\{\mYz_k\}_{k \in \calG_0}$ and $\{\mM_s\}_{s \in \calG_1}$ to produce
+the final estimate $\mMhat$.
+Algorithm $\calA_2$ can be viewed as a debiased spectral estimator that
+exploits multiple observations to improve estimation of $\mMstar$ beyond
+what is achievable from a single observation.
+Details are in Section~\ref{sec:ch4:refine}.
+
+\begin{algorithm}[ht]
+\caption{Estimation of $\mMstar$ and $\{\mBstar_s\}_{s \in \calG_1}$}
+\label{alg:ch4:general}
+\begin{algorithmic}[1]
+\Require{$\{\mYz_k\}_{k \in \calG_0}$, $\{\mYo_l\}_{l \in \calG_1}$;
+         subroutines $\calA_0,\calA_1,\calA_2$.}
+\Ensure{Estimates $\mMhat$ and $\{\mBhat_l\}_{l \in \calG_1}$.}
+\State\label{alg:ch4:step:A0}
+  $\mMz = \mUz\mLambdaz\mUzt \leftarrow \calA_0(\{\mYz_k\}_{k \in \calG_0})$
+  \hfill (spectral initialization)
+\State\label{alg:ch4:step:select}
+  $\calU \leftarrow \{i \in [n] : \|\mUz_{i,\cdot}\|_2 \leq Cn^{-1/4}\}$
+  \hfill (select low-coherence rows)
+\State\label{alg:ch4:step:residual}
+  $\Ytil_{l,ij} \leftarrow Y^{(1)}_{l,ij} - M^{(0)}_{ij}$, for $i,j \in \calU$
+  \hfill (residual matrices)
+\State\label{alg:ch4:step:A1}
+  $\{\Ihat_l\}_{l \in \calG_1} \leftarrow
+    \calA_1(\{\mYtil_l\}_{l \in \calG_1})$
+  \hfill (support recovery)
+\State\label{alg:ch4:step:zero}
+  $M_{l,ij} \leftarrow Y^{(1)}_{l,ij}\,\indic\{(i,j) \in \Ihat_l^c \times
+    \Ihat_l^c\}$
+  \hfill (mask estimated support)
+\State\label{alg:ch4:step:A2}
+  $\mMhat \leftarrow \calA_2(\{\mYz_k\}_{k \in \calG_0},
+    \{\mM_l\}_{l \in \calG_1})$
+  \hfill (debiased refinement)
+\end{algorithmic}
+\end{algorithm}
+
+The following informal statement summarizes the theoretical guarantees of
+Algorithm~\ref{alg:ch4:general}.
+
+\begin{theorem}[Informal]\label{thm:ch4:informal}
+Under suitable conditions on the noise matrices and model parameters,
+Algorithm~\ref{alg:ch4:general} enjoys the following guarantees:
+\begin{enumerate}
+  \item \textbf{(Spectral initialization.)}
+    Subroutine $\calA_0$ produces an estimator $\mMz$ that recovers
+    $\mMstar$ at the minimax-optimal rate in the $\ell_{2,\infty}$ norm.
+  \item \textbf{(Support recovery.)}
+    Subroutine $\calA_1$ returns an estimated support $\Ihat_s$ for each
+    $s \in \calG_1$ that exactly recovers the true node-level support
+    $I_{s,\star}$ with high probability under near-minimal
+    signal-to-noise conditions.
+  \item \textbf{(Debiased refinement.)}
+    Subroutine $\calA_2$ yields near-minimax-optimal estimates of
+    $\mUstar$ in the $\ell_{2,\infty}$ norm and of $\mMstar$ in the
+    entrywise $\ell_\infty$ norm.
+\end{enumerate}
+\end{theorem}
+
+Precise guarantees appear in
+Theorem~\ref{thm:ch4:spectral} (spectral initialization),
+Theorems~\ref{thm:ch4:sdp:single} and~\ref{thm:ch4:sdp:multiple}
+(support recovery),
+and Theorems~\ref{thm:ch4:eigenspace}
+and~\ref{thm:ch4:entrywise} (debiased refinement).
+Minimax lower bounds are in Section~\ref{subsec:ch4:minimax};
+complete proofs are in Appendix~\ref{app:ch4}.
+
+\section{Spectral Initialization}
+\label{sec:ch4:spectral}
+
+We analyze Steps~\ref{alg:ch4:step:A0} and~\ref{alg:ch4:step:select}
+of Algorithm~\ref{alg:ch4:general} for the case $|\calG_0| = 1$.
+The case $|\calG_0| > 1$ is discussed in Section~\ref{sec:ch4:refine}.
+Write $\mYz = \mMstar + \mWz$, with spectral decomposition
+\begin{equation*}
+  \mYz = \mUz\mLambdaz\mUzt + \mU_\perp\mLambda_\perp\mU_\perp^\top,
+\end{equation*}
+where $\mLambdaz = \diag(\lambda^{(0)}_1,\ldots,\lambda^{(0)}_r)$ contains
+the leading $r$ eigenvalues and the columns of $\mUz \in \R^{n \times r}$
+are the corresponding orthonormal eigenvectors of $\mYz$.
+We take $\mMz = \mUz\mLambdaz\mUzt$ as the initial spectral estimate of
+$\mMstar$ and define the residual matrix
+\begin{equation}\label{eq:ch4:mDelta:define}
+  \mDelta = \mMz - \mMstar.
+\end{equation}
+
+The following theorem establishes row-wise and entrywise bounds on
+$\mDelta$ that localize the error to rows of $\mUstar$ with large
+$\ell_2$ norm.
+It adapts Corollary~4.3 of \citet{chen2021spectral} to the
+heteroscedastic, bounded-noise setting of
+Assumption~\ref{assump:ch4:noise}.
+
+\begin{theorem}[Spectral initialization bounds]
+\label{thm:ch4:spectral}
+  Suppose $\mYz = \mMstar + \mWz$ with $\mWz$ satisfying
+  Assumption~\ref{assump:ch4:noise} and
+  Equation~\eqref{eq:ch4:L-sigma}.
+  Assume $|\lambdastar_r| \geq C\sigma\kappa\sqrt{n\log n}$ for
+  a sufficiently large constant $C > 0$ and $\kappa = O(1)$.
+  Then with probability at least $1 - O(n^{-6})$:
+  \begin{enumerate}
+    \item \textbf{(Row-wise bound.)} Uniformly over $\ell \in [n]$,
+    \[
+      \|\mDelta_{\ell,\cdot}\|_2
+      \lesssim \sigma\sqrt{n}\,\|\mUstar_{\ell,\cdot}\|_2
+        + \sigma\sqrt{r\log n}.
+    \]
+    \item \textbf{(Entrywise bound.)} Uniformly over $k,\ell \in [n]$,
+    \[
+      |\Delta_{\ell k}|
+      \lesssim \sigma\sqrt{n}\,\|\mUstar_{\ell,\cdot}\|_2
+        \|\mUstar_{k,\cdot}\|_2
+        + \sigma\sqrt{r\log n}
+          \max\{\|\mUstar_{\ell,\cdot}\|_2,
+               \|\mUstar_{k,\cdot}\|_2\}.
+    \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  The proof follows the leave-one-out analysis of
+  \citet{chen2021spectral}, with the Bernstein-type concentration
+  arguments adapted for heteroscedastic noise.
+  The $L$-$\sigma$ condition in Equation~\eqref{eq:ch4:L-sigma} is
+  essential: potential cross-contamination of row-level errors arises
+  through terms of the form $\|\mWz_{\ell,\cdot}\mUstar\|_2$, which are
+  controlled by Bernstein's inequality using the uniform magnitude bound
+  $L\|\mUstar\|_\infty$ on the individual summands.
+  Full details are in Appendix~\ref{app:ch4}.
+\end{proof}
+
+\begin{remark}[Row-wise error localization]
+\label{rem:ch4:row-localization}
+  Theorem~\ref{thm:ch4:spectral} shows that the row-wise $\ell_2$ error
+  of $\mDelta$ scales with $\|\mUstar_{\ell,\cdot}\|_2$, the $\ell_2$
+  norm of the corresponding row of the true eigenvector matrix.
+  Low-coherence rows (those in $\calU$) suffer an error of only
+  $O(\sigma\sqrt{r\log n})$, substantially smaller than the worst-case
+  error on high-coherence rows.
+  The $L$-$\sigma$ condition in Equation~\eqref{eq:ch4:L-sigma} is what
+  prevents errors originating from high-coherence rows from propagating
+  to low-coherence ones.
+  This row-wise localization is a direct consequence of the fine-grained
+  perturbation theory developed in Chapter~2, and is the structural
+  property that makes node-sparse support recovery feasible at nearly
+  the information-theoretic minimum SNR (Section~\ref{sec:ch4:sdp}).
+\end{remark}
+
+The spectral estimator $\mMz$ already achieves the near-minimax-optimal
+$\ell_{2,\infty}$ rate (Appendix~\ref{app:ch4}); a substantially better
+entrywise rate is attainable when $|\calG_0| > 1$
+(Section~\ref{sec:ch4:refine}).
+
+Theorem~\ref{thm:ch4:spectral} also reveals a fundamental tension:
+high-coherence rows of $\mUstar$ suffer larger errors, so if $\Istar$
+overlaps with these rows, the estimation error may exceed the signal
+strength of $\mBstar_s$.
+Recovering $i \in \Istar$ requires
+$\|\mBstar_{i,\cdot}\|_2 = \Omega(\sigma n^{1/4}\log^{1/4} n)$
+(Section~\ref{sec:ch4:sdp}), and a perturbation concentrated on a
+high-coherence row is difficult to distinguish from noise variation in
+the control group.
+Assumption~\ref{assump:ch4:no-overlap} avoids this by requiring
+$\Istar \subseteq \calUstar$.
+Since $\|\mUstar_{\ell,\cdot}\|_2$ can be estimated consistently,
+$\calU^c = (\calUstar)^c$ holds with high probability; for simplicity
+we assume $\calUstar = [n]$ in Sections~\ref{sec:ch4:sdp}
+and~\ref{sec:ch4:refine}.
+
+An alternative is direct differencing $\mYo_s - \mYz_k$, which cancels
+the shared component but doubles the noise and requires
+Assumption~\ref{assump:ch4:homoscedastic} for the control group.
+The residual-based approach avoids both drawbacks.
+
+\begin{remark}[Necessity of near-homoscedasticity for a single observation]
+\label{rem:ch4:nece:assump2}
+  When only a single residual matrix $\mYtil_s$ is available,
+  Assumption~\ref{assump:ch4:homoscedastic} is essential for support
+  recovery.
+  To see why, consider testing
+  $\mathcal{H}_0\colon \vy = \vb + \vw_1$ versus
+  $\mathcal{H}_1\colon \vy = \vw_2$, where
+  $\vb \sim \mathcal{N}(0,\sigma^2\mI_n)$,
+  $\vw_1 \sim \mathcal{N}(0,\sigma^2\mI_n)$, and
+  $\vw_2 \sim \mathcal{N}(0,2\sigma^2\mI_n)$ are independent.
+  Both hypotheses induce the same marginal distribution on $\vy$, making
+  them indistinguishable.
+  Without structural assumptions on $\mBstar_s$ or large signal strength,
+  recovering $\Istar$ from $\mYtil_s$ is impossible when
+  Assumption~\ref{assump:ch4:homoscedastic} fails.
+  Section~\ref{subsec:ch4:sdp:multiple} shows that this requirement can
+  be eliminated when two independent treatment observations are available.
+\end{remark}
+
+\section{Recovery of Node-Sparse Differences}
+\label{sec:ch4:sdp}
+
+In this section, we analyze
+Steps~\ref{alg:ch4:step:residual} and~\ref{alg:ch4:step:A1} of
+Algorithm~\ref{alg:ch4:general}, which aim to recover the node
+support of $\mBstar_s$ based on the residual matrix $\mYtil_s$.
+We begin by analyzing the case where $|\calG_1| = 1$.
+For notational simplicity, we drop the subscripts associated with
+$\calG_1$, writing $\mYtil$, $\mBstar$, and $\mW$ to denote
+$\mYtil_1$, $\mBstar_1$, and $\mWo_1$, respectively.
+The more general case where $|\calG_1| > 1$ is addressed in
+Section~\ref{subsec:ch4:sdp:multiple}.
+
+A natural approach to estimating $\mBstar$ and recovering its
+node support $\Istar$ is to solve the constrained least squares
+problem (LSE):
+\begin{equation}\label{eq:ch4:least-square-B}
+\begin{aligned}
+  \argmin_{\mB, I} & \sum_{1 \leq i \leq j \leq n}
+    (\Ytil_{ij} - B_{ij})^2, \\
+  \text{s.t.}\ & B_{ij} = 0 \text{ for any } i,j \in I^c,
+    \;|I| \leq m,
+\end{aligned}
+\end{equation}
+where $m$ is an upper bound on $|\Istar|$.
+For our analysis, we assume that the true support size $m = |\Istar|$
+is known.
+Methods for choosing $m$ are discussed in
+Section~\ref{sec:ch4:sdp:modelsel}.
+Equation~\eqref{eq:ch4:least-square-B} is equivalent to selecting
+$I \subseteq [n]$ that minimizes the squared residuals outside the
+support: $\Ihat = \argmin_{I \subseteq [n],\,|I|=m}
+\sum_{i,j \in I^c,\,i \leq j} \Ytil_{ij}^2$.
+This estimator serves as an oracle benchmark.
+Under the simplified model
+\begin{equation}\label{eq:ch4:mYtil:benchmark}
+  \mYtil = \mBstar + \mW,
+\end{equation}
+the LSE recovers the node support $\Istar$ once the signal strength
+of $\mBstar$ exceeds a threshold.
+To quantify signal strength, define
+\begin{equation}\label{eq:ch4:def:b}
+  b
+  = \min_{i \in \Istar}
+    \left\|
+      \left(B^\star_{ij}\right)_{j \in
+        ([n]\setminus\Istar)\cup\{i\}}
+    \right\|_2.
+\end{equation}
+We consider two forms of recovery.
+\emph{Exact recovery} refers to identifying the full support set
+$\Istar$, while \emph{partial recovery} refers to identifying a
+nonvanishing fraction of $\Istar$.
+A precise statement of sufficient conditions and recovery guarantees
+for the LSE is given in Appendix~\ref{app:ch4:mle}.
+Unfortunately, the estimator
+in~\eqref{eq:ch4:least-square-B} is computationally intractable,
+as the associated support selection problem is equivalent to the
+$(n\!-\!m)$-Lightest Subgraph problem, which is NP-hard in
+general~\citep{watrigant2012ksparse}.
+Despite NP-hardness, the LSE~\eqref{eq:ch4:least-square-B} is minimax
+rate-optimal: it achieves exact recovery at the SNR thresholds
+characterized below in Section~\ref{subsec:ch4:minimax}
+(Appendix~\ref{app:ch4:mle}).
+This oracle benchmark motivates polynomial-time surrogates that aim to
+match those limits.
+Section~\ref{subsec:ch4:minimax} records minimax lower bounds that
+formalize the information-theoretic barriers, and
+Section~\ref{subsec:ch4:sdp:single} develops a semidefinite relaxation
+whose performance we analyze against the LSE.
+
+\subsection{Minimax Lower Bounds for Support Recovery}
+\label{subsec:ch4:minimax}
+
+\input{MultipleWeightedNetworks/node-sparse/support_minimax_statements}
+
+\subsection{SDP from a Single Observation}
+\label{subsec:ch4:sdp:single}
+
+Recall from Algorithm~\ref{alg:ch4:general} that
+$\mYtil_s \in \R^{\ntil \times \ntil}$ is the residual matrix
+obtained by restricting the treatment observations to $\calU$
+and subtracting $\mMz$.
+Under Assumption~\ref{assump:ch4:no-overlap} ($\calUstar = [n]$),
+we may assume $\calU = [n]$ with high probability, so $\ntil = n$.
+The residual decomposes as
+$\mYtil_s = \mBstar_s + \mDeltatil + \mWtilo_s$,
+where $\mDeltatil$ is the restriction of $\mDelta$ to $\calU \times \calU$.
+Define the restricted coherence
+$\mut = \max_{i \in \calU} (n/r)\|\mUstar_{i,\cdot}\|_2^2 \lesssim n^{1/2}$.
+
+The goal of subroutine $\calA_1$ is to recover the node-level support
+$\Istar$.
+Define indicator $\eta^\star_i = \indic\{i \in \Istar\}$, the
+complement indicator $\vnu_\star = \vone_n - \veta^\star$, and the
+rank-one reference matrix $\mZstar = \vnu_\star\vnu_\star^{\top}$.
+Let $\mCsdp = \mYtil \circ \mYtil$ be the entrywise square of $\mYtil$.
+The SDP subroutine $\calA_1$ solves
+\begin{equation}\label{eq:ch4:prime:sdp}
+\begin{aligned}
+  \mZhat_{\mathrm{SDP}}
+  = \argmin_{\mZ \in \R^{n \times n}}
+  & \quad \langle \mCsdp, \mZ \rangle \\
+  \text{s.t.} &\quad \mZ \succeq 0;\;\;
+    Z_{ii} \leq 1,\;\;
+    Z_{ij} \geq 0 \;\forall i,j \in [n]; \\
+  &\quad \langle \mI, \mZ \rangle = n - m;\;\;
+    \langle \mJ, \mZ \rangle = (n-m)^2.
+\end{aligned}
+\end{equation}
+This formulation is related to the SDP of \citet{hajek2016achieving}
+for community detection.
+The estimated support is $\Ihat$, the $m$ indices with largest
+row-sum in $\mZhat_{\mathrm{SDP}}$.
+
+To analyze the SDP, we consider two structured signal classes.
+A \emph{homogeneous} $\mBstar$ has $|B^\star_{ij}| = \beta$ for all
+$(i,j) \in \Istarcomp \times \Istar$ (and zero on $\Istarcomp \times
+\Istarcomp$).
+A \emph{heterogeneous} $\mBstar$ satisfies only
+$|B^\star_{ij}| \geq \beta$ for $(i,j) \in \Istarcomp \times \Istar$,
+requiring additionally a monotone noise density condition:
+
+\begin{assumption}[Monotone noise density]
+\label{assump:ch4:mono}
+  For any $1 \leq i \leq j \leq n$, the density $f_{ij}$ of $W_{ij}$
+  satisfies $f_{ij}(x) \geq f_{ij}(y)$ for all $0 \leq x \leq y$.
+\end{assumption}
+
+\begin{theorem}[SDP $\ell_1$-error bound, single observation]
+\label{thm:ch4:sdp:single}
+  Suppose $\mWtilo$ satisfies Assumptions~\ref{assump:ch4:noise}
+  and~\ref{assump:ch4:homoscedastic} and
+  Equation~\eqref{eq:ch4:L-sigma}.
+  Under the conditions of Theorem~\ref{thm:ch4:spectral},
+  assume $n > 3m$ and
+  $\mut r^{3/2} \leq c\, n\beta^2/\sigma^2$
+  for a sufficiently small constant $c > 0$.
+  Assume further that either $\beta = \Omega(\sigma^{1/2}L^{1/2}n^{-1/4})$
+  or $m = o(n)$.
+  If $\mBstar$ has either
+  \begin{enumerate}[label=(\roman*)]
+    \item the homogeneous structure with $\beta \leq L$, or
+    \item the heterogeneous structure with
+          Assumption~\ref{assump:ch4:mono} holding,
+  \end{enumerate}
+  then with probability at least $1 - O(n^{-6})$,
+  any solution $\mZhat$ to \eqref{eq:ch4:prime:sdp} satisfies
+  \begin{equation}\label{eq:ch4:sdp:L1:bound}
+    \|\mZhat - \mZstar\|_1
+    \leq n^2\exp\!\left\{-\frac{Cn\beta^4}{\sigma^2 L^2}\right\}.
+  \end{equation}
+\end{theorem}
+
+When $L \asymp \sigma$ and $\beta = C\sigma n^{-1/4}\log^{1/4} n$,
+the bound in Equation~\eqref{eq:ch4:sdp:L1:bound} is of order $cn$,
+which guarantees exact recovery of $\Istar$ by selecting the $m$
+indices with largest row-sum.
+Note that the SDP analysis requires a uniform lower bound $\beta$ on
+the signal entries, in contrast to the minimax lower bounds in
+Section~\ref{subsec:ch4:minimax}, which are stated in terms of the
+signal strength parameter $b$ in Equation~\eqref{eq:ch4:def:b}.
+Define the restricted class
+\begin{equation*}
+  \calB'_S(\beta, n, m) := \left\{\mB \in \Sym(n):
+    |I_{\mB}| \leq m,\;
+    \begin{array}{cc}
+      |B_{ij}| \geq \beta & \forall\, i \in I_{\mB},\, j\in I_{\mB}^c \\
+      B_{ij}=0 & \forall\, i, j \in I_{\mB}^c
+    \end{array}\right\}
+\end{equation*}
+and set $\SNR_\beta = \sqrt{N}\min_{i \in \Istar, j \in \Istarcomp}
+|B^\star_{ij}|/\sigma$.
+In Appendix~\ref{app:ch4:support:minimax}, we show that no method
+achieves exact recovery over $\calB'_S(\beta,n,m)$ when
+$\SNR_\beta < cn^{-1/4}\log^{1/4}n$, and partial recovery is
+impossible when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
+By Theorem~\ref{thm:ch4:sdp:single}, the SDP achieves both thresholds
+and is therefore minimax-optimal over $\calB'_S(\beta,n,m)$.
+
+\begin{remark}[Necessity of near-homoscedasticity for SDP]
+\label{rem:ch4:nece:homo:sdp}
+When $K = 1$ (a single treatment observation),
+Assumption~\ref{assump:ch4:homoscedastic} is necessary for the
+SDP to work.
+Given one observation $\mYo_s = \mBstar_s + \mWo_s$, any
+heteroscedastic noise $\mWo_s$ can be decomposed as
+$\mWo_s = \widetilde{\mW}_s + \mDelta_s$, where $\widetilde{\mW}_s$
+is approximately i.i.d.\ and $\mDelta_s$ captures the heteroscedastic
+component.
+Absorbing $\mDelta_s$ into the signal gives a second model
+$(\widetilde{\mBstar}_s, \widetilde{\mW}_s)$ with
+$\widetilde{\mBstar}_s = \mBstar_s + \mDelta_s$ that is
+observationally indistinguishable from the original.
+Near-homoscedasticity (Assumption~\ref{assump:ch4:homoscedastic})
+rules out such a decomposition.
+As shown in Section~\ref{subsec:ch4:sdp:multiple}, two independent
+observations sharing the same $\mBstar$ eliminate this requirement.
+\end{remark}
+
+\begin{remark}[BBP threshold and node-sparse recovery]
+  The recovery threshold 
+  $$
+  \beta \asymp \sigma n^{-1/4}\log^{1/4}n
+  $$
+  corresponds to the regime \emph{below} the BBP phase-transition
+  threshold $\sigma\sqrt{n}$: when $\beta \ll \sigma\sqrt{n}$, the
+  matrix $\mBstar_s$ does not create a detectable eigenvalue spike in
+  $\mYo_s$, and purely spectral methods cannot identify $\Istar$.
+  However, the SDP exploits the node-sparse structure of $\mBstar_s$
+  together with the row-level accuracy of Theorem~\ref{thm:ch4:spectral}
+  to achieve exact support recovery at an SNR level well below this
+  spectral threshold.
+  This is a concrete example where fine-grained entrywise and rowwise
+  analysis provides a nontrivial advantage over global spectral methods.
+\end{remark}
+
+\subsection{Multiple Observations Relax Near-Isotropy}
+\label{subsec:ch4:sdp:multiple}
+
+As noted in Remark~\ref{rem:ch4:nece:homo:sdp},
+Assumption~\ref{assump:ch4:homoscedastic} is necessary for
+single-observation support recovery.
+Remarkably, two independent observations sharing the same $\mBstar$
+eliminate this requirement entirely.
+
+Suppose $\mYo_1$ and $\mYo_2$ follow Equation~\eqref{eq:ch4:model:calG1}
+with $\mBstar_1 = \mBstar_2 = \mBstar$.
+Form residuals $\mYtil_1$ and $\mYtil_2$ as in
+Algorithm~\ref{alg:ch4:general} and set
+$\widetilde{\mCsdp} = \mYtil_1 \circ \mYtil_2$ (the entrywise
+product).
+By independence, $\E\widetilde{\mCsdp} = \mBstar \circ \mBstar$,
+which is free of the heteroscedastic bias.
+Running the SDP in Equation~\eqref{eq:ch4:prime:sdp} with
+$\widetilde{\mCsdp}$ in place of $\mCsdp$ gives the following.
+
+\begin{theorem}[SDP $\ell_1$-error bound, multiple observations]
+\label{thm:ch4:sdp:multiple}
+  Under the conditions of Theorem~\ref{thm:ch4:spectral} and with
+  $\mBstar$ as in the heterogeneous class above,
+  assume $\mut r^{3/2} \leq cn\beta^2/\sigma^2$.
+  Then with probability at least $1 - O(n^{-6})$, any solution
+  $\mZhat$ to the SDP with cost $\widetilde{\mCsdp}$ satisfies
+  \[
+    \|\mZhat - \mZstar\|_1
+    \lesssim n^2\max\!\left\{
+      \exp\!\left(-\frac{Cn\beta^2}{L^2}\right),\;
+      \exp\!\left(-\frac{Cn\beta^4}{\sigma^4}\right)
+    \right\}.
+  \]
+\end{theorem}
+
+Theorem~\ref{thm:ch4:sdp:multiple} holds without
+Assumption~\ref{assump:ch4:homoscedastic} or
+Assumption~\ref{assump:ch4:mono}.
+When $L \asymp \sigma$, it achieves the same exact and partial recovery
+thresholds established in
+Section~\ref{subsec:ch4:minimax}
+(Remark~\ref{rem:ch4:minimax:snr}).
+This illustrates a non-trivial benefit of multiple observations: not
+just variance reduction, but a qualitative relaxation of distributional
+assumptions.
+
+\subsection{Robust Extension: Truncated SDP}
+\label{sec:ch4:sdp:trunc}
+
+\input{MultipleWeightedNetworks/node-sparse/truncated-sdp}
+
+% ------------------------------------------------------------
+
+\subsection{Selecting the Sparsity Level \texorpdfstring{$m$}{m}}
+\label{sec:ch4:sdp:modelsel}
+
+\input{MultipleWeightedNetworks/technical/model_selection}
+
+% ------------------------------------------------------------
+
+\section{Estimating the Common Structure}
+\label{sec:ch4:refine}
+
+We now analyze Step~\ref{alg:ch4:step:A2} of
+Algorithm~\ref{alg:ch4:general}, refining the estimation of $\mMstar$
+after subtracting the estimated node-sparse component.
+We follow the asymmetric rearrangement strategy of
+\citet{chen2021asymmetry}, beginning with $|\calG_0| = |\calG_1| = 1$.
+
+We pursue two objectives: eigenspace estimation
+(Sections~\ref{subsec:ch4:linear-form}--\ref{subsec:ch4:l2inf}), which
+is both an independent goal and a prerequisite for entrywise recovery;
+and entrywise estimation of $\mMstar$
+(Section~\ref{subsec:ch4:entrywise}), where we show that the initial
+spectral estimator is minimax-suboptimal and construct refined
+estimators that achieve the optimal rate.
+
+\subsection{Asymmetric Rearrangement}
+\label{subsec:ch4:asym}
+
+After recovering $\Ihat_l$ for each $l \in \calG_1$, we mask the
+estimated support to obtain the matrix $\mM_l$ with entries
+$M_{l,ij} = Y^{(1)}_{l,ij}\indic\{(i,j) \in \Ihat_l^c \times
+\Ihat_l^c\}$.
+Assuming $\Istar \subseteq \Ihat_l$ (which holds with high probability),
+$\mM_l$ is free of the node-sparse component.
+We form the \emph{asymmetrically arranged} matrix $\mMasym$ by
+combining one observation from $\calG_0$ (upper triangle) and one
+masked observation from $\calG_1$ (lower triangle):
+\begin{equation}\label{eq:ch4:Masym}
+  M_{\mathrm{asym},ij}
+  = M_{1,ij}\,\indic\{i < j\} + M_{0,ij}\,\indic\{i \geq j\}.
+\end{equation}
+This construction gives $\mMasym = \mMstar + \mH$, where $\mH$ is an
+asymmetric noise matrix with independent entries satisfying
+Assumption~\ref{assump:ch4:noise}.
+Throughout this section, we assume that the true support $\Istar$ is
+successfully recovered, i.e., $\Istar \subseteq \Ihat_l$, and that
+the selected node set $\calU$ from Step~\ref{alg:ch4:step:select}
+equals $[n]$ (both of which hold with high probability under
+Assumption~\ref{assump:ch4:no-overlap}).
+The submatrix restriction may alter the coherence of $\mUstar$;
+we write $\mub = (n/r)\|\mUstar\|_{2,\infty}^2$ for the
+post-restriction coherence parameter.
+When $|\calG_0|, |\calG_1| > 1$, we divide the observations into two
+groups, form averaged matrices $\mM_1^{\avg}$ and
+$\mM_2^{\avg}$ within each group, and asymmetrically arrange them;
+the resulting matrix $\mMasym$ still has $\mMstar$ as its low-rank
+signal component.
+
+The results in this section hold under a condition weaker than
+Equation~\eqref{eq:ch4:L-sigma}:
+\begin{equation}\label{eq:ch4:L-sigma:weak}
+  L \ll \sigma \min\!\left\{
+    \frac{n}{\mub\log^{3/2} n},\;
+    \sqrt{\frac{n}{\log^3 n}}
+  \right\}.
+\end{equation}
+We adopt the estimation method proposed by \citet{cheng2021tackling},
+which provides sharp entrywise error bounds for eigenvectors under
+certain perturbation regimes.
+Let $\vu_l$ and $\vw_l$ denote the right and left eigenvectors of
+$\mMasym$ corresponding to eigenvalue $\lambda_l$:
+\begin{equation}\label{eq:ch4:left-right-eigenvec}
+  \mMasym\,\vu_l = \lambda_l\,\vu_l
+  \quad\text{and}\quad
+  \mMasym^\top\vw_l = \lambda_l\,\vw_l,
+  \qquad l \in [r].
+\end{equation}
+
+\subsection{Linear Form of Eigenvectors}
+\label{subsec:ch4:linear-form}
+
+To ensure that the leading eigenvectors of $\mMasym$ provide a
+reliable estimate of $\mUstar$, we require signal-strength and
+eigengap conditions.
+For each $l \in [r]$, define the eigengap
+$\deltastar_l := \min_{1 \leq k \leq r,\, k \neq l}
+|\lambdastar_l - \lambdastar_k|$
+and write $\deltastarmin := \min_{l \in [r]} \deltastar_l$,
+$\deltastarmax := \max_{l \in [r]} \deltastar_l$.
+
+\begin{assumption}[Signal strength]
+\label{assump:ch4:ev:lower}
+  $\lambdastar_{\min} \geq C\max\!\left\{
+    \sigma\sqrt{n\log^3 n},\; L\log^3 n\right\}$.
+\end{assumption}
+
+\begin{assumption}[Eigengap]
+\label{assump:ch4:eigengap}
+  $\deltastarmin \geq C\kappa^3 r^2
+    \max\!\left\{\mub L\log^5 n / n,\;
+    \sigma\log^{7/2} n\right\}$.
+\end{assumption}
+
+A natural spectral estimator $\mUspec$ obtained from the top-$r$
+singular subspace of $\mMasym$ satisfies, with probability
+$1 - O(n^{-5})$,
+\begin{equation}\label{eq:ch4:Uspec:tti}
+  \min_{\mO \in \bbO_r}
+  \|\mUspec \mO - \mUstar\|_{2,\infty}
+  \lesssim
+  \frac{\sigma\kappa\sqrt{\mub r} + \sigma\sqrt{r\log n}}
+       {\lambdastar_{\min}}.
+\end{equation}
+This bound has suboptimal dependence on $\mub$ in the first term.
+To understand the source of this suboptimality and to remove it,
+we analyze the perturbation of the eigenvectors of $\mMasym$ via the
+Neumann expansion
+\begin{equation}\label{eq:ch4:first-order-approx}
+  \vu_l \approx \sum_{j=1}^r
+    \frac{\lambdastar_j}{\lambdastar_l}
+    (\vustart_j\,\vu_l)\,\vustar_j
+    + \widetilde{O}\!\left(\frac{\sigma}{\lambdastar_{\min}}\right),
+\end{equation}
+which shows that $\vu_l$ is well-approximated to first order by a
+linear combination of the true eigenvectors.
+This accurate first-order expansion guides the bias-correction methods
+below.
+The following theorem makes the approximation
+in~\eqref{eq:ch4:first-order-approx} precise.
+
+\begin{theorem}[Eigenvector perturbation bounds]
+\label{thm:ch4:eigenvec}
+  Under the model in Equation~\eqref{eq:ch4:Masym} with $\mH$
+  satisfying Assumption~\ref{assump:ch4:noise} and
+  Equation~\eqref{eq:ch4:L-sigma:weak}, and under
+  Assumptions~\ref{assump:ch4:ev:lower}
+  and~\ref{assump:ch4:eigengap}, the following hold with probability
+  at least $1 - O(n^{-17})$ for all $l \in [r]$:
+  \begin{enumerate}
+    \item \textbf{($\ell_2$-perturbation.)}
+      $\min\{\|\vu_l \pm \vustar_l\|_2\}
+       \lesssim \kappa\sigma\sqrt{n\log n}\,/\,\lambdastar_{\min}
+         + \sigma\kappa^2 r\log^{7/2}n\,/\,\deltastar_l$.
+    \item \textbf{(Perturbation of linear forms.)}
+      For any fixed $\va$ with $\|\va\|_2=1$,
+      \begin{align*}
+        \min\left|\va^\top\!(\vu_l \pm \vustar_l)\right|
+        &\lesssim
+          \sigma\sqrt{\kappa^2 r\log^7 n}
+          \left\{
+            \frac{1}{\lambdastar_{\min}}
+            + \kappa r\max_{k\neq l}
+              \frac{|\va^\top\vustar_k|}{|\lambdastar_l-\lambdastar_k|}
+          \right\} \\
+        &\quad
+          + \left(
+            \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
+            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastar_{\min})^2}
+          \right)|\va^\top\vustar_l|.
+      \end{align*}
+    \item \textbf{($\ell_\infty$-perturbation.)}
+      \[
+        \min\|\vu_l \pm \vustar_l\|_\infty
+        \lesssim
+          \sigma\sqrt{\kappa^2 r\log^7 n}
+          \left\{
+            \frac{1}{\lambdastar_{\min}}
+            + \frac{\kappa r}{\deltastar_l}\sqrt{\frac{\mub}{n}}
+          \right\}
+          + \left(
+            \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
+            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastar_{\min})^2}
+          \right)\!\sqrt{\frac{\mub}{n}}.
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  The proof combines the leave-one-out techniques
+  of \citet{cheng2021tackling} with the concentration results of
+  Chapter~3.
+  Full details are in Appendix~\ref{app:ch4:linearform}.
+\end{proof}
+
+\begin{remark}
+  Theorem~\ref{thm:ch4:eigenvec} yields the approximation
+  $\vustart_k\,\vu_l \approx \widetilde{O}(\sigma/|\lambdastar_l -
+  \lambdastar_k|)$ for $k \neq l$ and
+  $\vustart_l\,\vu_l \approx 1 -
+  \widetilde{O}(\sigma^2 n/(\lambdastar_{\min})^2)$,
+  resembling the asymptotic behavior of the BBP phase transition
+  \citep{Florent2011eigenvalues}.
+  Deriving the precise limiting form in our heteroscedastic setting
+  remains open.
+\end{remark}
+
+Theorem~\ref{thm:ch4:eigenvec} shows that the naive spectral
+eigenvectors carry a coherence-dependent bias through the
+$\sqrt{\mub/n}$ terms.
+To remove this bias, we adopt the improved linear-form estimator
+of \citet{cheng2021tackling}.
+For a direction $\va \in \R^n$ and an eigenvector index $l$, define
+\begin{equation}\label{eq:ch4:linear-form:est}
+  \widehat{u}_{\va,l}
+  := \min\!\left\{
+    \sqrt{\left|\frac{(\va^\top\vu_l)(\va^\top\vw_l)}
+      {\vw_l^\top\vu_l}\right|},\;
+    \|\va\|_2
+  \right\},
+\end{equation}
+where $\vu_l$ and $\vw_l$ are the right and left eigenvectors
+defined in Equation~\eqref{eq:ch4:left-right-eigenvec}.
+The ratio $(\va^\top\vu_l)(\va^\top\vw_l)/(\vw_l^\top\vu_l)$
+approximates $(\va^\top\vustar_l)^2$ with the coherence-dependent
+bias cancelled, enabling entry-level accuracy at the optimal rate.
+
+\begin{theorem}[Improved linear-form estimator]
+\label{thm:ch4:linear-form}
+  Suppose that $\kappa = O(1)$ and $r = O(1)$.
+  Under the same assumptions as Theorem~\ref{thm:ch4:eigenvec},
+  for any $l \in [r]$, the estimator in
+  Equation~\eqref{eq:ch4:linear-form:est} satisfies
+  \begin{equation}\label{eq:ch4:improved:linear-form-bound}
+    \min\left|\widehat{u}_{\va,l} \pm \va^\top\vustar_l\right|
+    \lesssim
+    \left\{
+      \frac{1}{\lambdastar_{\min}}
+      + \max_{k\neq l}
+        \frac{|\va^\top\vustar_k|}{|\lambdastar_l - \lambdastar_k|}
+    \right\}\sqrt{\sigma^2\log^7 n}
+    + |\va^\top\vustar_l|\,
+      \frac{\sigma^2\log^7 n}{(\deltastar_l)^2}
+  \end{equation}
+  with probability at least $1 - O(n^{-17})$.
+\end{theorem}
+
+Comparing with Theorem~\ref{thm:ch4:eigenvec}(2), the improved
+estimator removes the factor $\sqrt{\kappa^2 r}$ from the leading term
+and the coherence-dependent bias from the last term.
+The following minimax lower bound, adapted from
+\citet[Theorem~3]{cheng2021tackling}, shows that
+Theorem~\ref{thm:ch4:linear-form} is rate-optimal.
+
+\begin{theorem}[Minimax lower bound for linear forms]
+\label{thm:ch4:linear-form:minimax}
+  Suppose $N \geq 1$ independent copies $\mM^{(l)} = \mMstar + \mW^{(l)}$
+  are observed, with $W^{(l)}_{ij} \sim \calN(0,(\sigma^{(l)}_{ij})^2)$
+  and $\sigma_{\min} \leq \sigma^{(l)}_{ij} \leq \sigma$.
+  If $|\lambdastar_l| \geq 4\sigma_{\min}\sqrt{n/N}$ and
+  $\deltastar_l \geq \sigma_{\min}/\sqrt{N}$, then
+  \[
+    \inf_{\widehat{u}_{\va,l}}
+    \sup
+    \E\!\left[\min\left|\widehat{u}_{\va,l} \pm
+      \va^\top\vustar_l\right|\right]
+    \geq c\left\{
+      |\va^\top\vustar_l|
+        \frac{\sigma_{\min}^2}{N(\deltastar_l)^2}
+      + \frac{\sigma_{\min}}{\sqrt{N}}
+        \max_{k\neq l}
+          \frac{|\va^\top\vustar_k|}{|\lambdastar_l - \lambdastar_k|}
+    \right\}.
+  \]
+\end{theorem}
+
+The $N$-dependence enters only through the standard variance-reduction
+factor $1/\sqrt{N}$; comparing with Theorem~\ref{thm:ch4:linear-form},
+the upper and lower bounds match up to logarithmic factors.
+
+Taking $\va = \ve_1,\ldots,\ve_n$ in Theorem~\ref{thm:ch4:linear-form}
+yields the following eigenspace estimate from a single asymmetric copy.
+
+\begin{corollary}[Eigenspace estimate from linear forms]
+\label{cor:ch4:eigenspace:single}
+  Under the same assumptions as Theorem~\ref{thm:ch4:linear-form},
+  define
+  $\widehat{u}_{l,i} :=
+  \operatorname{sgn}(u_{l,i})\,|\widehat{u}_{\ve_i,l}|$
+  and $\mUhat := (\vuhat_1,\ldots,\vuhat_r)$.
+  Then with probability at least $1 - O(n^{-16})$,
+  \[
+    \min_{\substack{\mS = \diag(s_1,\ldots,s_r)\\
+      s_l \in \{-1,1\}}}
+    \|\mUhat\mS - \mUstar\|_{2,\infty}
+    \lesssim
+    \sigma\left\{
+      \frac{1}{\lambdastar_{\min}}
+      + \frac{\sqrt{\mub/n}}{\deltastarmin}
+    \right\}\sqrt{\log^7 n}.
+  \]
+  When $\sqrt{\mub/n}/\deltastarmin \lesssim 1/\lambdastar_{\min}$,
+  this simplifies to
+  $\sigma\sqrt{\log^7 n}\,/\,\lambdastar_{\min}$,
+  matching the minimax lower bound up to logarithmic factors.
+\end{corollary}
+
+\begin{remark}[Single-copy limitations]
+\label{rem:ch4:single-copy}
+  When estimating the linear form $\va^\top\vustar_l$ from a single
+  observation $\mMasym = \mMstar + \mH$, the term
+  $\va^\top\mH\,\vustar_l$ introduces a non-negligible bias.
+  Due to the heteroscedasticity of the noise, removing this bias
+  without additional samples is challenging.
+  A similar issue arises in estimating $\mUstar$: the
+  quadratic noise term $\mH^\top\mH$ introduces systematic bias that
+  is difficult to correct in the single-sample setting.
+  As we show below, additional independent copies enable estimators
+  that match the minimax-optimal rate using conceptually simpler
+  bias-correction methods.
+\end{remark}
+
+\subsection{Subspace Estimation via Debiased Correction}
+\label{subsec:ch4:l2inf}
+
+If additional independent observations are available from
+$\calG_0$ or $\calG_1$, one can correct the bias identified in
+Remark~\ref{rem:ch4:single-copy} directly.
+Suppose that, in addition to the asymmetrically arranged matrix
+$\mMasym$, we observe two independent copies $\mM^{(1)}$ and
+$\mM^{(2)}$ (from either group).
+Define the Gram-like matrix
+\begin{equation}\label{eq:ch4:G:defin}
+  \mG :=
+  \left(\mLambda^{-1}\mU^\top \mM^{(1)} \mM^{(2)}\mU \mLambda^{-1}
+  \right)^{-1},
+\end{equation}
+where $\mU$ and $\mLambda$ are the eigenvectors and eigenvalues of
+$\mMasym$.
+Let $\mPsihat$ be the matrix square root of the symmetrized $\mG$:
+\begin{equation}\label{eq:ch4:Psihat:def}
+  \mPsihat :=
+  \left[\tfrac{1}{2}\!\left(\mG + \mG^\top\right)\right]^{1/2}.
+\end{equation}
+
+\begin{theorem}[$\ell_{2,\infty}$ eigenspace estimate, multiple copies]
+\label{thm:ch4:eigenspace}
+  Under the model in Equation~\eqref{eq:ch4:Masym} with $\mH$ satisfying
+  Assumption~\ref{assump:ch4:noise} and
+  Equation~\eqref{eq:ch4:L-sigma:weak}, and under
+  Assumptions~\ref{assump:ch4:ev:lower} and~\ref{assump:ch4:eigengap},
+  the corrected estimator $\mU\mPsihat$ satisfies
+  \begin{equation}\label{eq:ch4:eigenspace:l2infty}
+    \min_{\mO \in \bbO_r}
+    \|\mU\mPsihat - \mUstar\mO\|_{2,\infty}
+    \lesssim
+    \frac{\sigma\kappa r\sqrt{\log^7 n}}{\lambdastar_{\min}},
+  \end{equation}
+  with probability at least $1 - O(n^{-16})$.
+\end{theorem}
+
+Comparing Equation~\eqref{eq:ch4:eigenspace:l2infty} with
+the single-copy bound in
+Corollary~\ref{cor:ch4:eigenspace:single},
+the debiased estimator removes the
+$\sqrt{\mub/n}/\deltastarmin$ term entirely, yielding a rate that
+depends only on $\lambdastar_{\min}$ and logarithmic factors.
+The concentration of the Gram matrix $\mG$ around its population
+counterpart relies on the moment and tail bounds from Chapter~3:
+controlling $\|\mU^\top\mW^{(1)}\mUstar\|$ and
+$\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\|$ under heteroscedastic noise uses
+exactly the matrix Bernstein inequality of that chapter
+(Theorem~\ref{thm:ch3:moment}).
+
+\subsection{Entrywise Estimation}
+\label{subsec:ch4:entrywise}
+
+Using the spectral estimate $\mMspec := \mUspec\mLambda\mUspec^\top$
+of $\mMstar$, one has (from \citealt{chen2021spectral}, Corollary~4.3)
+\begin{equation}\label{eq:ch4:Mstar:spec}
+  \|\mMspec - \mMstar\|_\infty
+  \lesssim \sigma\kappa^2\mub r\sqrt{\frac{\log n}{n}},
+\end{equation}
+which has suboptimal $\mub$-dependence.
+The linear-form estimator $\mUhat$ from
+Corollary~\ref{cor:ch4:eigenspace:single} already yields a sharper
+entrywise rate from a single asymmetric copy.
+
+\begin{corollary}[Entrywise estimation, single copy]
+\label{cor:ch4:entrywise:single}
+  Let $\mMhat_1 := \mUhat\mLambda\mUhat^\top$, where $\mUhat$ is the
+  estimator from Corollary~\ref{cor:ch4:eigenspace:single} and
+  $\mLambda$ is the diagonal matrix of eigenvalues of $\mMasym$.
+  Under the same assumptions as Theorem~\ref{thm:ch4:eigenvec}, with
+  probability at least $1 - O(n^{-16})$,
+  \[
+    \|\mMhat_1 - \mMstar\|_\infty
+    \lesssim \sigma\sqrt{\frac{\mub\log^7 n}{n}}
+    + \frac{\sigma\lambdastar_{\max}\sqrt{\log^7 n}}{\deltastarmin}
+      \cdot\frac{\mub}{n}.
+  \]
+\end{corollary}
+
+The $\mub$-dependence improves from $\mub^1$
+  (Equation~\eqref{eq:ch4:Mstar:spec}) to $\mub^{1/2}$, a non-trivial
+  gain from the linear-form estimator.
+  With multiple copies, the bias-corrected estimator
+  \[
+    \mMhat_2 := \mU\mPsihat\mLambda\mPsihat^\top\mU^\top
+  \]
+  achieves an even sharper rate.
+
+\begin{theorem}[Entrywise estimation, multiple copies]
+\label{thm:ch4:entrywise}
+  Under the same assumptions as Theorem~\ref{thm:ch4:eigenspace},
+  \begin{equation*}
+    \|\mMhat_2 - \mMstar\|_\infty
+    \lesssim
+    \sigma\kappa^2 r^2 \sqrt{\frac{\mub\log^7 n}{n}}
+    + \frac{\mub}{n}\frac{\deltastarmax}{\deltastarmin}
+      \sigma\kappa^3 r^3\sqrt{\log^7 n},
+  \end{equation*}
+  with probability at least $1 - O(n^{-16})$.
+\end{theorem}
+
+When $\deltastarmax \asymp \deltastarmin$, Theorem~\ref{thm:ch4:entrywise}
+shows that $\mMhat_2$ achieves a near-optimal $\ell_\infty$ rate,
+matching the minimax lower bound
+(Theorem~\ref{thm:ch4:entrywise:minimax}
+in Appendix~\ref{app:ch4:entrywise:minimax}) up to logarithmic factors
+and the eigengap term.
+The benefit of having $N$ independent samples is limited to the
+standard variance-reduction factor $1/\sqrt{N}$; no further gain is
+possible in terms of the dependence on $\mub$, $n$, or $\sigma$
+(Appendix~\ref{app:ch4:entrywise:minimax}).
+
+\begin{remark}[Benefit of multiple observations]
+  The debiased estimator $\mMhat_2$ outperforms both naive spectral
+  averaging and single-observation estimators in the following sense.
+  Naive averaging of $N$ copies reduces the spectral estimate's error
+  by $\sqrt{N}$, but preserves the suboptimal $\mub$ dependence in
+  Equation~\eqref{eq:ch4:Mstar:spec}.
+  The single-copy estimator $\mMhat_1$
+  (Corollary~\ref{cor:ch4:entrywise:single}) already improves the
+  $\mub$-dependence from $\mub^1$ to $\mub^{1/2}$, but requires a
+  sufficiently large eigengap.
+  Debiasing with additional copies
+  (Theorem~\ref{thm:ch4:entrywise}) achieves the same
+  $\mub^{1/2}$ rate under weaker eigengap conditions---a qualitative
+  improvement enabled by the asymmetric arrangement and the
+  concentration bounds of Chapter~3.
+\end{remark}
+
+\section{Numerical Experiments}
+\label{sec:ch4:numerics}
+
+We complement the theoretical results with a systematic empirical
+study covering the SDP computational setup
+(Section~\ref{subsec:ch4:exp:setup}), the support recovery phase
+transition (Section~\ref{subsec:ch4:exp:support}), the effect of
+low-coherence row selection
+(Section~\ref{subsec:ch4:exp:step2}), single- vs.\ multiple-copy
+SDPs (Section~\ref{subsec:ch4:exp:multicopy}), the truncated SDP
+under heavy-tailed noise (Section~\ref{subsec:ch4:exp:trunc}),
+common-structure estimation
+(Section~\ref{subsec:ch4:exp:mstar}), and eigengap sensitivity
+(Section~\ref{subsec:ch4:exp:eigengap}).
+
+\subsection{Computational Setup}
+\label{subsec:ch4:exp:setup}
+
+\input{MultipleWeightedNetworks/technical/experiment_details}
+
+% ------------------------------------------------------------
+\subsection{Support Recovery: Phase Transition}
+\label{subsec:ch4:exp:support}
+
+We verify the support recovery threshold $\beta \asymp
+\sigma n^{-1/4}\log^{1/4}n$ from Theorem~\ref{thm:ch4:sdp:single}.
+Noise matrices are generated with independent Gaussian entries;
+we also test heteroscedastic noise with $\sigma_{ij}$ drawn uniformly
+from $[\sigma_{\min},\sigma_{\max}]$ to confirm robustness.
+The perturbation $\mBstar$ is constructed by selecting $\Istar \subset [n]$
+at random with $|\Istar| = m = 10$ and sampling rows indexed by $\Istar$
+from $\mathcal{N}(0,\sigma_B^2)$ (then symmetrizing).
+We vary $\sigma_B = C\sigma n^{-1/4}\log^{1/4}n$ for
+$C \in \{0.8,1.2,1.6,2.0,2.4\}$ and record the false negative rate
+$\FNR = 1 - |\Ihat \cap \Istar|/|\Istar|$ over 30 trials.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.55\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}
+  \caption{%
+    False negative rate (FNR) for recovering $\Istar$ via SDP
+    as a function of sample size $n$ (log scale), for signal strength
+    constant $C \in \{0.8, 1.2, 1.6, 2.0, 2.4\}$ in
+    $\sigma_B = Cn^{-1/4}\log^{1/4} n$.
+    A phase transition is visible near $C \approx 1.6$:
+    below this threshold the FNR diverges, above it recovery succeeds.
+    Shaded bands are 95\% bootstrap confidence intervals over 30 trials.
+  }
+  \label{fig:ch4:support:phase}
+\end{figure}
+
+Figure~\ref{fig:ch4:support:phase} shows a clear phase transition near
+$C \approx 1.6$.
+When $C \leq 1.2$ the FNR grows with $n$; when $C \geq 2.0$ the FNR
+converges to zero.
+This is consistent with the exact recovery threshold of
+$\Omega(n^{1/4}\log^{1/4}n)$ derived in
+Theorem~\ref{thm:ch4:support:minimax}.
+The two methods perform similarly here, since
+Assumption~\ref{assump:ch4:homoscedastic} is satisfied.
+
+To probe the partial recovery threshold more finely, we repeat the
+experiment over a denser grid of signal strengths
+$C \in \{1.3, 1.4, 1.5, 1.6, 1.7, 1.8\}$, running 100 trials
+per setting.
+
+\input{MultipleWeightedNetworks/technical/partial_recovery_exp}
+
+% ------------------------------------------------------------
+\subsection{Effect of Low-Coherence Row Selection}
+\label{subsec:ch4:exp:step2}
+
+\input{MultipleWeightedNetworks/technical/step_2_effect}
+
+% ------------------------------------------------------------
+\subsection{Multiple vs.\ Single Copy in SDP}
+\label{subsec:ch4:exp:multicopy}
+
+\input{MultipleWeightedNetworks/technical/multi_sdp_exp}
+
+% ------------------------------------------------------------
+\subsection{Truncated SDP under Heavy-Tailed Noise}
+\label{subsec:ch4:exp:trunc}
+
+\input{MultipleWeightedNetworks/technical/trunc_sdp_exp}
+
+% ------------------------------------------------------------
+\subsection{Improved Common-Structure Estimation}
+\label{subsec:ch4:exp:mstar}
+
+We validate Theorems~\ref{thm:ch4:eigenspace} and~\ref{thm:ch4:entrywise}
+by comparing three estimators of $\mMstar$:
+
+\begin{enumerate}
+  \item \textbf{Single-pair debiased ($\mMhat_1$):}
+    Apply the linear-form eigenspace estimator $\mUhat$ from
+    Section~\ref{subsec:ch4:l2inf} to the averaged asymmetrically
+    arranged matrix; set $\mMhat_1 = \mUhat\mLambda\mUhat^\top$.
+  \item \textbf{Naive spectral averaging ($\mMspec$):}
+    Average all four matrices $\mY_{ij}$ for $i,j \in [2]$ and
+    apply rank-$r$ truncated SVD.
+  \item \textbf{Refined debiased ($\mMhat_2$):}
+    Use $\mU\mPsihat\mLambda\mPsihat^\top\mU^\top$ from
+    Theorem~\ref{thm:ch4:entrywise}.
+\end{enumerate}
+
+We set rank $r = 3$, vary $n$ from $700$ to $40000$, and consider
+coherence $\mu \in \{n^{4/5}, n^{5/6}\}$ with
+$\lambdastar_{\min} = 2.05\sqrt{n}$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{MultipleWeightedNetworks/code/exp5plotU_split_lam0.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{MultipleWeightedNetworks/code/exp5plotM_split_lam0.png}
+  \end{minipage}
+  \caption{%
+    Estimation errors as a function of $n$ (log--log scale) for
+    $\mu = n^{4/5}$ (left panels) and $\mu = n^{5/6}$ (right panels),
+    with $\lambdastar_{\min} = 2.05\sqrt{n}$ and rank $r = 3$.
+    \textbf{Left:} $\ell_{2,\infty}$ error of $\mUstar$ for three
+    estimators: $\mU\mPsihat$ (blue), $\mUhat$ (orange),
+    and the spectral estimate $\mUspec$ (green).
+    \textbf{Right:} $\ell_\infty$ error of $\mMstar$ for
+    $\mMhat_2$ (blue), $\mMhat_1$ (orange), and
+    $\mMspec$ (green).
+    Shaded bands are 95\% bootstrap confidence intervals.
+  }
+  \label{fig:ch4:mstar}
+\end{figure}
+
+The results in Figure~\ref{fig:ch4:mstar} confirm the theoretical
+predictions.
+For subspace estimation, $\mUhat$ has the largest error, dominated by
+$\sqrt{\mub/n}/\deltastarmin$ (the bound in Equation~\eqref{eq:ch4:eigenspace:l2infty});
+$\mUspec$ performs best at moderate $n$ but plateaus and is eventually
+surpassed by $\mU\mPsihat$ as $n$ grows, with the crossover at smaller
+$n$ for larger $\mu$.
+For entrywise matrix estimation, $\mMhat_1$ and $\mMspec$ both
+exhibit errors that grow with $n$, consistent with the $\mub$-scaling
+in Equation~\eqref{eq:ch4:Mstar:spec};
+$\mMhat_2$ remains flat or decreases, confirming the $\sqrt{\mub/n}$
+rate of Theorem~\ref{thm:ch4:entrywise}.
+
+Additional results for a larger minimum eigenvalue
+$\lambdastar_{\min} = 3\sqrt{n}$ under the same coherence levels
+are given below.
+
+\input{MultipleWeightedNetworks/technical/exp_mstar}
+
+% ------------------------------------------------------------
+\subsection{Sensitivity to Eigengap Ratio}
+\label{subsec:ch4:exp:eigengap}
+
+\input{MultipleWeightedNetworks/technical/varying_ratio_exp}
+
+\section{Discussion}
+\label{sec:ch4:discussion}
+
+\paragraph{Summary.}
+This chapter has introduced a statistical framework for multiple
+weighted networks under a two-group model with node-sparse differences
+and a shared low-rank structure.
+The two central results are: (i) the SDP of subroutine $\calA_1$
+recovers node-level support at near-minimal SNR, leveraging the
+row-wise localization of Theorem~\ref{thm:ch4:spectral} to operate
+below the BBP threshold; and (ii) the debiased refinement of
+subroutine $\calA_2$ achieves near-minimax-optimal $\ell_{2,\infty}$
+subspace and $\ell_\infty$ matrix estimation, improving the coherence
+dependence from $\mub$ to $\sqrt{\mub}$ by exploiting the
+concentration machinery of Chapter~3.
+Three extensions round out the picture: the multiple-observation SDP
+(Theorem~\ref{thm:ch4:sdp:multiple}) removes the near-homoscedasticity
+requirement; the truncated SDP (Theorem~\ref{thm:ch4:sdp:trunc}) extends
+exact recovery to heavy-tailed noise via a simple preprocessing step;
+and a heuristic model-selection procedure
+(Section~\ref{sec:ch4:sdp:modelsel}) enables data-driven choice of
+the sparsity level $m$.
+Matching minimax lower bounds
+(Section~\ref{subsec:ch4:minimax} and
+Appendix~\ref{app:ch4:entrywise:minimax})
+confirm that both estimators are rate-optimal.
+Additional theoretical results—the LSE rate (Appendix~\ref{app:ch4:mle})
+and the linear form of eigenvectors (Appendix~\ref{app:ch4:linearform})—
+are collected in the appendix together with all proofs.
+
+\paragraph{Low-rank estimation.}
+Our bias-corrected estimator $\mMhat_2$ achieves near-optimal
+entrywise rates, but outperforms $\mMspec$ only for sufficiently large
+$n$; improving the transition point would enhance practical utility.
+The limits of $\ell_{2,\infty}$ estimation from a single observation
+remain an open problem: it is not known whether coherence-independent
+subspace estimation is possible without additional copies.
+
+\paragraph{Node-sparse structure.}
+Extending the framework to binary or count-valued networks would
+require robust loss functions, since the SDP is based on a squared
+loss and is sensitive to outliers.
+We have shown that simple entrywise truncation suffices for
+heavy-tailed continuous noise (Theorem~\ref{thm:ch4:sdp:trunc});
+developing analogues for discrete or mixed-type observations is a
+natural next step.
+The computational barriers to node-sparse recovery remain an active
+research direction.
+
+\paragraph{Bridge to Chapter~5.}
+Chapters~2--4 have progressively developed the theory of fine-grained
+spectral estimation: from coherence-free bounds for a single spiked
+matrix, through sharper concentration under heteroscedastic noise, to
+joint estimation across multiple networks with localized heterogeneity.
+The next chapter changes perspective entirely: rather than proving
+theoretical guarantees for a specified statistical model, Chapter~5
+examines latent directions empirically in the learned representation
+spaces of modern transformer models, bringing the language of latent
+geometry into settings where precise noise models are not available.

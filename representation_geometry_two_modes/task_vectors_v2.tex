@@ -17,6 +17,7 @@ For a given layer, task vectors are $\{\vtheta_{k}\}_{k \le K} \subset \R^d$ def
 \end{defn}
 We include centering in the definition so that $\sum_{k \le K} \vtheta_{k} = \vzero$. Prior studies show that transformers rely on task vectors to ``summarize'' context information \citep{hendel2023context, yang2025task}. We formalize this intuition with the following core properties.
 
+
 \paragraph{P1.~Long-context decoupling.} The first desired property requires that given infinite context, hidden states encode two functionally distinct components besides the mean vector: $\vtheta_{z}$ means that the model successfully infers the latent $z$ from the long context, and  $\vnu_{a}$ encoding the current token $s_t = a$ is necessary for predicting the next token (for Markovian sequences). Formally, there exist token-encoding vectors $\{\vnu_a\}_{a \in \mathcal{V}} \subset \R^d$ such that
 \begin{equation}
 \Bigl\| \vh_t - (\underbrace{\vmu_t}_{\text{global mean}} + \underbrace{\vtheta_{z}}_{\text{task inference}} + \underbrace{\vnu_{s_t}}_{\text{token encoding}}) \Bigr\|_2^2 \to 0
@@ -53,7 +54,7 @@ Note that \texttt{P2} and \texttt{P3} implies \texttt{P1}: the coefficients coll
 on the true task. 
 %\YZ{Do we want to comment that it is theoretically possible to map $\vtheta_z + \vnu_{s_t}$ to the probability vector $p(\cdot \mid s_t, z)$? It is one possibility for a model to use its internal representation to encode Bayesian posterior, but I am not sure if this argument holds generally.}
 
-\subsection{Empirical evaluation of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
+\subsection{Evaluation results of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
 We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ with empirical averages over a test sample of 1,024 independent sequences (?). For simplicity,  denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
 
 \paragraph{Evaluating long-context decoupling.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,

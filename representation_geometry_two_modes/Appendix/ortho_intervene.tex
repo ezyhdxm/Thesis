@@ -107,13 +107,16 @@ $\hat{\mV}_{\mathrm{opt}}^\top \vh$ on a held-out probe set of size
 $N_{\mathrm{probe}}$, and $R^2$ is reported on an 80/20 validation split.
 
 \paragraph{Hyperparameters.}
-Unless stated otherwise, we use $B = 64$, $B_{\mathrm{opt}} = 32$,
-$\gamma = 1$, $s = 1$ direction,
+Unless stated otherwise, we use $B_{\mathrm{opt}} = 256$, $\gamma = 1$,
+patience $50$ steps without improvement in a smoothed objective with EMA
+coefficient $0.1$,
 $\rho = \lfloor 0.9 \cdot \operatorname{rank}(\mW_{\mathrm{res}})\rfloor$
 token-protection components,
-$|\gT| = 10$ fit positions (late in the sequence),
 $|\gT_{\mathrm{eval}}| = T$ (all positions), and
-$N_{\mathrm{probe}} = 1000$ probe samples.
+$N_{\mathrm{probe}} = 1024$ probe samples.
+The rank $s$ of the optimised subspace varies by experiment:
+$s = 6$ for \texttt{E1} and \texttt{E3}, and $s = 2$ for \texttt{E2}.
+Linear probes are fitted on a held-out set (80/20 validation split) of size $N_{\mathrm{probe}}$ that is disjoint from the optimisation batches, so the reported $R^2$ values are not inflated by overfitting.
 
 \subsection{Per-Layer Intervention Results}
 \label{app:intervention_perlayer}

@@ -1,0 +1,44 @@
+\subsection{A mathematical definition of task vectors}
+
+Suppose that, conditioning on $Z = k$, the input sequence $s_1,s_2,s_3,\ldots$ satisfies the Markov property. Given a context $s_{\le t} = (s_1,\ldots,s_t)$, the hidden state at layer $\ell$ is $\vh_t^{(\ell)} = F_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ where $F_t^{(\ell)}$ is a function given by the transformer model. We will also say that $\vh_1^{(\ell)}, \vh_2^{(\ell)}, \vh_3^{(\ell)}, \ldots$ are representations of $s_1,s_2,s_3,\ldots$ at layer $\ell$. We shall suppress the superscript $\ell$ whenever our analysis holds for a generic layer $\ell$.
+
+To formalize the intuition that task vectors encode latents, we state two definition properties. Let $z,s_1,s_2,\ldots$ be drawn from the training distribution, and $\vmu_t := \E_{s \sim \gP}[\vh_t]$ be the mean representation.
+\begin{enumerate}
+    \item \textbf{Long-context stability:} there exists nonrandom vectors $\{\vtheta_{k,a}\}_{k\le K, a \in V} \subset \R^d$ such that almost surely\footnote{This means the equation holds with probability 1. Note that hidden states are random vectors.}
+    \begin{equation}\label{def:1}
+        \lim_{t\to \infty} \big[ \vh_t - (\vmu_t + \vtheta_{z,s_t}) \big] = \vzero \; .
+    \end{equation}
+    \item \textbf{Linear interpolation:} there exists $\beta_{t,k} := \beta_{t,k}(s_{\le t})$ with $\beta_{t,k} \ge 0, \sum_k\beta_{t,k}=1$ such that
+\begin{equation}\label{def:2}
+    \vh_t = \vmu_t + \sum_{k=1}^K \beta_{t,k}\, \vtheta_{k,s_t} + \vepsilon_t\;,
+\end{equation}
+where $\vepsilon_t$ is a residual. %satisfying $\|\vepsilon_t\| \to 0$ as $t \to \infty$ almost surely.
+%We will say that $\{\vtheta_{k,a}\}_{k\le K, a \in V}$ are \textit{(perfect) task vectors} if the above two conditions are satisfied. In practice, transformers may not learn the perfect task vectors due to finite context length, optimization issues, etc; nevertheless, the two conditions provide quantitative evaluation criteria.
+We say that a model admits \textit{task-token vectors} $\{\vtheta_{k,a}\}$ if the above two conditions are approximately satisfied. In practice, transformers may not satisfy them perfectly due to finite context length, optimization imperfections, and limited model capacity; nevertheless, the two conditions provide quantitative evaluation criteria via the task-vector $R^2$ (Section~\ref{sec:eval-task-vectors}).
+
+
+%\paragraph{Interpretations of definition: context summarization and posterior belief state.}
+\paragraph{Interpretation: the definition formalizes  LRH and superposition.}
+%We view $\vtheta_{k,a}$ as a vector that encodes both the latent $z=k$ and the current token $s_t = a$. Given a long context, a performant model should be able to infer the latent $z$ and---since past tokens are irrelevant for next-token probabilities by the Markov property---makes accurate prediction based on the current token $s_t = a$. In this regard, $\vtheta_{k,a}$ summarizes the context into a single vector relevant for next-token prediction.
+
+Under the Markov property, the Bayes-optimal prediction at time $t$ depends only on the latent $z$ and the current token $s_t$; the entire history $s_{<t}$ is relevant only insofar as it identifies $z$. The task-token vector $\vtheta_{z,s_t}$ can therefore be viewed as a \emph{context summary}: it compresses an arbitrarily long history into a single vector that is sufficient for next-token prediction. Property~1 requires that such a summary emerges as the context grows---the hidden state converges to the stable encoding $\vtheta_{z,s_t}$, which is a form of the linear representation hypothesis. Property~2 describes how the model handles uncertainty at finite context: rather than committing to a single task, it maintains a convex combination of task-token vectors weighted by belief coefficients $\beta_{t,k}$, which is a form of superposition. As the model accumulates more evidence, the coefficients $\beta_{t,k}$ concentrate on the true task and the residual $\veps_t$ vanishes. The coefficients $\beta_{t,k}$ play the role of the Bayesian posterior $\P(z{=}k \mid s_{\le t})$; this connection is made precise in Section~\ref{sec:posterior}.
+
+%Long-context stability requires that the hidden state converges to the task-encoding limit $\vtheta_{z,s_t}$ as $t$ becomes large, which is a basic requirement for context summarization. This condition is a form of the linear representation hypothesis: as latents represent concepts and tasks, they are encoded as vectors in a stable manner. Linear interpolation requires that a hidden state is a linear combination of task vectors, with $\beta_{t,k}$ encoding a model's belief about the observed sequence $s_{\le t}$ being generated under $z=k$. This linear property of hidden states is a formulation of superposition.  
+
+\paragraph{Additive separability.}
+Prior work \cite{} finds that task vectors are token-independent in certain ICL tasks: there exists nonrandom vectors $\{\vtheta_k\}_{k \le K}, \{\vnu_a\}_{a \le V} \subset \R^d$ such that the following additivity holds:
+\begin{equation}\label{eq:separability}
+    \vtheta_{k,a} = \vtheta_k + \vnu_a, \qquad \text{for all}~k \le K, ~ a \in V,
+\end{equation}
+we call $\{\vtheta_k\}_{k\le K}$ the \textit{task vectors} (token-independent) and $\{\vnu_a\}_{a \in V}$ the \textit{token embeddings}. The interpolation formula then simplifies to $\vh_t = \vmu_t + \sum_k \beta_{t,k}\,\vtheta_k + \vnu_{s_t} + \vepsilon_t$, disentangling the task component from the token component. Under this additional property, the model disentangles task inference from prediction, as the former only depends on $\vtheta_k$ and the latter on $\vnu_k$. As simpler representations, $\{\vtheta_k\}_{k \le K}, \{\vnu_a\}_{a \le V}$ requires $K+|V|$ vectors in total instead of $K|V|$. Additive separability is not assumed in the definition; we test it empirically via ANOVA and ANCOVA in Section~\ref{sec:eval-task-vectors}.
+
+\paragraph{Computation of task vectors.}
+%In our experiments, we calculate $\vtheta_{k,a}$ as an empirical estimate of $\E[\vh_t-\vmu \mid z=k, s_t=a]$: given a batch of 1,000 (?) independently sampled sequence $s_1,s_2,\ldots,$ \YZ{...} The resulting estimate is denoted by $\hat \vtheta_{k,a}$.
+
+We extract task vectors via a joint linear probe. For each sequence, we compute the oracle Bayesian posterior $\vpi_t \in \Delta^{K-1}$ and extract the hidden state $\vh_t$ and the current token (or input vector) $\vx_t$ at selected positions. We then fit the joint OLS model
+\begin{equation}\label{eq:probe}
+\vh_t \;=\; \vpi_t^\top \mW_{\mathrm{task}} + \vx_t^\top \mW_{\mathrm{tok}} + \vb + \text{residual},
+\end{equation}
+where $\mW_{\mathrm{task}} \in \R^{K \times d}$. The joint fit ensures that $\mW_{\mathrm{task}}$ captures the variation in $\vh_t$ attributable to the posterior $\vpi_t$ after controlling for the token $\vx_t$ (Frisch--Waugh--Lovell). The task vector for task $k$ is the centered row $\hat{\vtheta}_k = \mW_{\mathrm{task}}[k,:] - \bar{\mW}_{\mathrm{task}}$. Full details are given in Appendix~\ref{app:task-vec-extract}.
+
+For the separability analysis (Section~\ref{sec:eval-task-vectors}), we additionally compute token-conditioned cell means $\hat{\vtheta}_{k,a} = \E[\vh_t \mid z{=}k,\, s_t{=}a]$ by fixing the token at a given position and averaging the hidden states over $B$ independently sampled contexts. These are used for the ANOVA, ANCOVA, and task-vector $R^2$ computations.

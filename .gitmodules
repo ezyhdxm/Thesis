@@ -1,0 +1,3 @@
+[submodule "representation_geometry_two_modes"]
+	path = representation_geometry_two_modes
+	url = https://github.com/ezyhdxm/representation-geometry-two-modes.git
