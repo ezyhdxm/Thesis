@@ -47,6 +47,7 @@ Below, we first prove a few concentration inequalities.
 
 \begin{figure}[h]
     \centering
+    \BeginAccSupp{ActualText={Schematic of the overlap pattern between index sets I and I-star when I-star equals the set {1,...,m} and the intersection I cap I-star has size m minus k. The diagram shows a large n-by-n square subdivided by nested rectangles whose row/column blocks have sizes m-k, k, and k. Two orange-hatched triangular and trapezoidal regions mark entries in S_I minus S_{I-star} that contribute to the first-order deviation, while a purple-hatched trapezoidal region marks entries contributing to the second-order deviation. Dashed lines indicate the shared diagonal.}}%
     \begin{tikzpicture}
         % Define square size
         \def\s{4.5}
@@ -73,7 +74,8 @@ Below, we first prove a few concentration inequalities.
         \fill[pattern=north east lines, pattern color = orange!50] (3*\d+\o,{\s-(\d+\o)}) -- (\s,\s-\d-\o) -- (\s,\s-2*\d-\o) -- (3*\d+\o,\s-2*\d-\o) -- cycle;
         \fill[pattern=north east lines, pattern color = purple!50] (2*\d+\o,{\s-(2*\d+\o)}) -- (\s,\s-2*\d-\o) -- (\s,\s-3*\d-\o) -- (3*\d+\o,\s-3*\d-\o) -- cycle;
 
-    \end{tikzpicture} 
+    \end{tikzpicture}%
+    \EndAccSupp{}
     \caption{The overlap pattern of $I$ and $\Istar$ when $\Istar = [m]$ and $|I \cap \Istar| = m-k$.}
     \label{fig:mle}
 \end{figure}

@@ -87,7 +87,7 @@ task $k$:
 where the inner sums over $i$ run over the $B$ sequences assigned to each task.
 By construction $\sum_k \hat{\vtheta}_k = \vzero$.
 
-\subsection{Computing projection coefficients $\beta_{t,k}$}%
+\subsection{Computing projection coefficients \texorpdfstring{$\beta_{t,k}$}{beta(t,k)}}%
 \label{app:ch5:lambda-computation}
 
 Let $\hat{\vtheta}_1, \ldots, \hat{\vtheta}_K \in \mathbb{R}^d$ be the
@@ -121,7 +121,7 @@ $\rho = \max\{j : \beta_{(j)} - \tfrac{1}{j}(\sum_{i=1}^j \beta_{(i)} - 1) > 0\}
 set $\tau = \tfrac{1}{\rho}(\sum_{i=1}^\rho \beta_{(i)} - 1)$, and return
 $\max(\beta_{t,k} - \tau, 0)$.
 
-\subsection{$\alpha$-Injection}\label{app:ch5:alpha-injection}
+\subsection{\texorpdfstring{$\alpha$}{alpha}-Injection}\label{app:ch5:alpha-injection}
 
 To obtain causal evidence for the interpolation model, we intervene on the
 hidden state at layer $\ell$ during the forward pass.
@@ -1025,6 +1025,10 @@ architecture and training hyperparameters used in all experiments.
 \begin{table}[h]
 \centering
 \small
+\caption{Architecture hyperparameters.
+All models are decoder-only transformers with pre-layer-norm and $4\times$
+MLP expansion.}
+\label{tab:ch5:app-arch}
 \begin{tabular}{lccccccc}
 \toprule
  & Layers & Heads & $d$ & FF dim & $T$ & Pos.\ enc. & Batch \\
@@ -1035,15 +1039,17 @@ Planted Dyck      & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
 Linear regression & 16 & 2 & 128 & 512 & 128 & rotary & 256 \\
 \bottomrule
 \end{tabular}
-\caption{Architecture hyperparameters.
-All models are decoder-only transformers with pre-layer-norm and $4\times$
-MLP expansion.}
-\label{tab:ch5:app-arch}
 \end{table}
 
 \begin{table}[h]
 \centering
 \small
+\caption{Training hyperparameters.
+All experiments use the AdamW optimizer.
+The triangle schedule linearly increases the learning rate during warmup and
+then linearly decays it to the minimum; the cosine schedule uses cosine
+annealing after warmup.}
+\label{tab:ch5:app-training}
 \begin{tabular}{lccccccc}
 \toprule
  & Steps & LR & Weight decay & Warmup & Schedule & Grad clip & Min LR \\
@@ -1058,12 +1064,6 @@ Linear regression & 30\,k & $2\!\times\!10^{-4}$ & $1\!\times\!10^{-4}$
   & 15\,k & triangle & --- & $10^{-5}$ \\
 \bottomrule
 \end{tabular}
-\caption{Training hyperparameters.
-All experiments use the AdamW optimizer.
-The triangle schedule linearly increases the learning rate during warmup and
-then linearly decays it to the minimum; the cosine schedule uses cosine
-annealing after warmup.}
-\label{tab:ch5:app-training}
 \end{table}
 
 % ---------------------------------------------------------------------------
