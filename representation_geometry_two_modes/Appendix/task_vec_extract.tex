@@ -1,63 +1,25 @@
-\subsection{Extracting Hidden Representations}
+\subsection{Extracting and Estimating Task Vectors}
 \label{sec:extracting-hiddens}
 
-The decoder-only transformers described in Section~\ref{sec:setup} use a
-Pre-LayerNorm (Pre-LN) architecture in which each layer $\ell \in [L]$
-consists of a multi-head self-attention sub-block (\texttt{MHA}) followed
-by a feed-forward sub-block (\texttt{MLP}), each preceded by layer
-normalisation (\texttt{LN}) and connected via a \emph{residual stream}.
-Letting $\mH^{(\ell-1)} \in \R^{n \times D}$ denote the residual stream
-entering layer $\ell$ (with $n$ the sequence length and $D$ the embedding
-dimension), the stream is updated in two steps:
-\begin{align}
+We consider a Pre-LN decoder-only transformer, where each layer $\ell \in [L]$
+updates a residual stream $\mH^{(\ell-1)} \in \R^{T \times D}$ via
+\begin{align*}
 \widetilde{\mH}^{(\ell)}
 &= \mH^{(\ell-1)} + \texttt{MHA}\bigl(\texttt{LN}(\mH^{(\ell-1)})\bigr),
-\label{eq:attn-subblock}
 \\
 \mH^{(\ell)}
 &= \widetilde{\mH}^{(\ell)} + \texttt{MLP}\bigl(\texttt{LN}(\widetilde{\mH}^{(\ell)})\bigr).
-\label{eq:mlp-subblock}
-\end{align}
+\end{align*}
+We write $\mH^{(\ell)} = [\vh_1^{(\ell)}, \dots, \vh_T^{(\ell)}]^\top$ for the
+collection of residual stream representations across positions.
 
-We read from the residual stream at the intermediate point
-$\widetilde{\mH}^{(\ell)}$, after the attention sub-block has aggregated
-context but before the \texttt{MLP} sub-block.
-Writing $\vh_t^{(\ell)} \in \R^D$ for the hidden state at position~$t$ and
-layer~$\ell$, the extracted vector is the row of $\widetilde{\mH}^{(\ell)}$
-at position~$t$:
-\begin{equation}
-\label{eq:extract}
-\vh_t^{(\ell)}
-\;:=\;
-\mH^{(\ell-1)}_t + \texttt{MHA}\bigl(\texttt{LN}(\mH^{(\ell-1)})\bigr)_t,
-\end{equation}
-where subscript~$t$ selects the output at position~$t$.
-For each selected position we collect $\bigl\{\vh_t^{(\ell)}\bigr\}_{\ell=1}^{L}$,
-yielding a layer-wise stack of representations.
-%A diagram of the extraction procedure is shown in Figure~\ref{fig:task_vec_extract_diagram}.
+We extract representations from the residual stream after the full layer
+update, i.e., from $\mH^{(\ell)}$, and for each position $t$ collect the
+layer-wise trajectory $\{\vh_t^{(\ell)}\}_{\ell=1}^L$.
 
 \paragraph{Extraction positions.}
-No delimiter or padding tokens are inserted between content tokens.
-For experiments \texttt{E1}, \texttt{E3}, and \texttt{E4} (discrete-token tasks),
-the input sequence is $[s_1, s_2, \dots, s_n]$ and we extract at every
-position except the last, i.e.\ $t \in \{1, \dots, n{-}1\}$.
-For experiment \texttt{E2} (linear regression), the sequence alternates
-between $D$-dimensional input vectors and scalar targets,
-$[\vx_1, y_1, \vx_2, y_2, \dots, \vx_{T/2}, y_{T/2}]$;
-we extract at the input positions $\vx_t$ only,
-since these are the positions at which the model predicts the
-corresponding target $y_t$.
-In both cases $\vh_t^{(\ell)}$ represents the model state at position~$t$
-after the attention sub-block of layer~$\ell$ has incorporated all preceding
-context.
-
-
-
-
-
-
-%\input{Appendix/task_vec_extract_diagram}
-
-
-
-
+For discrete-token tasks (\texttt{E1}, \texttt{E3}, \texttt{E4}), the input
+sequence is $[s_1, \dots, s_T]$ and we extract at all positions, $t \in \{1, \dots, T\}$. For the linear regression task
+(\texttt{E2}), the sequence alternates between inputs and targets,
+$[\vx_1, y_1, \vx_2, y_2, \dots, \vx_{T/2}, y_{T/2}]$; we extract only at
+input positions $\vx_t$, which are the prediction locations for $y_t$.

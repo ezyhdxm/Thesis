@@ -1,0 +1,51 @@
+\section{Introduction}\label{sec:intro}
+
+Large language models (LLMs) have exhibited impressive performance, but the fundamental mechanism underlying their generalization behavior remains opaque. Empirical studies reveal dual generalization/inference modes coexist in LLMs: implementing in-distribution (ID) task retrieval and sometimes learning out-of-distribution (OOD) tasks in context. However, their internal representations under the two inference modes are obscure, which motivates the following questions: \textit{How do internal representations summarize contexts and ``retrieve'' memorized tasks? How is the geometry changed when a novel task lies outside the training support?}
+
+Developing a unified framework---which connects internal representation geometry and external generalization behavior---will greatly advance our understanding about model internals and generalization properties. Yet, existing mechanistic analysis falls short of establishing such internal-external links due to the opacity of training data. In this paper, we aim to address these questions through synthetic experiments where we train small 
+transformers from scratch on carefully controlled data, together with supporting evidence from pretrained LLMs. This approach allows us to rigorously define and measure mathematical properties of representations and generalization.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.9\textwidth]{main-Figs/main-drawio.pdf}
+\caption{
+\textbf{Connections between data distribution and representation geometry.} 
+%An illustration shows that task vectors encode latents.} 
+In the synthetic \textit{rolling biased dice} experiment, each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents. Two orthogonal subspaces largely determine a model's inference mode and generalization behavior.} 
+\label{fig:main}
+\end{figure}
+
+\paragraph{Background 1: Emergence of two inference modes.} Since the advent of in-context learning (ICL) \citep{brown2020language}, researchers have identified two distinct modes of generalization (or task inference) \citep{pan2023context, park2024competition}, which we term as follows: (i) \textbf{Bayesian task retrieval}, in which the model uses the context to update an implicit posterior over latent tasks seen during training, effectively retrieving previously learned tasks or behaviors; (ii) \textbf{Extrapolative task learning}, in which the model succeeds on OOD prompts associated with latents outside the support of the training distribution, effectively solving novel tasks in context. External generalization behaviors are often evaluated with black-box approaches.
+
+\paragraph{Background 2: Internal representations encoding latent tasks.} Since word embedding \citep{mikolov2013efficient, pennington-etal-2014-glove}, it is generally believed that hidden states encode concepts as linear subspaces, an idea known as the \textit{linear representation hypothesis} (LRH) \citep{mikolov-etal-2013-linguistic, mikolov2013distributed, parklinear}. For ICL, \cite{hendel2023context} discovered that LLMs use in-context examples internally to form task-encoding vectors, commonly called \textit{task vectors}.  Concretely, given a prompt $s = (x_1, f(x_1), x_2, f(x_2), \ldots, x_n, f(x_n), x_{\mathrm{test}})$, an LLM can often infer the mapping $f$ from the demonstrations and correctly predict $f(x_{\mathrm{test}})$. Internally, the hidden state in a middle layer contains a task-specific component $\vtheta_f$ that steers the model toward the correct continuation. Internal representations are often analyzed with white-box mechanistic interpretability techniques.
+
+\begin{wrapfigure}{r}{0.5\textwidth}
+\vspace{-6pt}
+\centering
+\includegraphics[width=0.45\textwidth]{main-Figs/real_llm_traj_l20.png}
+\caption{
+\textbf{Task-subspace trajectories in a pretrained LLM (Qwen2.5-7B, layer~20).} Task vectors corresponding to 3 ICL tasks form a triangle, and we project hidden states onto this task-vector subspace.
+%The triangle is the simplex spanned by three task vectors $\vtheta_k$, each computed as the mean query-position hidden state over many ICL prompts for one in-distribution (ID) task (English$\to$French, Antonyms, Present$\to$Past; task vectors marked~$\star$).
+ID prompts: Hidden state $\vh(s)$ converges toward the true task vertex as the number of in-context examples grows.
+%Solid colored trajectories show how individual ID prompts move inside the simplex as the number of in-context demonstrations increases, converging toward the correct task vertex.
+OOD prompts: OOD prompts yield near-orthogonal hidden states (small $R^2$) throughout trajectories.
+%Dashed red trajectories show potentially out-of-distribution prompts, whose representations are near orthogonal to the simplex.
+%Marker size encodes $R^2$ of the simplex projection.
+See Section~\ref{sec:real_llm}.
+}\label{fig:real_llm_traj}
+\end{wrapfigure}
+
+\paragraph{Bridging the gap: generalization via encoding latents in training data.} As shown in Figure~\ref{fig:main}, at a high level, we view tasks as latent variables (or simply, latents) in a space $\gZ$. We generate training data as each input sequence as a data mixture: 
+The training data is a data mixture induced by latents in a subset $\gZ_{\mathrm{train}} \subset \gZ$: for every sequence, we first sample an unobserved latent $z \in \gZ_{\mathrm{train}}$, and then sample the sequence from a task-specific distribution $p_z$. Echoing the ``multitask learner'' heuristic of GPT-2 \citep{radford2019language}, this latent-variable view is standard in classical text analysis (e.g., topic models) and has recently provided useful insights on ICL \citep{xieexplanation, garg2022can}, induction heads \citep{olsson2022context, edelman2024evolution}, etc.
+
+This setup allows us to go beyond ICL and study general mixture distributions. We use the term \textit{task vector} more broadly to denote an internal representation of a latent task. Our goal is to answer a series of related questions: (i) Whether and how a transformer encodes latents as task vectors such as $\vtheta_1^{(\ell)}, \vtheta_2^{(\ell)}, \vtheta_3^{(\ell)}$ in Figure~\ref{fig:main}; (ii) If so, how hidden state $\vh(s)$ interacts with task vectors to infer the latent $z$; (iii) How internal geometry changes for OOD sequence $s$ versus ID $s$.
+
+
+
+We adopt a ``gray-box'' perspective that assumes access only to hidden states, making our analysis largely agnostic to specific architectural details. Our work unifies prior work on representation geometry \cite{} \YZ{list important/relevant papers here? Explain more in the next section.} and provides a mathematical framework. Our main findings are summarized below.
+\begin{enumerate}
+    \item \textbf{Task-vector geometry governs Bayesian task retrieval}. For ID sequences, the model infers latent tasks primarily by adjusting the coefficients of latent-specific task vectors in its hidden states, which eventually converge to the true task vector as sequence length grows.
+    \item \textbf{Near-orthogonal subspace governs extrapolative task learning.} For OOD sequences, the model can often generalize by using context-related statistics that are encoded through near-orthogonal subspaces.
+    \item \textbf{Task diversity drives transition between ID vs.~OOD inference modes.} As the support size of training latents increases, the model undergoes a sharp transition in its dominant inference strategy, moving from ID Bayesian inference mode toward OOD inference mode.
+\end{enumerate}
+

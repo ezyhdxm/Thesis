@@ -1,0 +1,49 @@
+\section{Introduction}\label{sec:intro}
+
+Large language models (LLMs) have exhibited impressive performance, but the fundamental mechanism underlying their generalization behavior remains opaque. Empirical studies reveal dual generalization/inference modes coexist in LLMs: implementing in-distribution (ID) task retrieval and sometimes learning out-of-distribution (OOD) tasks in context. However, their internal representations under the two inference modes are obscure, which motivates the following questions: \textit{How do internal representations summarize contexts and ``retrieve'' memorized tasks? How is the geometry changed when a novel task lies outside the training support?}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.9\textwidth]{main-Figs/main-drawio-v3.pdf}
+\caption{
+\textbf{Connections between data distribution and representation geometry.} 
+%An illustration shows that task vectors encode latents.} 
+This diagram illustrates the synthetic \textit{rolling biased dice} experiment. Each sequence is generated from an unobserved latent $z$ controlling the outcome distribution. A transformer trained on mixture data learns internal task vectors that encode these latents. Two orthogonal subspaces largely determine a model's inference mode and generalization behavior.} 
+\label{fig:main}
+\end{figure}
+
+\paragraph{Background: from inference modes to internal representations.} Since the advent of in-context learning (ICL) \citep{brown2020language}, researchers have identified two distinct modes of generalization (or task inference) \citep{pan2023context}, which we term as follows: (i) \textbf{Bayesian task retrieval}, in which the model uses the context to update an implicit posterior over latent tasks seen during training, effectively retrieving previously learned tasks or behaviors; (ii) \textbf{Extrapolative task learning}, in which the model succeeds on OOD prompts associated with latents outside the support of the training distribution, effectively solving novel tasks in context. 
+
+To understand these external behaviors, researchers have analyzed internal representations, broadly centering on the idea of \textit{linear representation hypothesis} (LRH) \citep{mikolov-etal-2013-linguistic, mikolov2013distributed, parklinear}, which posits that hidden states encode concepts as linear subspaces. For example, \cite{hendel2023context} discovered that in ICL, LLMs use in-context examples internally to form task-encoding vectors, commonly called \textit{task vectors}. Concretely, given a prompt $s = (x_1, f(x_1), x_2, f(x_2), \ldots, x_n, f(x_n), x_{\mathrm{test}})$, an LLM can infer the mapping $f$ from the demonstrations and correctly predict $f(x_{\mathrm{test}})$. Internally, the hidden state in a middle layer contains a task-specific component $\vtheta_f$ that steers the model toward the correct continuation.
+
+\paragraph{Challenges: lack of probabilistic foundations for representation geometry.} While prior work on internal representations provides valuable insights \citep{geva2021transformer, bricken2023monosemanticity}, the mechanistic analysis is often model-dependent and its applicability is rarely verified. For example, various notions of task vectors are proposed \citep{} \YZ{todo}, sometimes leading to competing interpretations. A central missing piece is the role of training data, which is often absent in the  mechanistic analysis of pretrained LLMs. Due to this detachment, existing results fall short of explaining how internal representations encode training distributions, and thus cannot rigorously establish internal-external links within a model.
+
+%is detached from training data, thus how internal representations encode training distributions
+
+%Developing a principled framework grounded in probabilistic foundations
+
+
+%Developing a unified framework---which connects internal representation geometry and external generalization behavior---will greatly advance our understanding about model internals and generalization properties. Yet, existing mechanistic analysis falls short of establishing such internal-external links due to the opacity of training data. In this paper, we aim to address these questions through synthetic experiments where we train small 
+%transformers from scratch on carefully controlled data, together with supporting evidence from pretrained LLMs. This approach allows us to rigorously define and measure mathematical properties of representations and generalization.
+
+\paragraph{Bridging the gap via latent-variable modeling.} To develop foundations for representation geometry grounded in statistical structures, we mainly study synthetic experiments where we train small transformers from scratch on carefully controlled data. As shown in Figure~\ref{fig:main}, at a high level, we view tasks as latent variables (or simply, latents) in a space $\gZ$. We generate training data as each input sequence as a data mixture: The training data is a data mixture induced by latents in a subset $\gZ_{\mathrm{train}} \subset \gZ$: for every sequence, we first sample an unobserved latent $z \in \gZ_{\mathrm{train}}$, and then sample the sequence from a task-specific distribution $p_z$. Echoing the ``multitask learner'' heuristic of GPT-2 \citep{radford2019language}, this latent-variable view is standard in classical text analysis (e.g., topic models) and has recently provided useful insights on ICL \citep{xieexplanation, garg2022can}, induction heads \citep{olsson2022context, edelman2024evolution}, etc.
+
+This setup allows us to broadly define task vectors as mappings of latents, and characterize how a model infers tasks from interactions between hidden states and task vectors. We adopt a ``gray-box'' perspective that assumes access only to hidden states, making our analysis agnostic to architectural details. Our approach unifies prior work on representation geometry \cite{shai2024transformers, shai2026transformers} and inference modes \cite{carroll2025dynamics, lu2025asymptotic, park2025competition}, and identifies a counterexample showing task-vector interpretations are contingent upon properties to be rigorously validated (Sec.~\ref{sec:motivating-example}).
+%a boundary case where standard interpretation does not apply (Sec.~\ref{sec:motivating-example}). 
+Our main findings are summarized below.
+
+%the hidden states  task inference
+
+%go beyond ICL and study general mixture distributions. We use the term \textit{task vector} more broadly to denote an internal representation of a latent task. Our goal is to answer a series of related questions: (i) Whether and how a transformer encodes latents as task vectors such as $\vtheta_1^{(\ell)}, \vtheta_2^{(\ell)}, \vtheta_3^{(\ell)}$ in Figure~\ref{fig:main}; (ii) If so, how hidden state $\vh(s)$ interacts with task vectors to infer the latent $z$; (iii) How internal geometry changes for OOD sequence $s$ versus ID $s$.
+
+
+
+%We adopt a ``gray-box'' perspective that assumes access only to hidden states, making our analysis largely agnostic to specific architectural details. Our work unifies prior work on representation geometry \cite{} \YZ{list important/relevant papers here? Explain more in the next section.} and provides a mathematical framework. Our main findings are summarized below.
+\begin{enumerate}[itemsep=0pt, topsep=0pt]
+%\setlength{\itemsep}{0pt}
+    \item \textbf{A principled framework unifies representation geometry and generalization.} Under our latent-variable perspective, a model maps latent tasks to task vectors, and task inference hinges on task-vector geometry (Sec.~\ref{sec:math}).
+    %task vectors naturally encode latent tasks and their geometry drives task inference (Sect.~\ref{sec:math})
+    \item \textbf{Task-vector geometry governs Bayesian task retrieval}. For ID sequences, the model infers latent tasks primarily by adjusting the coefficients of task vectors in its hidden states, which eventually converge to the true task vector as sequence length grows (Sec.~\ref{sec:task-vectors}).
+    \item \textbf{Near-orthogonal subspace governs extrapolative task learning.} For OOD sequences, the model can often generalize by using context-related statistics encoded through near-orthogonal subspaces, which emerge only at sufficiently large task diversity (Sec.~\ref{sec:two-modes}).
+\end{enumerate}
+

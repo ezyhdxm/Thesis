@@ -1,0 +1,481 @@
+This section provides the formal justification for Theorem~\ref{thm:bayes_realization_from_hidden}, which establishes that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement Bayesian prediction.
+We first state the theorem precisely and give a complete proof (Section~\ref{sec:thm-statement-proof}).
+The proof relies on two technical lemmas, presented in Section~\ref{sec:technical-lemmas}:
+Lemma~\ref{lem:mlp_lookup_convex} shows that a two-layer ReLU MLP can perform exact lookup on a finite set of latent--token pairs and extends linearly over convex combinations of task vectors;
+Lemma~\ref{lem:approx_recover_prob_subspace} shows that another two-layer ReLU MLP can approximately invert the softmax by approximating the coordinatewise logarithm, converting an embedded probability vector back into calibrated next-token predictions.
+
+\subsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
+\label{sec:thm-statement-proof}
+
+\begin{thm}[Internal geometry mirrors Bayesian inference; formal version of Theorem~\ref{thm:bayes_realization_from_hidden}]
+Consider a transformer (without LayerNorm) with residual-stream dimension~$d$, vocabulary~$\gV$ with $V := |\gV|$, training latent set $\gZ_{\mathrm{train}} = [K]$, and unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
+Suppose the following conditions hold.
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Posterior-aligned representation.}
+At some layer~$\ell$ and position~$t$, the residual stream satisfies
+\[
+\vh_t
+=
+\sum_{k=1}^{K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t},
+\qquad
+\alpha_{t,k} = \P(z=k\mid s_{\le t}),
+\]
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in Section~\ref{sec:task-vec:geom}).
+
+\item \textbf{Linear independence.}
+The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly independent in~$\R^d$; in particular $d \ge K + V$.
+
+\item \textbf{Bounded-away transition probabilities.}
+There exists $\varepsilon \in (0,1/V)$ such that
+\[
+\P(s_{t+1}=x \mid z=k,\, s_t=a) \ge \varepsilon
+\qquad \text{for all } x \in \gV,\; k \in [K],\; a \in \gV.
+\]
+\end{enumerate}
+
+Then for every $\delta > 0$, there exist two additional transformer blocks (each comprising an attention sublayer and a two-layer ReLU MLP sublayer, with total hidden width $O(KV)$) appended after layer~$\ell$ such that the model's next-token prediction $\hat{\vp}_{t+1} \in \R^V$ satisfies
+\[
+\bigl\|\hat{\vp}_{t+1} - \vp^*_{t+1}\bigr\|_\infty
+<
+\delta,
+\]
+where $\vp^*_{t+1} \in \R^V$ is the Bayesian predictive distribution
+\[
+p^*_{t+1}(a)
+:=
+\P(s_{t+1}=a \mid s_{\le t})
+=
+\sum_{k=1}^{K} \alpha_{t,k}\,\P(s_{t+1}=a \mid z=k,\, s_t),
+\qquad a \in \gV.
+\]
+\end{thm}
+
+\begin{proof}
+We construct two transformer blocks appended after layer~$\ell$.
+Each block has the standard residual-connection architecture: for input~$\vx$, the block output is $\vx + \texttt{Attn}(\vx)$ after the attention sublayer and $\vx + \texttt{MLP}(\vx)$ after the MLP sublayer (we write the combined block output as $\vx + \texttt{MLP}(\vx)$ when the attention contribution is zero).
+
+\paragraph{Step 1: Attention preserves the representation.}
+Set the attention output projection to zero.
+By the residual connection, the input to the MLP sublayer remains the same as the input to the attention module. 
+Thus, we can ignore attention layer in the following analysis. 
+
+\paragraph{Step 2: Construct the predictive mixture.}
+Since $d \ge K + V > V$ by condition~(ii), we may choose a full-column-rank matrix $\mE \in \R^{d \times V}$.
+Define the target function (accounting for the residual connection that will add~$\vu$ back)
+\[
+\vf(k,a) := \mE\,\P(\cdot \mid z=k,\, s_t=a) - \vtheta_k - \vnu_a \;\in\; \R^d,
+\]
+where $\P(\cdot \mid z{=}k,\, s_t{=}a) \in \R^V$ is the vector of transition probabilities.
+By condition~(ii) and Lemma~\ref{lem:mlp_lookup_convex}, there exists a two-layer ReLU network $\texttt{MLP}_{\mathrm{mix}}$ with hidden width $2KV$ such that
+\[
+\texttt{MLP}_{\mathrm{mix}}(\vu)
+=
+\sum_{k=1}^K \alpha_{t,k}\,\vf(k,s_t)
+=
+\mE\,\vp^*_{t+1} - \vu.
+\]
+After the residual connection, the output of the first block is
+\[
+\vu + \texttt{MLP}_{\mathrm{mix}}(\vu)
+=
+\mE\,\vp^*_{t+1}.
+\]
+
+\paragraph{Step 3: Convert to output probabilities.}
+By condition~(iii), $\vp^*_{t+1} \in \Delta_V^\varepsilon$.
+Set the attention output projection to zero in the second block.
+The input to this block is $\mE\,\vp^*_{t+1} \in \mathrm{Im}(\mE)$.
+Because $\mE$ was chosen with full column rank, its left inverse $\mP := (\mE^\top\mE)^{-1}\mE^\top \in \R^{V \times d}$ satisfies $\mP\mE = \mI_V$.
+Because $d > V$, the unembedding $\mW_{\mathrm{U}} \in \R^{V \times d}$ generically has full row rank; we construct a right inverse $\mW_{\mathrm{U}}^{+} := \mW_{\mathrm{U}}^\top(\mW_{\mathrm{U}}\mW_{\mathrm{U}}^\top)^{-1} \in \R^{d \times V}$, which satisfies $\mW_{\mathrm{U}}\mW_{\mathrm{U}}^{+} = \mI_V$.
+
+Let $\widetilde{\texttt{MLP}}:\R^V \to \R^V$ be a two-layer ReLU network satisfying $\sup_{\vp \in \Delta_V^\varepsilon}\|\widetilde{\texttt{MLP}}(\vp) - \log \vp\|_\infty < \eta$, which exists for any $\eta > 0$ by the universal approximation theorem (e.g., \citet{pinkus1999approximation}; see also Step~2 in the proof of Lemma~\ref{lem:approx_recover_prob_subspace}).
+We construct $\texttt{MLP}_{\mathrm{out}}:\R^d \to \R^d$ by (again accounting for the residual)
+\[
+\texttt{MLP}_{\mathrm{out}}(\vx)
+:=
+\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\mP\,\vx) \;-\; \vx.
+\]
+This is a two-layer ReLU network, since the linear term $-\vx$ can be absorbed into the ReLU architecture via the identity $x = \sigma(x) - \sigma(-x)$.
+After the residual connection, the output of the second block is
+\[
+\mE\,\vp^*_{t+1} + \texttt{MLP}_{\mathrm{out}}(\mE\,\vp^*_{t+1})
+=
+\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\vp^*_{t+1}),
+\]
+where we used $\mP\,\mE = \mI_V$ and the $-\mE\,\vp^*_{t+1}$ cancellation.
+Applying the unembedding:
+\[
+\mW_{\mathrm{U}}\,\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\vp^*_{t+1})
+=
+\widetilde{\texttt{MLP}}(\vp^*_{t+1}).
+\]
+Therefore $\hat{\vp}_{t+1} = \softmax\!\bigl(\widetilde{\texttt{MLP}}(\vp^*_{t+1})\bigr)$.
+Since $\softmax(\log \vp^*_{t+1}) = \vp^*_{t+1}$ and $\softmax$ is continuous, choosing $\eta$ sufficiently small yields $\|\hat{\vp}_{t+1} - \vp^*_{t+1}\|_\infty < \delta$.
+\end{proof}
+
+
+\subsection{Technical Lemmas and Proofs}
+\label{sec:technical-lemmas}
+
+\begin{lemma}[Exact lookup and convex-linearity in $k$ via a two-layer ReLU MLP]
+\label{lem:mlp_lookup_convex}
+Let $K,V,d_0 \in \mathbb{N}$. Let $\{\vtheta_k\}_{k=1}^K$ and $\{\vnu_a\}_{a=1}^V$ be vectors in $\R^d$ such that the family
+\[
+\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}
+\]
+is linearly independent. Define
+\[
+\vu_{k,a} \;=\; \vtheta_k + \vnu_a, \qquad (k,a)\in[K]\times[V].
+\]
+Then for any mapping $\vf:[K]\times[V]\to\R^{d_0}$, there exist matrices
+\[
+\mW_1 \in \R^{2KV\times d},
+\qquad
+\mW_2 \in \R^{d_0\times 2KV},
+\]
+and bias vectors
+\[
+\vb_1 \in \R^{2KV},
+\qquad
+\vb_2 \in \R^{d_0},
+\]
+such that the two-layer ReLU MLP
+\[
+\texttt{MLP}(\vu)
+\;=\;
+\mW_2\,\sigma(\mW_1\vu+\vb_1)+\vb_2,
+\qquad \sigma(t)=\max\{t,0\},
+\]
+satisfies
+\begin{align*}
+\texttt{MLP}(\vu_{k,a}) &= \vf(k,a)
+\quad \text{for all }(k,a)\in[K]\times[V], \\
+\texttt{MLP}\!\left(\sum_{k=1}^K \alpha_k \vu_{k,a}\right)
+&=
+\sum_{k=1}^K \alpha_k \vf(k,a)
+\quad \text{for all } a\in[V],
+\end{align*}
+for any coefficients $\{\alpha_k\}_{k=1}^K$ such that
+\[
+\alpha_k \ge 0,\qquad \sum_{k=1}^K \alpha_k = 1.
+\]
+In particular, the hidden width is $m=2KV$.
+\end{lemma}
+
+\begin{proof}
+Before giving the full proof, we first provide a high-level overview of the construction. 
+In Step 1, we use linear independence to build linear functionals that can uniquely identify each pair $(k,a)$. 
+In Step 2, we convert these functionals into exact indicator functions using a ReLU-based construction. 
+In Step 3, we show how these indicator functions are implemented by the first layer of the network. 
+In Step 4, we construct the second layer so that the network stores the values $\vf(k,a)$ and achieves exact lookup on the discrete set $\{\vu_{k,a}\}$. 
+Finally, in Step 5, we show that the same construction behaves linearly on convex combinations $\sum_k \alpha_k \vu_{k,a}$ with fixed $a$, yielding $\sum_k \alpha_k \vf(k,a)$.
+
+\paragraph{Step 1: Construct linear probes for the pair $(k,a)$.}
+Since $\{\vtheta_k\}_{k=1}^K \cup \{\vnu_a\}_{a=1}^V$ is linearly independent, it admits a dual family
+\[
+\{\vtheta_k^*\}_{k=1}^K \cup \{\vnu_a^*\}_{a=1}^V
+\]
+satisfying
+\[
+\langle \vtheta_i^*, \vtheta_k\rangle = \mathbf{1}\{i=k\},
+\qquad
+\langle \vtheta_i^*, \vnu_a\rangle = 0,
+\]
+and
+\[
+\langle \vnu_j^*, \vnu_a\rangle = \mathbf{1}\{j=a\},
+\qquad
+\langle \vnu_j^*, \vtheta_k\rangle = 0.
+\]
+For each $(i,j)\in[K]\times[V]$, define
+\[
+\vphi_{ij} := \vtheta_i^* + \vnu_j^*.
+\]
+Then for every $(k,a)\in[K]\times[V]$,
+\[
+\langle \vphi_{ij}, \vu_{k,a}\rangle
+=
+\mathbf{1}\{i=k\}+\mathbf{1}\{j=a\}\in\{0,1,2\}.
+\]
+Moreover,
+\[
+\langle \vphi_{ij}, \vu_{k,a}\rangle = 2
+\quad\Longleftrightarrow\quad
+(i,j)=(k,a).
+\]
+Thus the scalar \(\langle \vphi_{ij}, \vu_{k,a}\rangle\) detects whether the input pair is exactly \((i,j)\).
+
+\paragraph{Step 2: Convert these probes into exact indicator functions using ReLU.}
+For each $(i,j)$, define
+\[
+h_{ij}(\vu)
+:=
+\sigma(\langle \vphi_{ij},\vu\rangle-1)
+-
+\sigma(\langle \vphi_{ij},\vu\rangle-2).
+\]
+Since
+\[
+\sigma(t-1)-\sigma(t-2)
+=
+\begin{cases}
+0, & t=0,1,\\
+1, & t=2,
+\end{cases}
+\]
+it follows that
+\[
+h_{ij}(\vu_{k,a})
+=
+\begin{cases}
+1, & (i,j)=(k,a),\\
+0, & (i,j)\neq (k,a).
+\end{cases}
+\]
+So \(h_{ij}\) is the exact indicator of the pair \((i,j)\) on the finite set \(\{\vu_{k,a}\}\).
+
+\paragraph{Step 3: Realize these indicators with the first layer.}
+We use two hidden units for each pair \((i,j)\). Index the \(2KV\) hidden units by triples \((i,j,r)\), where \(r\in\{1,2\}\). Define
+\[
+\mW_1^\top
+=
+\begin{bmatrix}
+\vphi_{11} & \vphi_{11} & \vphi_{12} & \vphi_{12} & \cdots & \vphi_{KV} & \vphi_{KV}
+\end{bmatrix}
+\in\R^{d\times 2KV},
+\]
+and let
+\[
+b_{1,(i,j,1)}=-1,
+\qquad
+b_{1,(i,j,2)}=-2.
+\]
+Then the two hidden units associated with \((i,j)\) are
+\[
+z_{ij}^{(1)}(\vu)=\sigma(\langle \vphi_{ij},\vu\rangle-1),
+\qquad
+z_{ij}^{(2)}(\vu)=\sigma(\langle \vphi_{ij},\vu\rangle-2),
+\]
+so that
+\[
+h_{ij}(\vu)=z_{ij}^{(1)}(\vu)-z_{ij}^{(2)}(\vu).
+\]
+
+\paragraph{Step 4: Store the table \(\vf\) in the second layer.}
+Set \(\vb_2=\vzero\). Define \(\mW_2\) so that the column corresponding to hidden unit \((i,j,1)\) is \(\vf(i,j)\), while the column corresponding to \((i,j,2)\) is \(-\vf(i,j)\). Equivalently,
+\[
+\mW_2
+=
+\begin{bmatrix}
+\vf(1,1) & -\vf(1,1) & \vf(1,2) & -\vf(1,2) & \cdots & \vf(K,V) & -\vf(K,V)
+\end{bmatrix}
+\in\R^{d_0\times 2KV}.
+\]
+Hence
+\[
+\texttt{MLP}(\vu)
+=
+\sum_{i=1}^K\sum_{j=1}^V
+\bigl(z_{ij}^{(1)}(\vu)-z_{ij}^{(2)}(\vu)\bigr)\,\vf(i,j)
+=
+\sum_{i=1}^K\sum_{j=1}^V h_{ij}(\vu)\,\vf(i,j).
+\]
+Evaluating at \(\vu_{k,a}\) and using the indicator property of \(h_{ij}\) gives
+\[
+\texttt{MLP}(\vu_{k,a})=\vf(k,a),
+\]
+which proves exact lookup.
+
+\paragraph{Step 5: Verify convex-linearity for fixed \(a\).}
+Fix \(a\in[V]\), and let
+\[
+\vu_a^{(\valpha)}
+:=
+\sum_{k=1}^K \alpha_k \vu_{k,a}
+=
+\sum_{k=1}^K \alpha_k \vtheta_k + \vnu_a,
+\qquad
+\alpha_k\ge 0,\quad \sum_{k=1}^K \alpha_k=1.
+\]
+Then for each \((i,j)\),
+\[
+\langle \vphi_{ij}, \vu_a^{(\valpha)}\rangle
+=
+\alpha_i+\mathbf{1}\{j=a\}.
+\]
+If \(j=a\), then
+\[
+\langle \vphi_{ia}, \vu_a^{(\valpha)}\rangle = \alpha_i+1 \in [1,2],
+\]
+so
+\[
+h_{ia}(\vu_a^{(\valpha)})
+=
+\sigma(\alpha_i)-\sigma(\alpha_i-1)
+=
+\alpha_i,
+\]
+because \(\alpha_i\in[0,1]\). If \(j\neq a\), then
+\[
+\langle \vphi_{ij}, \vu_a^{(\valpha)}\rangle = \alpha_i \in [0,1],
+\]
+hence
+\[
+h_{ij}(\vu_a^{(\valpha)})=0.
+\]
+Therefore
+\[
+\texttt{MLP}(\vu_a^{(\valpha)})
+=
+\sum_{i=1}^K h_{ia}(\vu_a^{(\valpha)})\,\vf(i,a)
+=
+\sum_{i=1}^K \alpha_i \vf(i,a).
+\]
+
+This proves the convex-linearity claim. Since there are two hidden units per pair \((i,j)\), the hidden width is \(m=2KV\).
+\end{proof}
+
+\begin{rmk}[Connection to key--value memory]
+The construction above can be interpreted through the lens of key--value memory, as discussed in \citet{geva2021transformer}. 
+In our setting, the vectors $\{\vphi_{ij}\}$ play the role of \emph{keys}, which are used to detect whether the input corresponds to a specific pair $(i,j)$ via inner products and thresholding. 
+The second layer then associates each key with a \emph{value} $f(i,j)$, and the \texttt{MLP} output is obtained by aggregating the retrieved values.
+\end{rmk}
+
+
+
+
+
+\begin{lemma}[Approximate recovery from a probability subspace]
+\label{lem:approx_recover_prob_subspace}
+Let $V \in \mathbb{N}$, and let $\varepsilon \in (0,1/V)$ be arbitrary. Define
+\[
+\Delta_V^\varepsilon
+:=
+\Bigl\{
+\vp \in \R^V :
+p_x \ge \varepsilon \text{ for all } x\in[V],
+\ \sum_{x=1}^V p_x = 1
+\Bigr\}.
+\]
+Let $\mathcal{V}_{\mathrm{prob}} \subset \R^d$ be a $V$-dimensional subspace,
+and let $\mE \in \R^{d \times V}$ be a linear embedding whose image is
+$\mathcal{V}_{\mathrm{prob}}$.
+
+Suppose that at the final prediction position, the residual stream can be written as
+\[
+\vh = \vh_{\mathrm{rest}} + \mE \vp,
+\qquad
+\vp \in \Delta_V^\varepsilon,
+\]
+and that:
+\begin{itemize}
+\item the readout extracts this subspace linearly, i.e.\ $\mW_{\mathrm{U}} \mE = \mI_V$;
+\item there exists a linear map $\mP \in \R^{V\times d}$ such that
+\[
+\mP \mE = \mI_V,
+\qquad
+\mP \vh_{\mathrm{rest}} = \vzero
+\quad \text{for all admissible } \vh_{\mathrm{rest}}.
+\]
+\end{itemize}
+
+Then for every $\delta > 0$, there exists a two-layer ReLU $\texttt{MLP}$
+\[
+\texttt{MLP}:\R^d \to \R^d
+\]
+such that the resulting next-token distribution
+\[
+\hat{\vp}
+:=
+\softmax(\mW_{\mathrm{U}}\, \texttt{MLP}(\vh))
+\]
+satisfies
+\[
+\sup_{\vp \in \Delta_V^\varepsilon}
+\|\hat{\vp} - \vp\|_\infty
+<
+\delta.
+\]
+\end{lemma}
+
+\begin{proof}
+Before giving the details, we outline the argument.
+In Step 1, we observe that applying the coordinatewise logarithm to $\vp$ produces logits that recover $\vp$ exactly after a softmax.
+In Step 2, we approximate this logarithm map uniformly on $\Delta_V^\varepsilon$ using a two-layer ReLU $\texttt{MLP}$.
+In Step 3, we extract $\vp$ linearly from the residual stream, apply this approximation, and re-embed the result.
+
+\paragraph{Step 1: Logarithm yields exact logits.}
+For any $\vp \in \Delta_V^\varepsilon$, define
+\[
+\log \vp := (\log p_1,\dots,\log p_V).
+\]
+Then
+\[
+\softmax(\log \vp) = \vp.
+\]
+
+\paragraph{Step 2: Approximate the logarithm coordinatewise.}
+Because $p_x \ge \varepsilon > 0$ for all $x$, the map $\vp \mapsto \log \vp$ is continuous on the compact set $\Delta_V^\varepsilon$. Hence, by the universal approximation theorem for single-hidden-layer networks (e.g., \citet{pinkus1999approximation}), for any $\eta > 0$ there exists a two-layer ReLU $\texttt{MLP}$
+\[
+\widetilde{\texttt{MLP}}:\R^V \to \R^V
+\]
+such that
+\[
+\sup_{\vp \in \Delta_V^\varepsilon}
+\|\widetilde{\texttt{MLP}}(\vp) - \log \vp\|_\infty
+<
+\eta.
+\]
+
+\paragraph{Step 3: Lift to the residual space and apply softmax.}
+Define $\texttt{MLP}:\R^d \to \R^d$ by
+\[
+\texttt{MLP}(\vh)
+:=
+\mE\,\widetilde{\texttt{MLP}}(\mP \vh).
+\]
+Since $\mP$ and $\mE$ are linear, $\texttt{MLP}$ is still a two-layer ReLU network.
+
+For $\vh = \vh_{\mathrm{rest}} + \mE \vp$, we have
+\[
+\mP \vh
+=
+\mP \vh_{\mathrm{rest}} + \mP \mE \vp
+=
+\vzero + \vp
+=
+\vp,
+\]
+and hence
+\[
+\texttt{MLP}(\vh)
+=
+\mE\,\widetilde{\texttt{MLP}}(\vp).
+\]
+Applying the readout gives
+\[
+\mW_{\mathrm{U}}\, \texttt{MLP}(\vh)
+=
+\mW_{\mathrm{U}} \mE\, \widetilde{\texttt{MLP}}(\vp)
+=
+\widetilde{\texttt{MLP}}(\vp).
+\]
+Therefore,
+\[
+\hat{\vp}
+=
+\softmax(\widetilde{\texttt{MLP}}(\vp)).
+\]
+
+Since $\softmax(\log \vp) = \vp$ and softmax is continuous, choosing $\eta$ sufficiently small yields
+\[
+\sup_{\vp \in \Delta_V^\varepsilon}
+\|\softmax(\widetilde{\texttt{MLP}}(\vp)) - \vp\|_\infty
+<
+\delta.
+\]
+\end{proof}
+
+
+
+

@@ -1,0 +1,31 @@
+\subsection{ANOVA decomposition: major vs.\ minor tasks}
+\label{app:anova-major-minor}
+
+We repeat the ANOVA variance decomposition of Appendix~\ref{app:additive-separability} but now separately for major (memorized) and minor (unmemorized) tasks, using a model trained with $K{=}10$ tasks (3~major, 7~minor).
+Figure~\ref{fig:anova_major_minor} shows the ANOVA $R^2$ (fraction of hidden-state variance explained by the cell-means model $\hat\vmu_{t,k,a}$) as a function of context position, with each curve corresponding to one layer.
+
+For major tasks (left panels), $R^2$ increases with both context length and layer depth, reaching ${\ge}0.93$ at the final position across all three experiments.
+For minor tasks (right panels), $R^2$ is systematically lower in later layers: it plateaus around $0.93$ in \texttt{E1}, drops to $0.74$ in \texttt{E3}, and to $0.83$ in \texttt{E2} (Table~\ref{tab:major_minor_r2}).
+The gap is most pronounced in experiments with richer latent structure (\texttt{E2}, \texttt{E3}), where minor-task hidden states retain substantial prefix-dependent variation not captured by $(z, s_t)$ alone.
+
+These results provide direct empirical support for the variance-rate separation of Theorem~\ref{thm:conditional-variance-informal}: under task retrieval (\texttt{M1}), the residual variance $\Sigma_t$ vanishes rapidly and $R^2$ converges to~$1$; under memoryless inference (\texttt{M2}), $\Sigma_t$ decays only as $\Omega(1/t)$, leaving a persistent gap in explained variance.
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{\linewidth}
+\centering
+\includegraphics[width=0.85\linewidth]{Figs/anova_major_vs_minor_coin.png}
+\end{subfigure}
+\begin{subfigure}{\linewidth}
+\centering
+\includegraphics[width=0.85\linewidth]{Figs/anova_major_vs_minor_linear.png}
+\end{subfigure}
+\begin{subfigure}{\linewidth}
+\centering
+\includegraphics[width=0.85\linewidth]{Figs/anova_major_vs_minor_latent.png}
+\end{subfigure}
+\caption{\textbf{ANOVA $R^2$ for major vs.\ minor tasks.} Each row corresponds to one experiment (\texttt{E1}, \texttt{E2}, \texttt{E3}); left panels show major tasks, right panels show minor tasks. For major tasks, $R^2$ increases with depth and context length, confirming \texttt{P0}. For minor tasks, $R^2$ is lower in later layers, consistent with the slower variance decay predicted by Theorem~\ref{thm:conditional-variance-informal}.}
+\label{fig:anova_major_minor}
+\end{figure}
+
+\input{Appendix/anova_major_vs_minor_table}

@@ -16,9 +16,11 @@
 \captionsetup{font=small}
 \usepackage{bbm}
 \usepackage{algorithm}
+\usepackage{mathtools}
 \usepackage{algpseudocode}
 \usepackage{tikz}
 \usepackage{amssymb}
+\usepackage{amsthm}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{hyperref}
@@ -47,10 +49,18 @@
 \newtheorem{defn}{Definition}
 \newtheorem{prop}{Proposition}
 \newtheorem{thm}{Theorem}
+\newtheorem{cor}{Corollary}
+\newtheorem{lemma}{Lemma}
 
 
 %\title{On Emergent Representation Geometry of Task Memorization and Generalization in Transformers}
-\title{On Emergent Representation Geometry of Task Inference in Transformers}
+%\title{On Emergent Representation Geometry of Task Inference in Transformers}
+%\title{Task-Vector Geometry and Orthogonality Underlie Dual Inference Modes in Transformers}
+%\title{Task Vector Geometry underlies and demarcates the dual inference modes of Transformers}
+%\title{Task Vector Geometry demarcates the dual inference modes of Transformers}
+%\title{Task Vector Geometry demarcates the dual generalization modes of Transformers}
+%\title{Task Vector Geometry Demarcates Dual Modes of Task Inference in Transformers}
+\title{Task Vector Geometry Underlies Dual Modes of Task Inference in Transformers}
 \author{Hao Yan, Haolin Yang, and Yiqiao Zhong}
 \date{\today}
 
@@ -71,23 +81,30 @@
 
 %\YZ{My initial version} A key ingredient of the success of large language models (LLMs) is their ability of inferring tasks from context, effectively retrieving previously learned tasks or even solving novel tasks. Recent interpretability research provides partial explanations by analyzing internal representations, showing the existence of task-specific vectors---also known as \textit{task vectors}---in middle-layer representations that steer model behavior. However, existing work neither characterizes how training distribution shapes the representation geometry, nor explains the emergence of task inference and out-of-distribution (OOD) generalization. In this paper, we address these questions by training small transformers on controlled synthetic data. Our synthetic setting allows us to develop clear mathematical characterization that connects training distribution, representation geometry, and generalization behavior. We find that two inference modes may co-exist within a model: first, a model implements \textbf{Bayesian task retrieval} internally through a convex combination of learned task vectors; second,  a model achieves OOD generalization through \textbf{extrapolative task learning}, which internally operates in a subspace nearly orthogonal to the subspace spanned by task vectors. Importantly, task diversity of training distribution is a key factor to the emergence of representation geometry and generalization behaviors.
 
-Transformers are effective at inferring the latent task from context, either by recognizing a task seen during training or by adapting to a novel one. Recent interpretability studies have identified from middle-layer representations task-specific directions, or \textit{task vectors}, that steer model behavior. However, they do not explain how training distribution shapes such representation geometry, or how it supports task inference for out-of-distribution (OOD) generalization. In this paper, we study these questions in a controlled synthetic setting by training small transformers from scratch on latent-task sequence distributions, which allows a clear mathematical characterization. We show that two inference modes can coexist within a single model. In-distribution behavior is governed by Bayesian task retrieval, implemented internally through convex combinations of learned task vectors. OOD behavior, by contrast, arises through extrapolative task learning, whose representations occupy a subspace nearly orthogonal to the task-vector subspace. Importantly, the diversity of latent tasks in the training distribution is a key factor to the model's representation geometry and changes its dominant mode of inference. Taken together, our results underscore representation geometry as the bridge connecting training distributions and generalization behaviors.
+Transformers are effective at inferring the latent task from context via two inference modes: recognizing a task seen during training, and adapting to a novel one. Recent interpretability studies have identified from middle-layer representations task-specific directions, or \textit{task vectors}, that steer model behavior. However, a lack of probabilistic foundations hinders connecting internal representations to external model behavior---existing work fails to explain how task-vector geometry is shaped by the training distribution, and what geometry enables out-of-distribution (OOD) generalization.
+%rigorous analysis: existing work fails to explain how task-vector geometry is shaped by training distribution, and how the two inference modes coexist for both in-distribution and out-of-distribution (OOD) generalization.
+%they do not explain how training distribution shapes such representation geometry, or how it supports task inference for out-of-distribution (OOD) generalization. 
+In this paper, we study these questions in a controlled synthetic setting by training small transformers from scratch on latent-task sequence distributions, which allows a principled mathematical characterization. We show that two inference modes can coexist within a single model. In-distribution behavior is governed by Bayesian task retrieval, implemented internally through convex combinations of learned task vectors. OOD behavior, by contrast, arises through extrapolative task learning, whose representations occupy a subspace nearly orthogonal to the task-vector subspace. %Importantly, the diversity of latent tasks in the training distribution is a key factor to the model's representation geometry and changes its dominant mode of inference. 
+%Taken together, our results underscore representation geometry as the bridge connecting training distributions and generalization behaviors.
+Taken together, our probabilistic framework shows that task-vector geometry is grounded in properties of data distributions and underlies two coexisting inference modes.
+%representation geometry into  provides a rigorous trea unifies representation geometry and generalization behaviors
 \end{abstract}
 
 
-\input{intro}
+\input{intro_v3}
 
 
 \input{related}
 
-\input{motivating}
+%\input{motivating}
 \input{synthetic_setup}
-\input{mathematical}
+\input{mathematical_v2}
+%\input{mathematical}
 %\input{Dyck}
 
 
 
-\input{task_vectors_v3}
+\input{task_vectors_v4}
 
 
 %\section{Representation geometry of two inference modes}
@@ -99,97 +116,39 @@ Transformers are effective at inferring the latent task from context, either by 
 \input{two_modes_v2}
 
 
-\subsection{Co-existing orthogonal subspaces}
-\label{sec:representation_geometry}
-
-%\paragraph{Training data setup.}
-To study how representations accommodate both inference modes, we consider a structured latent set $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \bigcup \gZ_{\mathrm{minor}}$, where $\gZ_{\mathrm{major}}$ contains 
-\textbf{major tasks} (3 per experiment) and $\gZ_{\mathrm{minor}}$ contains $N_{\mathrm{minor}} = 2^k$ \textbf{minor tasks}, totaling $N = N_{\mathrm{minor}} + 3$ latents, with 0.9 prior probability on $\gZ_{\mathrm{major}}$ and  0.1 prior probability on $\gZ_{\mathrm{minor}}$ 
-%To study how models internally represent the two inference modes simultaneously,
-%we train models on a mixture of two disjoint task pools held fixed throughout training.
-%A small set of \textbf{major tasks} (3 per experiment) appears with dominant probability 0.9, allowing the model to memorize each one.
-%A larger pool of $N_{\mathrm{min}} = 2^k$ \textbf{minor tasks}, drawn from the same prior but
-%disjoint from the major tasks, is mixed in with probability $p_{\mathrm{minor}} = 0.1$.
-%Each individual minor task therefore receives weight $0.1/2^k$; \sout{for large $k$ this is
-%negligible, so the model cannot memorize minor tasks and must instead rely on
-%in-context demonstrations.
-%The exponent $k$ thus interpolates between pure memorization (small $k$) and
-%in-context approximation (large $k$).} 
-(see Sect.~\ref{app:training-mixture} for details). %\YZ{I feel this heuristics should be summarized as a conclusion later.}
-
-\begin{tcolorbox}
-\textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
-\end{tcolorbox}
-To test this hypothesis, we train transformers for different $k$, and at each evaluation checkpoints, we extract task vectors as in Sect.~\ref{sec:task-vectors}. For averaged hidden states from OOD sequences, we then calculate their projection $R^2$ on majority task subspace $\operatorname{col}(\hat{\mTheta})$ as the proportion explained by the task-vector subspace. $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
-%If the two inference modes operate without mutual interference, OOD representations should engage directions \emph{orthogonal} to the task subspace $\operatorname{col}(\hat{\mTheta})$ rather than re-using the same directions as major-task retrieval.
-
-%We test this by measuring the projection $R^2$ of OOD hidden states onto
-%$\operatorname{col}(\hat{\mTheta})$: high $R^2$ indicates a shared representation,
-%low $R^2$ a geometrically separate one.
-
-\paragraph{Results.}
-Figure~\ref{fig:ood_r2_combined} reports this projection $R^2$ over training
-for varying task diversity~$N_{\mathrm{minor}}$.
-At low diversity (small $N_{\mathrm{minor}}$, blue curves), $R^2$ remains high throughout training:
-because the minor pool is small enough to be partly memorized, the model routes OOD
-tasks through the same task-subspace directions it uses for major tasks.
-As $k$ grows, $R^2$ drops consistently across all three settings \texttt{E1}--\texttt{E3};
-at large diversity, OOD representations are nearly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
-Crucially, the separation is \emph{learned}: early in training all curves cluster at
-high $R^2$ regardless of $k$, and the drop unfolds progressively only for large $k$
-as the model is exposed to more diverse tasks.
-The orthogonal OOD subspace is therefore an adaptive response to task diversity,
-not a fixed property of the network architecture.
-These results confirm the orthogonality hypothesis: task diversity drives the model to
-separate its two inference modes into complementary orthogonal subspaces, with the
-task subspace dedicated to major-task retrieval and its orthogonal complement supporting OOD task generalisation.
-Appendix~\ref{app:traj-simplex} provides a complementary geometric view, contrasting the low- and high-diversity extremes: OOD representations that once aligned with the task-vector simplex become nearly orthogonal to it at high diversity.
-
-Comparing all three figures jointly reveals a two-phase training dynamic that is consistent across \texttt{E1}--\texttt{E3}.
-In an initial phase spanning roughly the first few thousand steps, models trained at all values of $k$ evolve along a common trajectory: the KL comparison in Figure~\ref{fig:kl_combined} shows no preference between \texttt{M1} and \texttt{M2}, $R^2$ is uniformly high regardless of task diversity, and ID and OOD losses have yet to separate (Appendix~\ref{app:id-ood-loss}).
-Only in a subsequent phase does $k$ drive differentiation: high-diversity models transition toward \texttt{M2}, $R^2$ drops toward zero, and OOD loss decouples from ID loss.
-This staged pattern---an initial undifferentiated phase followed by diversity-driven specialization---is reminiscent of two-phase dynamics observed in grokking~\citep{wang2024grokked} and progressive attention-head differentiation~\citep{wang2024differentiation}, and suggests that the model first consolidates a common representational scaffold before its dominant inference mode is determined by task diversity.
-
-\begin{figure}[t]
-    \centering
-    %\begin{subfigure}[b]{0.31\linewidth}
-    %    \centering
-    %    \includegraphics[width=\linewidth]{Figs/ood_r2_coin.png}
-    %    \label{fig:ood_coin_r2}
-    %\end{subfigure}
-    %\hfill
-    %\begin{subfigure}[b]{0.31\linewidth}
-    %    \centering
-    %    \includegraphics[width=\linewidth]{Figs/ood_r2_linear.png}
-    %    \label{fig:ood_linear_r2}
-    %\end{subfigure}
-    %\hfill
-    %\begin{subfigure}[b]{0.32\linewidth}
-    %    \centering
-    %    \includegraphics[width=\linewidth]{Figs/ood_r2_latent.png}
-    %    \label{fig:ood_latent_r2}
-    %\end{subfigure}
-   % 
-   \includegraphics[width=0.8\linewidth]{Figs/ood_r2_c4_l10_t4_logx.png}
-   \caption{\textbf{Projection $R^2$ of OOD hidden states on major task subspace.} Panels: \texttt{E1}, \texttt{E2}, \texttt{E3}. %The horizontal axis is training step and the vertical axis is projection $R^2$. 
-    As task diversity increases, projection $R^2$ becomes smaller, supporting the near-orthogonal representation hypothesis.}
-    \label{fig:ood_r2_combined}
-\end{figure}
+\input{coexist-ortho_v2}
 
 %\section{LLM experiments}
 \subsection{Causal interventions on subspaces}
 \label{sec:orth_ablation_main}
 
-\input{ortho_intervention}
+\input{ortho_intervention_v3}
+
+\input{motivating}
+
+%\input{real_llm_main}
 
 
 
-\input{real_llm_main}
+\section{Limitations and Future Work}
 
+This work presents a modest attempt to bridge generalization and representation geometry in transformers. First, our analysis of \texttt{E1}---\texttt{E3} relies on the restrictive first-order Markov property on synthetic data; a more realistic setup may extend a single conditioning token $a$ to a local window. Second, our orthogonal subspace does not provide a mechanistic account of OOD generalization, which is complex in general. Third, our evaluation and analysis are theory-inspired, but not yet a formal theory of generalization or learning dynamics, which is left to future work.
 
+\section*{Acknowledgments}
 
-\section{Limitations and future work}
+Y.Z.~is partially supported by NSF-DMS grant 2412052 and by a Coefficient Giving (formerly Open Philanthropy) grant. 
 
+\section*{Possible improvements}
+
+\begin{itemize}
+    \item Do we change ``inference modes'' to ``generalization modes''? I think the word ``inference'' has ambiguous meanings in the LLM literature. It is currently a more engineering-leaning term, whereas generalization is a more theory-leaning term. 
+    \item Should we change ``transformers'' to ``language models'' in the title?
+    \item Why can't OOD generalization be interpolative? Is orothgonality the only form of OOD generalization? We need to be careful of our wording.
+    \item The latent-variable perspective may be appealing to theory-leaning researchers, not engineers. In practical settings, prompt are layered, hierarchical, fused with retrieved documents. Our setting is different from actual deployment LLMs \href{Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models}{heavy-hitters}
+    \item Context summarization is nice but we need to make some connections to KV cache compression, context summarization, etc? Emphasize that transformers can also perform some sort of compression / summarization in hidden states, albeit not perfectly?
+    \item Cite and compare prior work on Bayesian belief states, Bayesian inference for ICL, etc. Specifically, Simplex has some nice \href{Transformers Represent Belief State Geometry in their Residual Stream}{papers} and a recent one on orthogonality. This \href{https://arxiv.org/pdf/2501.16825}{paper} gives several related synthetic tasks.
+    \item Make colors consistent.
+\end{itemize}
 
 
 \bibliographystyle{plainnat}
@@ -205,23 +164,36 @@ This staged pattern---an initial undifferentiated phase followed by diversity-dr
 
 \input{Appendix/task_vec_probe_fitting}
 
-\input{Appendix/linear_interpolation_details}
-
-\input{Appendix/posterior_computation}
-
 \input{Appendix/more_experiments_on_additive_separability}
 
 \input{Appendix/detail_hidden_probe}
 
+\input{Appendix/posterior_computation}
+
+\input{Appendix/linear_interpolation_details}
+
 \input{Appendix/dyck_prefix_memorization}
 
 %\input{Appendix/task_vector_is_belief_state}
+
+\input{Appendix/property_proofs}
+
+\section{Technical Details for Transformer Construction}
+\label{app:transformer-construct}
+
+\input{Appendix/transformer_construction}
+
+\input{Appendix/simplex_impossibility_v2}
+
+\input{Appendix/gen_var}
 
 \section{Two Inference Modes}
 
 \input{Appendix/id_ood_loss}
 
 \input{Appendix/ood_traj_simplex}
+
+\input{Appendix/anova_major_vs_minor}
 
 \input{Appendix/ortho_intervene}
 
@@ -233,7 +205,7 @@ This staged pattern---an initial undifferentiated phase followed by diversity-dr
 
 \input{Appendix/training_distribution}
 
-\section{Real LLM Experiments}\label{app:real_llm}
+\section{Pretrained LLM Experiments}\label{app:real_llm}
 
 \input{Appendix/real_llm_experiments}
 
@@ -242,5 +214,8 @@ This staged pattern---an initial undifferentiated phase followed by diversity-dr
 \input{Appendix/plots_with_captions}
 }\fi
 
+
+\newpage
+\input{checklist.tex}
 
 \end{document}

@@ -1,0 +1,96 @@
+\subsection{Co-existing orthogonal subspaces}
+\label{sec:representation_geometry}
+
+%\paragraph{Training data setup.}
+To study how representations accommodate both inference modes, we consider a structured latent set $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \bigcup \gZ_{\mathrm{minor}}$, where $\gZ_{\mathrm{major}}$ contains 
+\textbf{major tasks} (3 per experiment) and $\gZ_{\mathrm{minor}}$ contains $N_{\mathrm{minor}} = 2^k$ \textbf{minor tasks}, totaling $N = N_{\mathrm{minor}} + 3$ latents, with 0.9 prior probability on $\gZ_{\mathrm{major}}$ and  0.1 prior probability on $\gZ_{\mathrm{minor}}$ 
+%To study how models internally represent the two inference modes simultaneously,
+%we train models on a mixture of two disjoint task pools held fixed throughout training.
+%A small set of \textbf{major tasks} (3 per experiment) appears with dominant probability 0.9, allowing the model to memorize each one.
+%A larger pool of $N_{\mathrm{min}} = 2^k$ \textbf{minor tasks}, drawn from the same prior but
+%disjoint from the major tasks, is mixed in with probability $p_{\mathrm{minor}} = 0.1$.
+%Each individual minor task therefore receives weight $0.1/2^k$; \sout{for large $k$ this is
+%negligible, so the model cannot memorize minor tasks and must instead rely on
+%in-context demonstrations.
+%The exponent $k$ thus interpolates between pure memorization (small $k$) and
+%in-context approximation (large $k$).} 
+(see Sect.~\ref{app:training-mixture} for details). %\YZ{I feel this heuristics should be summarized as a conclusion later.}
+
+\begin{tcolorbox}
+\textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
+\end{tcolorbox}
+To test this hypothesis, we train transformers for different $k$, and at each evaluation checkpoints, we extract task vectors as in Sect.~\ref{sec:task-vectors}. For averaged hidden states from OOD sequences, we then calculate their projection $R^2$ on majority task subspace $\operatorname{col}(\hat{\mTheta})$ as the proportion explained by the task-vector subspace. $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
+%If the two inference modes operate without mutual interference, OOD representations should engage directions \emph{orthogonal} to the task subspace $\operatorname{col}(\hat{\mTheta})$ rather than re-using the same directions as major-task retrieval.
+
+%We test this by measuring the projection $R^2$ of OOD hidden states onto
+%$\operatorname{col}(\hat{\mTheta})$: high $R^2$ indicates a shared representation,
+%low $R^2$ a geometrically separate one.
+
+\paragraph{Results.}
+Figure~\ref{fig:ood_r2_combined} reports this projection $R^2$ over training
+for varying task diversity~$N_{\mathrm{minor}}$.
+At low diversity (small $N_{\mathrm{minor}}$, blue curves), $R^2$ remains high throughout training:
+because the minor pool is small enough to be partly memorized, the model routes OOD
+tasks through the same task-subspace directions it uses for major tasks.
+As $k$ grows, $R^2$ drops consistently across all three settings \texttt{E1}--\texttt{E3};
+at large diversity, OOD representations are nearly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
+Crucially, the separation is \emph{learned}: early in training all curves cluster at
+high $R^2$ regardless of $k$, and the drop unfolds progressively only for large $k$
+as the model is exposed to more diverse tasks.
+The orthogonal OOD subspace is therefore an adaptive response to task diversity,
+not a fixed property of the network architecture.
+These results confirm the orthogonality hypothesis: task diversity drives the model to
+separate its two inference modes into complementary orthogonal subspaces, with the
+task subspace dedicated to major-task retrieval and its orthogonal complement supporting OOD task generalisation.
+Appendix~\ref{app:traj-simplex} provides a complementary geometric view, contrasting the low- and high-diversity extremes: OOD representations that once aligned with the task-vector simplex become nearly orthogonal to it at high diversity.
+
+Comparing all three figures jointly reveals a two-phase training dynamic that is consistent across \texttt{E1}--\texttt{E3}.
+In an initial phase spanning roughly the first few thousand steps, models trained at all values of $k$ evolve along a common trajectory: the KL comparison in Figure~\ref{fig:kl_combined} shows no preference between \texttt{M1} and \texttt{M2}, $R^2$ is uniformly high regardless of task diversity, and ID and OOD losses have yet to separate (Appendix~\ref{app:id-ood-loss}).
+Only in a subsequent phase does $k$ drive differentiation: high-diversity models transition toward \texttt{M2}, $R^2$ drops toward zero, and OOD loss decouples from ID loss.
+This staged pattern---an initial undifferentiated phase followed by diversity-driven specialization---is reminiscent of two-phase dynamics observed in grokking~\citep{wang2024grokked} and progressive attention-head differentiation~\citep{wang2024differentiation}, and suggests that the model first consolidates a common representational scaffold before its dominant inference mode is determined by task diversity.
+
+\paragraph{Visualizing hidden state trajectories.}  To further validate our findings, we consider two models: the trained transformer (layer ??) for \texttt{E3}, and a pretrained LLM Qwen2.5-7B \citep{qwen2025qwen25technicalreport} (layer 20). For the latter, we consider three ID word-function tasks (English$\to$French, Antonyms, Present$\to$Past), and three OOD tasks with unnatural word mappings.
+Figure~\ref{fig:real_llm_traj} shows the simplex trajectories of hidden states in both models: ID prompts begin near the simplex center and converge steadily toward the true task-encoding vertex as in-context examples accumulate, while OOD prompts drift outside the simplex altogether (shown by small $R^2$). This demonstrates that both small transformers and the pretrained LLM exhibit the two-mode geometry. We provide in Appendix~\ref{app:real_llm} other synthetic results and in Appendix~\ref{app:real_llm} full experimental details and additional results---task-selection protocol, prompt construction, and posterior alignment analysis.
+
+\begin{figure}[t]
+    \centering
+    %\begin{subfigure}[b]{0.31\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/ood_r2_coin.png}
+    %    \label{fig:ood_coin_r2}
+    %\end{subfigure}
+    %\hfill
+    %\begin{subfigure}[b]{0.31\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/ood_r2_linear.png}
+    %    \label{fig:ood_linear_r2}
+    %\end{subfigure}
+    %\hfill
+    %\begin{subfigure}[b]{0.32\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/ood_r2_latent.png}
+    %    \label{fig:ood_latent_r2}
+    %\end{subfigure}
+   % 
+   \includegraphics[width=0.8\linewidth]{Figs/ood_r2_c4_l10_t4_logx.png}
+   \caption{\textbf{Projection $R^2$ of OOD hidden states on major task subspace.} Panels: \texttt{E1}, \texttt{E2}, \texttt{E3}. %The horizontal axis is training step and the vertical axis is projection $R^2$. 
+    As task diversity increases, projection $R^2$ becomes smaller, supporting the near-orthogonal representation hypothesis.}
+    \label{fig:ood_r2_combined}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.45\textwidth}
+\centering
+\includegraphics[width=\textwidth]{main-Figs/latent_traj_1024.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.45\textwidth}
+\centering
+\includegraphics[width=\textwidth]{main-Figs/real_llm_traj_l20.png}
+\end{subfigure}
+\caption{
+\textbf{Task-subspace trajectories for \texttt{E3} (left) and Qwen2.5-7B (right).} Task vectors corresponding to 3 tasks form a triangle, and we project hidden states onto this task-vector subspace.
+ID prompts: Hidden state $\vh(s)$ converges toward the true task vertex as sequence length grows. OOD prompts: OOD prompts yield near-orthogonal hidden states (small $R^2$) throughout trajectories. \YZ{The marker size on the left plot is wrong?} \HY{The legend marker sizes on the left corresponds to $0.2, 0.5, 0.7$ quantile of the points plotted. Since the left has much more OOD points, the size is much smaller. The right uses $0.2, 0.5, 0.7, 0.9$, but yes, their maximal and minimal marker sizes are different and I need to adjust them.} 
+}\label{fig:real_llm_traj}
+\end{figure}

@@ -78,14 +78,16 @@ noise and to rank-$r = 3$.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{neurips2024/figs/bern_lap_ec.png}
+  \imgalt[width=0.85\linewidth]{neurips2024/figs/bern_lap_ec.png}%
+    {Log-log line plot of ell-infinity estimation error versus dimension n under Laplace noise with Bernoulli signal. Blue lines show the spectral estimator and orange lines show Algorithm 1, for three coherence levels. Algorithm 1 achieves lower error across all settings.}
   \caption{$\ell_\infty$ error with Laplace noise (rank-one, Bernoulli signal).}
   \label{fig:app:ch2:lap}
 \end{figure}
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.85\linewidth]{neurips2024/figs/rank_3_combined_ec.png}
+  \imgalt[width=0.85\linewidth]{neurips2024/figs/rank_3_combined_ec.png}%
+    {Three-panel grid of log-log line plots showing ell-2-infinity estimation error for rank-3 eigenspace estimation versus dimension n under Gaussian, Rademacher, and Laplace noise. Multiple colored lines show spectral and Algorithm 2 estimates for each eigenvector. Algorithm 2 consistently outperforms the spectral method.}
   \caption{$\ell_{2,\infty}$ error for rank-$r=3$ estimation (combined noise types).}
   \label{fig:app:ch2:rankr3}
 \end{figure}

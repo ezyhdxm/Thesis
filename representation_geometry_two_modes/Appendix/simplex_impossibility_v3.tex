@@ -1,0 +1,229 @@
+\begin{defn}[Local internal--external Lipschitz property for a probe map]
+\label{def:probe-lipschitz}
+Let \(\gZ\subseteq \R^D\), let \(\Phi:\gZ\to\R^m\) be a probe map, and let
+\(H:\gZ\to\R^d\) be an internal task-state map. For \(U\subseteq \gZ\), we say
+the internal--external map is \(L\)-Lipschitz on \(U\) if
+\[
+\|\Phi(z)-\Phi(z')\|_2
+\le
+L\,\|H(z)-H(z')\|_2
+\qquad
+\forall z,z'\in U.
+\]
+\end{defn}
+
+\begin{thm}[Unified local packing obstruction for simplex-confined task states]
+\label{thm:unified-probe-packing}
+Let \(\gZ\subseteq \R^D\), and fix \(z_0\in \operatorname{int}(\gZ)\). Let
+\[
+\Phi:\gZ\to\R^m
+\]
+be a \(C^1\) probe map and
+\[
+H:\gZ\to\R^d
+\]
+be an internal task-state map.
+
+Assume that there exist vectors \(\vtheta_1,\dots,\vtheta_K,\nu\in\R^d\) such
+that
+\[
+\mathcal H:=\nu+\conv(\vtheta_1,\dots,\vtheta_K)\subseteq \R^d
+\]
+satisfies
+\[
+H(z)\in \mathcal H
+\qquad
+\text{for all \(z\) in a neighborhood of \(z_0\)}.
+\]
+Let
+\[
+r:=\dim \operatorname{aff}(\mathcal H)\le K-1,
+\]
+and define the intrinsic radius
+\[
+R_{\mathcal H}
+:=
+\inf_{c\in \operatorname{aff}(\mathcal H)}
+\max_{u\in \mathcal H}\|u-c\|_2.
+\]
+If \(r=0\), then \(\mathcal H\) is a singleton and the conclusion is trivial, so
+assume \(r\ge 1\).
+
+Let
+\[
+J_0:=\nabla \Phi(z_0):\R^D\to\R^m,
+\qquad
+d_\ast:=\rank J_0.
+\]
+If \(d_\ast=0\), there is no local obstruction from this argument, so assume
+\(d_\ast\ge 1\). Define
+\[
+E:=(\ker J_0)^\perp,
+\qquad
+\sigma_\ast:=s_{d_\ast}(J_0)>0.
+\]
+Then there exists \(r_{\mathrm{loc}}>0\) such that, with
+\[
+U_E:= (z_0+E)\cap B(z_0,r_{\mathrm{loc}})\subseteq \gZ,
+\qquad
+\alpha:=\frac{\sigma_\ast}{2},
+\]
+one has
+\begin{equation}
+\label{eq:unified-colip}
+\|\Phi(z)-\Phi(z')\|_2
+\ge
+\alpha\,\|z-z'\|_2
+\qquad
+\forall z,z'\in U_E.
+\end{equation}
+
+If, in addition,
+\begin{enumerate}[label=(\roman*)]
+\item the internal--external map is \(L\)-Lipschitz on \(U_E\), and
+\item \(H(z)\in\mathcal H\) for every \(z\in U_E\),
+\end{enumerate}
+then for every \(0<\rho<r_{\mathrm{loc}}\),
+\begin{equation}
+\label{eq:unified-master}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}
+\le
+\left(
+1+\frac{2R_{\mathcal H}L}{\alpha\rho}
+\right)^r
+=
+\left(
+1+\frac{4R_{\mathcal H}L}{\sigma_\ast\rho}
+\right)^r.
+\end{equation}
+Consequently, for every \(0<\rho<r_{\mathrm{loc}}\),
+\begin{equation}
+\label{eq:unified-L-rho}
+L
+\ge
+\frac{\sigma_\ast\rho}{4R_{\mathcal H}}
+\left[
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast/r}-1
+\right].
+\end{equation}
+At the fixed scale \(\rho=r_{\mathrm{loc}}/4\), one gets
+\begin{equation}
+\label{eq:unified-L-fixed}
+L
+\ge
+\frac{\sigma_\ast r_{\mathrm{loc}}}{16R_{\mathcal H}}
+\left(
+4^{d_\ast/r}-1
+\right).
+\end{equation}
+
+In particular, if \(d_\ast>r\), then no finite \(L\) can satisfy both displayed
+assumptions on \(U_E\). Equivalently, at least one of the following must fail:
+\begin{enumerate}[label=(\alph*)]
+\item the internal--external map is \(L\)-Lipschitz on \(U_E\) for some finite \(L\);
+\item \(H(z)\in\mathcal H\) for every \(z\in U_E\).
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Choose an isometry \(T:\R^{d_\ast}\to E\), and define
+\[
+\widetilde\Phi(u):=\Phi(z_0+Tu),
+\qquad
+u\in B_{\R^{d_\ast}}(0,r),
+\]
+for \(r>0\) small enough. Then \(\widetilde\Phi\) is \(C^1\), and
+\[
+\nabla \widetilde\Phi(0)=J_0T.
+\]
+Since \(T\) is an isometry onto \(E\), the smallest singular value of
+\(\nabla \widetilde\Phi(0)\) is exactly \(\sigma_\ast\). By continuity of
+\(\nabla\widetilde\Phi\) at \(0\), after shrinking \(r_{\mathrm{loc}}\) if
+necessary we may assume
+\[
+\sup_{\|u\|_2<r_{\mathrm{loc}}}
+\|\nabla \widetilde\Phi(u)-\nabla \widetilde\Phi(0)\|_{\mathrm{op}}
+\le
+\frac{\sigma_\ast}{2}.
+\]
+For \(u,v\in B_{\R^{d_\ast}}(0,r_{\mathrm{loc}})\), the fundamental theorem of
+calculus gives
+\[
+\widetilde\Phi(u)-\widetilde\Phi(v)
+=
+\nabla \widetilde\Phi(0)(u-v)
++
+\int_0^1
+\bigl(\nabla \widetilde\Phi(v+t(u-v))-\nabla \widetilde\Phi(0)\bigr)(u-v)\,dt.
+\]
+Hence
+\[
+\|\widetilde\Phi(u)-\widetilde\Phi(v)\|_2
+\ge
+\|\nabla \widetilde\Phi(0)(u-v)\|_2
+-
+\frac{\sigma_\ast}{2}\|u-v\|_2
+\ge
+\frac{\sigma_\ast}{2}\|u-v\|_2.
+\]
+Transporting this estimate back through \(T\) yields
+\eqref{eq:unified-colip}.
+
+Now fix \(0<\rho<r_{\mathrm{loc}}\), and choose a maximal \(\rho\)-separated
+subset
+\[
+\{z_1,\dots,z_N\}\subset U_E.
+\]
+Since it is maximal, the balls \(B_E(z_i,\rho)\) cover \(U_E\). Because
+\(U_E\) is a \(d_\ast\)-dimensional Euclidean ball of radius \(r_{\mathrm{loc}}\)
+inside the affine space \(z_0+E\), a volume comparison in \(E\simeq\R^{d_\ast}\)
+gives
+\[
+N\ge \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}.
+\]
+
+For \(i\neq j\), \eqref{eq:unified-colip} yields
+\[
+\|\Phi(z_i)-\Phi(z_j)\|_2
+\ge
+\alpha\|z_i-z_j\|_2
+\ge
+\alpha\rho.
+\]
+Using assumption (i),
+\[
+\|\Phi(z_i)-\Phi(z_j)\|_2
+\le
+L\,\|H(z_i)-H(z_j)\|_2.
+\]
+Hence the points \(H(z_1),\dots,H(z_N)\) are \((\alpha\rho/L)\)-separated.
+
+By assumption (ii), each \(H(z_i)\) lies in \(\mathcal H\). By definition of
+\(R_{\mathcal H}\), the set \(\mathcal H\) lies in an \(r\)-dimensional
+Euclidean ball of radius \(R_{\mathcal H}\) inside its affine hull. A standard
+packing bound in an \(r\)-dimensional Euclidean ball implies that any
+\(\eta\)-separated subset of \(\mathcal H\) has cardinality at most
+\[
+\left(1+\frac{2R_{\mathcal H}}{\eta}\right)^r.
+\]
+Applying this with \(\eta=\alpha\rho/L\), we obtain
+\[
+N
+\le
+\left(
+1+\frac{2R_{\mathcal H}L}{\alpha\rho}
+\right)^r.
+\]
+Combining the last two displays proves \eqref{eq:unified-master}. Rearranging
+gives \eqref{eq:unified-L-rho}, and substituting \(\rho=r_{\mathrm{loc}}/4\)
+gives \eqref{eq:unified-L-fixed}.
+
+Finally, if \(d_\ast>r\), then \eqref{eq:unified-L-rho} forces
+\[
+L(\rho)=\Omega\!\left(\rho^{-(d_\ast-r)/r}\right)
+\qquad
+(\rho\downarrow 0),
+\]
+so no finite \(L\) can satisfy both assumptions on all sufficiently small
+scales.
+\end{proof}

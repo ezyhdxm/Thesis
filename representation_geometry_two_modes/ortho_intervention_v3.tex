@@ -1,0 +1,51 @@
+To further validate the causal role of the two subspaces, we intervene on hidden representations at inference time and measure the effect on task-specific losses.
+Let $\Delta\gL_m / g_m$ denote the fractional loss degradation for task type $m \in \{\mathrm{maj},\mathrm{ood}\}$, where $g_m$ is the total in-context loss reduction (so $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$).
+
+\textbf{Task subspace intervention.}
+Suppressing the task subspace via
+$\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$
+substantially degrades major-task performance while leaving OOD losses near zero or slightly decreased (Table~\ref{tab:interventions}, left), confirming that $\operatorname{col}(\hat{\mTheta})$ is causally responsible for Bayesian task retrieval. Per-layer breakdowns are in Appendix~\ref{app:intervention_perlayer}.
+
+\textbf{Orthogonal subspace intervention.}
+Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace $\hat{\mV}_\mathrm{opt}$ via optimisation on held-out data and apply the analogous suppression $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$.
+Table~\ref{tab:interventions} (right) shows large and selective loss increases for OOD tasks, approaching or exceeding $g_\mathrm{ood}$, while major-task loss and a random same-rank baseline both remain near zero.
+This double dissociation establishes that extrapolative task learning is driven by a distinct orthogonal mechanism.
+See Appendices~\ref{app:orth_ablation} and~\ref{app:orth_decomp} for implementation details and a decomposition showing that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes running context statistics (high held-out $R^2$).
+%consistent with statistical induction heads \citep{edelman2024evolution}.
+
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{5pt}
+\caption{%
+\textbf{Causal intervention on subspaces.}
+Relative loss degradation $\Delta\gL_m / g_m \times 100\%$, averaged across the middle-layer range where orthogonal separation is cleanest.
+``Rand.''\ is the mean over $5$ random same-rank directions from $\operatorname{col}(\hat{\mTheta})^{\perp}$.
+}
+\label{tab:interventions}
+\begin{tabular}{l l cc ccc}
+\toprule
+& &
+\multicolumn{2}{c}{Task Subspace Interv.\ (\%)} &
+\multicolumn{3}{c}{Orth.\ Subspace Interv. (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Exp. & Layers &
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} &
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} & 
+\multicolumn{1}{c}{Rand.} \\
+\midrule
+\texttt{E1} & $1$--$4$  & 211.1 &    12.1 &    %14.2 & 
+4.0 &  95.8 & %103.4 & 
+2.9 \\
+\texttt{E3} & $2$--$4$  & 132.0 &    13.1 &    %10.7 & 
+2.1 &  99.6 & %106.5 & 
+3.0 \\
+\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & %$-$1.4  & 
+3.0 & 85.4 & %83.9 & 
+1.9 \\
+\bottomrule
+\end{tabular}
+%\vspace{-5mm}
+\end{table}

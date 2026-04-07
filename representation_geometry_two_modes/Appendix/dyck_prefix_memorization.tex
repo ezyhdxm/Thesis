@@ -11,14 +11,14 @@ Two tasks that share the same first $l$ planted characters are indistinguishable
 We group tasks by their length-$l$ prefix and define the \emph{prefix class} of a hidden state as the identity of this prefix.
 The number of distinct prefix classes grows with $l$: for instance, $l = 1$ yields only $2$ classes (open or close), while $l = 7$ yields $35$ classes.
 
-We train a linear probe consisting of a shared $2$-dimensional linear projection $W \in \R^{2 \times d}$ followed by a separate two-layer MLP classifier per prefix length.
+We train a linear probe consisting of a shared $2$-dimensional linear projection $\mW \in \R^{2 \times d}$ followed by a separate two-layer $\texttt{MLP}$ classifier per prefix length.
 The probe is trained jointly across all prefix lengths $l = 1, \ldots, 7$, using hidden states extracted from layer~$5$ (the final layer).
 Training and validation sets are constructed by generating sequences under multiple random planting masks and collecting hidden states at positions where exactly $l$ Dyck characters have been planted.
 
 \paragraph{Results.}
 The probe achieves near-perfect validation accuracy ($>95\%$) for all prefix lengths up to $l = 7$ (the longest tested), despite the number of classes increasing rapidly.
-Figure~\ref{fig:dyck_prefix_scatter} (right panel of Figure~\ref{fig:dyck_combined}) visualizes the shared $2$-dimensional projection for prefix length $l = 7$, where the $35$ distinct prefix classes form well-separated clusters.
-Each point is coloured by its prefix class; shaded regions show the decision boundaries of the per-length MLP classifier.
+The right panel of Figure~\ref{fig:dyck_combined} visualizes the shared $2$-dimensional projection for prefix length $l = 7$, where the $35$ distinct prefix classes form well-separated clusters.
+Each point is coloured by its prefix class; shaded regions show the decision boundaries of the per-length \texttt{MLP} classifier.
 Each cluster is annotated with a compact hexadecimal label encoding the bracket prefix: we map each step to a bit ($\text{`('} \to 1$, $\text{`)'} \to 0$), drop the leading `(' (which is always present), pad the remaining bits to a multiple of~$4$, and convert to hexadecimal.
 For example, the length-$7$ prefix $(()())($ becomes bits $1,0,1,0,0,1$ after dropping the leading~`('; padding to~$8$ bits gives $10100100_2 = \texttt{A4}$.
 

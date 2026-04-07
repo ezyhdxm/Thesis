@@ -753,7 +753,8 @@ assumption is not necessary in practice.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.8\linewidth]{neurips2024/figs/combined_ec.png}
+  \imgalt[width=0.8\linewidth]{neurips2024/figs/combined_ec.png}%
+    {Six-panel grid of log-log line plots comparing ell-infinity estimation error versus dimension n. Two rows (Bernoulli and Haar signal schemes) and three columns (Gaussian, Rademacher, Laplace noise). Blue lines show the spectral estimator; orange lines show Algorithm 1. Each panel shows three coherence levels via line styles. Algorithm 1 consistently achieves lower error, especially at high coherence.}
   \caption{Estimation error measured in $d_\infty$ as a function of
   dimension $n$, by the leading eigenvector (blue) and
   Algorithm~\ref{alg:ch2:rank-one} (orange), for $\|\vustar\|_\infty$ equal
@@ -795,7 +796,8 @@ again expected to be asymptotically negligible.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.8\linewidth]{neurips2024/figs/rank_2_combined_ec.png}
+  \imgalt[width=0.8\linewidth]{neurips2024/figs/rank_2_combined_ec.png}%
+    {Three-panel grid of log-log line plots showing rank-2 ell-infinity estimation error versus dimension n under Gaussian, Rademacher, and Laplace noise. Blue and purple lines show spectral estimators for the two eigenvectors; orange and red lines show Algorithm 2. Algorithm 2 consistently improves upon the spectral estimator across all coherence levels and noise types.}
   \caption{Estimation error measured in $d_\infty$ as a function of $n$,
   by the $k$-th spectral eigenvector (blue/purple) and
   Algorithm~\ref{alg:ch2:rank-r} (orange/red), for $\|\vustar\|_\infty$

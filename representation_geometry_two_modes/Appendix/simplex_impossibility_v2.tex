@@ -1,0 +1,334 @@
+\section{A quantitative packing obstruction for simplex-confined OOD representations}
+\label{sec:simplex-packing-obstruction}
+
+We retain the notation and assumptions of Section~\ref{sec:task-retrieval}: \(\gV\) is the vocabulary with \(V:=|\gV|\), \(\gZ\subseteq\R^D\) is the latent space, \(\{\vtheta_k\}_{k\le K}\) are the task vectors (Definition~\ref{def:task-vec}), and \(\{\vnu_a\}_{a\in\gV}\) are the token encodings. Under \texttt{P0}, the limiting cell mean \(\vmu(z,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
+
+\paragraph{Setup.}
+Fix a token \(a_\star\in\gV\) and write
+\[
+\vp(z):=\P(\cdot \mid z,a_\star) \in \Delta^{V-1},
+\qquad
+\vmu_\star(z):=\vmu(z,a_\star)\in \R^d.
+\]
+Define the task-vector polytope and the shifted simplex
+\[
+\gT:=\operatorname{conv}(\vtheta_1,\dots,\vtheta_K),
+\qquad
+\gS:=\vnu_{a_\star}+\gT,
+\]
+and set \(k_*:=\dim \operatorname{aff}(\gT)\le K-1\). The \emph{intrinsic radius} of \(\gT\) is
+\[
+R_\ast
+:=
+\inf_{\vc\in \operatorname{aff}(\gT)}
+\max_{k\le K}\|\vtheta_k-\vc\|_2,
+\]
+the circumradius of \(\gT\) inside its affine hull. We assume \(r\ge 1\) throughout (if \(r=0\), then \(\gS\) is a singleton and the conclusions are trivial).
+
+\begin{defn}[Local internal--external Lipschitz property]
+\label{def:local-lip}
+Let \(U\subseteq \gZ\). The internal--external map is \(L\)\emph{-Lipschitz on} \(U\) if
+\[
+\|\vp(z)-\vp(z')\|_2
+\le
+L\,\|\vmu_{\star}(z)-\vmu_{\star}(z')\|_2
+\qquad
+\forall z,z'\in U.
+\]
+This is the single-token, local variant of the Lipschitz condition introduced in Section~\ref{sec:generalization-mode}.
+\end{defn}
+
+\begin{thm}[Single-token local packing obstruction]
+\label{thm:single-token-packing}
+Fix \(z_0\in \operatorname{int}(\gZ)\) and suppose \(\vp\) is \(C^1\) on a neighborhood of \(z_0\). Set
+\[
+\mJ_0:=\nabla_z \vp(z_0):\R^{D\times V},
+\qquad
+d_\ast:=\operatorname{rank}\mJ_0 \ge 1,
+\qquad
+\sigma_\ast:=s_{d_\ast}(\mJ_0)>0,
+\]
+and let \(\mathcal{E}:=(\ker \mJ_0)^\perp\), where $\sigma_*$ is the smallest nonzero singular value of $\mJ_0$. 
+Choose \(r_0>0\) such that
+$
+B(z_0,r_0)\subseteq \gZ,
+$
+and define
+\[
+U_{\mathcal{E},0}:=(z_0+\mathcal{E})\cap B(z_0,r_0).
+\]
+Assume:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Lipschitz decoding.} The internal--external map is \(L\)-Lipschitz on $U_{\mathcal{E},0}$ (Definition~\ref{def:local-lip}).\item \textbf{Simplex confinement.} \(\vmu_{\star}(z)\in \gS\) for every \(z\in U_{\mathcal{E},0}\).
+\end{enumerate}
+Then there exists \(r_{\mathrm{loc}}>0\) such that, writing
+\(U_{\mathcal{E}}:=\bigl(z_0+\mathcal{E}\bigr)\cap B(z_0,r_{\mathrm{loc}})\) and
+\(\alpha:=\sigma_\ast/2\), the following hold.
+
+\smallskip\noindent\textbf{(a) Local co-Lipschitz estimate.}
+\begin{equation}
+\label{eq:single-token-colip}
+\|\vp(z)-\vp(z')\|_2
+\ge
+\alpha\,\|z-z'\|_2
+\qquad
+\forall z,z'\in U_{\mathcal{E}}.
+\end{equation}
+
+\smallskip\noindent\textbf{(b) Packing--covering inequality.}
+For every \(0<\rho<r_{\mathrm{loc}}\),
+\begin{equation}
+\label{eq:single-token-master-improved}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}
+\le
+\left(
+1+\frac{4R_\ast L}{\sigma_\ast \rho}
+\right)^{k_*}.
+\end{equation}
+
+\smallskip\noindent\textbf{(c) Lipschitz lower bound.}
+At the fixed scale \(\rho = r_{\mathrm{loc}}/4\),
+\begin{equation}
+\label{eq:single-token-explicit-L-improved}
+L
+\ge
+\frac{\sigma_\ast r_{\mathrm{loc}}}{16R_\ast}
+\bigl(
+4^{d_\ast/k_*}-1
+\bigr).
+\end{equation}
+\end{thm}
+
+
+When the Jacobian rank \(d_\ast\) exceeds the intrinsic dimension \(k_*\) of the task-vector polytope, the packing inequality~\eqref{eq:single-token-master-improved} cannot hold at arbitrarily fine scales, and the two assumptions become mutually exclusive.
+
+\begin{cor}[Simplex escape]
+\label{cor:simplex-escape}
+Under the hypotheses of Theorem~\ref{thm:single-token-packing}, if \(d_\ast > k_*\), then no finite \(L\) can satisfy assumptions \textnormal{(i)} and \textnormal{(ii)} simultaneously on \(U_{\mathcal{E},0}\). Equivalently, at least one of the following must hold:
+\begin{enumerate}[label=(\alph*)]
+\item the internal--external map is not \(L\)-Lipschitz on \(U_{\mathcal{E},0}\) for any finite \(L\);
+\item there exists \(z\in U_{\mathcal{E},0}\) with \(\vmu_\star(z)\notin \gS\).
+\end{enumerate}
+\end{cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:simplex-escape}]
+Suppose, for contradiction, that assumptions \textnormal{(i)} and \textnormal{(ii)} hold on \(U_{E,0}\) for some finite \(L\). Then Theorem~\ref{thm:single-token-packing} yields \(0<r_{\mathrm{loc}}\le r_0\) such that
+\eqref{eq:single-token-master-improved} holds for every \(0<\rho<r_{\mathrm{loc}}\). Taking logarithms,
+\[
+d_\ast\log(r_{\mathrm{loc}}/\rho)
+\le
+k_*\log\!\left(1+\frac{4R_\ast L}{\sigma_\ast\rho}\right).
+\]
+As \(\rho\downarrow 0\), the left-hand side is
+\[
+d_\ast\log(1/\rho)+O(1),
+\]
+while the right-hand side is
+\[
+k_*\log(1/\rho)+O(1).
+\]
+If \(d_\ast>k_*\), this is impossible for all sufficiently small \(\rho\). Hence assumptions \textnormal{(i)} and \textnormal{(ii)} cannot both hold.
+\end{proof}
+
+We now give the proof of Theorem~\ref{thm:single-token-packing}. The argument has two stages: a local co-Lipschitz estimate via first-order Taylor expansion, followed by a packing-vs-covering comparison on the simplex.
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:single-token-packing}]
+Choose a linear isometry
+\[
+\mT:\R^{d_\ast}\to \mathcal{E};
+\]
+equivalently, \(\mT\) is a \(D\times d_\ast\) matrix whose columns form an orthonormal basis of \( \mathcal{E}\). Thus \(\mT\) provides orthonormal coordinates on \( \mathcal{E}\) and preserves Euclidean norms:
+\[
+\|\mT \vu\|_2=\|\vu\|_2
+\qquad
+\forall \vu\in\R^{d_\ast}.
+\]
+Define
+\[
+\widetilde\vp(\vu):=\vp(\vz_0+\mT \vu),
+\qquad
+\vu\in B_{\R^{d_\ast}}(\vzero,r_0).
+\]
+Then \(\widetilde\vp\) is \(C^1\), and
+\[
+\nabla \widetilde\vp(\vzero)=\mJ_0\mT.
+\]
+Since \(\mT\) is an isometry onto \(\mathcal{E}\), the smallest singular value of
+\(\nabla \widetilde\vp(\vzero)\) is exactly \(\sigma_\ast\). By continuity of
+\(\nabla \widetilde\vp\) at \(\vzero\), after shrinking \(r_{\mathrm{loc}}\) if
+necessary we may assume
+\[
+\sup_{\|\vu\|_2<r_{\mathrm{loc}}}
+\|\nabla \widetilde\vp(\vu)-\nabla \widetilde\vp(\vzero)\|_{\mathrm{op}}
+\le
+\frac{\sigma_\ast}{2}.
+\]
+For \(\vu,\vv\in B_{\R^{d_\ast}}(\vzero,r_{\mathrm{loc}})\), the fundamental theorem of
+calculus gives
+\[
+\widetilde\vp(\vu)-\widetilde\vp(\vv)
+=
+\nabla \widetilde\vp(\vzero)(\vu-\vv)
++
+\int_0^1
+\bigl(\nabla \widetilde\vp(\vv+t(\vu-\vv))-\nabla \widetilde\vp(\vzero)\bigr)(\vu-\vv)\,dt.
+\]
+Hence
+\[
+\|\widetilde\vp(\vu)-\widetilde\vp(\vv)\|_2
+\ge
+\|\nabla \widetilde\vp(\vzero)(\vu-\vv)\|_2
+-
+\frac{\sigma_\ast}{2}\|\vu-\vv\|_2
+\ge
+\frac{\sigma_\ast}{2}\|\vu-\vv\|_2.
+\]
+Transporting this estimate back through \(\mT\) yields
+\eqref{eq:single-token-colip}.
+
+Now fix \(0<\rho<r_{\mathrm{loc}}\), and choose a maximal \(\rho\)-separated
+subset
+\[
+\{z_1,\dots,z_N\}\subset U_{\mathcal{E}}.
+\]
+Since it is maximal, the balls \(B_{\mathcal{E}}(z_i,\rho)\) cover \(U_{\mathcal{E}}\). Because
+\(U_{\mathcal{E}}\) is a \(d_\ast\)-dimensional Euclidean ball of radius
+\(r_{\mathrm{loc}}\) in the affine space \(z_0+\mathcal{E}\), a volume comparison in
+\(\mathcal{E}\simeq \R^{d_\ast}\) gives
+\[
+N
+\ge
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}.
+\]
+
+For \(i\neq j\), \eqref{eq:single-token-colip} yields
+\[
+\|\vp(z_i)-\vp(z_j)\|_2
+\ge
+\alpha\|z_i-z_j\|_2
+\ge
+\alpha\rho.
+\]
+Using assumption (i),
+\[
+\|\vp(z_i)-\vp(z_j)\|_2
+\le
+L\,\|\vmu_{\star}(z_i)-\vmu_{\star}(z_j)\|_2.
+\]
+Hence the points \(\vmu_{\star}(z_1),\dots,\vmu_{\star}(z_N)\) are \((\alpha\rho/L)\)-separated.
+
+By assumption (ii), each \(\vmu_{\star}(z_i)\) lies in \(\gS\). By definition of
+\(R_\ast\), the set \(\gT\) is contained in a ball of radius \(R_\ast\) inside
+its affine hull. Therefore \(\gS\) lies in an affine subspace of dimension
+\(k_*\) and in a ball of radius \(R_\ast\). A standard packing bound in an
+\(k_*\)-dimensional Euclidean ball implies that any \(\eta\)-separated subset of
+\(\gS\) has cardinality at most
+\[
+\left(1+\frac{2R_\ast}{\eta}\right)^{k_*}.
+\]
+Applying this with \(\eta=\alpha\rho/L\), we obtain
+\[
+N
+\le
+\left(
+1+\frac{2R_\ast L}{\alpha\rho}
+\right)^{k_*}.
+\]
+Combining the last two displays proves
+\eqref{eq:single-token-master-improved}.
+
+Taking \(\rho=r_{\mathrm{loc}}/4\) gives
+\[
+4^{d_\ast}
+\le
+\left(
+1+\frac{16R_\ast L}{\sigma_\ast r_{\mathrm{loc}}}
+\right)^{k_*},
+\]
+which rearranges to \eqref{eq:single-token-explicit-L-improved}.
+\end{proof}
+
+\begin{rmk}
+For fixed \(a_\star\) and \(z_0\), the quantities
+\[
+d_\ast,\ \sigma_\ast,\ k_*,\ R_\ast,\ r_0,\ r_{\mathrm{loc}},\ L
+\]
+are local constants, while \(\rho\in(0,r_{\mathrm{loc}})\) is the running scale parameter in
+\eqref{eq:single-token-master-improved}. The obstruction is controlled by
+\[
+d_\ast=\operatorname{rank}\nabla_z\mP(z_0),
+\]
+the number of locally resolved directions of the single-token prediction map, rather than by the ambient latent dimension \(D\). In particular, if \(d_\ast=D\), then the single token \(a_\star\) already resolves all \(D\) latent directions near \(z_0\).
+\end{rmk}
+
+We close this section by specializing the above results to the mixture-of-Markov-chains setting (\texttt{E3}), where the latent variable is itself a transition matrix and the prediction map is a row extraction.
+
+\begin{cor}[\texttt{E3}: mixture of Markov chains]
+\label{cor:e3-markov}
+Let
+\[
+\mathcal A
+:=
+\bigl\{
+\mZ\in\R^{V\times V}:\mZ\,\vone_V=\vone_V
+\bigr\}
+\]
+be the affine space of row-stochastic matrices, endowed with its induced Euclidean (Frobenius) geometry. Identify \(\mathcal A\) with \(\R^{V(V-1)}\) via any fixed linear isometry, so that the latent space
+\[
+\gZ
+:=
+\bigl\{
+\mZ\in[0,1]^{V\times V}:\mZ\,\vone_V=\vone_V
+\bigr\}
+=
+(\Delta^{V-1})^V
+\]
+has \(\operatorname{relint}(\gZ)\) as the ordinary interior in intrinsic coordinates. Fix \(\mZ_0\in\operatorname{relint}(\gZ)\) and a conditioning token \(a_\star\in[V]\), and let \(\mP(\mZ):=\mZ_{a_\star,:}\in\Delta^{V-1}\) be the prediction map. Suppose the internal--external map is \(L\)-Lipschitz and \(\vmu_\star(\mZ)\in\gS\) for all \(\mZ\) in a neighborhood of \(\mZ_0\) inside \(\mathcal A\). Then:
+
+\smallskip\noindent\textbf{(a) Packing--covering inequality.}
+There exists \(r_{\mathrm{loc}}>0\) such that for every \(0<\rho<r_{\mathrm{loc}}\),
+\begin{equation}
+\label{eq:e3-packing}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{V-1}
+\le
+\left(
+1+\frac{4R_\ast L}{\rho}
+\right)^{k_*}.
+\end{equation}
+
+\smallskip\noindent\textbf{(b) Lipschitz lower bound.}
+At scale \(\rho=r_{\mathrm{loc}}/4\),
+\begin{equation}
+\label{eq:e3-lip}
+L
+\ge
+\frac{r_{\mathrm{loc}}}{16R_\ast}
+\bigl(
+4^{(V-1)/k_*}-1
+\bigr).
+\end{equation}
+
+\smallskip\noindent\textbf{(c) Simplex escape (\(k_*<V-1\)).}
+If \(k_*<V-1\)---for example, if \(K<V\) since \(k_*\le K-1\)---then on every sufficiently small neighborhood of \(\mZ_0\) inside \(\mathcal A\), either the Lipschitz bound fails or some representation escapes \(\gS\).
+\end{cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:e3-markov}]
+Define the perturbation subspace
+\[
+\gE_{a_\star}
+:=
+\bigl\{
+\mH\in\R^{V\times V}:
+\mH_{i,:}=\vzero \text{ for } i\neq a_\star,\;
+\mH_{a_\star,:}\vone_V=0
+\bigr\}.
+\]
+Since the only free entries of \(\mH\in\gE_{a_\star}\) are the \(V\) entries of row \(a_\star\), subject to the single constraint \(\mH_{a_\star,:}\vone_V=0\), we have \(\dim\gE_{a_\star}=V-1\). For every \(\mH\in\gE_{a_\star}\),
+\[
+D_{\mZ}\mP(\mZ_0)[\mH]=\mH_{a_\star,:},
+\qquad
+\|\mH_{a_\star,:}\|_2=\|\mH\|_F,
+\]
+where the second equality holds because all rows of \(\mH\) other than row \(a_\star\) vanish. Hence the restriction of \(D_{\mZ}\mP(\mZ_0)\) to \(\gE_{a_\star}\) is an isometry, so \(d_\ast\ge\dim\gE_{a_\star}=V-1\) and \(\sigma_\ast\ge 1\). Since \(\mP\) maps into \(\Delta^{V-1}\subset\R^V\), we also have \(d_\ast\le V-1\), giving \(d_\ast=V-1\) and \(\sigma_\ast=1\). Parts~(a) and~(b) now follow by substituting these values into Theorem~\ref{thm:single-token-packing}\,(b,\,c), and part~(c) follows from Corollary~\ref{cor:simplex-escape}.
+\end{proof}

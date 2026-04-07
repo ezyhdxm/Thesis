@@ -1,0 +1,109 @@
+\section{A mathematical framework for representation geometry}\label{sec:math}
+
+Let $z \in \gZ$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (residual stream) at position $t$. Throughout this section, we fix a layer and suppress the superscript $\ell$; all quantities are layer dependent. Since the results below do not depend on the specific parameter space of any experiment, we identify the training latents with the index set $[K]:=\{1,\ldots,K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean hidden state at position~$t$.
+As noted in Section~\ref{sec:setup}, tasks \texttt{E1}--\texttt{E3} satisfy the first-order Markov property: $\P(s_{t+1}\mid z, s_{\le t}) = \P(s_{t+1}\mid z, s_t)$. This motivates two qualitatively different inference regimes whose representational consequences we now analyze.
+
+
+%\subsection{Task retrieval: memorized tasks and the ANOVA framework}
+\subsection{Idealized properties of task-vector geometry}
+\label{sec:task-retrieval}
+
+
+
+%When a model has memorized a task $z$ during training, it can retrieve the stored parameters and approximate Bayesian-optimal prediction; we call this the \textbf{task retrieval mode} (\texttt{M1}).
+Under the Markov property, $\P(s_{t+1}\mid z, s_t)$ depends only on $(z, s_t)$, so a well-trained model's hidden state should likewise be approximately determined by these two factors. Define cell means $\vmu_{t,k,a} := \E[\vh_t \mid z=k, s_t=a]$ and write
+\begin{equation}\label{eq:cell-means}
+\vh_t \;=\; \vmu_{t,z,s_t} \;+\; \veps_t,
+\end{equation}
+where $\veps_t := \vh_t - \vmu_{t,z,s_t}$ is the residual not explained by $(z, s_t)$. We state four properties characterizing the hidden-state geometry when task retrieval succeeds.
+
+\textbf{P0.~Long-context stability.}
+The residual in Eq.~\ref{eq:cell-means} vanishes asymptotically: $\E\|\veps_t\|^2 \to 0$ as $t\to\infty$. In other words, the hidden state becomes a deterministic function of $(z, s_t)$, meaning the model has successfully summarized the context.
+
+\textbf{P1.~Long-context decoupling.}
+Given \texttt{P0}, we can further ask how the cell means $\vmu_{t,k,a}$ are structured. The task-specific component gives rise to \emph{task vectors} \citep{hendel2023context}.
+\begin{defn}\label{def:task-vec}
+For a given layer, \emph{task vectors} are $\{\vtheta_k\}_{k \le K} \subset \R^d$ defined by
+\begin{equation}\label{eq:task-vec:defn}
+    \vtheta_k = \lim_{t \to \infty}\big(\E[\vh_t \mid z=k] - \vmu_t\big),
+\end{equation}
+whenever the limit exists. Centering ensures $\sum_{k \le K} \vtheta_k = \vzero$.
+\end{defn}
+\texttt{P1} requires that the cell means decompose additively into task and token components. There exist token-encoding vectors $\{\vnu_a\}_{a \in \gV} \subset \R^d$ such that
+\begin{equation}
+\Bigl\|\vh_t - \bigl(\underbrace{\vmu_t}_{\text{global mean}} + \underbrace{\vtheta_z}_{\text{task vector}} + \underbrace{\vnu_{s_t}}_{\text{token encoding}}\bigr)\Bigr\|_2^2 \to 0
+\qquad \text{as } t \to \infty.
+\label{eq:long_context_stability_main}
+\end{equation}
+This additive structure is a form of the \textit{linear representation hypothesis} \citep{parklinear}; in ANOVA terms, \texttt{P1} requires that the interaction between $z$ and $s_t$ is negligible.
+
+\textbf{P2.~Finite-context interpolation.}
+At finite context, the model represents its uncertainty via a convex combination of task vectors. There exist nonnegative coefficients $\{\beta_{t,k}\}_{t\ge 1,\, k\le K}$ satisfying $\sum_{k\le K}\beta_{t,k}=1$ (depending on context $s_1,\ldots,s_t$) such that
+\begin{equation}
+\vh_t \approx \vmu_t + \sum_{k\le K}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}.
+\label{eq:additive_interp_main}
+\end{equation}
+This formalizes the \textit{superposition principle} \citep{elhage2022superposition}: hidden states are linear combinations of task vectors.
+
+\textbf{P3.~Bayesian posterior alignment.}
+As a stronger property, the interpolation coefficients approximate the Bayesian posterior: $\beta_{t,k}$ as a function of context $s_1,\ldots,s_t$ satisfies
+\begin{equation}
+\beta_{t,k} \approx \alpha_{t,k} := \P(z=k \mid s_{\le t}).
+\label{eq:posterior_alignment_main}
+\end{equation}
+
+%\begin{wrapfigure}{r}{0.3\textwidth}
+%\vspace{-6pt}
+%    \centering
+%    \includegraphics[width=0.25\textwidth]{main-Figs/diagram.pdf}
+%\vspace{-6pt}
+%\end{wrapfigure}
+
+This provides a mechanistic characterization of \textit{Bayesian inference}: while the Bayesian perspective has been used to explain ICL \citep{xieexplanation}, its internal geometry is previously unknown. These properties are progressively stronger: \texttt{P3} $\Rightarrow$ \texttt{P2}, \texttt{P1} and \texttt{P1} $\Rightarrow$ \texttt{P0} in the long-context limit; see Appendix~\ref{app:property-proofs}.
+
+%\subsection{From internal geometry to Bayesian prediction}
+\subsection{Task retrieval: task-vector geometry mirrors Bayesian inference}
+
+When a model has memorized a task $z$ during training, it can retrieve the latent task $z$ from test prompts via approximate Bayesian  prediction; we call this the \textbf{Bayesian task retrieval mode} (\texttt{M1}). Let $\pi_{\mathrm{train}}$ be the prior distribution over $\gZ_{\mathrm{train}} \subset \gZ$. The optimal prediction under \texttt{M1} is
+\begin{equation}\label{eq:bayes}
+    \P(s_{t+1}=a \mid s_{\le t}) = \int_{\gZ'} \P(s_{t+1}=a \mid z, s_{t})\, p(z \mid s_{\le t}) \, \mathrm{d}z, ~~ p(z \mid s_{\le t}) = \frac{p_z(s_{\le t})\,\pi_{\mathrm{train}}(z)}{\int_{\gZ'} p_z(s_{\le t})\,\pi_{\mathrm{train}}(z)},
+\end{equation}
+where $\gZ' = \gZ_{\mathrm{train}}$. Here $p(z \mid s_{\le t})$ gives the exact formula for $\alpha_{t,k}$ in Eq.~\ref{eq:posterior_alignment_main}. In light of Eqs.~\ref{eq:additive_interp_main} and~\ref{eq:posterior_alignment_main}, the hidden state bears a similar form $\sum_{k \le K} \alpha_{t,k}(\vtheta_k + \vnu_{s_t} + \vmu_t)$. The internal-external link is theoretically feasible if the model's upper layers can represent the map $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \P(\cdot \mid k, s_t)$.
+The detailed statement and proof are in Appendix~\ref{app:transformer-construct}.
+
+\begin{thm}[Informal; internal geometry mirrors Bayesian inference]
+\label{thm:bayes_realization_from_hidden}
+Under the task retrieval regime, suppose \texttt{P0}---\texttt{P3} hold at a given layer and position $t$. Then under certain conditions, there exists a transformer such that its prediction probability on ID sequences approximates Eq.~\ref{eq:bayes}.
+\end{thm}
+
+
+%\subsection{Generalization: memoryless inference and the limits of ANOVA}
+\subsection{Task learning: task-vector geometry alone can't explain OOD inference}
+\label{sec:generalization-mode}
+
+When a model has not memorized a task $z'$, it must build its prediction from the observed prefix alone; we call this the \textbf{extrapolative task learning mode} (\texttt{M2}). The resulting predictors resemble Bayesian MAP solutions computed from the prefix: the empirical unigram in \texttt{E1}, the ridge solution in \texttt{E2}, and the empirical bigram in \texttt{E3} (see Appendix~\ref{app:approx-posterior}). While \texttt{M1} retrieves stored task knowledge from weights, \texttt{M2} must construct its predictions from context.
+
+Assuming \texttt{P0}, the hidden state at long context converges to a deterministic function $\vmu(z,a)$ of the latent and the current token. We say the map from hidden states to next-token probabilities is \emph{$L$-Lipschitz} if nearby hidden states produce nearby predictions (see Appendix~\ref{sec:simplex-packing-obstruction} for the precise definition). The shifted simplex $\gS := \vnu_a + \operatorname{conv}(\vtheta_1,\dots,\vtheta_K)$ is the set of representations that can be expressed as convex combinations of memorized task vectors. We ask: can OOD representations remain inside $\gS$ while supporting accurate prediction?
+
+\begin{thm}[Informal; packing obstruction and simplex escape]
+\label{thm:simplex-escape-informal}
+Suppose the map from hidden states to predictions is $L$-Lipschitz and all OOD representations lie in the shifted simplex $\gS$. Then $L$ must grow at least exponentially in the ratio of the effective latent dimension to the number of training tasks. In particular, when there are more latent directions than training tasks, no finite $L$ suffices: either the Lipschitz bound breaks or some OOD representation escapes $\gS$.
+\end{thm}
+
+The formal statement and proof are in Appendix~\ref{sec:simplex-packing-obstruction}.
+
+\textbf{Limits of \texttt{P0}.}
+The ANOVA framework for \texttt{M1} begins with \texttt{P0}: the hidden state becomes asymptotically determined by $(z, s_t)$. Under \texttt{M2}, the next-token prediction depends on statistics accumulated from the prefix, whose uncertainty decays only at the statistical rate, so $\vh_t$ retains prefix-dependent variation not explained by $(z, s_t)$ alone. Define the conditional variance
+$
+\Sigma_t := \E\!\left[\operatorname{tr}\Cov(\vh_t \mid z,s_t)\right].
+$
+
+\begin{thm}[Informal; variance-rate separation]
+\label{thm:conditional-variance-informal}
+Assume the Bayes-optimal next-token distribution is regularly decodable from $\vh_t$. Under task retrieval \textnormal{(\texttt{M1})}, $\Sigma_t$ can decay exponentially fast. Under memoryless inference \textnormal{(\texttt{M2})}, $\Sigma_t$ cannot decay faster than $\Omega(1/t)$.
+\end{thm}
+
+The formal statement and proof are in Appendix~\ref{app:variance-capture-rate}. The residual $\veps_t$ in Eq.~\ref{eq:cell-means} therefore has qualitatively different meaning in the two modes: under \texttt{M1} it vanishes rapidly once the task is retrieved, while under \texttt{M2} it reflects the inherent uncertainty of predictions built from a finite prefix.
+
+\textbf{Representational decoupling.}
+The persistent $\Omega(1/t)$ conditional variance under \texttt{M2} has a structural consequence: since stable task vectors require \texttt{P0}, the task-vector mechanism of \texttt{M1} is unlikely to apply in the memoryless with finite context. Moreover, for an unmemorized task $z'$ the model has no stored notion of ``task identity'' and can only build predictions from the specific prefix observed. Because \texttt{M2} constructs predictions from context rather than retrieving stored knowledge, we expect its internal representations to occupy a geometrically distinct subspace, \textbf{decoupled} from the task-vector subspace of \texttt{M1}. We formalize this hypothesis in Section~\ref{sec:two-modes}.

@@ -1,0 +1,70 @@
+To further support our hypothesis, we conduct interventions to analyze the causal effects of the two subspaces encoding \texttt{M1} and \texttt{M2}, aiming to evaluate whether task subspace $\operatorname{col}(\hat{\mTheta})$ drives Bayesian task retrieval, and whether an orthogonal subspace drive extrapolative task learning.
+%The previous section established that OOD representations migrate to
+%$\operatorname{col}(\hat{\mTheta})^\perp$ as task diversity grows.
+%We now ask whether this geometry is \emph{causally} relevant---does the task subspace actively drive major-task inference, and does the orthogonal complement actively drive OOD and minor-task inference?
+%We conduct two complementary intervention experiments across all three settings \texttt{E1}--\texttt{E3}.
+
+Let $\Delta\gL_m = \bar{\gL}_{m,\mathrm{int}} - \bar{\gL}_{m,\mathrm{base}}$
+denote the change in loss for task type $m \in \{\mathrm{maj},\mathrm{ood}\}$
+after an intervention, where $\bar{\gL}_{m,\mathrm{base}}$ is the baseline loss under
+no intervention.
+We use $g_m = \bar{\gL}_{m,0} - \bar{\gL}_{m,\mathrm{base}}$ as an upper reference
+(the total in-context loss reduction): $\Delta\gL_m \approx g_m$ means the
+intervention has erased essentially all in-context learning for mode~$m$.
+
+\paragraph{Task Subspace Intervention.}
+We suppress the task subspace $\operatorname{col}(\hat{\mTheta})$ by applying
+$\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$at inference. Table~\ref{tab:interventions} (left) shows that, across all three experiments, suppressing the task subspace substantially degrades
+major-task performance---recovering a large fraction of $g_\mathrm{maj}$---while
+OOD %and minor 
+losses remain near zero or slightly \emph{decrease}. 
+Details are in Appendix~\ref{app:intervention_perlayer}.
+
+\paragraph{Orthogonal Subspace Intervention.} We identify a low-rank (rank varies ranging from 2 to 6) subspace $\hat{\mV}_\mathrm{opt}$ orthogonal to $\hat{\mTheta}$ representing OOD inference via an optimization on a separately held test set. We then apply the intervention
+$\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$ and measure loss increases. As a baseline, we sample random subspaces of same ranks orthogonal to $\hat{\mTheta}$ and apply the same intervention. Table~\ref{tab:interventions} (right) shows large and selective increases in loss for OOD
+tasks, approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$, while both the major tasks and random baseline have near-zero loss increases across all layers and settings. See Appendix~\ref{app:orth_ablation} for details. 
+
+\paragraph{Mechanism of Orthogonal Subspace.}
+We find that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes prediction-relevant context
+statistics with high held-out $R^2$ across layers, which suggests the orthogonal complement stores a running predictive estimate that drives extrapolative task learning, a mechanism consistent with statistical induction heads \citep{edelman2024evolution}. See Appendix~\ref{app:orth_decomp} for details.
+
+
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{5pt}
+\caption{%
+\textbf{Causal intervention on subspaces.}
+We report relative loss degradation $\Delta\gL_m / g_m \times 100\%$ averaged across layer ranges, under task-subspace intervention (left block) and
+%($\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^{\top}\vh$).
+orthogonal subspace intervention (right block).
+%($\vh \leftarrow \vh - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^{\top}\vh$).
+``Rand.'' is the baseline averaged over $5$ seeds: random subspace intervention within $\operatorname{col}(\hat{\mTheta})^{\perp}$.
+%mean over 5 random same-rank directions from $\operatorname{col}(\mU_{\perp})$.
+}
+\label{tab:interventions}
+\begin{tabular}{l l cc ccc}
+\toprule
+& &
+\multicolumn{2}{c}{Task Subspace Interv.\ (\%)} &
+\multicolumn{3}{c}{Orth.\ Subspace Interv. (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Exp. & Layers &
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} &
+\multicolumn{1}{c}{Maj.} & \multicolumn{1}{c}{OOD} & %\multicolumn{1}{c}{Min.} & 
+\multicolumn{1}{c}{Rand.} \\
+\midrule
+\texttt{E1} & $1$--$4$  & 211.1 &    12.1 &    %14.2 & 
+4.0 &  95.8 & %103.4 & 
+2.9 \\
+\texttt{E3} & $2$--$4$  & 132.0 &    13.1 &    %10.7 & 
+2.1 &  99.6 & %106.5 & 
+3.0 \\
+\texttt{E2} & $9$--$12$ &  83.6 & $-$1.0  & %$-$1.4  & 
+3.0 & 85.4 & %83.9 & 
+1.9 \\
+\bottomrule
+\end{tabular}
+\end{table}

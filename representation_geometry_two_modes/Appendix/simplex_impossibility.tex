@@ -1,0 +1,232 @@
+\section{Simplex impossibility for OOD inference}
+\label{app:simplex-impossibility}
+
+We formalize the claim made in Section~\ref{sec:generalization-mode}: if the latent space is high-dimensional relative to the number of training tasks, the limiting hidden-state representations for OOD tasks cannot be confined to the task-vector simplex, provided the decoder mapping from hidden states to next-token distributions is not too wildly sensitive.
+
+\subsection{Setup and definitions}
+
+Recall the notation from Section~\ref{sec:task-retrieval}.
+Let $\gV$ be a finite vocabulary with $V := |\gV|$, and let $\gZ \subset \R^D$ be a compact latent space of dimension~$D$.
+There are $K$ training tasks with task vectors $\{\vtheta_k\}_{k=1}^K \subset \R^d$ satisfying $\sum_{k} \vtheta_k = \vzero$, and token-encoding vectors $\{\vnu_a\}_{a \in \gV} \subset \R^d$.
+
+Assuming \texttt{P0} (long-context stability), the cell mean $\vmu_{t,z,a} := \E[\vh_t \mid z, s_t = a]$ converges as $t \to \infty$. We write
+\[
+\mu(z,a) := \lim_{t \to \infty} \vmu_{t,z,a} \in \R^d
+\]
+for this limit. For each task $z \in \gZ$ and token $a \in \gV$, the ground-truth next-token distribution is
+\[
+p(z,a) := \bigl(\P(s_{t+1} = b \mid z, s_t = a)\bigr)_{b \in \gV} \in \Delta^{V-1}.
+\]
+We also define the \emph{joint prediction map} $P:\gZ \to (\Delta^{V-1})^V$ by
+\[
+P(z) := \bigl(p(z,a)\bigr)_{a \in \gV},
+\]
+which collects the transition kernel for all conditioning tokens into a single vector in $\R^{V^2}$.
+
+\begin{defn}[Task-vector simplex]
+\label{def:task-simplex}
+For each token $a \in \gV$, the \emph{task-vector simplex} is
+\[
+\gS_a
+:=
+\vnu_a + \operatorname{conv}\!\bigl(\vtheta_1, \ldots, \vtheta_K\bigr)
+=
+\Bigl\{
+\vnu_a + \sum_{k=1}^K \lambda_k \vtheta_k
+\;:\;
+\lambda_k \ge 0,\;
+\sum_{k=1}^K \lambda_k = 1
+\Bigr\}.
+\]
+This is a $(K{-}1)$-dimensional convex polytope in $\R^d$.
+\end{defn}
+
+\begin{defn}[$L$-Lipschitz internal-external mapping]
+\label{def:lip-decode}
+We say the \emph{internal-external mapping} is $L$-Lipschitz if
+\[
+\bigl\|p(z_1,a) - p(z_2,a)\bigr\|_2
+\;\le\;
+L \cdot \bigl\|\mu(z_1,a) - \mu(z_2,a)\bigr\|_2
+\]
+for all $z_1, z_2 \in \gZ$ and all $a \in \gV$.
+\end{defn}
+
+\subsection{Main theorem}
+
+The theorem requires that the task parametrization is non-degenerate: the latent $z$ is locally identifiable from the transition kernels it induces. Because a single conditioning token $a$ may not determine $z$ (e.g., in \texttt{E3}, each row of the transition matrix is only $(V{-}1)$-dimensional), we state the condition using the joint prediction map $P(z)$, which pools information across all tokens.
+
+\begin{thm}[Simplex impossibility for OOD inference]
+\label{thm:simplex-impossibility}
+Let $\gZ \subset \R^D$ be a compact latent space, equipped with $K$ training task vectors $\{\vtheta_k\}_{k=1}^K$ and token encodings $\{\vnu_a\}_{a \in \gV}$.
+Suppose the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{OOD inference.}
+The model achieves exact OOD inference: for every $z \in \gZ$ and $s_t \in \gV$,
+\[
+\P(s_{t+1} = \cdot \mid z, s_{\le t}) = p(z, s_t),
+\]
+and, assuming \texttt{P0}, the limiting representation $\mu(z,a)$ exists.
+
+\item \textbf{Lipschitz decoding.}
+The internal-external mapping is $L$-Lipschitz (Definition~\ref{def:lip-decode}).
+
+\item \textbf{Non-degenerate parametrization.}
+The joint prediction map $P:\gZ \to \R^{V^2}$ is $C^1$ on the interior of $\gZ$, and there exists $z_0 \in \operatorname{int}(\gZ)$ such that
+\begin{equation}
+\operatorname{rank}\, \nabla_z P(z_0) = D.
+\label{eq:full-rank-jacobian}
+\end{equation}
+\end{enumerate}
+
+Let $R := \max_k \|\vtheta_k\|_2$. There exists a constant $c^* > 0$ depending on $P$, $z_0$, and $\gZ$ such that if
+\begin{equation}
+L \;\le\; \exp\!\bigl(c\, D / K\bigr)
+\label{eq:lip-bound}
+\end{equation}
+for some $c \in (0, c^*)$, then there exists $a_0 \in \gV$ for which
+\[
+\mu(\cdot, a_0)(\gZ) \;\not\subseteq\; \gS_{a_0}.
+\]
+That is, the limiting representations of OOD tasks cannot all lie in the task-vector simplex for every token.
+\end{thm}
+
+\begin{proof}
+We argue by contradiction.
+Suppose that $\mu(z, a) \in \gS_a$ for every $z \in \gZ$ and every $a \in \gV$.
+
+\paragraph{Step 1: Local bi-Lipschitz embedding via the inverse function theorem.}
+By condition~(iii), the Jacobian $\nabla_z P(z_0) \in \R^{V^2 \times D}$ has rank $D$. Since $P$ is $C^1$, there exists a projection $\pi: \R^{V^2} \to \R^D$ onto $D$ coordinates such that $\nabla_z (\pi \circ P)(z_0)$ is invertible. By the inverse function theorem, there exist $r > 0$ and $\ell > 0$ such that the restricted map $\pi \circ P$ is bi-Lipschitz on the ball $B(z_0, r) \cap \gZ$:
+\begin{equation}
+\ell\,\|z_1 - z_2\|_2
+\;\le\;
+\|\pi(P(z_1)) - \pi(P(z_2))\|_2
+\;\le\;
+\ell^{-1}\|z_1 - z_2\|_2
+\label{eq:local-bilip}
+\end{equation}
+for all $z_1, z_2 \in B(z_0, r)$. By shrinking $r$ if necessary, we may assume $B(z_0, r) \subset \gZ$.
+
+\paragraph{Step 2: Packing the latent space and prediction space simultaneously.}
+The ball $B(z_0, r) \subset \R^D$ admits a $\rho$-packing of size
+\begin{equation}
+N \;\ge\; \left(\frac{r}{\rho}\right)^D
+\label{eq:packing-count}
+\end{equation}
+for any $\rho \in (0, r)$: take any maximal $\rho$-separated subset $\{z_1, \ldots, z_N\}$ of $B(z_0, r)$; maximality and a volume comparison give $N \ge (r/\rho)^D$.
+
+The left inequality in~\eqref{eq:local-bilip} transfers this to the prediction vectors: for every $i \neq j$,
+\begin{equation}
+\bigl\|\pi(P(z_i)) - \pi(P(z_j))\bigr\|_2
+\;\ge\;
+\ell\,\|z_i - z_j\|_2
+\;\ge\;
+\ell\rho.
+\label{eq:packing-p-sep}
+\end{equation}
+Since $\pi$ selects $D$ coordinates from the $V^2$-dimensional vector $P(z) = (p(z,a))_{a \in \gV}$, by the pigeonhole principle there exists a token $a_0 \in \gV$ that contributes at least $D/V$ of the selected coordinates. Restricting to these coordinates, the map $z \mapsto p(z, a_0)$ satisfies
+\begin{equation}
+\bigl\|p(z_i, a_0) - p(z_j, a_0)\bigr\|_2
+\;\ge\;
+\frac{\ell\rho}{\sqrt{V}}
+\qquad \text{for all } i \neq j.
+\label{eq:packing-p-single-token}
+\end{equation}
+To see this, write $\pi(P(z)) = (\pi_a(p(z,a)))_{a \in \gV}$ where each $\pi_a$ selects the coordinates belonging to token $a$. Then
+\[
+\ell^2\rho^2 \;\le\; \|\pi(P(z_i)) - \pi(P(z_j))\|_2^2 = \sum_{a \in \gV} \|\pi_a(p(z_i,a)) - \pi_a(p(z_j,a))\|_2^2 \;\le\; \sum_{a \in \gV} \|p(z_i,a) - p(z_j,a)\|_2^2,
+\]
+so the token $a_0$ maximizing $\|p(z_i,a_0) - p(z_j,a_0)\|_2^2$ satisfies $\|p(z_i,a_0) - p(z_j,a_0)\|_2 \ge \ell\rho/\sqrt{V}$. However, $a_0$ may depend on the pair $(i,j)$. To get a single $a_0$ that works for all pairs, we use an averaging argument: by the bound above, $\sum_{a} \|p(z_i,a) - p(z_j,a)\|_2^2 \ge \ell^2\rho^2$ for every pair. Summing over all $\binom{N}{2}$ pairs and exchanging the order of summation, there exists $a_0$ such that
+\begin{equation}
+\sum_{i < j} \|p(z_i,a_0) - p(z_j,a_0)\|_2^2 \;\ge\; \frac{\ell^2\rho^2}{V}\binom{N}{2}.
+\label{eq:avg-token}
+\end{equation}
+This means that the $N$ prediction vectors $\{p(z_i, a_0)\}$ have average pairwise squared distance at least $\ell^2\rho^2/V$. By a standard pruning argument (discard points with too many close neighbours), we can extract a subset of size $N' \ge N/(2V)$ that is $(\ell\rho/(2\sqrt{V}))$-separated. Relabel this subset as $z_1, \ldots, z_{N'}$.
+
+\paragraph{Step 3: Covering the simplex.}
+Under the hypothesis, each $\mu(z_i, a_0) \in \gS_{a_0}$. This is a $(K{-}1)$-dimensional convex body contained in a ball of radius $R$ (after centering at $\vnu_{a_0}$). Its $\varepsilon$-covering number satisfies
+\begin{equation}
+\gN(\gS_{a_0}, \varepsilon) \;\le\; \left(\frac{6R}{\varepsilon}\right)^{K-1}
+\label{eq:covering-simplex}
+\end{equation}
+by a standard volumetric bound \citep[Lemma~5.2]{vershynin2018high}.
+
+\paragraph{Step 4: Lipschitz decoding induces a hidden-state packing.}
+Set $\delta := \ell\rho/(2\sqrt{V})$. The Lipschitz condition and~\eqref{eq:packing-p-single-token} give, for every $i \neq j$ in the pruned subset,
+\[
+\delta
+\;\le\;
+\bigl\|p(z_i, a_0) - p(z_j, a_0)\bigr\|_2
+\;\le\;
+L \cdot \bigl\|\mu(z_i, a_0) - \mu(z_j, a_0)\bigr\|_2,
+\]
+hence
+\begin{equation}
+\bigl\|\mu(z_i, a_0) - \mu(z_j, a_0)\bigr\|_2 \;\ge\; \frac{\delta}{L}.
+\label{eq:mu-sep}
+\end{equation}
+A $(\delta/L)$-separated set in $\gS_{a_0}$ has at most $\gN(\gS_{a_0},\, \delta/(2L))$ elements, so
+\begin{equation}
+N' \;\le\; \left(\frac{12 R L}{\delta}\right)^{K-1}.
+\label{eq:packing-vs-covering}
+\end{equation}
+
+\paragraph{Step 5: Dimension mismatch yields contradiction.}
+Substituting $N' \ge (r/\rho)^D / (2V)$ and $\delta = \ell\rho/(2\sqrt{V})$ into~\eqref{eq:packing-vs-covering}:
+\[
+\frac{1}{2V}\left(\frac{r}{\rho}\right)^{D}
+\;\le\;
+\left(\frac{24 R L \sqrt{V}}{\ell\rho}\right)^{K-1}.
+\]
+Taking logarithms:
+\begin{equation}
+D\log(r/\rho)
+\;\le\;
+(K{-}1)\bigl[\log(24R\sqrt{V}/\ell) + \log(1/\rho) + \log L\bigr] + \log(2V).
+\label{eq:log-ineq}
+\end{equation}
+Substituting $\log L \le cD/K$ and rearranging:
+\[
+\bigl[D - (K{-}1)\bigr]\log(1/\rho)
+\;\le\;
+cD + (K{-}1)\log(24R\sqrt{V}/\ell) - D\log r + \log(2V).
+\]
+For $D \gg K$, dividing by $D$:
+\[
+\log(1/\rho)\,[1 - o(1)]
+\;\le\;
+c - \log r + o(1).
+\]
+Since $r > 0$ is fixed by the inverse function theorem (independent of $D$ once $z_0$ and $P$ are given), this is violated for any $\rho$ satisfying $\log(1/\rho) > c - \log r + 1$, i.e., for any $c < \log(1/\rho) + \log r$. Choosing $\rho = r/e$ (so that $\log(r/\rho) = 1$), the contradiction arises whenever $c < 1$, which can always be arranged for a suitable constant $c^*$.
+
+This contradicts the assumption that $\mu(z, a) \in \gS_a$ for every $z$ and every $a$. Therefore, there exist $z \in \gZ$ and $a_0 \in \gV$ such that
+\[
+\mu(z, a_0) \;\notin\; \gS_{a_0}. \qedhere
+\]
+\end{proof}
+
+\begin{rmk}[Non-degeneracy in experiments \texttt{E1}--\texttt{E3}]
+\label{rem:nondeg-examples}
+Condition~(iii) requires that the joint prediction map $P: z \mapsto (p(z,a))_{a \in \gV}$ has full-rank Jacobian at an interior point of $\gZ$. This is easy to verify in the paper's experiments.
+\begin{itemize}
+\item \textbf{\texttt{E1} (coin task).} Here $z = \vp \in \operatorname{int}(\Delta^{V-1})$ and $p(z,a) = \vp$ for all $a$, so $P(z)$ repeats $\vp$ across tokens. The Jacobian $\nabla_z P$ has rank $D = V - 1$ (the dimension of the simplex). In fact, $P$ is a global isometry (up to the repetition), so the proof simplifies: the packing in $\gZ$ directly gives a packing in $p$-space with $\ell = 1$.
+
+\item \textbf{\texttt{E3} (bigram task).} Here $z$ parametrizes the transition matrix $\mT_z \in \R^{V \times V}$ and $p(z,a) = \mT_z(a, \cdot)$, so $P(z) = \mT_z$ (viewed as a vector in $\R^{V^2}$). A single row need not determine $z$, but the full matrix does: $\nabla_z P$ has rank $D = V(V-1)$ whenever the parametrization is non-redundant. Condition~(iii) holds at any interior point.
+
+\item \textbf{\texttt{E2} (linear regression).} Here $z$ encodes the regression coefficients $\vbeta(z)$, and $p(z,\vx) = \vx^\top \vbeta(z) + \text{noise model}$. The Jacobian of the prediction map w.r.t.~$\vbeta$ has full rank whenever the design vectors $\vx$ span $\R^D$.
+\end{itemize}
+\end{rmk}
+
+\begin{rmk}[Interpretation]
+\label{rem:simplex-interp}
+The theorem says that when the latent space $\gZ$ has intrinsic dimension $D \gg K$, the task-vector simplex (a $(K{-}1)$-dimensional set) is too low-dimensional to encode all the distinct predictions the model must make for OOD tasks. The Lipschitz condition bounds how much the decoder can ``amplify'' small differences in hidden-state space, and the exponential bound $L \le \exp(cD/K)$ is the critical threshold: below it, the amplification is insufficient to pack $\exp(\Omega(D))$ distinguishable predictions into a $(K{-}1)$-dimensional polytope. This provides a formal justification for the empirical observation that OOD representations decouple from the task-vector subspace.
+\end{rmk}
+
+\begin{rmk}[Tightness of the Lipschitz bound]
+\label{rem:lip-tightness}
+The condition $L = O(\exp(cD/K))$ is essentially tight for the packing argument. If the Lipschitz constant were as large as $\exp(\Omega(D))$ (i.e., $c$ of order $K$), then $(K{-}1) \log L$ would be of order $D(K{-}1)$, which exceeds the $D\log(1/\rho)$ packing entropy, and no contradiction arises. In practice, neural network decoders (unembedding followed by softmax) have Lipschitz constants that grow at most polynomially in the model dimension, so the condition is easily satisfied.
+\end{rmk}
+
+\begin{rmk}[Connection to property \texttt{P1}]
+Under property \texttt{P1} (long-context decoupling), the limiting hidden state decomposes as $\mu(z,a) = \vmu + \vtheta_z + \vnu_a$ where $\vtheta_z$ is the task vector. For training tasks, $\vtheta_z \in \{\vtheta_1, \ldots, \vtheta_K\}$, and property \texttt{P2} (finite-context interpolation) places the finite-context hidden state in $\vnu_a + \operatorname{conv}(\vtheta_1, \ldots, \vtheta_K)$. Theorem~\ref{thm:simplex-impossibility} shows that this confinement is geometrically impossible for OOD tasks when $D \gg K$, even in the long-context limit. The model must therefore represent OOD tasks using directions outside the span of the training task vectors, consistent with the representational decoupling hypothesis of Section~\ref{sec:generalization-mode}.
+\end{rmk}

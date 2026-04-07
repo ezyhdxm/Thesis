@@ -1,13 +1,12 @@
 \section{Synthetic experiment setup}\label{sec:setup}
 
-\subsection{Data generation}
+%\subsection{Data generation}
 %We study four synthetic experiments, each involving mixture of sequence data: we sample each sequence from a specific distribution family after drawing a latent variable $\vz \sim \mathcal{Z}$.
-In the four synthetic experiments, we first draw a latent variable $z$ and then sample sequences from the latent specific distribution $p_z$. Our training latents are a finite subset $\gZ_{\mathrm{train}} \subset \gZ$.
+\paragraph{Data generation.} In all synthetic experiments, we first draw a latent variable $z$ and then sample sequences from the latent specific distribution $p_z$. Our training latents are a finite subset $\gZ_{\mathrm{train}} \subset \gZ$.
 
-\paragraph{E1.~Rolling biased dice.} Each latent $\vz$ is associated with a probability vector $\vp_\vz$. We choose $\vp_{\vz}$ for three major tasks with different $\mathrm{mean}(\vp_\vz)$: 4.5 (high-avg), 3.5 (mid-avg), 2.5 (low-avg) respectively; see Table~\ref{tab:pz} in Appendix~\ref{app:E1:details}. For any additional task, $\vp_\vz$ is drawn from symmetric Dirichlet
-prior $\mathrm{Dir}( \mathrm{1}_6)$. For each sequence in our data, we first sample $\vz$ and then sample tokens independently using $\vp_\vz$.
+\textbf{E1.~Rolling biased dice.} Each latent $\vz$ is associated with a probability vector $\vp_\vz$ drawn from a symmetric Dirichlet prior $\mathrm{Dir}(\mathrm{1}_6)$. For each sequence in our data, we first sample $\vz$ and then sample tokens independently using $\vp_\vz$.
 
-\paragraph{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we view a latent $z$ as the $D$-dim weight vector in linear regression sampled from the standard Gaussian distribution $z := \vw \sim \gN(\vzero, \mI_D)$. Here, $D = 6$. For each sequence, we first sample $z$ and then $T/2$ input-output pairs (treating each vector/scalar as a token) $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$ according to 
+\textbf{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we view a latent $z$ as the $D$-dim weight vector in linear regression sampled from the standard Gaussian distribution $z := \vw \sim \gN(\vzero, \mI_D)$. Here, $D = 6$. For each sequence, we first sample $z$ and then $T/2$ input-output pairs (treating each vector/scalar as a token) $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$ according to 
 \[
 \vx_t \sim \mathcal{N}(\vzero,\mI_D),
 \qquad
@@ -16,28 +15,32 @@ y_t = \vx_t^\top \vw + \varepsilon_t,
 \varepsilon_t \sim \mathcal{N}(0, 0.25)\,.
 \]
 
-\paragraph{E3.~Mixture of Markov chains.} A latent $\vz \in \R^{S \times S}$ is a transition matrix for a first-order Markov chain. As in \cite{edelman2024evolution}, for each task, we draw rows in $\vz$ independently from a Dirichlet prior $\mathrm{Dir}(\alpha \mathbf{1}_S)$, and then sample the Markov sequence $x_1,x_2,\ldots,x_T$ based on $\vz$ starting from the uniform initial distribution.
+\textbf{E3.~Mixture of Markov chains.} A latent $z \in \R^{S \times S}$ is a transition matrix for a first-order Markov chain. As in \cite{edelman2024evolution}, we draw rows in $z$ independently from a Dirichlet prior $\mathrm{Dir}(\alpha \mathbf{1}_S)$, and then sample the Markov sequence $x_1,x_2,\ldots,x_T$ based on $\vz$ starting from a uniform initial distribution.
 
 %\paragraph{E4.~Planted Dyck language.} A Dyck language (Dyck-1) is the collection of all balanced string of brackets that underlies arithmetic expressions and programming code. For example, a Dyck language of length $6$ consists of $5$ distinct strings:
 %\begin{equation*}
 %((())), ~~ (()()), ~~(())(), ~~()(()), ~~ ()()().
 %\end{equation*}
 %We view a latent $\vz$ as one string in the Dyck language of length $2L$. Conditioning on $\vz$, we first sample a background sequence of $T$ tokens i.i.d.\ uniformly from $\{0,1,\ldots,S-1\}$ where $S=6$. We then select each position independently with probability $\rho = 0.25$ and plant the next character of $\vz$ there, overwriting the background token. In other words, we plant $\vz$ into a pure-noise background of $S$ uniformly random symbols. As an example, with $S=3$ and latent $\vz = (()())$, one possible sequence is
-$$
-0, 1, (, 0, (, 1, 1), 0, (, 1, 1, ), )
-$$
+%$$
+%0, 1, (, 0, (, 1, 1), 0, (, 1, 1, ), )
+%$$
 %We fix $L = 10$ in this paper. The total number of possible latents is the Catalan number $C_{10} = 16796$. 
 
+%\begin{rmk}[on Markov property]
+%For the first three synthetic experiments, sequences satisfy the Markov property given $\vz$. \sout{Indeed, the biased dice tokens are i.i.d.\ given $\vz$ (hence trivially Markov); the linear regression input-output pairs $(\vx_t, y_t)$ are also i.i.d.\ given $\vz$; and the Markov chain is Markov by definition}. However, the planted Dyck language does not satisfy the Markov property: \sout{the next planted character is the $(k{+}1)$-th character of the fixed string $\vz$, where $k$ is the number of positions already planted in the preceding context history}, so the conditional distribution depends on the full observed Dyck sequence rather than only the current token. \YZ{Put more explanations in appendix.}
+%\end{rmk}
+
 \begin{rmk}[on Markov property]
-For the first three synthetic experiments, sequences satisfy the Markov property given $\vz$. \sout{Indeed, the biased dice tokens are i.i.d.\ given $\vz$ (hence trivially Markov); the linear regression input-output pairs $(\vx_t, y_t)$ are also i.i.d.\ given $\vz$; and the Markov chain is Markov by definition}. However, the planted Dyck language does not satisfy the Markov property: \sout{the next planted character is the $(k{+}1)$-th character of the fixed string $\vz$, where $k$ is the number of positions already planted in the preceding context history}, so the conditional distribution depends on the full observed Dyck sequence rather than only the current token. \YZ{Put more explanations in appendix.}
+In synthetic setup \texttt{E1}---\texttt{E3}, sequences satisfy the first-order Markov property given $\vz$: the true conditional probability $p(s_{t+1} \mid z, s_{\le t})$ depends only on a light form $p(s_{t+1} \mid z, s_t)$ irrespective of the prefix $s_{<t}$. Thus we expect a performant model to infer the unobserved $z$ by internally compressing the context into a `belief' about $z$.
 \end{rmk}
 
-\subsection{Model and training}
+%\subsection{Model and training}
 
 %Throughout this paper, we consider x-layer y-head transformer following nanoGPT architecture \cite{}. The hidden dimension, max sequence length, and ...
 
 %We use autoregressive training in all experiments. We choose hyperparameters \YZ{to complete.}
-We use a decoder-only transformer with rotary positional embedding (RoPE) \citep{su2024roformer}.
+\textbf{Model and training.} We use a decoder-only transformer with rotary positional embedding (RoPE) \citep{su2024roformer}.
 For experiments \texttt{E1}, \texttt{E2}, \texttt{E4}, the transformer has $6$ layers, $2$ heads, and hidden dimension $d=128$; for \texttt{E3}, we follow \cite{akyurek2022learning} by increasing the number of layers to $16$ (other hyperparameters remain the same). 
-All models are trained autoregressively with AdamW \citep{loshchilov2018decoupled} ($30$--$32$k steps), with linear warmup followed by either triangle or cosine decay.
+All models are trained autoregressively with AdamW \citep{loshchilov2018decoupled} ($30$k steps), with linear warmup followed by triangle decay.
 A complete list of hyperparameters is provided in Appendix~\ref{app:hyperparams}.

@@ -58,9 +58,11 @@ For experiments \texttt{E1}, \texttt{E3}, and \texttt{E4} (discrete-token
 tasks), the input is $[x_1, x_2, \ldots, x_n]$ and we extract at every
 position except the last.
 For experiment \texttt{E2} (linear regression), the sequence alternates
-between $D$-dimensional input vectors and scalar targets,
-$[\vx_1, y_1, \vx_2, y_2, \ldots, \vx_{T/2}, y_{T/2}]$;
-we extract at the input positions $\vx_t$ only, since these are the positions
+between $D$-dimensional input vectors and scalar targets:
+\[
+  [\vx_1,\, y_1,\, \vx_2,\, y_2,\, \ldots,\, \vx_{T/2},\, y_{T/2}].
+\]
+We extract at the input positions $\vx_t$ only, since these are the positions
 at which the model predicts the corresponding target $y_t$.
 In both cases the extracted vector represents the model state after the
 attention sub-block has incorporated all preceding context.
@@ -154,18 +156,21 @@ substantially larger errors.
 \centering
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/coin_mode_injection_compare.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/coin_mode_injection_compare.png}%
+    {Bar plot comparing alpha-injection and mode-output baselines for experiment E1. Alpha-injection achieves lower error than mode-output across simplex targets.}
 \end{subfigure}
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/linear_mode_injection_compare.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/linear_mode_injection_compare.png}%
+    {Bar plot comparing alpha-injection and mode-output baselines for experiment E2. Alpha-injection achieves lower RMSE than mode-output.}
 \end{subfigure}
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/latent_mode_injection_compare.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/latent_mode_injection_compare.png}%
+    {Bar plot comparing alpha-injection and mode-output baselines for experiment E3. Alpha-injection achieves lower error than mode-output.}
 \end{subfigure}
 \caption{\textbf{$\alpha$-injection vs.\ mode-output baseline.}
 In experiments \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3}
@@ -187,20 +192,23 @@ closely.
 \centering
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/coin_beta_alpha_traj_later.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/coin_beta_alpha_traj_later.png}%
+    {Line plot of simplex-projected coefficients beta versus Bayesian posterior alpha at a later layer for experiment E1. Tighter agreement than the middle layer.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/linear_beta_alpha_traj_later.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/linear_beta_alpha_traj_later.png}%
+    {Line plot of simplex-projected coefficients beta versus Bayesian posterior alpha at a later layer for experiment E2. Tighter agreement than the middle layer.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/latent_beta_alpha_traj_later.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/latent_beta_alpha_traj_later.png}%
+    {Line plot of simplex-projected coefficients beta versus Bayesian posterior alpha at a later layer for experiment E3. Tighter agreement than the middle layer.}
 \end{subfigure}
 \caption{\textbf{Posterior alignment at later layers.}
 Simplex-projected coefficients $\beta_{t,k}$ (markers with error bars) vs.\
@@ -223,20 +231,23 @@ be negative or exceed~1).
 \centering
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/coin_beta_alpha_traj_raw.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/coin_beta_alpha_traj_raw.png}%
+    {Line plot of unconstrained projection coefficients beta-raw versus Bayesian posterior for experiment E1. Coefficients may be negative or exceed 1 without simplex projection.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/linear_beta_alpha_traj_raw.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/linear_beta_alpha_traj_raw.png}%
+    {Line plot of unconstrained projection coefficients beta-raw versus Bayesian posterior for experiment E2.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/latent_beta_alpha_traj_raw.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/latent_beta_alpha_traj_raw.png}%
+    {Line plot of unconstrained projection coefficients beta-raw versus Bayesian posterior for experiment E3.}
 \end{subfigure}
 \caption{\textbf{Unconstrained projection coefficients.}
 $\beta_{t,k}^{\mathrm{raw}}$ (markers with error bars) vs.\ Bayesian posterior
@@ -290,20 +301,23 @@ accurate.
 \centering
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/coin_anova_interaction.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/coin_anova_interaction.png}%
+    {Heatmap of interaction proportion eta-squared as a function of context position and layer for experiment E1 using two-way ANOVA. Small values confirm additive separability.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/linear_ancova_gap.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/linear_ancova_gap.png}%
+    {Heatmap of interaction proportion eta-squared for experiment E2 using ANCOVA on continuous covariates. Small values confirm additive separability.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.32\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/latent_anova_interaction.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/latent_anova_interaction.png}%
+    {Heatmap of interaction proportion eta-squared for experiment E3. Significant departures from additivity appear in late layers.}
 \end{subfigure}
 \caption{\textbf{Additive separability of task and token effects.}
 Interaction proportion $\eta^2_{\mathrm{interaction}}$ as a function of
@@ -374,8 +388,9 @@ Partial $R^2$ isolates a feature's contribution from shared variance.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\linewidth]%
-  {representation_geometry_two_modes/Figs/probe_e3.png}
+\imgalt[width=0.9\linewidth]%
+  {representation_geometry_two_modes/Figs/probe_e3.png}%
+  {Two-panel bar chart showing OLS probe R-squared decomposition for experiment E3. Left panel: marginal R-squared for task identity, current token, and output logit across layers 0 through 5. Right panel: partial R-squared showing unique contribution of each feature group. Task identity peaks at layer 3 then decays; output logit dominates at the final layer.}
 \caption{%
 \textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
 \emph{Left}: marginal $R^2$ of each substantive group together with the
@@ -492,8 +507,11 @@ this new-task hypothesis.
 Under the new hypothesis, the task weight is assigned an isotropic Gaussian
 prior $\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mI_D)$, whose
 posterior mean is the ridge-regression estimator
-$\hat{\vw}_{\mathrm{ridge}} = (X_{1:t}^\top X_{1:t} + \tau^2 \mI_D)^{-1}
-X_{1:t}^\top Y_{1:t}$.
+\[
+  \hat{\vw}_{\mathrm{ridge}}
+  = (X_{1:t}^\top X_{1:t} + \tau^2 \mI_D)^{-1}
+    X_{1:t}^\top Y_{1:t}.
+\]
 
 \paragraph{Markov chains (\texttt{E3}).}
 Under the new hypothesis, each row of the transition matrix is distributed as
@@ -547,6 +565,139 @@ across different prefix lengths and mask realizations, even though no such
 structure was imposed during training.
 
 % ---------------------------------------------------------------------------
+\section{Proofs of Property Implications}\label{app:ch5:property-proofs}
+% ---------------------------------------------------------------------------
+
+We prove the implications stated in Section~\ref{sec:ch5:task-retrieval}:
+\texttt{P3}~$\Rightarrow$~\texttt{P2};
+\texttt{P3}~$\Rightarrow$~\texttt{P1} in the long-context limit; and
+\texttt{P1}~$\Rightarrow$~\texttt{P0}.
+
+\begin{proposition}[\texttt{P3} $\Rightarrow$ \texttt{P2}]
+\label{prop:ch5:p3-implies-p2}
+If \texttt{P3} holds, then \texttt{P2} holds.
+\end{proposition}
+\begin{proof}
+\texttt{P3} asserts that
+$\vh_t \approx \vmu_t + \sum_{k \le K} \beta_{t,k}\,\vtheta_k + \vnu_{s_t}$
+with $\beta_{t,k} \approx \alpha_{t,k} := \Pr(z = k \mid s_{\le t})$.
+Since $\{\alpha_{t,k}\}_{k \le K}$ is a probability distribution,
+$\alpha_{t,k} \ge 0$ and $\sum_{k \le K} \alpha_{t,k} = 1$.
+Hence the coefficients $\beta_{t,k}$ are nonnegative and sum to one,
+satisfying~\texttt{P2}.
+\end{proof}
+
+\begin{proposition}[\texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit]
+\label{prop:ch5:p3-implies-p1}
+If \texttt{P3} holds and the latent-variable model is identifiable (i.e., the
+distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then \texttt{P1}
+holds in the limit $t \to \infty$.
+\end{proposition}
+\begin{proof}
+Under identifiability, Bayesian posterior consistency gives
+$\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$ is
+the true latent.
+Substituting into the \texttt{P3} representation,
+\[
+  \vh_t \;\approx\; \vmu_t + \sum_{k \le K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
+  \;\longrightarrow\;
+  \vmu_t + \vtheta_z + \vnu_{s_t},
+\]
+which is exactly the additive decomposition required by \texttt{P1}.
+\end{proof}
+
+\begin{proposition}[\texttt{P1} $\Rightarrow$ \texttt{P0}]
+\label{prop:ch5:p1-implies-p0}
+If \texttt{P1} holds, then \texttt{P0} holds.
+\end{proposition}
+\begin{proof}
+Recall that $\boldsymbol{\varepsilon}_t = \vh_t - \vmu_{t,z,s_t}$, where
+$\vmu_{t,z,s_t} = \E[\vh_t \mid z, s_t]$ is the cell mean.
+Since the conditional mean minimizes the expected squared error over all functions
+of $(z, s_t)$,
+\[
+  \E\bigl\|\boldsymbol{\varepsilon}_t\bigr\|^2
+  = \E\bigl\|\vh_t - \vmu_{t,z,s_t}\bigr\|^2
+  \;\le\; \E\bigl\|\vh_t - g(z, s_t)\bigr\|^2
+\]
+for any measurable $g\colon [K] \times \gV \to \R^d$.
+Choosing $g(z, s_t) = \vmu_t + \vtheta_z + \vnu_{s_t}$, which is a deterministic
+function of $(z, s_t)$,
+\[
+  \E\bigl\|\boldsymbol{\varepsilon}_t\bigr\|^2
+  \;\le\; \E\bigl\|\vh_t - (\vmu_t + \vtheta_z + \vnu_{s_t})\bigr\|^2
+  \;\longrightarrow\; 0
+  \qquad \text{as } t \to \infty,
+\]
+where the convergence is given by \texttt{P1} (Eq.~\eqref{eq:ch5:lc-decoupling}).
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{Technical Details for Transformer Construction}%
+\label{app:ch5:transformer-construct}
+% ---------------------------------------------------------------------------
+
+This section provides the formal statement and proof of
+Theorem~\ref{thm:ch5:bayes-realization}, which shows that there exists a
+transformer architecture whose prediction probability on in-distribution
+sequences approximates the Bayesian optimal predictor
+(Eq.~\eqref{eq:ch5:bayes}), given that properties \texttt{P0}--\texttt{P3}
+hold at a given layer.
+The construction uses the remaining upper layers of the transformer to implement
+the map $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$ via a
+combination of MLP lookup and attention-based convex combination, leveraging the
+simplex structure of the interpolation coefficients.
+The full proof, including the supporting lemmas, is provided in the companion
+paper.
+
+% ---------------------------------------------------------------------------
+\section{Simplex Packing Obstruction}%
+\label{app:ch5:simplex-packing}
+% ---------------------------------------------------------------------------
+
+This section provides the formal statement and proof of
+Theorem~\ref{thm:ch5:simplex-escape}, which establishes a geometric
+obstruction to out-of-distribution generalization within the task-vector simplex.
+The key idea is a packing argument: if out-of-distribution representations must
+remain inside the shifted simplex
+$\mathcal{S} = \vnu_a + \operatorname{conv}(\vtheta_1, \ldots, \vtheta_K)$
+while producing distinct predictions for distinct latent tasks, then the map
+from hidden states to predictions must have a Lipschitz constant that grows
+exponentially in the ratio of the effective latent dimension to the number of
+training tasks.
+When this ratio exceeds one, the packing argument forces some out-of-distribution
+representation to escape the simplex, providing a geometric explanation for the
+orthogonal subspace observed empirically.
+The full proof, including the precise Lipschitz definition and the packing
+bounds, is provided in the companion paper.
+
+% ---------------------------------------------------------------------------
+\section{Variance-Rate Separation}%
+\label{app:ch5:variance-rate}
+% ---------------------------------------------------------------------------
+
+This section provides the formal statement and proof of
+Theorem~\ref{thm:ch5:conditional-variance}, which establishes that the
+conditional variance $\Sigma_t = \E[\operatorname{tr}
+\operatorname{Cov}(\vh_t \mid z, s_t)]$ decays at qualitatively different
+rates under the two inference modes.
+
+Under task retrieval (\texttt{M1}), where the model has memorized the
+task, the Bayesian posterior concentrates exponentially fast and the hidden
+state converges to a deterministic function of $(z, s_t)$, so
+$\Sigma_t$ can decay exponentially.
+Under memoryless inference (\texttt{M2}), the prediction depends on
+sufficient statistics of the prefix whose fluctuations decay only as
+$\Omega(1/t)$ by the central limit theorem, so $\Sigma_t$ inherits the
+same lower bound.
+
+The proof proceeds via a variational characterization of the conditional
+variance and a decodability assumption that links the hidden-state covariance
+to the prediction quality.
+The full proof, including verification of the conditions for all three
+Markovian experiments, is provided in the companion paper.
+
+% ---------------------------------------------------------------------------
 \section{Two Inference Modes}\label{app:ch5:two-modes-appendix}
 % ---------------------------------------------------------------------------
 
@@ -567,22 +718,25 @@ effective OOD generalization.
 \centering
 \begin{subfigure}{0.55\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/coin_id_ood_loss.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/coin_id_ood_loss.png}%
+    {Heatmap of in-distribution and out-of-distribution loss as a function of training steps and task diversity for experiment E1.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.55\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/linear_id_ood_loss.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/linear_id_ood_loss.png}%
+    {Heatmap of in-distribution and out-of-distribution loss for experiment E2.}
 \end{subfigure}
 
 \vspace{6pt}
 
 \begin{subfigure}{0.55\linewidth}
   \centering
-  \includegraphics[width=\linewidth]%
-    {representation_geometry_two_modes/Figs/latent_id_ood_loss.png}
+  \imgalt[width=\linewidth]%
+    {representation_geometry_two_modes/Figs/latent_id_ood_loss.png}%
+    {Heatmap of in-distribution and out-of-distribution loss for experiment E3.}
 \end{subfigure}
 \caption{\textbf{Training dynamics of ID and OOD loss.}
 Panels (top to bottom): \texttt{E1}, \texttt{E2}, \texttt{E3}.
@@ -628,15 +782,17 @@ $\operatorname{col}(\hat{\mTheta})$.
   \centering
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/coin_traj_0.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/coin_traj_0.png}%
+      {Simplex trajectory plot for E1 with no minor tasks. Representations are diffuse with low R-squared for all tasks.}
     \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/coin_traj_1024.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/coin_traj_1024.png}%
+      {Simplex trajectory plot for E1 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories fall far outside the simplex.}
     \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
   \end{subfigure}
 
@@ -644,15 +800,17 @@ $\operatorname{col}(\hat{\mTheta})$.
 
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/linear_traj_0.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/linear_traj_0.png}%
+      {Simplex trajectory plot for E2 with no minor tasks. Representations are diffuse with low R-squared.}
     \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/linear_traj_1024.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/linear_traj_1024.png}%
+      {Simplex trajectory plot for E2 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories project far outside.}
     \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
   \end{subfigure}
 
@@ -660,15 +818,17 @@ $\operatorname{col}(\hat{\mTheta})$.
 
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/latent_traj_0.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/latent_traj_0.png}%
+      {Simplex trajectory plot for E3 with no minor tasks. Representations are diffuse with low R-squared.}
     \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \includegraphics[width=\linewidth]%
-      {representation_geometry_two_modes/Figs/latent_traj_1024.png}
+    \imgalt[width=\linewidth]%
+      {representation_geometry_two_modes/Figs/latent_traj_1024.png}%
+      {Simplex trajectory plot for E3 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories are nearly orthogonal.}
     \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
   \end{subfigure}
 
@@ -693,6 +853,62 @@ $\operatorname{col}(\hat{\mTheta})$.
     task diversity.%
   }
   \label{fig:ch5:traj-simplex}
+\end{figure}
+
+\subsection{ANOVA decomposition: major vs.\ minor tasks}%
+\label{app:ch5:anova-major-minor}
+
+We repeat the ANOVA variance decomposition of Section~\ref{app:ch5:additive-sep}
+but now separately for major (memorized) and minor (unmemorized) tasks, using a
+model trained with $K = 10$ tasks (3~major, 7~minor).
+Figure~\ref{fig:ch5:anova-major-minor} shows the ANOVA $R^2$ (fraction of
+hidden-state variance explained by the cell-means model $\hat{\vmu}_{t,k,a}$)
+as a function of context position, with each curve corresponding to one layer.
+
+For major tasks (left panels), $R^2$ increases with both context length and
+layer depth, reaching ${\ge}0.93$ at the final position across all three
+experiments.
+For minor tasks (right panels), $R^2$ is systematically lower in later layers:
+it plateaus around 0.93 in \texttt{E1}, drops to 0.74 in \texttt{E3}, and to
+0.83 in \texttt{E2}.
+The gap is most pronounced in experiments with richer latent structure
+(\texttt{E2}, \texttt{E3}), where minor-task hidden states retain substantial
+prefix-dependent variation not captured by $(z, s_t)$ alone.
+
+These results provide direct empirical support for the variance-rate separation
+of Theorem~\ref{thm:ch5:conditional-variance}: under task retrieval
+(\texttt{M1}), the residual variance $\Sigma_t$ vanishes rapidly and $R^2$
+converges to~1; under memoryless inference (\texttt{M2}), $\Sigma_t$ decays only
+as $\Omega(1/t)$, leaving a persistent gap in explained variance.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{\linewidth}
+  \centering
+  \imgalt[width=0.85\linewidth]%
+    {representation_geometry_two_modes/Figs/anova_major_vs_minor_coin.png}%
+    {Two-panel line plot for experiment E1 showing ANOVA R-squared versus context position by layer. Left: major tasks with R-squared reaching 0.93 or above. Right: minor tasks with systematically lower R-squared in later layers.}
+\end{subfigure}
+\begin{subfigure}{\linewidth}
+  \centering
+  \imgalt[width=0.85\linewidth]%
+    {representation_geometry_two_modes/Figs/anova_major_vs_minor_linear.png}%
+    {Two-panel line plot for experiment E2 showing ANOVA R-squared. Left: major tasks reach high R-squared. Right: minor tasks plateau at lower R-squared around 0.83.}
+\end{subfigure}
+\begin{subfigure}{\linewidth}
+  \centering
+  \imgalt[width=0.85\linewidth]%
+    {representation_geometry_two_modes/Figs/anova_major_vs_minor_latent.png}%
+    {Two-panel line plot for experiment E3 showing ANOVA R-squared. Left: major tasks reach high R-squared. Right: minor tasks show larger gap, dropping to 0.74, consistent with slower variance decay.}
+\end{subfigure}
+\caption{\textbf{ANOVA $R^2$ for major vs.\ minor tasks.}
+Each row corresponds to one experiment (\texttt{E1}, \texttt{E2}, \texttt{E3});
+left panels show major tasks, right panels show minor tasks.
+For major tasks, $R^2$ increases with depth and context length, confirming
+\texttt{P0}.
+For minor tasks, $R^2$ is lower in later layers, consistent with the slower
+variance decay predicted by Theorem~\ref{thm:ch5:conditional-variance}.}
+\label{fig:ch5:anova-major-minor}
 \end{figure}
 
 \subsection{Orthogonal subspace ablation: implementation details}%
@@ -849,3 +1065,31 @@ then linearly decays it to the minimum; the cosine schedule uses cosine
 annealing after warmup.}
 \label{tab:ch5:app-training}
 \end{table}
+
+% ---------------------------------------------------------------------------
+\section{Pretrained LLM Experiments}\label{app:ch5:real-llm}
+% ---------------------------------------------------------------------------
+
+To test whether the two-mode geometry extends beyond synthetic settings,
+we apply the task-vector analysis to a pretrained large language model
+(Qwen2.5-7B; \citealp{qwen2025qwen25technicalreport}).
+
+\paragraph{Tasks.}
+We use three in-distribution word-function tasks: English$\to$French translation,
+Antonyms, and Present$\to$Past tense conversion.
+Each prompt provides $n$ demonstrations of the form
+$(x_1, f(x_1), x_2, f(x_2), \ldots, x_n)$ where $f$ is the word function.
+Three out-of-distribution tasks use unnatural word mappings (random permutations
+of a fixed vocabulary) that the model has not seen during pretraining.
+
+\paragraph{Task vector extraction.}
+Task vectors are extracted at layer~20 by averaging the centered hidden states
+over 128 independent prompts for each in-distribution task.
+Simplex projections are computed as in Section~\ref{app:ch5:lambda-computation}.
+
+\paragraph{Results.}
+Figure~\ref{fig:ch5:real-llm-traj} (right panel) shows that the two-mode
+geometry observed in synthetic experiments transfers to the pretrained model:
+in-distribution prompts converge toward the corresponding task-vector vertex,
+while out-of-distribution prompts produce hidden states with small projection
+$R^2$ onto the task-vector subspace, confirming near-orthogonality.

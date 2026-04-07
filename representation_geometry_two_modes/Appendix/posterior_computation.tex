@@ -16,8 +16,9 @@ Bayesian updates in log-space for numerical stability.
 \subsubsection{Biased Dice (E1)}\label{app:posterior-coin}
 
 \paragraph{Generative model.}
-Each task $z = k$ is parameterised by a probability vector
-$\vp_k = (p_{k,1}, \ldots, p_{k,S}) \in \Delta^{S-1}$ over $S$ outcomes
+Let $V := |\gV|$ denote the vocabulary size or number of faces in the context of dice.
+Each task $z = k$ is parameterized by a probability vector
+$\vp_k = (p_{k,1}, \ldots, p_{k,V}) \in \Delta^{V-1}$ over $V$ outcomes
 (the ``faces of the die'').  Tokens $s_1, s_2, \ldots$ are drawn i.i.d.\
 from $\mathrm{Categorical}(\vp_k)$.
 
@@ -37,22 +38,22 @@ is the count of outcome $a$ in the first $t$ tokens, the log-likelihood is
 \[
 \log p(s_{1:t} \mid z = k)
 \;=\;
-\sum_{a=1}^{S} n_a(t)\, \log p_{k,a}.
+\sum_{a=1}^{V} n_a(t)\, \log p_{k,a}.
 \]
 The posterior is obtained by normalising across all $K$ tasks:
 \begin{equation}\label{eq:coin-posterior}
 \alpha_{t,k}
 \;=\;
-\frac{\pi_k \prod_{a=1}^{S} p_{k,a}^{\,n_a(t)}}
-     {\sum_{k'=1}^{K} \pi_{k'} \prod_{a=1}^{S} p_{k',a}^{\,n_a(t)}}.
+\frac{\pi_k \prod_{a=1}^{V} p_{k,a}^{\,n_a(t)}}
+     {\sum_{k'=1}^{K} \pi_{k'} \prod_{a=1}^{V} p_{k',a}^{\,n_a(t)}}.
 \end{equation}
 
 \paragraph{Prior.}
 When both major and minor tasks are present, we set
-$\pi_k = (1 - p_{\mathrm{minor}}) / K_{\mathrm{maj}}$ for major tasks and
-$\pi_k = p_{\mathrm{minor}} / K_{\mathrm{min}}$ for minor tasks, reflecting
+$\pi_k = (1 - p_{\mathrm{minor}}) / N_{\mathrm{maj}}$ for major tasks and
+$\pi_k = p_{\mathrm{minor}} / N_{\mathrm{min}}$ for minor tasks, reflecting
 the training distribution mixing weight.  When only major tasks are used, we
-set a uniform prior $\pi_k = 1 / K_{\mathrm{maj}}$.
+set a uniform prior $\pi_k = 1 / N_{\mathrm{maj}}$.
 
 
 %% ——————————————————————————————————————————————————————————
@@ -67,11 +68,11 @@ $y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
 $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ independently.
 
 \paragraph{Posterior derivation.}
-At position $t$, define $X_{1:t} = (\vx_1, \ldots, \vx_t)^\top \in \R^{t \times D}$
-and $Y_{1:t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
+At position $t$, define $\mX_{1:t} = (\vx_1, \ldots, \vx_t)^\top \in \R^{t \times D}$
+and $\vy_{1:t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
 log-likelihood under task $k$ is
 \[
-\log p(Y_{1:t} \mid X_{1:t}, z = k)
+\log p(\vy_{1:t} \mid \mX_{1:t}, z = k)
 \;=\;
 -\frac{t}{2}\log(2\pi\sigma^2)
 \;-\;
@@ -98,14 +99,15 @@ where $\mathrm{SSR}_k(0) = 0$ (no observations available at the first position).
 \subsubsection{Latent Markov Chain (E3)}\label{app:posterior-latent}
 
 \paragraph{Generative model.}
-Each task $z = k$ is parameterised by a (possibly high-order) Markov chain
-transition matrix $T_k$.  Denote the state space by $\mathcal{S}$
-with $|\mathcal{S}| = S$, and the Markov chain order by $r$.
+Each task $z = k$ is parameterised by a Markov chain
+transition matrix $T_k$.  The state space by $\gV$
+with $|\gV| = V$, and the Markov chain order by $r$.
+In our experiments, we only consider the case where $r = 1$, but in general, one can consider a higher order chain.
 For an order-$r$ chain, the transition probability is
 $T_k(s_{t-r:t-1},\, s_t) := \P(s_t \mid s_{t-r}, \ldots, s_{t-1},\, z = k)$,
-where $s_{t-r:t-1} = (s_{t-r}, \ldots, s_{t-1})$ is the order-$r$ history.
+where $\vs_{t-r:t-1} = (s_{t-r}, \ldots, s_{t-1})$ is the order-$r$ history.
 The history is encoded as an integer index
-$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, S^{r-1-j} \in \{0, \ldots, S^r - 1\}$.
+$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, V^{r-1-j} \in \{0, \ldots, V^r - 1\}$.
 
 \paragraph{Posterior derivation.}
 The first $r$ tokens form the initial history and carry no
@@ -141,13 +143,13 @@ normalised log-weights.
 \paragraph{History update.}
 After processing token $s_t$, the history is updated by dropping the oldest
 symbol and appending the new one:
-$h_{t+1} = (h_t \bmod S^{r-1})\cdot S + s_t$.
+$h_{t+1} = (h_t \bmod V^{r-1})\cdot V + s_t$.
 
 \paragraph{Prior.}
 As in the dice task, the prior is set proportionally to the training
 mixing weights:
-$\pi_k = (1 - p_{\mathrm{minor}}) / K_{\mathrm{maj}}$ for major tasks and
-$\pi_k = p_{\mathrm{minor}} / K_{\mathrm{min}}$ for minor tasks.
+$\pi_k = (1 - p_{\mathrm{minor}}) / N_{\mathrm{maj}}$ for major tasks and
+$\pi_k = p_{\mathrm{minor}} / N_{\mathrm{min}}$ for minor tasks.
 
 %% ——————————————————————————————————————————————————————————
 \subsection{Approximate Bayesian Solutions}\label{app:approx-posterior}
@@ -167,15 +169,14 @@ $z \in \{1,2,3,\mathrm{new}\}$, where the first three hypotheses correspond to
 three memorized dice with known probability vectors
 $\vp_1,\vp_2,\vp_3$, while the ``new'' hypothesis assumes an unknown outcome
 distribution
-$\vp_{\mathrm{new}} \sim \mathrm{Dir}(\alpha \mathbf{1}_S)$.
-The prior assigns total mass $p_{\mathrm{common}}$ to the three memorized
-hypotheses (uniformly among them) and mass $1-p_{\mathrm{common}}$ to the
-``new'' hypothesis.  Conditioned on the new hypothesis, the posterior
+$\vp_{\mathrm{new}} \sim \mathrm{Dir}(\alpha \mathbf{1}_V)$.
+The prior assigns total mass $1-p_{\mathrm{minor}}$ to the three memorized
+hypotheses (uniformly among them) and mass $p_{\mathrm{minor}}$ to the ``new'' hypothesis.  Conditioned on the new hypothesis, the posterior
 predictive distribution after observing counts $n_a(t)$ is
 \[
 \P(s_{t+1}=a \mid s_{1:t}, z=\mathrm{new})
 =
-\frac{n_a(t)+\alpha}{t + S\alpha},
+\frac{n_a(t)+\alpha}{t + V\alpha},
 \]
 which is precisely a smoothed empirical unigram estimator.  The overall
 approximate predictor is then obtained by Bayesian model averaging over the
@@ -194,7 +195,7 @@ The posterior mean under this Gaussian prior is the ridge-regression estimator
 \[
 \hat{\vw}_{\mathrm{ridge}}(t)
 =
-(X_{1:t}^\top X_{1:t} + \tau^2 \mI_D)^{-1} X_{1:t}^\top Y_{1:t}.
+(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D)^{-1} \mX_{1:t}^\top \vy_{1:t}.
 \]
 Thus the approximate predictor can be interpreted as Bayesian model averaging
 between finitely many memorized tasks and a Gaussian-prior ``new task''
@@ -208,8 +209,8 @@ memorized chains together with a ``new'' chain.  Under the new hypothesis,
 each row of the transition matrix is independently drawn from a symmetric
 Dirichlet prior
 \[
-T_{\mathrm{new}}(i,\cdot) \sim \mathrm{Dir}(\alpha \mathbf{1}_S),
-\qquad i = 1,\ldots,S.
+T_{\mathrm{new}}(i,\cdot) \sim \mathrm{Dir}(\alpha \mathbf{1}_V),
+\qquad i = 1,\ldots,V.
 \]
 If $N_{ab}(t)$ is the number of observed transitions $a \to b$ up to time
 $t$, and $N_{a\cdot}(t)=\sum_b N_{ab}(t)$ is the row total, then the posterior
@@ -217,7 +218,7 @@ predictive distribution for the next token under the new hypothesis is
 \[
 \P(s_{t+1}=b \mid s_t=a, s_{1:t}, z=\mathrm{new})
 =
-\frac{N_{ab}(t)+\alpha}{N_{a\cdot}(t)+S\alpha}.
+\frac{N_{ab}(t)+\alpha}{N_{a\cdot}(t)+V\alpha}.
 \]
 This is a smoothed empirical bigram predictor.  As before, the full
 approximate predictor is obtained by Bayesian averaging over the three

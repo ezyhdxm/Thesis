@@ -794,7 +794,8 @@ Equation~\eqref{eq:ch3:eigenvalue}.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.6\linewidth]{aistats2025/figs/ev_gauss.png}
+  \imgalt[width=0.6\linewidth]{aistats2025/figs/ev_gauss.png}%
+    {Log-log line plot of eigenvalue estimation error versus dimension n under heteroscedastic Gaussian noise. Four colored lines represent coherence levels from O(1) to O(n). All lines remain flat in the range 0.6 to 0.8, demonstrating no coherence dependence. Shaded bands show 95 percent bootstrap confidence intervals.}
   \caption{Eigenvalue estimation error by the sample eigenvalue of $\mM$ as
   a function of $n$. Different colors represent different levels of coherence
   $\mu_0 \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. Each point represents
@@ -821,7 +822,8 @@ are nearly parallel, showing minimal coherence dependence.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.6\linewidth]{aistats2025/figs/ev_mc.png}
+  \imgalt[width=0.6\linewidth]{aistats2025/figs/ev_mc.png}%
+    {Log-log line plot of eigenvalue estimation error versus dimension n for rank-one matrix completion. Four colored lines represent coherence levels. Dashed reference lines show the predicted 1/sqrt(n) rate. Error lines are nearly parallel and decay with n, showing minimal coherence dependence consistent with the theory.}
   \caption{Eigenvalue estimation error as a function of $n$. Different
   colors represent varying levels of $\mu_0 \in \{O(1), O(n^{0.1}),
   O(n^{0.2}), O(n^{0.3})\}$. The dashed lines correspond to the predicted
@@ -852,7 +854,8 @@ attributable to logarithmic factors and small $n$.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.58\linewidth]{aistats2025/figs/ev_net.png}
+  \imgalt[width=0.58\linewidth]{aistats2025/figs/ev_net.png}%
+    {Log-log line plot of eigenvalue estimation error versus dimension n for random rank-one network estimation. Three colored lines represent coherence levels from O(1) to O(n to the 2/5). Dashed lines show predicted mu/sqrt(n) rate. All error lines decrease with n, supporting the improved coherence-dependent rate.}
   \caption{Eigenvalue estimation error as a function of $n$. Different
   colors represent different levels of coherence $\mu_0 \in \{O(1),
   O(n^{1/3}), O(n^{2/5})\}$. The dashed lines indicate the predicted rate

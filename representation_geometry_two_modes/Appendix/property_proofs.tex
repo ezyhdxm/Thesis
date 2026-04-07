@@ -1,0 +1,47 @@
+\section{Proofs of property implications}
+\label{app:property-proofs}
+
+We prove the implications stated in Section~\ref{sec:task-retrieval}: \texttt{P3} $\Rightarrow$ \texttt{P2}; \texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit; and \texttt{P1} $\Rightarrow$ \texttt{P0}.
+
+\begin{prop}[\texttt{P3} $\Rightarrow$ \texttt{P2}]
+\label{prop:p3-implies-p2}
+If \texttt{P3} holds, then \texttt{P2} holds.
+\end{prop}
+\begin{proof}
+\texttt{P3} asserts that $\vh_t \approx \vmu_t + \sum_{k \le K} \beta_{t,k}\,\vtheta_k + \vnu_{s_t}$ with $\beta_{t,k} \approx \alpha_{t,k} := \P(z=k \mid s_{\le t})$. Since $\{\alpha_{t,k}\}_{k \le K}$ is a probability distribution, $\alpha_{t,k} \ge 0$ and $\sum_{k \le K} \alpha_{t,k} = 1$. Hence the coefficients $\beta_{t,k}$ are nonnegative and sum to one, satisfying \texttt{P2}.
+\end{proof}
+
+\begin{prop}[\texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit]
+\label{prop:p3-implies-p1}
+If \texttt{P3} holds and the latent-variable model is identifiable (i.e., the distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then \texttt{P1} holds in the limit $t \to \infty$.
+\end{prop}
+\begin{proof}
+Under identifiability, Bayesian posterior consistency gives $\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$ is the true latent. Substituting into the \texttt{P3} representation,
+\[
+\vh_t \;\approx\; \vmu_t + \sum_{k \le K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
+\;\longrightarrow\;
+\vmu_t + \vtheta_z + \vnu_{s_t},
+\]
+which is exactly the additive decomposition required by \texttt{P1}.
+\end{proof}
+
+\begin{prop}[\texttt{P1} $\Rightarrow$ \texttt{P0}]
+\label{prop:p1-implies-p0}
+If \texttt{P1} holds, then \texttt{P0} holds.
+\end{prop}
+\begin{proof}
+Recall that $\veps_t = \vh_t - \vmu_{t,z,s_t}$, where $\vmu_{t,z,s_t} = \E[\vh_t \mid z, s_t]$ is the cell mean. Since the conditional mean minimizes the expected squared error over all functions of $(z, s_t)$,
+\[
+\E\bigl\|\veps_t\bigr\|^2
+= \E\bigl\|\vh_t - \vmu_{t,z,s_t}\bigr\|^2
+\;\le\; \E\bigl\|\vh_t - g(z,s_t)\bigr\|^2
+\]
+for any measurable $g\colon [K] \times \gV \to \R^d$. Choosing $g(z,s_t) = \vmu_t + \vtheta_z + \vnu_{s_t}$, which is a deterministic function of $(z,s_t)$,
+\[
+\E\bigl\|\veps_t\bigr\|^2
+\;\le\; \E\bigl\|\vh_t - (\vmu_t + \vtheta_z + \vnu_{s_t})\bigr\|^2
+\;\longrightarrow\; 0
+\qquad \text{as } t \to \infty,
+\]
+where the convergence is given by \texttt{P1} (Eq.~\ref{eq:long_context_stability_main}).
+\end{proof}

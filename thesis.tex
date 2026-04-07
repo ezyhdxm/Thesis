@@ -20,12 +20,26 @@
 \usepackage{subcaption}
 \usepackage{multirow}
 \usepackage{dsfont}
+\usepackage{accsupp}
+\newcommand{\imgalt}[3][]{%
+  \BeginAccSupp{ActualText={#3}}%
+  \includegraphics[#1]{#2}%
+  \EndAccSupp{}%
+}
 
 \geometry{headheight=15pt,headsep=0.2in}
 \doublespacing
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
-\hypersetup{plainpages=false}
+\hypersetup{
+  plainpages=false,
+  pdftitle={Latent Space Embedding: Fine-Grained Theory, Estimation, and Interpretation},
+  pdfauthor={Hao Yan},
+  pdfsubject={PhD Dissertation, University of Wisconsin--Madison, Statistics},
+  pdfkeywords={latent space embedding, spectral estimation, matrix completion, task vectors, transformers},
+  pdfdisplaydoctitle=true,
+  pdflang=en-US
+}
 
 \pagestyle{fancy}
 \fancyhf{}

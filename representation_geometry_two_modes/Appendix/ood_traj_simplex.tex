@@ -1,12 +1,20 @@
 \subsection{Simplex trajectories of hidden state projections}
 \label{app:traj-simplex}
 
-Figure~\ref{fig:ood_r2_combined} in the main text summarises the orthogonality of OOD representations via a scalar $R^2$ curve.
+Figure~\ref{fig:ood_r2_combined} in Section~\ref{sec:representation_geometry} summarises the orthogonality of OOD representations via a scalar $R^2$ curve.
 Here we provide a complementary geometric view that makes the separation between major-task and OOD representations explicit.
 
-We extract hidden states from the residual stream \emph{after} the MLP at a representative intermediate layer (cf.\ Appendix~\ref{sec:extracting-hiddens}).
-Task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$ are estimated by averaging the major-task hidden states over a late-context window and centering by the grand mean (rather than by OLS probe fitting as in the main analysis).
-For each position $t$ we apply the same affine, sum-to-one projection described in Appendix~\ref{app:lambda-computation} (Step~1) to the batch-mean centered hidden state, obtaining coordinates $\lambda_{t,k}$ that are visualised as a point in the barycentric frame of $\Delta^2$ with vertices at $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+We extract hidden states from the post-\texttt{MLP} residual stream (cf.\ Appendix~\ref{sec:extracting-hiddens}) at an intermediate layer chosen per experiment: layer~$3$ of~$6$ for \texttt{E1}, layer~$10$ of~$16$ for \texttt{E2}, and layer~$4$ of~$6$ for \texttt{E3} (0-indexed).
+Two objects are computed from these hidden states.
+
+\emph{Task vectors} (simplex vertices).
+For each major task $k$, we pool hidden states across \emph{both} all $B=64$ sequences \emph{and} a window of late context positions, yielding a single mean vector per task; subtracting the grand mean (the average of these task means) gives the centered task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+These serve as the three vertices of the reference simplex $\Delta^2$.
+
+\emph{Trajectories} (plotted curves).
+Separately, for each task group---whether a major task or an OOD task---and each in-context position $t$, we average hidden states across the $B=64$ sequences to obtain a single \emph{batch-mean} hidden vector, then subtract the grand mean.
+This averaging over multiple samples greatly reduces the variability introduced by different token realisations, so that the remaining structure reflects the task-level signal rather than token-level noise.
+For each position $t$ we apply the same affine, sum-to-one projection described in Appendix~\ref{app:lambda-computation} (Step~1) to this centered batch-mean vector, obtaining coordinates $\beta_{t,k}$ that are visualised as a point in the barycentric frame of the simplex $\Delta^2$.
 Because no nonnegativity is enforced, coordinates may be negative; nevertheless, major-task hidden states tend to fall \emph{roughly inside} the simplex, confirming that $\operatorname{col}(\hat{\mTheta})$ genuinely captures their structure.
 Marker size encodes the projection $R^2$; lines trace the trajectory as context grows, with positions sub-sampled for clarity.
 
@@ -61,7 +69,7 @@ As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and major-task re
 
   \caption{%
     \textbf{Affine projection trajectories onto the task-vector simplex for \texttt{E1}--\texttt{E3}.}
-    Each panel plots the affine OLS coordinates $(\lambda_{t,1},\lambda_{t,2},\lambda_{t,3})$ (sum-to-one, no nonnegativity constraint) of the batch-mean centered hidden state at an intermediate layer onto the barycentric frame defined by the three averaging-based task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex vertices, $\bigstar$).
+    Each panel plots the affine OLS coordinates $(\beta_{t,1},\beta_{t,2},\beta_{t,3})$ (sum-to-one, no nonnegativity constraint) of the batch-mean centered hidden state at an intermediate layer onto the barycentric frame defined by the three averaging-based task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex vertices, $\bigstar$).
     Solid lines (blue shades) trace each major task's trajectory as context grows; dashed red lines show OOD trajectories.
     Marker size encodes projection $R^2$: larger markers indicate that $\operatorname{col}(\hat{\mTheta})$ explains more of the hidden-state variance.
     \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse; both major and OOD points carry low $R^2$.

@@ -1,0 +1,107 @@
+
+\section{Task-vector geometry represent Bayesian posterior beliefs}\label{sec:task-vectors}
+The four idealized properties imply the following hypothesis, which we evaluate in this section.
+\begin{tcolorbox}
+\textbf{Task-vector geometry represents Bayesian inference}: For ID sequences, the model represents training tasks as learned task vectors and updates their mixture weights from context, approximately tracking the Bayesian posterior. 
+\end{tcolorbox}
+
+\subsection{Evaluation results of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
+We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ with empirical averages over a test sample of 1,024 independent sequences (?). For simplicity,  denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
+
+\textbf{Evaluating long-context stability.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,
+\[
+\underbrace{\vphantom{\sum_{k,a}}\hat \E \|\vh_{t} - \hat \vmu_t\|^2 \vphantom{\sum_{k,a}} }_{\mathrm{SS}_{\mathrm{total}}:~\widehat{\mathrm{Var}}(\vh_t)}
+\!=\!
+\underbrace{(KS)^{-1}\sum_{k,a} \hat \E \big[\|\hat \vmu_{t,k,a} - \hat \vmu_t\|^2\big]}_{\mathrm{SS}_{\mathrm{between}}}
+\!+\!
+\underbrace{(KS)^{-1}\sum_{k,a} \hat \E \big[\|\vh_t - \hat \vmu_{t,k,a}\|^2 | z=k, s_t=a\big]}_{\mathclap{\mathrm{SS}_{\mathrm{within}}:\ \widehat{\mathrm{Var}}(\vh_t \mid z, s_t)}}.
+\]
+and we measure the residual variance ratio $ \mathrm{SS}_{\mathrm{within}} / \mathrm{SS}_{\mathrm{total}}$. This ratio is zero if and only if hidden states $\vh_{t}$ are completely determined by latents and current tokens $z, a$. For experiment \texttt{E2} where tokens are continuously valued, we approximate the proportion of conditional variance using analysis of covariance (ANCOVA) and report the $R^2$ of the linear fit $\vh_t \approx \vmu_t + \vtheta_k + \mB_k \vx_t$ where $\mB_k$ is a task-specific coefficient matrix. See Appendix~\ref{app:additive-separability} for details.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{4pt}
+\caption{Hidden-state variance decomposition at the final context position.
+\textit{(a)} Residual variance ratio $\mathrm{SS}_{\mathrm{within}}/\mathrm{SS}_{\mathrm{total}}$: unexplained variance; lower is better.
+\textit{(b)} Interaction proportion $\eta^2_{\mathrm{interaction}}$: share of $\mathrm{SS}_{\mathrm{between}}$ from task--token interaction; lower supports additivity.}
+\begin{tabular}{@{}lcccccc@{\hspace{10pt}}lcccccc@{}}
+\toprule
+& \multicolumn{6}{c}{\textbf{Layer}} && \multicolumn{6}{c}{\textbf{Layer}} \\
+\cmidrule(lr){2-7} \cmidrule(lr){9-14}
+& 0 & 1 & 2 & 3 & 4 & 5 && 4 & 6 & 8 & 10 & 12 & 14 \\
+\midrule
+\multicolumn{14}{l}{\textit{(a) Residual variance ratio $\mathrm{SS}_{\mathrm{within}} / \mathrm{SS}_{\mathrm{total}}$}} \\[2pt]
+\texttt{E1} (Dice)
+& 0.012 & 0.021 & 0.025 & 0.017 & 0.006 & 0.004
+& \texttt{E2} (Linear)
+& 0.075 & 0.084 & 0.061 & 0.043 & 0.040 & 0.045 \\
+\texttt{E3} (Markov)
+& 0.037 & 0.071 & 0.029 & 0.012 & 0.007 & 0.005
+&  &  &  &  &  &  \\
+\midrule
+\multicolumn{14}{l}{\textit{(b) Interaction proportion $\eta^2_{\mathrm{interaction}}$}} \\[2pt]
+\texttt{E1} (Dice)
+& 0.003 & 0.006 & 0.012 & 0.013 & 0.007 & 0.004
+& \texttt{E2} (Linear)
+& ${<}0.001$ & ${<}0.001$ & 0.007 & 0.040 & 0.081 & 0.117 \\
+\texttt{E3} (Markov)
+& ${<}0.001$ & 0.004 & 0.019 & 0.125 & 0.420 & 0.512
+& & & & & & & \\
+\bottomrule
+\end{tabular}
+\label{tab:p0_p1_combined}
+\end{table}
+
+Table~\ref{tab:p0_p1_combined}(a) confirms that at the last context position the residual variance ratio is small across all layers and all three experiments, so latents and last tokens together account for most of the hidden-state variance at large $t$. Figure~\ref{fig:task_vector_r2} (Appendix~\ref{app:additive-separability}) shows the full residual-ratio curves across context positions: the ratio is larger at early positions where limited context hinders task inference, and smaller in later layers where depth aids it.
+
+\textbf{Evaluating long-context decoupling.}
+We assess the  additive separability as in Eq.~\ref{eq:long_context_stability_main} using ANOVA, splitting $\mathrm{SS}_{\mathrm{between}}$ into task, token, and interaction components (Appendix~\ref{app:additive-separability}).
+Table~\ref{tab:p0_p1_combined}(b) reports the interaction proportion $\eta^2_{\mathrm{interaction}}$ at the last context position: it is small across most layers in all three experiments, confirming the additive model and validating \texttt{P1}.
+
+\textbf{Evaluating finite-context interpolation.}
+We next test \texttt{P2} at finite context by fitting the interpolation model in Eq.~(\ref{eq:additive_interp_main}) with simplex-constrained coefficients $\beta_{t,k} \ge 0$, $\sum_k \beta_{t,k} = 1$ (Figure~\ref{fig:averaging_r2}). Across all three experiments, $R^2$ is close to $1$ in most layers and positions. Late layers of \texttt{E2} and \texttt{E3}, however, develop task-specific token encodings (large $\eta^2_{\mathrm{interaction}}$ in Table~\ref{tab:p0_p1_combined}(b) and Figure~\ref{fig:additive_sep} in Appendix~\ref{app:additive-separability}), causing $R^2$ to degrade---for instance, plateauing at $0.60$ and $0.52$ in the last two layers of \texttt{E3}. Appendix~\ref{app:ols-probe-e3} provides a finer-grained variance decomposition showing that the unique contribution of task identity peaks at the middle layer and decays as later layers devote capacity to output prediction, consistent with the observation that task vectors are most effectively extracted from middle layers~\citep{hendel2023context}. Overall, the interpolation model provides substantial support for \texttt{P2}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{Figs/averaging_r2_combined.png}
+\caption{\textbf{Finite-context interpolation approximately holds.} $R^2$ of the interpolation model (Eq.~\ref{eq:additive_interp_main}) across context positions and layers for \texttt{E1, E2, E3}. Values are close to $1$ except in late layers and early positions.
+}
+\label{fig:averaging_r2}
+\end{figure}
+
+\textbf{Evaluating Bayesian posterior alignment.} We compare the ground-truth posterior $\alpha_{t,k}$ (Appendix~\ref{app:posterior-computation}) with the model's simplex-projected coefficients $\beta_{t,k}$ (Figure~\ref{fig:beta_alpha_trajectory}). Across all three tasks, $\bar\beta_{t,k}$ closely tracks $\alpha_{t,k}$ as context accumulates. Appendix~\ref{app:posterior-alignment-layers} confirms that the agreement strengthens in later layers and is not an artifact of the simplex projection.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{Figs/beta_alpha_traj_c3_l9_t3_simplex.png}
+\caption{\textbf{Bayesian posterior alignment.} Simplex-projected coefficients $\beta_{t,k}$ (markers, 10--90\textsuperscript{th} percentile error bars) vs.\ ground-truth posterior $\alpha_{t,k}$ (dashed lines, shaded bands) for \texttt{E1, E2, E3}.
+}
+\label{fig:beta_alpha_trajectory}
+\end{figure}
+
+\subsection{Intervention analysis of task vectors} 
+\label{sec:task-vec:interv}
+
+To move beyond observational analysis, we intervene on the hidden representations to test whether task vectors causally control the model's predictions.  
+At each position, we replace the task-subspace component of the hidden state with a target interpolation
+$
+\sum_k \alpha_{t,k}^{*}\, \hat{\vtheta}_k,
+$
+where $\alpha_{t,k}^{*}$ is randomly drawn from the simplex (see Appendix~\ref{app:lambda-computation}).  
+This intervention steers the hidden representation to a chosen point in the task-vector simplex. 
+We calculate the difference between steered model outputs and the theoretical predictions based on $\alpha_{t,k}^{*}$; we also include the unsteered model as a baseline.
+
+Figure~\ref{fig:injection_simplex} shows that steering causes the model's outputs to move toward the corresponding mixture predictions across the simplex.  
+Mean KL divergence drops from $0.25$ to $0.05$ in \texttt{E1} and \texttt{E3}, and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.  
+This demonstrates that the task-vector subspace provides a controllable representation through which the model interpolates between tasks.
+Additional details and baseline comparisons are provided in Appendix~\ref{app:alpha_injection}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{Figs/injection_simplex_combined.png}
+\caption{\textbf{Causal intervention via the task-vector simplex.} Substituting $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$ steers model outputs to align with the corresponding mixture predictions, confirming causal effects.
+}
+\label{fig:injection_simplex}
+\end{figure}

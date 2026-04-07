@@ -40,7 +40,9 @@ These results highlight the importance of Step~\ref{alg:general:step:select}, wh
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.55\textwidth]{MultipleWeightedNetworks/code/exp1plot_modified.png}
+    \imgalt[width=0.55\textwidth]%
+      {MultipleWeightedNetworks/code/exp1plot_modified.png}%
+      {Line plot of false negative rate versus sample size for four scalings of the coherence parameter. Solid curves are SDP and dashed curves are group Lasso. At low coherence both methods stay near zero; when coherence grows faster than the square root of n the false negative rate rises with n, showing support recovery breaks down without removing high-coherence rows.}
     \caption{False negative rate of $\Istar$ without Step~\ref{alg:general:step:select} in Algorithm~\ref{alg:general}, across different coherence levels $\mu$.
     Each curve corresponds to a different rate of the coherence parameter $\mu$, with solid lines for SDP and dashed lines for group Lasso.}
     %When $\mu \ll \sqrt{n}$ (e.g., $\mu = \log n$), both methods achieve low error. However, when $\mu \gg \sqrt{n}$ (e.g., $\mu = n^{3/4}$), estimation error increases with $n$, particularly for group Lasso, indicating the necessity of removing high-coherence rows before applying the spectral initializer. Shaded bands represent 95\% bootstrap confidence intervals.}
