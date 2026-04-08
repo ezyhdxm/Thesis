@@ -1,0 +1,32 @@
+%\subsection{Generalization: memoryless inference and the limits of ANOVA}
+\subsection{Task learning: OOD inference operates outside task-vector subspace}
+\label{sec:generalization-mode}
+
+When a model has not memorized a task $z'$, it must build its prediction from the observed prefix alone; we call this the \textbf{extrapolative task learning mode} (\texttt{M2}).
+%We call a model's inference mode \textbf{extrapolative task learning} (\texttt{M2}) if it infers $z' \not\in \gZ$.
+The resulting predictors resemble Bayesian MAP solutions computed from the prefix: the empirical unigram in \texttt{E1}, the ridge solution in \texttt{E2}, and the empirical bigram in \texttt{E3} (see Appendix~\ref{app:approx-posterior}). While \texttt{M1} retrieves stored task knowledge from weights, \texttt{M2} must construct its predictions from context.
+
+Assuming \texttt{P0}, the hidden state at long context converges to a deterministic function $\vmu(z,a)$ of the latent and the current token. We say the map from hidden states to next-token probabilities is \emph{$L$-Lipschitz} if nearby hidden states produce nearby predictions (see Appendix~\ref{sec:simplex-packing-obstruction} for the precise definition). The shifted simplex $\gS := \vnu_a + \operatorname{conv}(\vtheta_1,\dots,\vtheta_K)$ is the set of representations that can be expressed as convex combinations of memorized task vectors. We ask: can OOD representations remain inside $\gS$ while supporting accurate prediction?
+
+\begin{thm}[Informal; packing obstruction and simplex escape]
+\label{thm:simplex-escape-informal}
+Suppose the map from hidden states to predictions is $L$-Lipschitz and all OOD representations lie in the shifted simplex $\gS$. Then $L$ must grow at least exponentially in the ratio of the effective latent dimension to the number of training tasks. In particular, when there are more latent directions than training tasks, no finite $L$ suffices: either the Lipschitz bound breaks or some OOD representation escapes $\gS$.
+\end{thm}
+
+The formal statement and proof are in Appendix~\ref{sec:simplex-packing-obstruction}.
+
+\textbf{Limits of \texttt{P0}.}
+The ANOVA framework for \texttt{M1} begins with \texttt{P0}: the hidden state becomes asymptotically determined by $(z, s_t)$. Under \texttt{M2}, the next-token prediction depends on statistics accumulated from the prefix, whose uncertainty decays only at the statistical rate, so $\vh_t$ retains prefix-dependent variation not explained by $(z, s_t)$ alone. Define the conditional variance
+$
+\Sigma_t := \E\!\left[\operatorname{tr}\Cov(\vh_t \mid z,s_t)\right].
+$
+
+\begin{thm}[Informal; variance-rate separation]
+\label{thm:conditional-variance-informal}
+Assume the Bayes-optimal next-token distribution is regularly decodable from $\vh_t$. Under task retrieval \textnormal{(\texttt{M1})}, $\Sigma_t$ can decay exponentially fast. Under memoryless inference \textnormal{(\texttt{M2})}, $\Sigma_t$ cannot decay faster than $\Omega(1/t)$.
+\end{thm}
+
+The formal statement and proof are in Appendix~\ref{app:variance-capture-rate}. The residual $\veps_t$ in Eq.~\ref{eq:cell-means} therefore has qualitatively different meaning in the two modes: under \texttt{M1} it vanishes rapidly once the task is retrieved, while under \texttt{M2} it reflects the inherent uncertainty of predictions built from a finite prefix.
+
+\textbf{Representational decoupling.}
+The persistent $\Omega(1/t)$ conditional variance under \texttt{M2} has a structural consequence: since stable task vectors require \texttt{P0}, the task-vector mechanism of \texttt{M1} is unlikely to apply in the memoryless with finite context. Moreover, for an unmemorized task $z'$ the model has no stored notion of ``task identity'' and can only build predictions from the specific prefix observed. Because \texttt{M2} constructs predictions from context rather than retrieving stored knowledge, we expect its internal representations to occupy a geometrically distinct subspace, \textbf{decoupled} from the task-vector subspace of \texttt{M1}. We formalize this hypothesis in Section~\ref{sec:two-modes}.

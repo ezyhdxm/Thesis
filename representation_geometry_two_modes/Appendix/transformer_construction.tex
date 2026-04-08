@@ -1,6 +1,6 @@
 This section provides the formal justification for Theorem~\ref{thm:bayes_realization_from_hidden}, which establishes that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement Bayesian prediction.
-We first state the theorem precisely and give a complete proof (Section~\ref{sec:thm-statement-proof}).
-The proof relies on two technical lemmas, presented in Section~\ref{sec:technical-lemmas}:
+We first state the theorem precisely and give a complete proof (\Secref{sec:thm-statement-proof}).
+The proof relies on two technical lemmas, presented in \Secref{sec:technical-lemmas}:
 Lemma~\ref{lem:mlp_lookup_convex} shows that a two-layer ReLU MLP can perform exact lookup on a finite set of latent--token pairs and extends linearly over convex combinations of task vectors;
 Lemma~\ref{lem:approx_recover_prob_subspace} shows that another two-layer ReLU MLP can approximately invert the softmax by approximating the coordinatewise logarithm, converting an embedded probability vector back into calibrated next-token predictions.
 
@@ -20,7 +20,7 @@ At some layer~$\ell$ and position~$t$, the residual stream satisfies
 \qquad
 \alpha_{t,k} = \P(z=k\mid s_{\le t}),
 \]
-where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in Section~\ref{sec:task-vec:geom}).
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task-vec:geom}).
 
 \item \textbf{Linear independence.}
 The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly independent in~$\R^d$; in particular $d \ge K + V$.

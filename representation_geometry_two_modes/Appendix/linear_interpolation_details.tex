@@ -23,11 +23,11 @@ The resulting affine coefficients satisfy sum-to-one but may be negative.
 \paragraph{Step 2: Simplex projection.}
 To enforce $\beta_{t,k} \ge 0$, we project the affine coefficients onto $\Delta^{K-1}$
 via the standard Euclidean simplex projection~\citep{duchi2008efficient}: sort in decreasing order and apply a uniform threshold so that the result is nonnegative and sums to one.
-The projected coefficients $\beta_{t,k}$ are what Section~\ref{sec:task-vectors} refers to as the simplex-projected interpolation coefficients.
+The projected coefficients $\beta_{t,k}$ are what \Secref{sec:task-vectors} refers to as the simplex-projected interpolation coefficients.
 
 \subsection{Additional posterior alignment results}\label{app:posterior-alignment-layers}
 
-Figure~\ref{fig:beta_alpha_trajectory} in Section~\ref{sec:task-vectors} reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.
+Figure~\ref{fig:beta_alpha_trajectory} in \Secref{sec:task-vectors} reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.
 Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients.
 
 \paragraph{Later layers.}
@@ -59,7 +59,7 @@ Left: Dice (\texttt{E1}, layer~3). Middle: linear regression (\texttt{E2}, layer
 \subsection{Simplex Intervention Details}
 \label{app:alpha_injection}
 
-In Section~\ref{sec:task-vec:interv}, we intervene on the hidden state at layer~$\ell$ during the forward pass to obtain causal evidence that supports the Bayesian posterior anchor perspective of task vectors as detailed in Section~\ref{sec:task-vec:geom}.
+In \Secref{sec:task-vec:interv}, we intervene on the hidden state at layer~$\ell$ during the forward pass to obtain causal evidence that supports the Bayesian posterior anchor perspective of task vectors as detailed in \Secref{sec:task-vec:geom}.
 Let
 \[
 \mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{-1}\hat{\mTheta}
@@ -77,7 +77,7 @@ This steers the hidden representation to a chosen point in the task-vector simpl
 The model then completes the forward pass from layer~$\ell$ onward using the modified hidden state.
 
 \paragraph{Mode-output baseline.}
-As an additional baseline to the unsteered model output in Section~\ref{sec:task-vec:interv}, we consider a \emph{mode output} derived from the oracle Bayesian posterior over tasks. Given target coefficients $\valpha_t^*$, we define
+As an additional baseline to the unsteered model output in \Secref{sec:task-vec:interv}, we consider a \emph{mode output} derived from the oracle Bayesian posterior over tasks. Given target coefficients $\valpha_t^*$, we define
 \[
 k^\star = \arg\max_k \alpha_{t,k}^{*},
 \]

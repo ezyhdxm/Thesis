@@ -1,12 +1,12 @@
 \subsection{Co-existing orthogonal subspaces}
 \label{sec:representation_geometry}
 
-We now study how representations accommodate both inference modes under the training mixture $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$ described in Sect.~\ref{app:training-mixture}, where 3 major tasks receive prior probability 0.9 and $N_{\mathrm{minor}}=2^k$ minor tasks share the remaining 0.1. \YZ{overloading notation $k$, change to a different letter.}
+We now study how representations accommodate both inference modes under the training mixture $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$ described in \Secref{app:training-mixture}, where 3 major tasks receive prior probability 0.9 and $N_{\mathrm{minor}}=2^k$ minor tasks share the remaining 0.1. \YZ{overloading notation $k$, change to a different letter.}
 
 \begin{tcolorbox}
 \textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
 \end{tcolorbox}
-To test this, we train transformers for varying $k$ and extract task vectors as in Sect.~\ref{sec:task-vectors}. For averaged hidden states from OOD sequences, we compute the projection $R^2$ onto the major task subspace $\operatorname{col}(\hat{\mTheta})$: $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
+To test this, we train transformers for varying $k$ and extract task vectors as in \Secref{sec:task-vectors}. For averaged hidden states from OOD sequences, we compute the projection $R^2$ onto the major task subspace $\operatorname{col}(\hat{\mTheta})$: $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
 
 \textbf{Results.}
 Figure~\ref{fig:ood_r2_combined} reports $R^2$ over training for varying $N_{\mathrm{minor}}$.

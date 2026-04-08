@@ -1,229 +1,648 @@
-\begin{defn}[Local internal--external Lipschitz property for a probe map]
-\label{def:probe-lipschitz}
-Let \(\gZ\subseteq \R^D\), let \(\Phi:\gZ\to\R^m\) be a probe map, and let
-\(H:\gZ\to\R^d\) be an internal task-state map. For \(U\subseteq \gZ\), we say
-the internal--external map is \(L\)-Lipschitz on \(U\) if
+\section{A quantitative packing obstruction for simplex-confined OOD representations}
+\label{sec:simplex-packing-obstruction}
+
+We retain the notation and assumptions of \Secref{sec:task-retrieval}: \(\gV\) is the vocabulary with \(V:=|\gV|\), \(\gZ\subseteq\R^D\) is the latent space, \(\{\vtheta_k\}_{k\le K}\) are the task vectors (Definition~\ref{def:task-vec}), and \(\{\vnu_a\}_{a\in\gV}\) are the token encodings. Under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
+As the context length \(t\) grows, the model's next-token prediction converges to the Bayes-optimal conditional distribution \(\P(\cdot \mid \vz, s_t)\).
+In the infinite-context limit, the decoder must therefore map the limiting hidden representation \(\vmu(\vz,a)\) to \(\P(\cdot \mid \vz, a)\).
+
+\paragraph{Setup.}
+Fix a token \(a_\star\in\gV\) and write
 \[
-\|\Phi(z)-\Phi(z')\|_2
-\le
-L\,\|H(z)-H(z')\|_2
+\vp(\vz):=\P(\cdot \mid \vz,a_\star) \in \Delta^{V-1},
 \qquad
-\forall z,z'\in U.
+\vmu_\star(\vz):=\vmu(\vz,a_\star)\in \R^d.
+\]
+Define the task-vector subspace and the shifted task-vector subspace
+\[
+\calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1),
+\qquad
+\calS:=\vnu_{a_\star}+\calT,
+\]
+and set \(k_\star:=\dim (\calT)\le K-1\). 
+We assume \(k_\star \ge 1\) throughout (if \(k_\star=0\), then \(\calS\) is a singleton and the conclusions are trivial).
+
+\paragraph{Probability conventions.}
+Fix a latent parameter \(\vz\in Z\). Let
+\[
+(\Omega,\mathcal F,\P_{\vz})
+\]
+denote the law of the full observed sequence \((s_1,s_2,\dots)\) when the latent is fixed at
+\(\vz\). Concretely, one may take the canonical path space \(\Omega:=\mathcal{V}^{\mathbb N}\) with coordinate
+maps \(s_t(\omega):=\omega_t\), and \(\P_{\vz}\) the sequence law induced by the data-generating
+process at latent \(\vz\). All random variables below
+(\(\widehat{\veta}_{t-1}\), \(\vh_t\), \(\widehat{\vp}_t\), etc.) are measurable functions on this path space.
+
+Fix a token \(a_\star\in \calV\). Whenever \(\P_{\vz}(s_t=a_\star)>0\), define the conditional law
+\[
+\Q_{t,\vz}(A):=\P_{\vz}(A\mid s_t=a_\star),
+\qquad A\in\mathcal F.
+\]
+Thus \(\Q_{t,\vz}\) is the law obtained by first sampling a sequence under \(\P_{\vz}\), and then
+conditioning on the event that the current token at time \(t\) equals \(a_\star\). Under \(\Q_{t,\vz}\),
+the random hidden state \(\vh_t\) is the finite-context analogue of the fixed-token long-context
+representation \(\vmu(\vz,a_\star)\).
+
+\begin{defn}[Local regularity setup]
+\label{def:local-regularity}
+Fix a base point \(\vz_0\in \operatorname{int}(\calZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Set
+\[
+\mJ_0:=\nabla_{\vz}\vp(\vz_0),
+\qquad
+d_0:=\operatorname{rank}(\mJ_0)\ge 1,
+\qquad
+\sigma_0:=s_{d_0}(\mJ_0)>0,
+\qquad
+\mathcal E:=(\ker \mJ_0)^\perp,
+\]
+where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of~\(\mJ_0\).
+Choose \(r_0>0\) such that \(B(\vz_0,r_0)\subseteq \calZ\), and define
+\[
+U_{\mathcal E,0}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_0).
+\]
+The set \(U_{\mathcal E,0}\) is a \(d_0\)-dimensional ball in the affine subspace \(\vz_0+\mathcal E\) along which \(\vp\) has full local rank.
+\end{defn}
+
+\begin{defn}[Finite-context model structure]
+\label{def:model-structure}
+We decompose the model's finite-context computation into three deterministic stages. For each sufficiently large~\(t\), suppose the model admits:
+\begin{itemize}
+\item a \emph{context statistic} \(\widehat{\veta}_{t-1} = T_{t-1}(s_{<t})\in \Xi\), summarizing the observed tokens;
+\item a \emph{hidden-state map} \(\mH_{t,a_\star}:\Xi\to \R^d\), producing the hidden state from the context summary and the current token;
+\item a \emph{decoder} \(\mD_t:\R^d\to \R^{V}\), mapping hidden states to predicted distributions;
+\item a \emph{latent statistic} \(\veta:\calZ\to \Xi\), the population-level target of the context statistic,
+\end{itemize}
+such that on the event \(\{s_t=a_\star\}\),
+\[
+\vh_t = \mH_{t,a_\star}(\widehat{\veta}_{t-1}),
+\qquad
+\widehat{\vp}_t = \mD_t(\vh_t).
 \]
 \end{defn}
 
-\begin{thm}[Unified local packing obstruction for simplex-confined task states]
-\label{thm:unified-probe-packing}
-Let \(\gZ\subseteq \R^D\), and fix \(z_0\in \operatorname{int}(\gZ)\). Let
-\[
-\Phi:\gZ\to\R^m
-\]
-be a \(C^1\) probe map and
-\[
-H:\gZ\to\R^d
-\]
-be an internal task-state map.
+\begin{assumption}[Regularity and convergence conditions]
+\label{assump:regularity-convergence}
+In the setting of Definitions~\ref{def:local-regularity} and~\ref{def:model-structure}, assume that there exist deterministic nonnegative sequences \(r_t\to 0\), \(\delta_t\to 0\), \(\varepsilon_t\to 0\), and deterministic constants \(L_\eta<\infty\), \(M_t<\infty\), \(L_t<\infty\) satisfying:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Positive conditioning probability.}
+For all sufficiently large \(t\),
+\(
+\inf_{\vz\in U_{\mathcal E,0}} \P_{\vz}(s_t=a_\star)>0.
+\)
 
-Assume that there exist vectors \(\vtheta_1,\dots,\vtheta_K,\nu\in\R^d\) such
-that
-\[
-\mathcal H:=\nu+\conv(\vtheta_1,\dots,\vtheta_K)\subseteq \R^d
-\]
-satisfies
-\[
-H(z)\in \mathcal H
-\qquad
-\text{for all \(z\) in a neighborhood of \(z_0\)}.
-\]
-Let
-\[
-r:=\dim \operatorname{aff}(\mathcal H)\le K-1,
-\]
-and define the intrinsic radius
-\[
-R_{\mathcal H}
+\item \textbf{Lipschitz latent statistic.}
+\(\|\veta(\vz)-\veta(\vz')\|_2
+\le
+L_\eta \|\vz-\vz'\|_2\)
+for all \(\vz,\vz'\in U_{\mathcal E,0}\).
+
+\item \textbf{Local Lipschitz hidden-state formation.}
+Writing
+\(\mathcal N_t
 :=
-\inf_{c\in \operatorname{aff}(\mathcal H)}
-\max_{u\in \mathcal H}\|u-c\|_2.
-\]
-If \(r=0\), then \(\mathcal H\) is a singleton and the conclusion is trivial, so
-assume \(r\ge 1\).
+\bigcup_{\vz\in U_{\mathcal E,0}} \bar{B}(\veta(\vz),r_t)\subseteq \Xi\),
+the map \(\mH_{t,a_\star}\) is \(M_t\)-Lipschitz on \(\mathcal N_t\).
 
-Let
+\item \textbf{Local Lipschitz decoding.}
+The decoder \(\mD_t\) is \(L_t\)-Lipschitz on \(\mH_{t,a_\star}(\mathcal N_t)\).
+
+\item \textbf{Context-statistic consistency.}
+Uniformly over \(\vz\in U_{\mathcal E,0}\),
+\(\Q_{t,\vz}\!\bigl(
+\|\widehat{\veta}_{t-1}-\veta(\vz)\|_2>r_t
+\bigr)\to 0.\)
+
+\item \textbf{Prediction accuracy.}
+Uniformly over \(\vz\in U_{\mathcal E,0}\),
+\(\Q_{t,\vz}\!\bigl(
+\|\widehat{\vp}_t-\vp(\vz)\|_2>\delta_t
+\bigr)\to 0.\)
+
+\item \textbf{Approximate confinement.}
+Uniformly over \(\vz\in U_{\mathcal E,0}\),
+\(\Q_{t,\vz}\!\bigl(
+\operatorname{dist}(\vh_t, \calS)>\varepsilon_t
+\bigr)\to 0.\)
+\end{enumerate}
+\end{assumption}
+
+\begin{remark}[Justification of the assumptions]
+\label{rem:assumption-justification}
+Assumptions~(ii)--(v) formalize the same context-based inference pipeline studied in Appendix~\ref{app:variance-capture-rate}: the model computes a prefix statistic $\widehat{\veta}_{t-1}$ converging to a population-level parameter $\veta(\vz)$, then maps it through a hidden-state formation and decoder to produce predictions. In experiments \texttt{E1}--\texttt{E3}, context-statistic consistency~(v) follows from the law of large numbers, and prediction accuracy~(vi) then follows by the continuity of $\mD_t\circ\mH_{t,a_\star}$ (Corollaries~\ref{cor:e1-verify}--\ref{cor:e3-verify} in Appendix~\ref{app:variance-capture-rate} verify these in detail). Assumption~(vii) formalizes the task-vector hypothesis \texttt{P1}: as context grows, the hidden state concentrates near the affine subspace $\calS=\vnu_{a_\star}+\calT$ spanned by the token encoding and the task-vector directions.
+\end{remark}
+
+\begin{thm}[Finite-context packing obstruction]
+\label{thm:finite-context-packing-clean}
+Under Definitions~\ref{def:local-regularity}--\ref{def:model-structure} and Assumption~\ref{assump:regularity-convergence}, there exists \(r_{\mathrm{loc}}\in(0,r_0]\) such that, writing
 \[
-J_0:=\nabla \Phi(z_0):\R^D\to\R^m,
+U_{\mathcal E}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_{\mathrm{loc}}),
 \qquad
-d_\ast:=\rank J_0.
-\]
-If \(d_\ast=0\), there is no local obstruction from this argument, so assume
-\(d_\ast\ge 1\). Define
-\[
-E:=(\ker J_0)^\perp,
+\alpha:=\sigma_0/2,
 \qquad
-\sigma_\ast:=s_{d_\ast}(J_0)>0.
+R_t:=M_t(L_\eta r_{\mathrm{loc}}+r_t),
 \]
-Then there exists \(r_{\mathrm{loc}}>0\) such that, with
-\[
-U_E:= (z_0+E)\cap B(z_0,r_{\mathrm{loc}})\subseteq \gZ,
-\qquad
-\alpha:=\frac{\sigma_\ast}{2},
-\]
-one has
+the following hold.
+
+\smallskip\noindent
+\textbf{(a) Local co-Lipschitz estimate for the ground-truth map.}
 \begin{equation}
-\label{eq:unified-colip}
-\|\Phi(z)-\Phi(z')\|_2
+\label{eq:finite-direct-colip}
+\|\vp(\vz)-\vp(\vz')\|_2
 \ge
-\alpha\,\|z-z'\|_2
+\alpha \|\vz-\vz'\|_2
 \qquad
-\forall z,z'\in U_E.
+\forall \vz,\vz'\in U_{\mathcal E}.
 \end{equation}
 
-If, in addition,
-\begin{enumerate}[label=(\roman*)]
-\item the internal--external map is \(L\)-Lipschitz on \(U_E\), and
-\item \(H(z)\in\mathcal H\) for every \(z\in U_E\),
-\end{enumerate}
-then for every \(0<\rho<r_{\mathrm{loc}}\),
+\smallskip\noindent
+\textbf{(b) Finite-context packing inequality.}
+For any \(0<\rho<r_{\mathrm{loc}}\) and all sufficiently large \(t\) such that
+\((\alpha\rho-2\delta_t)/L_t>2\varepsilon_t\),
 \begin{equation}
-\label{eq:unified-master}
-\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}
+\label{eq:finite-direct-packing}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}
 \le
 \left(
-1+\frac{2R_{\mathcal H}L}{\alpha\rho}
-\right)^r
-=
-\left(
-1+\frac{4R_{\mathcal H}L}{\sigma_\ast\rho}
-\right)^r.
-\end{equation}
-Consequently, for every \(0<\rho<r_{\mathrm{loc}}\),
-\begin{equation}
-\label{eq:unified-L-rho}
-L
-\ge
-\frac{\sigma_\ast\rho}{4R_{\mathcal H}}
-\left[
-\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast/r}-1
-\right].
-\end{equation}
-At the fixed scale \(\rho=r_{\mathrm{loc}}/4\), one gets
-\begin{equation}
-\label{eq:unified-L-fixed}
-L
-\ge
-\frac{\sigma_\ast r_{\mathrm{loc}}}{16R_{\mathcal H}}
-\left(
-4^{d_\ast/r}-1
-\right).
+1+\frac{2R_t}{
+\sqrt{
+\left(\dfrac{\alpha\rho-2\delta_t}{L_t}\right)^2-4\varepsilon_t^2
+}}
+\right)^{k_\star}.
 \end{equation}
 
-In particular, if \(d_\ast>r\), then no finite \(L\) can satisfy both displayed
-assumptions on \(U_E\). Equivalently, at least one of the following must fail:
-\begin{enumerate}[label=(\alph*)]
-\item the internal--external map is \(L\)-Lipschitz on \(U_E\) for some finite \(L\);
-\item \(H(z)\in\mathcal H\) for every \(z\in U_E\).
-\end{enumerate}
+\smallskip\noindent
+\textbf{(c) Decoder Lipschitz lower bound.}
+For any \(0<\rho<r_{\mathrm{loc}}\) and all sufficiently large \(t\) such that
+\(\alpha\rho>2\delta_t\),
+\begin{equation}
+\label{eq:finite-direct-L-lower}
+L_t
+\ge
+\frac{\alpha\rho-2\delta_t}
+{
+\sqrt{
+4\varepsilon_t^2
++
+\left(
+\dfrac{2R_t}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}
+\right)^2
+}
+}.
+\end{equation}
 \end{thm}
 
 \begin{proof}
-Choose an isometry \(T:\R^{d_\ast}\to E\), and define
+%The proof follows the geometry of Theorem~7 in Appendix~E, but works directly with the random finite-context quantities \(\vh_t\) and \(\widehat{\vp}_t\). 
+The only role of probability is to
+guarantee that, for any fixed finite packing in latent space, there exists one simultaneous realization
+of the hidden states for which all approximation properties hold at once. Once such a realization is
+selected, the remainder of the argument is deterministic.
+
+\medskip\noindent
+\emph{Step 1: local co-Lipschitzness of the ground-truth map \(\vp\).}
+Choose a linear isometry
 \[
-\widetilde\Phi(u):=\Phi(z_0+Tu),
+\mW:\R^{d_0}\to \mathcal E .
+\]
+Define
+\[
+\widetilde{\vp}(\vu):=\vp(\vz_0+\mW\vu),
 \qquad
-u\in B_{\R^{d_\ast}}(0,r),
+\vu\in B_{\R^{d_0}}(\vzero,r_0).
 \]
-for \(r>0\) small enough. Then \(\widetilde\Phi\) is \(C^1\), and
+Then \(\widetilde{\vp}\) is \(C^1\), and
 \[
-\nabla \widetilde\Phi(0)=J_0T.
+\nabla \widetilde{\vp}(\vzero)=\mJ_0\mW .
 \]
-Since \(T\) is an isometry onto \(E\), the smallest singular value of
-\(\nabla \widetilde\Phi(0)\) is exactly \(\sigma_\ast\). By continuity of
-\(\nabla\widetilde\Phi\) at \(0\), after shrinking \(r_{\mathrm{loc}}\) if
-necessary we may assume
+Because \(\mW\) is an isometry onto \(\mathcal E=(\ker \mJ_0)^\perp\), the smallest singular value
+of \(\nabla \widetilde{\vp}(\vzero)\) equals \(\sigma_0\). By continuity of \(\nabla \widetilde{\vp}\) at
+\(\vzero\), after shrinking \(r_{\mathrm{loc}}\in(0,r_0]\) if necessary we may assume
 \[
-\sup_{\|u\|_2<r_{\mathrm{loc}}}
-\|\nabla \widetilde\Phi(u)-\nabla \widetilde\Phi(0)\|_{\mathrm{op}}
+\sup_{\|\vu\|_2<r_{\mathrm{loc}}}
+\|\nabla \widetilde{\vp}(\vu)-\nabla \widetilde{\vp}(\vzero)\|_{\mathrm{op}}
 \le
-\frac{\sigma_\ast}{2}.
+\frac{\sigma_0}{2}.
 \]
-For \(u,v\in B_{\R^{d_\ast}}(0,r_{\mathrm{loc}})\), the fundamental theorem of
-calculus gives
+For \(\vu,\vv\in B_{\R^{d_0}}(\vzero,r_{\mathrm{loc}})\), the fundamental theorem of calculus gives
 \[
-\widetilde\Phi(u)-\widetilde\Phi(v)
+\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)
 =
-\nabla \widetilde\Phi(0)(u-v)
+\nabla \widetilde{\vp}(\vzero)(\vu-\vv)
 +
 \int_0^1
-\bigl(\nabla \widetilde\Phi(v+t(u-v))-\nabla \widetilde\Phi(0)\bigr)(u-v)\,dt.
+\Bigl(
+\nabla \widetilde{\vp}\bigl(\vv+\tau(\vu-\vv)\bigr)-\nabla \widetilde{\vp}(\vzero)
+\Bigr)(\vu-\vv)\,d\tau.
 \]
 Hence
-\[
-\|\widetilde\Phi(u)-\widetilde\Phi(v)\|_2
-\ge
-\|\nabla \widetilde\Phi(0)(u-v)\|_2
+\begin{align*}
+\|\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)\|_2
+&\ge
+\|\nabla \widetilde{\vp}(\vzero)(\vu-\vv)\|_2
 -
-\frac{\sigma_\ast}{2}\|u-v\|_2
-\ge
-\frac{\sigma_\ast}{2}\|u-v\|_2.
-\]
-Transporting this estimate back through \(T\) yields
-\eqref{eq:unified-colip}.
+\frac{\sigma_0}{2}\|\vu-\vv\|_2 \\
+&\ge
+\frac{\sigma_0}{2}\|\vu-\vv\|_2.
+\end{align*}
+Transporting this estimate back through \(\mW\) yields \eqref{eq:finite-direct-colip}.
 
-Now fix \(0<\rho<r_{\mathrm{loc}}\), and choose a maximal \(\rho\)-separated
-subset
+\medskip\noindent
+\emph{Step 2: choose a finite packing in latent space.}
+Fix \(0<\rho<r_{\mathrm{loc}}\), and let
 \[
-\{z_1,\dots,z_N\}\subset U_E.
+\{\vz_1,\dots,\vz_N\}\subset U_{\mathcal E}
 \]
-Since it is maximal, the balls \(B_E(z_i,\rho)\) cover \(U_E\). Because
-\(U_E\) is a \(d_\ast\)-dimensional Euclidean ball of radius \(r_{\mathrm{loc}}\)
-inside the affine space \(z_0+E\), a volume comparison in \(E\simeq\R^{d_\ast}\)
-gives
+be a maximal \(\rho\)-separated subset. Since \(U_{\mathcal E}\) is a \(d_0\)-dimensional Euclidean ball
+of radius \(r_{\mathrm{loc}}\) inside the affine space \(\vz_0+\mathcal E\), a standard volume comparison gives
+\begin{equation}
+\label{eq:finite-direct-N-lb}
+N
+\ge
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0},
+\end{equation}
+see Corollary~4.2.11 in \cite{vershynin2018high}.
+
+\medskip\noindent
+\emph{Step 3: define the conditional laws and build one simultaneous good realization.}
+For each \(i\in\{1,\dots,N\}\), define
 \[
-N\ge \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}.
+\Q_{t,\vz_i}(A):=\P_{\vz_i}(A\mid s_t=a_\star),
+\qquad A\in\mathcal F.
+\]
+This is well-defined for all sufficiently large \(t\) by assumption~(i). Under \(\Q_{t,\vz_i}\), the event
+\(\{s_t=a_\star\}\) holds almost surely, and therefore
+\[
+\vh_t = \mH_{t,a_\star}(\widehat{\veta}_{t-1}),
+\qquad
+\widehat{\vp}_t = \mD_t(\vh_t)
+\qquad
+\Q_{t,\vz_i}\text{-a.s.}
 \]
 
-For \(i\neq j\), \eqref{eq:unified-colip} yields
+To place all \(N\) latent-conditioned experiments on one probability space, define the product measure
 \[
-\|\Phi(z_i)-\Phi(z_j)\|_2
-\ge
-\alpha\|z_i-z_j\|_2
-\ge
-\alpha\rho.
+\Q_t^\rho:=\bigotimes_{i=1}^N \Q_{t,\vz_i}
 \]
-Using assumption (i),
+on the \(N\)-fold product path space. Let
 \[
-\|\Phi(z_i)-\Phi(z_j)\|_2
+\widehat{\veta}_{t-1}^{(i)},\qquad
+\vh_t^{(i)},\qquad
+\widehat{\vp}_t^{(i)}
+\]
+denote the \(i\)-th coordinate random variables under \(\Q_t^\rho\). Define the good events
+\[
+A_i^{(\eta)}(t)
+:=
+\left\{
+\|\widehat{\veta}_{t-1}^{(i)}-\veta(\vz_i)\|_2\le r_t
+\right\},
+\]
+\[
+A_i^{(p)}(t)
+:=
+\left\{
+\|\widehat{\vp}_t^{(i)}-\vp(\vz_i)\|_2\le \delta_t
+\right\},
+\]
+\[
+A_i^{(\calS)}(t)
+:=
+\left\{
+\operatorname{dist}(\vh_t^{(i)},\calS)\le \varepsilon_t
+\right\},
+\]
+and set
+\[
+\Omega_i(t):=
+A_i^{(\eta)}(t)\cap A_i^{(p)}(t)\cap A_i^{(\calS)}(t).
+\]
+
+By the union bound,
+\[
+\Q_{t,\vz_i}\bigl(\Omega_i(t)^c\bigr)
 \le
-L\,\|H(z_i)-H(z_j)\|_2.
+\Q_{t,\vz_i}\bigl((A_i^{(\eta)}(t))^c\bigr)
++
+\Q_{t,\vz_i}\bigl((A_i^{(p)}(t))^c\bigr)
++
+\Q_{t,\vz_i}\bigl((A_i^{(\calS)}(t))^c\bigr).
 \]
-Hence the points \(H(z_1),\dots,H(z_N)\) are \((\alpha\rho/L)\)-separated.
-
-By assumption (ii), each \(H(z_i)\) lies in \(\mathcal H\). By definition of
-\(R_{\mathcal H}\), the set \(\mathcal H\) lies in an \(r\)-dimensional
-Euclidean ball of radius \(R_{\mathcal H}\) inside its affine hull. A standard
-packing bound in an \(r\)-dimensional Euclidean ball implies that any
-\(\eta\)-separated subset of \(\mathcal H\) has cardinality at most
+Assumptions~(v)--(vii) imply that each term on the right tends to \(0\) uniformly over
+\(\vz\in U_{\mathcal E,0}\). Since \(\vz_1,\dots,\vz_N\in U_{\mathcal E,0}\), we obtain
 \[
-\left(1+\frac{2R_{\mathcal H}}{\eta}\right)^r.
+\sup_{1\le i\le N}\Q_{t,\vz_i}\bigl(\Omega_i(t)^c\bigr)\to 0,
+\qquad\text{hence}\qquad
+\inf_{1\le i\le N}\Q_{t,\vz_i}\bigl(\Omega_i(t)\bigr)\to 1.
 \]
-Applying this with \(\eta=\alpha\rho/L\), we obtain
+Because \(N\) is fixed once \(\rho\) is fixed,
+\[
+\Q_t^\rho\!\left(\bigcap_{i=1}^N \Omega_i(t)\right)
+=
+\prod_{i=1}^N \Q_{t,\vz_i}\bigl(\Omega_i(t)\bigr)\to 1.
+\]
+In particular, for all sufficiently large \(t\),
+\[
+\Q_t^\rho\!\left(\bigcap_{i=1}^N \Omega_i(t)\right)>0.
+\]
+Therefore the event \(\bigcap_{i=1}^N \Omega_i(t)\) is nonempty. Fix one point
+\[
+\omega_t^\rho\in \bigcap_{i=1}^N \Omega_i(t),
+\]
+and define the realized quantities
+\[
+\widehat{\veta}_i:=\widehat{\veta}_{t-1}^{(i)}(\omega_t^\rho),
+\qquad
+\vh_i:=\vh_t^{(i)}(\omega_t^\rho),
+\qquad
+\widehat{\vp}_i:=\widehat{\vp}_t^{(i)}(\omega_t^\rho).
+\]
+Then, simultaneously for all \(i=1,\dots,N\),
+\begin{equation}
+\label{eq:finite-direct-good-realization}
+\|\widehat{\veta}_i-\veta(\vz_i)\|_2\le r_t,
+\qquad
+\|\widehat{\vp}_i-\vp(\vz_i)\|_2\le \delta_t,
+\qquad
+\operatorname{dist}(\vh_i, \calS)\le \varepsilon_t.
+\end{equation}
+From this point onward, the proof is deterministic.
+
+\medskip\noindent
+\emph{Step 4: pairwise separation of the decoded predictions and of the hidden states.}
+Fix \(i\neq j\). By \eqref{eq:finite-direct-colip} and
+\eqref{eq:finite-direct-good-realization},
+\begin{align*}
+\|\widehat{\vp}_i-\widehat{\vp}_j\|_2
+&\ge
+\|\vp(\vz_i)-\vp(\vz_j)\|_2
+-
+\|\widehat{\vp}_i-\vp(\vz_i)\|_2
+-
+\|\widehat{\vp}_j-\vp(\vz_j)\|_2 \\
+&\ge
+\alpha \|\vz_i-\vz_j\|_2 - 2\delta_t \\
+&\ge
+\alpha\rho-2\delta_t.
+\end{align*}
+Since \(\widehat{\veta}_i\in \mathcal N_t\) by \eqref{eq:finite-direct-good-realization}, we have
+\[
+\vh_i = \mH_{t,a_\star}(\widehat{\veta}_i)\in \mH_{t,a_\star}(\mathcal N_t),
+\]
+and similarly for \(\vh_j\). By the \(L_t\)-Lipschitz property of \(\mD_t\),
+\[
+\|\widehat{\vp}_i-\widehat{\vp}_j\|_2
+=
+\|\mD_t(\vh_i)-\mD_t(\vh_j)\|_2
+\le
+L_t \|\vh_i-\vh_j\|_2.
+\]
+Therefore
+\begin{equation}
+\label{eq:finite-direct-hidden-sep}
+\|\vh_i-\vh_j\|_2
+\ge
+\lambda_t(\rho),
+\qquad
+\lambda_t(\rho):=
+\frac{\alpha\rho-2\delta_t}{L_t}.
+\end{equation}
+
+\medskip\noindent
+\emph{Step 5: project to the affine subspace \(\calS\) and quantify the separation loss.}
+Let \(\Pi_{\calS}\) be the orthogonal projection onto \(\calS\), and define
+\[
+\vy_i:=\Pi_{\calS} \vh_i\in \calS,
+\qquad
+\vu_i:=\vh_i-\vy_i\in \calT^\perp.
+\]
+By \eqref{eq:finite-direct-good-realization},
+\[
+\|\vu_i\|_2=\operatorname{dist}(\vh_i, \calS)\le \varepsilon_t.
+\]
+Now
+\[
+\vh_i-\vh_j=(\vy_i-\vy_j)+(\vu_i-\vu_j),
+\]
+where \(\vy_i-\vy_j\in \calT\) and \(\vu_i-\vu_j\in \calT^\perp\). Hence these two summands are orthogonal, so
+\[
+\|\vy_i-\vy_j\|_2^2
+=
+\|\vh_i-\vh_j\|_2^2-\|\vu_i-\vu_j\|_2^2.
+\]
+Using \eqref{eq:finite-direct-hidden-sep} and
+\[
+\|\vu_i-\vu_j\|_2\le \|\vu_i\|_2+\|\vu_j\|_2\le 2\varepsilon_t,
+\]
+we obtain
+\begin{equation}
+\label{eq:finite-direct-projected-sep}
+\|\vy_i-\vy_j\|_2
+\ge
+\sqrt{\lambda_t(\rho)^2-4\varepsilon_t^2},
+\end{equation}
+whenever \(\lambda_t(\rho)>2\varepsilon_t\).
+
+\medskip\noindent
+\emph{Step 6: bound the radius of the projected point cloud inside \(\calS\).}
+Define
+\[
+\vc_t:=\Pi_{\calS} \mH_{t,a_\star}(\veta(\vz_0))\in \calS.
+\]
+Since orthogonal projection is \(1\)-Lipschitz,
+\[
+\|\vy_i-\vc_t\|_2
+\le
+\|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2.
+\]
+Because \(\widehat{\veta}_i\in \mathcal N_t\) by \eqref{eq:finite-direct-good-realization} and
+\(\veta(\vz_0)\in \mathcal N_t\) as well, the \(M_t\)-Lipschitz property of \(\mH_{t,a_\star}\) yields
+\begin{align*}
+\|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2
+&=
+\|\mH_{t,a_\star}(\widehat{\veta}_i)-\mH_{t,a_\star}(\veta(\vz_0))\|_2 \\
+&\le
+M_t \|\widehat{\veta}_i-\veta(\vz_0)\|_2 \\
+&\le
+M_t\Bigl(
+\|\widehat{\veta}_i-\veta(\vz_i)\|_2
++
+\|\veta(\vz_i)-\veta(\vz_0)\|_2
+\Bigr) \\
+&\le
+M_t\bigl(r_t+L_\eta\|\vz_i-\vz_0\|_2\bigr) \\
+&\le
+M_t(L_\eta r_{\mathrm{loc}}+r_t)
+=
+R_t.
+\end{align*}
+Therefore
+\[
+\{\vy_1,\dots,\vy_N\}\subset \calS\cap B(\vc_t,R_t).
+\]
+
+\medskip\noindent
+\emph{Step 7: packing inside the \(k_\star\)-dimensional affine space \(\calS\).}
+Assume now that \(\lambda_t(\rho)>2\varepsilon_t\). Then by
+\eqref{eq:finite-direct-projected-sep}, the points \(\vy_1,\dots,\vy_N\) form a
+$
+\Delta_t(\rho)
+:=
+\sqrt{\lambda_t(\rho)^2-4\varepsilon_t^2}
+$
+-separated subset of the \(k_\star\)-dimensional Euclidean ball \(\calS\cap B(\vc_t,R_t)\). By the standard
+packing bound in dimension \(k_\star\),
 \[
 N
 \le
 \left(
-1+\frac{2R_{\mathcal H}L}{\alpha\rho}
-\right)^r.
+1+\frac{2R_t}{\Delta_t(\rho)}
+\right)^{k_\star},
 \]
-Combining the last two displays proves \eqref{eq:unified-master}. Rearranging
-gives \eqref{eq:unified-L-rho}, and substituting \(\rho=r_{\mathrm{loc}}/4\)
-gives \eqref{eq:unified-L-fixed}.
+again by Corollary~4.2.11 in \cite{vershynin2018high}. Combining this with
+\eqref{eq:finite-direct-N-lb} proves \eqref{eq:finite-direct-packing}.
 
-Finally, if \(d_\ast>r\), then \eqref{eq:unified-L-rho} forces
+\medskip\noindent
+\emph{Step 8: derive the deterministic lower bound for \(L_t\).}
+Fix \(0<\rho<r_{\mathrm{loc}}\), and suppose \(\alpha\rho>2\delta_t\), so that \(\lambda_t(\rho)>0\).
+
+\smallskip\noindent
+\emph{Case 1: \(\lambda_t(\rho)\le 2\varepsilon_t\).}
+Then
 \[
-L(\rho)=\Omega\!\left(\rho^{-(d_\ast-r)/r}\right)
-\qquad
-(\rho\downarrow 0),
+L_t
+\ge
+\frac{\alpha\rho-2\delta_t}{2\varepsilon_t}.
 \]
-so no finite \(L\) can satisfy both assumptions on all sufficiently small
-scales.
+Since
+\[
+2\varepsilon_t
+\le
+\sqrt{
+4\varepsilon_t^2
++
+\left(
+\dfrac{2R_t}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}
+\right)^2
+},
+\]
+this already implies \eqref{eq:finite-direct-L-lower}.
+
+\smallskip\noindent
+\emph{Case 2: \(\lambda_t(\rho)>2\varepsilon_t\).}
+Then \eqref{eq:finite-direct-packing} holds, hence
+\[
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0/k_\star}
+\le
+1+\frac{2R_t}{\sqrt{\lambda_t(\rho)^2-4\varepsilon_t^2}}.
+\]
+Rearranging,
+\[
+\sqrt{\lambda_t(\rho)^2-4\varepsilon_t^2}
+\le
+\frac{2R_t}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}.
+\]
+Squaring both sides gives
+\[
+\lambda_t(\rho)^2
+\le
+4\varepsilon_t^2
++
+\left(
+\frac{2R_t}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}
+\right)^2.
+\]
+Substituting
+\[
+\lambda_t(\rho)=\frac{\alpha\rho-2\delta_t}{L_t}
+\]
+proves \eqref{eq:finite-direct-L-lower}.
+
+This completes the proof.
+\end{proof}
+
+\begin{remark}
+For each fixed scale \(\rho\), probability enters only in Step~3, where it is used to show that the
+joint good event has positive probability under the product conditional law \(\Q_t^\rho\). Once such a
+simultaneous good realization exists, the remainder of the proof is purely geometric. In particular,
+the lower bound \eqref{eq:finite-direct-L-lower} is deterministic; it is not merely a high-probability
+statement.
+\end{remark}
+
+\begin{cor}[Asymptotic consequence when \(d_0>k_\star\)]
+\label{cor:finite-context-unbounded-L}
+Under the hypotheses of Theorem~\ref{thm:finite-context-packing-clean}, assume in addition that
+\[
+d_0>k_\star,
+\qquad
+\sup_t M_t<\infty.
+\]
+Then the family \(\{L_t\}_{t\ge 1}\) is unbounded. Equivalently, there is no uniformly Lipschitz family
+of finite-context decoders compatible with Assumption~\ref{assump:regularity-convergence}\textnormal{(v)}--\textnormal{(vii)} when the
+local rank \(d_0\) of the ground-truth map exceeds the affine task-subspace dimension \(k_\star\).
+\end{cor}
+
+\begin{proof}
+Suppose, for contradiction, that \(L_t\le L<\infty\) for all sufficiently large \(t\). Let
+\[
+M:=\sup_t M_t<\infty.
+\]
+Since \(d_0>k_\star\), we have \(d_0/k_\star>1\). Choose \(c_0>1\) so large that
+\[
+\frac{\sigma_0}{4c_0 M L_\eta}
+\Bigl(c_0^{d_0/k_\star}-1\Bigr)
+>
+2L.
+\]
+Set
+\[
+\rho:=\frac{r_{\mathrm{loc}}}{c_0}.
+\]
+Then Theorem~\ref{thm:finite-context-packing-clean} gives, for all sufficiently large \(t\),
+\[
+L_t
+\ge
+\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)-2\delta_t}
+{
+\sqrt{
+4\varepsilon_t^2
++
+\left(
+\dfrac{2M_t(L_\eta r_{\mathrm{loc}}+r_t)}{c_0^{d_0/k_\star}-1}
+\right)^2
+}
+}.
+\]
+Using \(M_t\le M\), we further obtain
+\[
+L_t
+\ge
+\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)-2\delta_t}
+{
+\sqrt{
+4\varepsilon_t^2
++
+\left(
+\dfrac{2M(L_\eta r_{\mathrm{loc}}+r_t)}{c_0^{d_0/k_\star}-1}
+\right)^2
+}
+}.
+\]
+As \(t\to\infty\), the right-hand side converges to
+\[
+\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)}
+{\dfrac{2ML_\eta r_{\mathrm{loc}}}{c_0^{d_0/k_\star}-1}}
+=
+\frac{\sigma_0}{4c_0 M L_\eta}
+\Bigl(c_0^{d_0/k_\star}-1\Bigr)
+>
+2L,
+\]
+which contradicts \(L_t\le L\) for large \(t\). Therefore \(\{L_t\}\) must be unbounded.
 \end{proof}

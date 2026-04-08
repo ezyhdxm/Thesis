@@ -300,7 +300,7 @@ These properties are progressively stronger: \texttt{P3} implies \texttt{P2} and
 When a model has memorized a task $z$ during training, it can retrieve the
 latent task from test prompts via approximate Bayesian prediction; we call this
 the \textbf{Bayesian task retrieval mode} (\texttt{M1}).
-Let $\pi_{\mathrm{train}}$ be the prior distribution over
+Formally, let $\pi_{\mathrm{train}}$ be the prior distribution over
 $\gZ_{\mathrm{train}} \subset \gZ$.
 The optimal prediction under \texttt{M1} is
 \begin{align}
@@ -324,92 +324,96 @@ The internal-external link is theoretically feasible if the model's upper layers
 can represent the map
 $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$.
 
-\begin{theorem}[Internal geometry mirrors Bayesian inference; informal]%
+\begin{theorem}[Task-vector subspace can implement Bayesian inference; informal]%
 \label{thm:ch5:bayes-realization}
-Under the task retrieval regime, suppose \texttt{P0}--\texttt{P3} hold at a given
-layer and position~$t$.
-Then under certain conditions, there exists a transformer such that its
-prediction probability on in-distribution sequences approximates
-Eq.~\eqref{eq:ch5:bayes}.
+Suppose that the hidden state $\vh_t$ satisfies \texttt{P0}--\texttt{P3} for
+all~$t$.
+Then under certain conditions, there exist transformer layers on top of
+$\vh_t$ such that the prediction probability on in-distribution sequences
+approximates Eq.~\eqref{eq:ch5:bayes}.
 \end{theorem}
 \noindent
 The formal statement and proof are in Section~\ref{app:ch5:transformer-construct}.
 
-\subsection{Task learning: task-vector geometry alone cannot explain
-  out-of-distribution inference}%
+\subsection{Task learning: out-of-distribution inference operates outside the
+  task-vector subspace}%
 \label{sec:ch5:generalization-mode}
 
-When a model has not memorized a task $z'$, it must build its prediction from
-the observed prefix alone; we call this the \textbf{extrapolative task learning
-mode} (\texttt{M2}).
-The resulting predictors resemble Bayesian MAP solutions computed from the prefix:
-the empirical unigram in \texttt{E1}, the ridge solution in \texttt{E2}, and the
-empirical bigram in \texttt{E3}
-(Section~\ref{app:ch5:approx-posterior}).
-While \texttt{M1} retrieves stored task knowledge from weights, \texttt{M2} must
-construct its predictions from context.
+How can a model generalize to unseen latents $z' \notin \gZ_{\mathrm{train}}$
+from context?
+Suppose the model adopts a uniform prior $\pi_{\mathrm{unif}}$ over the full
+latent space $\gZ$ and implements Eq.~\eqref{eq:ch5:bayes} with
+$\pi_{\mathrm{unif}}$ in place of $\pi_{\mathrm{train}}$ and
+$\gZ' = \gZ$.
+The resulting predictive distribution extrapolates beyond the support of the
+training latents.
+We call this the \textbf{extrapolative task learning mode} (\texttt{M2}).
 
-Assuming \texttt{P0}, the hidden state at long context converges to a deterministic
-function $\vmu(z, a)$ of the latent and the current token.
-We say the map from hidden states to next-token probabilities is
-\emph{$L$-Lipschitz} if nearby hidden states produce nearby predictions
-(Section~\ref{app:ch5:simplex-packing}).
-The shifted simplex
-$\mathcal{S} := \vnu_a + \operatorname{conv}(\vtheta_1, \ldots, \vtheta_K)$
-is the set of representations expressible as convex combinations of memorized
-task vectors.
-We ask: can out-of-distribution representations remain inside $\mathcal{S}$
-while supporting accurate prediction?
+In our experiments, \texttt{M2} can be implemented using context-based
+statistics alone, without memorized task vectors: the empirical unigram in
+\texttt{E1}, the ridge solution in \texttt{E2}, and the empirical bigram in
+\texttt{E3} (Section~\ref{app:ch5:approx-posterior}).
+Since \texttt{M2} does not leverage memorized knowledge, its long-context
+convergence is slower than that of \texttt{M1}.
 
-\begin{theorem}[Packing obstruction and simplex escape; informal]%
-\label{thm:ch5:simplex-escape}
-Suppose the map from hidden states to predictions is $L$-Lipschitz and all
-out-of-distribution representations lie in the shifted simplex~$\mathcal{S}$.
-Then $L$ must grow at least exponentially in the ratio of the effective latent
-dimension to the number of training tasks.
-In particular, when there are more latent directions than training tasks, no
-finite $L$ suffices: either the Lipschitz bound breaks or some out-of-distribution
-representation escapes~$\mathcal{S}$.
-\end{theorem}
-\noindent
-The formal statement and proof are in Section~\ref{app:ch5:simplex-packing}.
-
-\paragraph{Limits of P0.}
-The ANOVA framework for \texttt{M1} begins with \texttt{P0}: the hidden state
-becomes asymptotically determined by $(z, s_t)$.
-Under \texttt{M2}, the next-token prediction depends on statistics accumulated
-from the prefix, whose uncertainty decays only at the statistical rate, so
-$\vh_t$ retains prefix-dependent variation not explained by $(z, s_t)$ alone.
-Define the conditional variance
-$\Sigma_t := \E\bigl[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z, s_t)\bigr]$.
-
-\begin{theorem}[Variance-rate separation; informal]%
+\begin{theorem}[Worse long-context stability under \texttt{M2}; informal]%
 \label{thm:ch5:conditional-variance}
-Assume the Bayes-optimal next-token distribution is regularly decodable from
-$\vh_t$.
-Under task retrieval \textnormal{(\texttt{M1})}, $\Sigma_t$ can decay
-exponentially fast.
-Under memoryless inference \textnormal{(\texttt{M2})}, $\Sigma_t$ cannot decay
-faster than $\Omega(1/t)$.
+Define the conditional variance
+$\sigma_t^2 :=
+  \E\bigl[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z, s_t)\bigr]$.
+Under regularity conditions, $\sigma_t^2$ can decay exponentially under
+\texttt{M1} but satisfies $\sigma_t^2 = \Omega(1/t)$ under \texttt{M2}.
 \end{theorem}
-\noindent
-The formal statement and proof are in Section~\ref{app:ch5:variance-rate}.
-The residual $\boldsymbol{\varepsilon}_t$ in Eq.~\eqref{eq:ch5:cell-means}
-therefore has qualitatively different meaning in the two modes: under \texttt{M1}
-it vanishes rapidly once the task is retrieved, while under \texttt{M2} it reflects
-the inherent uncertainty of predictions built from a finite prefix.
 
-\paragraph{Representational decoupling.}
-The persistent $\Omega(1/t)$ conditional variance under \texttt{M2} has a
-structural consequence: since stable task vectors require \texttt{P0}, the
-task-vector mechanism of \texttt{M1} is unlikely to apply under \texttt{M2}
-with finite context.
-Moreover, for an unmemorized task $z'$ the model has no stored notion of task
-identity and can only build predictions from the specific prefix observed.
-Because \texttt{M2} constructs predictions from context rather than retrieving
-stored knowledge, we expect its internal representations to occupy a geometrically
-distinct subspace, \emph{decoupled} from the task-vector subspace of \texttt{M1}.
-We formalize and test this hypothesis in Section~\ref{sec:ch5:two-modes}.
+\noindent
+In addition, \texttt{M2} requires sufficient representational capacity.
+Fix $a_\star \in \mathcal{V}$ and suppose that, for all sufficiently
+large~$t$, the hidden states $\vh_t$ are Lipschitz-continuous in~$z$ near some
+$z_0$, lie approximately within a $k_\star$-dimensional subspace, and are
+decoded into the predicted next-token distribution $\hat{\boldsymbol{p}}_t$
+via a locally $L_t$-Lipschitz map.
+A packing argument (Section~\ref{app:ch5:simplex-packing}) shows that if the
+local rank of $z \mapsto \Pr(\cdot \mid z, a_\star)$ exceeds $k_\star$, then
+$L_t$ must grow without bound.
+Denoting by $R_t$ the radius of the hidden states within the subspace:
+
+\begin{theorem}[Quantitative decoder lower bound under \texttt{M2}; informal]%
+\label{thm:ch5:simplex-escape}
+If the local rank
+$d_0 := \operatorname{rank}\nabla_z \Pr(\cdot \mid z_0, a_\star) > k_\star$,
+then under regularity conditions there exist constants
+$r_{\mathrm{loc}}, c > 0$ such that for every $0 < \rho < r_{\mathrm{loc}}$
+and all sufficiently large~$t$,
+\[
+  L_t
+  \;\ge\;
+  c\,\frac{\rho}{R_t}
+  \Bigl[
+    \bigl(\tfrac{r_{\mathrm{loc}}}{\rho}\bigr)^{d_0/k_\star} - 1
+  \Bigr].
+\]
+\end{theorem}
+
+\noindent
+See Section~\ref{app:ch5:variance-rate} for the formal variance bound and
+Section~\ref{app:ch5:simplex-packing} for the full packing theorem and proof.
+
+\begin{remark}
+Together, Theorems~\ref{thm:ch5:conditional-variance}
+and~\ref{thm:ch5:simplex-escape} characterize two aspects of \texttt{M2}.
+First, under finite context the hidden-state variance decays only polynomially
+in context length, making \texttt{M2} inherently noisier than \texttt{M1} and
+its representations more likely to extend beyond any low-dimensional subspace.
+Second, even in the infinite-context limit, the exponent $d_0/k_\star$ in the
+decoder bound shows that representing a richer set of latents genuinely requires
+additional dimensions: $(r_{\mathrm{loc}}/\rho)^{d_0}$ latent distinctions
+must be packed into $k_\star$ dimensions, forcing the decoder to amplify small
+differences.
+If the decoder is kept uniformly Lipschitz, accurate out-of-distribution
+inference cannot remain confined to such a subspace.
+Empirically, the model resolves this bottleneck by recruiting an additional
+near-orthogonal subspace; see Section~\ref{sec:ch5:two-modes}.
+\end{remark}
 
 % ---------------------------------------------------------------------------
 \section{Task-Vector Geometry and Bayesian Posterior Beliefs}%
@@ -473,14 +477,14 @@ limited context hinders task inference, and smaller in later layers where depth
 aids it.
 
 \paragraph{Evaluating long-context decoupling (P1).}
-We assess additive separability as in Eq.~\eqref{eq:ch5:lc-decoupling}
-using ANOVA, splitting
+We assess the additive separability posited in
+Eq.~\eqref{eq:ch5:lc-decoupling} with ANOVA, decomposing
 $\mathrm{SS}_{\mathrm{between}}$ into task, token, and interaction
-components (Section~\ref{app:ch5:additive-sep}).
-Table~\ref{tab:ch5:p0-p1-combined}(b) reports
-$\eta^2_{\mathrm{interaction}}$ at the last context position: it is small
-across most layers in all three experiments, confirming the additive model
-and validating \texttt{P1}.
+terms (Section~\ref{app:ch5:additive-sep}).
+Table~\ref{tab:ch5:p0-p1-combined}(b) shows that
+$\eta^2_{\mathrm{interaction}}$ is small at the last context position
+across most layers in all three experiments, confirming additive structure
+and validating~\texttt{P1}.
 
 \begin{table}[t]
 \centering
@@ -806,7 +810,8 @@ the two inference modes coexist without mutual interference.
 \small
 \renewcommand{\arraystretch}{0.95}
 \setlength{\tabcolsep}{5pt}
-\caption{\textbf{Causal intervention on subspaces.}
+\caption{\textbf{Causal intervention on subspaces confirms near-orthogonal
+representations.}
 Relative loss degradation $\Delta\gL_m / g_m \times 100\%$, averaged across
 the middle-layer range where orthogonal separation is cleanest.
 ``Rand.''\ is the mean over 5 random same-rank directions from
@@ -849,11 +854,10 @@ For example, a Dyck language of length 6 consists of 5 distinct strings:
 \[
   ((())), \quad (()()), \quad (())(), \quad ()(()), \quad ()()().
 \]
-Conditioning on~$z$, a background sequence of $T$ tokens is drawn
-i.i.d.\ uniformly from $\{0, 1, \ldots, V-1\}$ with $V = 6$.
-Each position is then independently selected with probability
-$\rho = 0.25$ to receive the next character of~$z$, overwriting the
-background token.
+Conditioning on~$z$, a background of $T$ tokens is drawn i.i.d.\
+from a vocabulary of size $V = 6$, and then each position is
+independently selected with probability $\rho = 0.25$ to receive the
+next character of~$z$, overwriting the background token.
 We fix $L = 10$; the total number of latents is the Catalan number
 $C_{10} = 16{,}796$.
 
@@ -969,9 +973,10 @@ posterior distribution over tasks, and the coefficients evolve as context
 accumulates.
 Theorem~\ref{thm:ch5:bayes-realization} formalizes the conditions under which
 this geometric encoding supports faithful Bayesian prediction, while
-Theorem~\ref{thm:ch5:simplex-escape} shows that out-of-distribution inference
-must escape this simplex, providing a geometric explanation for the orthogonal
-subspace observed empirically.
+Theorem~\ref{thm:ch5:simplex-escape} shows that confining out-of-distribution
+representations to the task-vector subspace forces the decoder Lipschitz
+constant to grow without bound, providing a geometric explanation for the
+orthogonal subspace observed empirically.
 
 \paragraph{Limitations and future directions.}
 Several aspects of this chapter remain incomplete or preliminary.

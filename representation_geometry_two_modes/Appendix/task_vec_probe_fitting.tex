@@ -20,7 +20,7 @@ By construction $\sum_{k} \hat{\vtheta}_k = \vzero$.
 \iffalse{
 \paragraph{Diagnostic: joint linear probe.}
 As a complementary diagnostic, we fit a joint linear model to decompose hidden states into task, token, and prediction components.
-For each selected position $t$, we record the hidden state $\vh_t \in \R^d$ (extracted at the post-attention stage; see Section~\ref{sec:extracting-hiddens}), the oracle Bayesian posterior $\vpi_t \in \Delta^{K-1}$, the current token $s_t$ (one-hot for discrete tasks or $\vx_t \in \R^{n_{\mathrm{dims}}}$ for linear regression), and the model's predicted logit $\hat{y}_t$.
+For each selected position $t$, we record the hidden state $\vh_t \in \R^d$ (extracted at the post-attention stage; see \Secref{sec:extracting-hiddens}), the oracle Bayesian posterior $\vpi_t \in \Delta^{K-1}$, the current token $s_t$ (one-hot for discrete tasks or $\vx_t \in \R^{n_{\mathrm{dims}}}$ for linear regression), and the model's predicted logit $\hat{y}_t$.
 The multivariate OLS model is
 \[
 \vh_t \;=\; \vpi_t^\top \mW_{\mathrm{task}} + \vx_t^\top \mW_{\mathrm{tok}} + \hat{y}_t\, \vw_{\mathrm{logit}} + \vb + \veps,

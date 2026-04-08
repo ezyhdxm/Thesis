@@ -1,170 +1,137 @@
 \section{A quantitative packing obstruction for simplex-confined OOD representations}
 \label{sec:simplex-packing-obstruction}
 
-We retain the notation and assumptions of Section~\ref{sec:task-retrieval}: \(\gV\) is the vocabulary with \(V:=|\gV|\), \(\gZ\subseteq\R^D\) is the latent space, \(\{\vtheta_k\}_{k\le K}\) are the task vectors (Definition~\ref{def:task-vec}), and \(\{\vnu_a\}_{a\in\gV}\) are the token encodings. Under \texttt{P0}, the limiting cell mean \(\vmu(z,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
+We retain the notation and assumptions of Section~\ref{sec:task-retrieval}: \(\gV\) is the vocabulary with \(V:=|\gV|\), \(\gZ\subseteq\R^D\) is the latent space, \(\{\vtheta_k\}_{k\le K}\) are the task vectors (Definition~\ref{def:task-vec}), and \(\{\vnu_a\}_{a\in\gV}\) are the token encodings. Under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
+When $t$ is sufficiently large, the model next token prediction probability should be very close to the optimal next token prediction, that is $\P(\cdot \mid \vz, s_t)$. 
+For the limiting representation hidden representation $\vmu(\vz,a)$, it should then be mapped to $\P(\cdot \mid \vz, a)$. 
 
 \paragraph{Setup.}
 Fix a token \(a_\star\in\gV\) and write
 \[
-\vp(z):=\P(\cdot \mid z,a_\star) \in \Delta^{V-1},
+\vp(\vz):=\P(\cdot \mid \vz,a_\star) \in \Delta^{V-1},
 \qquad
-\vmu_\star(z):=\vmu(z,a_\star)\in \R^d.
+\vmu_\star(\vz):=\vmu(\vz,a_\star)\in \R^d.
 \]
-Define the task-vector polytope and the shifted simplex
+Define the task-vector subspace and the shifted task-vector subspace
 \[
-\gT:=\operatorname{conv}(\vtheta_1,\dots,\vtheta_K),
+\gT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1),
 \qquad
 \gS:=\vnu_{a_\star}+\gT,
 \]
-and set \(k_*:=\dim \operatorname{aff}(\gT)\le K-1\). The \emph{intrinsic radius} of \(\gT\) is
-\[
-R_\ast
-:=
-\inf_{\vc\in \operatorname{aff}(\gT)}
-\max_{k\le K}\|\vtheta_k-\vc\|_2,
-\]
-the circumradius of \(\gT\) inside its affine hull. We assume \(r\ge 1\) throughout (if \(r=0\), then \(\gS\) is a singleton and the conclusions are trivial).
+and set \(k_\star:=\dim (\gT)\le K-1\). 
+We assume \(k_\star \ge 1\) throughout (if \(k_\star=0\), then \(\gS\) is a singleton and the conclusions are trivial).
 
+Since transformer is in general Lipschitz continuous, we consider the following property.
 \begin{defn}[Local internal--external Lipschitz property]
 \label{def:local-lip}
 Let \(U\subseteq \gZ\). The internal--external map is \(L\)\emph{-Lipschitz on} \(U\) if
 \[
-\|\vp(z)-\vp(z')\|_2
+\|\vp(\vz)-\vp(\vz')\|_2
 \le
-L\,\|\vmu_{\star}(z)-\vmu_{\star}(z')\|_2
+L\,\|\vmu_{\star}(\vz)-\vmu_{\star}(\vz')\|_2
 \qquad
-\forall z,z'\in U.
+\forall \vz,\vz'\in U.
 \]
 This is the single-token, local variant of the Lipschitz condition introduced in Section~\ref{sec:generalization-mode}.
 \end{defn}
 
 \begin{thm}[Single-token local packing obstruction]
 \label{thm:single-token-packing}
-Fix \(z_0\in \operatorname{int}(\gZ)\) and suppose \(\vp\) is \(C^1\) on a neighborhood of \(z_0\). Set
+Fix \(\vz_0\in \operatorname{int}(\gZ)\) and \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Set
 \[
-\mJ_0:=\nabla_z \vp(z_0):\R^{D\times V},
+\mJ_0:=\nabla_z \vp(\vz_0):\R^{D\times V},
 \qquad
-d_\ast:=\operatorname{rank}\mJ_0 \ge 1,
+d_0:=\operatorname{rank}\mJ_0 \ge 1,
 \qquad
-\sigma_\ast:=s_{d_\ast}(\mJ_0)>0,
+\sigma_0:=s_{d_0}(\mJ_0)>0,
 \]
-and let \(\mathcal{E}:=(\ker \mJ_0)^\perp\), where $\sigma_*$ is the smallest nonzero singular value of $\mJ_0$. 
+and let \(\mathcal{E}:=(\ker \mJ_0)^\perp\), where $\sigma_0$ is the smallest nonzero singular value of $\mJ_0$. 
 Choose \(r_0>0\) such that
 $
-B(z_0,r_0)\subseteq \gZ,
+B(\vz_0,r_0)\subseteq \gZ,
 $
 and define
 \[
-U_{\mathcal{E},0}:=(z_0+\mathcal{E})\cap B(z_0,r_0).
+U_{\mathcal{E},0}:=(\vz_0+\mathcal{E})\cap B(\vz_0,r_0).
 \]
 Assume:
 \begin{enumerate}[label=(\roman*)]
-\item \textbf{Lipschitz decoding.} The internal--external map is \(L\)-Lipschitz on $U_{\mathcal{E},0}$ (Definition~\ref{def:local-lip}).\item \textbf{Simplex confinement.} \(\vmu_{\star}(z)\in \gS\) for every \(z\in U_{\mathcal{E},0}\).
+\item \textbf{Lipschitz decoding.} The internal--external map is \(L\)-Lipschitz on $U_{\mathcal{E},0}$ (Definition~\ref{def:local-lip}).
+\item \textbf{Lipschitz encoding.} The limiting hidden representation $\vmu_\star(\vz)$ is $M$-Lipschitz on $U_{\mathcal{E}, 0}$. 
+\item \textbf{Simplex confinement.} \(\vmu_{\star}(\vz)\in \gS\) for every \(\vz\in U_{\mathcal{E},0}\).
 \end{enumerate}
 Then there exists \(r_{\mathrm{loc}}>0\) such that, writing
-\(U_{\mathcal{E}}:=\bigl(z_0+\mathcal{E}\bigr)\cap B(z_0,r_{\mathrm{loc}})\) and
-\(\alpha:=\sigma_\ast/2\), the following hold.
+\(U_{\mathcal{E}}:=\bigl(\vz_0+\mathcal{E}\bigr)\cap B(\vz_0,r_{\mathrm{loc}})\) and
+\(\alpha:=\sigma_0/2\), the following hold.
 
 \smallskip\noindent\textbf{(a) Local co-Lipschitz estimate.}
 \begin{equation}
 \label{eq:single-token-colip}
-\|\vp(z)-\vp(z')\|_2
+\|\vp(\vz)-\vp(\vz')\|_2
 \ge
-\alpha\,\|z-z'\|_2
+\alpha\,\|\vz-\vz'\|_2
 \qquad
-\forall z,z'\in U_{\mathcal{E}}.
+\forall \vz,\vz'\in U_{\mathcal{E}}.
 \end{equation}
 
 \smallskip\noindent\textbf{(b) Packing--covering inequality.}
 For every \(0<\rho<r_{\mathrm{loc}}\),
 \begin{equation}
 \label{eq:single-token-master-improved}
-\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}
 \le
 \left(
-1+\frac{4R_\ast L}{\sigma_\ast \rho}
-\right)^{k_*}.
+1+\frac{4M L r_{\mathrm{loc}}}{\sigma_0 \rho}
+\right)^{k_{\star}}.
 \end{equation}
 
 \smallskip\noindent\textbf{(c) Lipschitz lower bound.}
-At the fixed scale \(\rho = r_{\mathrm{loc}}/4\),
+At the fixed scale \(\rho = r_{\mathrm{loc}}/c_0\) with $c_0 > 1$,
 \begin{equation}
 \label{eq:single-token-explicit-L-improved}
 L
 \ge
-\frac{\sigma_\ast r_{\mathrm{loc}}}{16R_\ast}
+\frac{\sigma_0}{4 c_0 M}
 \bigl(
-4^{d_\ast/k_*}-1
+c_0^{d_0/k_\star}-1
 \bigr).
 \end{equation}
 \end{thm}
 
-
-When the Jacobian rank \(d_\ast\) exceeds the intrinsic dimension \(k_*\) of the task-vector polytope, the packing inequality~\eqref{eq:single-token-master-improved} cannot hold at arbitrarily fine scales, and the two assumptions become mutually exclusive.
-
-\begin{cor}[Simplex escape]
-\label{cor:simplex-escape}
-Under the hypotheses of Theorem~\ref{thm:single-token-packing}, if \(d_\ast > k_*\), then no finite \(L\) can satisfy assumptions \textnormal{(i)} and \textnormal{(ii)} simultaneously on \(U_{\mathcal{E},0}\). Equivalently, at least one of the following must hold:
-\begin{enumerate}[label=(\alph*)]
-\item the internal--external map is not \(L\)-Lipschitz on \(U_{\mathcal{E},0}\) for any finite \(L\);
-\item there exists \(z\in U_{\mathcal{E},0}\) with \(\vmu_\star(z)\notin \gS\).
-\end{enumerate}
-\end{cor}
-
-\begin{proof}[Proof of Corollary~\ref{cor:simplex-escape}]
-Suppose, for contradiction, that assumptions \textnormal{(i)} and \textnormal{(ii)} hold on \(U_{E,0}\) for some finite \(L\). Then Theorem~\ref{thm:single-token-packing} yields \(0<r_{\mathrm{loc}}\le r_0\) such that
-\eqref{eq:single-token-master-improved} holds for every \(0<\rho<r_{\mathrm{loc}}\). Taking logarithms,
-\[
-d_\ast\log(r_{\mathrm{loc}}/\rho)
-\le
-k_*\log\!\left(1+\frac{4R_\ast L}{\sigma_\ast\rho}\right).
-\]
-As \(\rho\downarrow 0\), the left-hand side is
-\[
-d_\ast\log(1/\rho)+O(1),
-\]
-while the right-hand side is
-\[
-k_*\log(1/\rho)+O(1).
-\]
-If \(d_\ast>k_*\), this is impossible for all sufficiently small \(\rho\). Hence assumptions \textnormal{(i)} and \textnormal{(ii)} cannot both hold.
-\end{proof}
-
-We now give the proof of Theorem~\ref{thm:single-token-packing}. The argument has two stages: a local co-Lipschitz estimate via first-order Taylor expansion, followed by a packing-vs-covering comparison on the simplex.
-
-
 \begin{proof}[Proof of Theorem~\ref{thm:single-token-packing}]
+ The argument has two stages: a local co-Lipschitz estimate of $\vp$ via first-order Taylor expansion, followed by a packing-vs-covering comparison of an Euclidean Ball within the subspace. 
+ 
 Choose a linear isometry
 \[
-\mT:\R^{d_\ast}\to \mathcal{E};
+\mT:\R^{d_0}\to \mathcal{E};
 \]
-equivalently, \(\mT\) is a \(D\times d_\ast\) matrix whose columns form an orthonormal basis of \( \mathcal{E}\). Thus \(\mT\) provides orthonormal coordinates on \( \mathcal{E}\) and preserves Euclidean norms:
+equivalently, \(\mT\) is a \(D\times d_0\) matrix whose columns form an orthonormal basis of \( \mathcal{E}\). Thus \(\mT\) provides orthonormal coordinates on \( \mathcal{E}\) and preserves Euclidean norms:
 \[
 \|\mT \vu\|_2=\|\vu\|_2
 \qquad
-\forall \vu\in\R^{d_\ast}.
+\forall \vu\in\R^{d_0}.
 \]
 Define
 \[
 \widetilde\vp(\vu):=\vp(\vz_0+\mT \vu),
 \qquad
-\vu\in B_{\R^{d_\ast}}(\vzero,r_0).
+\vu\in B_{\R^{d_0}}(\vzero,r_0).
 \]
 Then \(\widetilde\vp\) is \(C^1\), and
 \[
 \nabla \widetilde\vp(\vzero)=\mJ_0\mT.
 \]
 Since \(\mT\) is an isometry onto \(\mathcal{E}\), the smallest singular value of
-\(\nabla \widetilde\vp(\vzero)\) is exactly \(\sigma_\ast\). By continuity of
+\(\nabla \widetilde\vp(\vzero)\) is exactly \(\sigma_0\). By continuity of
 \(\nabla \widetilde\vp\) at \(\vzero\), after shrinking \(r_{\mathrm{loc}}\) if
 necessary we may assume
 \[
 \sup_{\|\vu\|_2<r_{\mathrm{loc}}}
 \|\nabla \widetilde\vp(\vu)-\nabla \widetilde\vp(\vzero)\|_{\mathrm{op}}
 \le
-\frac{\sigma_\ast}{2}.
+\frac{\sigma_0}{2}.
 \]
-For \(\vu,\vv\in B_{\R^{d_\ast}}(\vzero,r_{\mathrm{loc}})\), the fundamental theorem of
+For \(\vu,\vv\in B_{\R^{d_0}}(\vzero,r_{\mathrm{loc}})\), the fundamental theorem of
 calculus gives
 \[
 \widetilde\vp(\vu)-\widetilde\vp(\vv)
@@ -180,9 +147,9 @@ Hence
 \ge
 \|\nabla \widetilde\vp(\vzero)(\vu-\vv)\|_2
 -
-\frac{\sigma_\ast}{2}\|\vu-\vv\|_2
+\frac{\sigma_0}{2}\|\vu-\vv\|_2
 \ge
-\frac{\sigma_\ast}{2}\|\vu-\vv\|_2.
+\frac{\sigma_0}{2}\|\vu-\vv\|_2.
 \]
 Transporting this estimate back through \(\mT\) yields
 \eqref{eq:single-token-colip}.
@@ -190,77 +157,88 @@ Transporting this estimate back through \(\mT\) yields
 Now fix \(0<\rho<r_{\mathrm{loc}}\), and choose a maximal \(\rho\)-separated
 subset
 \[
-\{z_1,\dots,z_N\}\subset U_{\mathcal{E}}.
+\{\vz_1,\dots,\vz_N\}\subset U_{\mathcal{E}}.
 \]
-Since it is maximal, the balls \(B_{\mathcal{E}}(z_i,\rho)\) cover \(U_{\mathcal{E}}\). Because
-\(U_{\mathcal{E}}\) is a \(d_\ast\)-dimensional Euclidean ball of radius
-\(r_{\mathrm{loc}}\) in the affine space \(z_0+\mathcal{E}\), a volume comparison in
-\(\mathcal{E}\simeq \R^{d_\ast}\) gives
+Since it is maximal, the balls \(B_{\mathcal{E}}(\vz_i,\rho)\) cover \(U_{\mathcal{E}}\). Because
+\(U_{\mathcal{E}}\) is a \(d_0\)-dimensional Euclidean ball of radius
+\(r_{\mathrm{loc}}\) in the affine space \(\vz_0+\mathcal{E}\), a standard volume comparison in
+\(\mathcal{E}\simeq \R^{d_0}\) gives
 \[
 N
 \ge
-\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_\ast}.
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0},
 \]
-
+see Corollary 4.2.11 in \cite{vershynin2018high}. 
 For \(i\neq j\), \eqref{eq:single-token-colip} yields
 \[
-\|\vp(z_i)-\vp(z_j)\|_2
+\|\vp(\vz_i)-\vp(\vz_j)\|_2
 \ge
-\alpha\|z_i-z_j\|_2
+\alpha\|\vz_i-\vz_j\|_2
 \ge
 \alpha\rho.
 \]
 Using assumption (i),
 \[
-\|\vp(z_i)-\vp(z_j)\|_2
+\|\vp(\vz_i)-\vp(\vz_j)\|_2
 \le
-L\,\|\vmu_{\star}(z_i)-\vmu_{\star}(z_j)\|_2.
+L\,\|\vmu_{\star}(\vz_i)-\vmu_{\star}(\vz_j)\|_2.
 \]
-Hence the points \(\vmu_{\star}(z_1),\dots,\vmu_{\star}(z_N)\) are \((\alpha\rho/L)\)-separated.
+Hence the points \(\vmu_{\star}(\vz_1),\dots,\vmu_{\star}(\vz_N)\) are \((\alpha\rho/L)\)-separated.
+By local Lipschitz continuous of $\vmu_\star$, the points \(\vmu_{\star}(\vz_1),\dots,\vmu_{\star}(\vz_N)\) satisfy
+$$
+\|\vmu_{\star}(\vz_i) - \vmu_{\star}(\vz_j)\|_2 \leq M \|\vz_i - \vz_j\|_2 \leq \sqrt{2} M r_\mathrm{loc}
+$$
 
-By assumption (ii), each \(\vmu_{\star}(z_i)\) lies in \(\gS\). By definition of
-\(R_\ast\), the set \(\gT\) is contained in a ball of radius \(R_\ast\) inside
-its affine hull. Therefore \(\gS\) lies in an affine subspace of dimension
-\(k_*\) and in a ball of radius \(R_\ast\). A standard packing bound in an
-\(k_*\)-dimensional Euclidean ball implies that any \(\eta\)-separated subset of
-\(\gS\) has cardinality at most
+By assumption (ii), each \(\vmu_{\star}(\vz_i)\) lies in a ball of radius $M r_{\mathrm{loc}}$ in \(\gS\). 
+A standard packing bound in an
+\(k_\star\)-dimensional Euclidean ball implies that any \(\eta\)-separated subset within a ball of radius $M r_{\mathrm{loc}}$ in \(\gS\) has cardinality at most
 \[
-\left(1+\frac{2R_\ast}{\eta}\right)^{k_*}.
+\left(1+\frac{2M r_\mathrm{loc}}{\eta}\right)^{k_\star}
 \]
+see Corollary 4.2.11 in \cite{vershynin2018high}. 
 Applying this with \(\eta=\alpha\rho/L\), we obtain
 \[
 N
 \le
 \left(
-1+\frac{2R_\ast L}{\alpha\rho}
-\right)^{k_*}.
+1+\frac{2M L r_\mathrm{loc}}{\alpha\rho}
+\right)^{k_\star}.
 \]
 Combining the last two displays proves
 \eqref{eq:single-token-master-improved}.
 
-Taking \(\rho=r_{\mathrm{loc}}/4\) gives
+Taking \(\rho=r_{\mathrm{loc}}/c_0\) for some $c_0 > 1$ gives
 \[
-4^{d_\ast}
+c_0^{d_0}
 \le
 \left(
-1+\frac{16R_\ast L}{\sigma_\ast r_{\mathrm{loc}}}
-\right)^{k_*},
+1+\frac{4 c_0 M L}{\sigma_0}
+\right)^{k_\star},
 \]
 which rearranges to \eqref{eq:single-token-explicit-L-improved}.
 \end{proof}
 
 \begin{rmk}
-For fixed \(a_\star\) and \(z_0\), the quantities
+For fixed \(a_\star\) and \(\vz_0\), the quantities
 \[
-d_\ast,\ \sigma_\ast,\ k_*,\ R_\ast,\ r_0,\ r_{\mathrm{loc}},\ L
+d_0,\ \sigma_0,\ k_\star,\ M,\ r_0,\ r_{\mathrm{loc}},\ L
 \]
 are local constants, while \(\rho\in(0,r_{\mathrm{loc}})\) is the running scale parameter in
 \eqref{eq:single-token-master-improved}. The obstruction is controlled by
 \[
-d_\ast=\operatorname{rank}\nabla_z\mP(z_0),
+d_0=\operatorname{rank}\nabla_z\mP(\vz_0),
 \]
-the number of locally resolved directions of the single-token prediction map, rather than by the ambient latent dimension \(D\). In particular, if \(d_\ast=D\), then the single token \(a_\star\) already resolves all \(D\) latent directions near \(z_0\).
+the number of locally resolved directions of the single-token prediction map, rather than by the ambient latent dimension \(D\). In particular, if \(d_0=D\), then the single token \(a_\star\) already resolves all \(D\) latent directions near \(\vz_0\).
 \end{rmk}
+
+
+When the Jacobian rank \(d_0\) exceeds the intrinsic dimension \(k_\star\) of the task-vector polytope, the packing inequality~\eqref{eq:single-token-master-improved} cannot hold at arbitrarily fine scales, and the two assumptions become mutually exclusive.
+
+
+The Lipschitz decoding assumption is quite natural, as the transformer is generally a locally Lipschitz mapping. The Lipschitz encoding assumption requires some justification. In general, the hidden representation $\vh_t$ is a mapping of the sequence $s_{1:t}$, not a direct function of the latent $\vz$. 
+If the latent representation is a function of $\hat\veta_{t-1}, s_t$ as discussed in ..., then it is quite natural to have the local Lipschitz condition
+
+
 
 We close this section by specializing the above results to the mixture-of-Markov-chains setting (\texttt{E3}), where the latent variable is itself a transition matrix and the prediction map is a row extraction.
 
@@ -293,8 +271,8 @@ There exists \(r_{\mathrm{loc}}>0\) such that for every \(0<\rho<r_{\mathrm{loc}
 \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{V-1}
 \le
 \left(
-1+\frac{4R_\ast L}{\rho}
-\right)^{k_*}.
+1+\frac{4R_{\mathcal{T}} L}{\rho}
+\right)^{k_\star}.
 \end{equation}
 
 \smallskip\noindent\textbf{(b) Lipschitz lower bound.}
@@ -303,14 +281,11 @@ At scale \(\rho=r_{\mathrm{loc}}/4\),
 \label{eq:e3-lip}
 L
 \ge
-\frac{r_{\mathrm{loc}}}{16R_\ast}
+\frac{r_{\mathrm{loc}}}{16R_{\mathcal{T}}}
 \bigl(
-4^{(V-1)/k_*}-1
+4^{(V-1)/k_\star}-1
 \bigr).
 \end{equation}
-
-\smallskip\noindent\textbf{(c) Simplex escape (\(k_*<V-1\)).}
-If \(k_*<V-1\)---for example, if \(K<V\) since \(k_*\le K-1\)---then on every sufficiently small neighborhood of \(\mZ_0\) inside \(\mathcal A\), either the Lipschitz bound fails or some representation escapes \(\gS\).
 \end{cor}
 
 \begin{proof}[Proof of Corollary~\ref{cor:e3-markov}]
@@ -330,5 +305,528 @@ D_{\mZ}\mP(\mZ_0)[\mH]=\mH_{a_\star,:},
 \qquad
 \|\mH_{a_\star,:}\|_2=\|\mH\|_F,
 \]
-where the second equality holds because all rows of \(\mH\) other than row \(a_\star\) vanish. Hence the restriction of \(D_{\mZ}\mP(\mZ_0)\) to \(\gE_{a_\star}\) is an isometry, so \(d_\ast\ge\dim\gE_{a_\star}=V-1\) and \(\sigma_\ast\ge 1\). Since \(\mP\) maps into \(\Delta^{V-1}\subset\R^V\), we also have \(d_\ast\le V-1\), giving \(d_\ast=V-1\) and \(\sigma_\ast=1\). Parts~(a) and~(b) now follow by substituting these values into Theorem~\ref{thm:single-token-packing}\,(b,\,c), and part~(c) follows from Corollary~\ref{cor:simplex-escape}.
+where the second equality holds because all rows of \(\mH\) other than row \(a_\star\) vanish. Hence the restriction of \(D_{\mZ}\mP(\mZ_0)\) to \(\gE_{a_\star}\) is an isometry, so \(d_0\ge\dim\gE_{a_\star}=V-1\) and \(\sigma_0\ge 1\). Since \(\mP\) maps into \(\Delta^{V-1}\subset\R^V\), we also have \(d_0\le V-1\), giving \(d_0=V-1\) and \(\sigma_0=1\). Parts~(a) and~(b) now follow by substituting these values into Theorem~\ref{thm:single-token-packing}\,(b,\,c).
 \end{proof}
+
+
+
+
+\begin{thm}[Finite-context packing obstruction via $\vh_t$ and $\hat{\vp}_t$]
+\label{thm:direct-finite-context-packing}
+Retain the notation of Theorem~6 and Appendix~E. Fix a token \(a_\star\in \gV\), and write
+\[
+\vp(\vz):=\P(\cdot \mid \vz,a_\star)\in \Delta^{V-1}.
+\]
+Define
+\[
+\gT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1),
+\qquad
+\gS:=\vnu_{a_\star}+\gT,
+\qquad
+k_\star:=\dim(\gT).
+\]
+Assume \(k_\star\ge 1\).
+
+Fix \(\vz_0\in \operatorname{int}(\gZ)\), assume \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\), and set
+\[
+\mJ_0:=\nabla_z \vp(\vz_0),
+\qquad
+d_0:=\operatorname{rank}(\mJ_0)\ge 1,
+\qquad
+\sigma_0:=s_{d_0}(\mJ_0)>0,
+\qquad
+\mathcal E:=(\ker \mJ_0)^\perp.
+\]
+Choose \(r_0>0\) such that \(B(\vz_0,r_0)\subseteq \gZ\), and define
+\[
+U_{\mathcal E,0}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_0).
+\]
+
+For each sufficiently large \(t\), let
+\[
+\hat{\veta}_{t-1}=\mT_{t-1}(s_{<t})\in \Xi
+\]
+be the context statistic from Theorem~6, and assume there exist measurable maps
+\[
+\mH_{t,a}:\Xi\to\R^d,
+\qquad
+\mD_t:\R^d\to\R^V,
+\qquad
+\veta:\gZ\to\Xi
+\]
+such that on the event \(\{s_t=a_\star\}\),
+\[
+\vh_t=\mH_{t,a_\star}(\hat{\veta}_{t-1}),
+\qquad
+\hat{\vp}_t=\mD_t(\vh_t).
+\]
+
+Assume the following.
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Positive conditioning probability.}
+For all sufficiently large \(t\),
+\[
+\inf_{\vz\in U_{\mathcal E,0}} \P_{\vz}(s_t=a_\star)>0.
+\]
+
+\item \textbf{Lipschitz latent statistic.}
+There exists \(L_{\eta}<\infty\) such that
+\[
+\|\veta(\vz)-\veta(\vz')\|_2
+\le
+L_{\eta}\|\vz-\vz'\|_2
+\qquad
+\forall \vz,\vz'\in U_{\mathcal E,0}.
+\]
+
+\item \textbf{Lipschitz hidden-state formation from the statistic.}
+There exist \(M_t<\infty\) and \(r_t\downarrow 0\) such that
+\(\mH_{t,a_\star}\) is \(M_t\)-Lipschitz on
+\[
+\mathcal N_t
+:=
+\bigcup_{\vz\in U_{\mathcal E,0}}
+B\bigl(\veta(\vz),r_t\bigr).
+\]
+
+\item \textbf{Lipschitz decoding from the hidden state.}
+There exist numbers \(L_t<\infty\) such that \(\mD_t\) is \(L_t\)-Lipschitz on
+\[
+\mH_{t,a_\star}(\mathcal N_t).
+\]
+
+\item \textbf{Consistency of the context statistic.}
+Uniformly over \(\vz\in U_{\mathcal E,0}\),
+\[
+\P_{\vz}\!\left(
+\|\hat{\veta}_{t-1}-\veta(\vz)\|_2>r_t
+\,\middle|\,
+s_t=a_\star
+\right)
+\to 0.
+\]
+
+\item \textbf{Accurate finite-context prediction.}
+There exists \(\delta_t\downarrow 0\) such that, uniformly over \(\vz\in U_{\mathcal E,0}\),
+\[
+\P_{\vz}\!\left(
+\|\hat{\vp}_t-\vp(\vz)\|_2>\delta_t
+\,\middle|\,
+s_t=a_\star
+\right)
+\to 0.
+\]
+
+\item \textbf{Approximate confinement to the task-vector affine subspace.}
+There exists \(\varepsilon_t\downarrow 0\) such that, uniformly over \(\vz\in U_{\mathcal E,0}\),
+\[
+\P_{\vz}\!\left(
+\operatorname{dist}(\vh_t,\gS)>\varepsilon_t
+\,\middle|\,
+s_t=a_\star
+\right)
+\to 0.
+\]
+\end{enumerate}
+
+Then there exists \(r_{\mathrm{loc}}>0\) such that, writing
+\[
+U_{\mathcal E}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_{\mathrm{loc}}),
+\qquad
+\alpha:=\sigma_0/2,
+\qquad
+R_t:=M_t\bigl(L_{\eta}r_{\mathrm{loc}}+r_t\bigr),
+\]
+the following hold.
+
+\smallskip\noindent
+\textbf{(a) Local co-Lipschitz estimate for the ground-truth map.}
+\begin{equation}
+\label{eq:direct-colip}
+\|\vp(\vz)-\vp(\vz')\|_2
+\ge
+\alpha \|\vz-\vz'\|_2
+\qquad
+\forall \vz,\vz'\in U_{\mathcal E}.
+\end{equation}
+
+\smallskip\noindent
+\textbf{(b) Finite-context packing inequality.}
+For every fixed \(0<\rho<r_{\mathrm{loc}}\), define
+\[
+\eta_t(\rho):=\frac{\alpha\rho-2\delta_t}{L_t}.
+\]
+If \(t\) is large enough that \(\alpha\rho>2\delta_t\) and \(\eta_t(\rho)>2\varepsilon_t\), then
+\begin{equation}
+\label{eq:direct-master}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}
+\le
+\left(
+1+\frac{2R_t}{\eta_t(\rho)-2\varepsilon_t}
+\right)^{k_\star}.
+\end{equation}
+
+\smallskip\noindent
+\textbf{(c) Lower bound on the finite-context decoding Lipschitz constant.}
+For every fixed \(0<\rho<r_{\mathrm{loc}}\) and every sufficiently large \(t\) with \(\alpha\rho>2\delta_t\),
+\begin{equation}
+\label{eq:direct-L-lb}
+L_t
+\ge
+\frac{\alpha\rho-2\delta_t}
+{
+2\varepsilon_t
++
+\dfrac{2R_t}
+{\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1}
+}.
+\end{equation}
+\end{thm}
+
+\begin{proof}
+The proof follows the geometry of Appendix~E, but works directly with the random variables
+\(\vh_t\) and \(\hat{\vp}_t\) by selecting one simultaneous good realization over a finite packing of
+latent points.
+
+\smallskip\noindent
+\emph{Step 1: local co-Lipschitzness of \(\vp\).}
+Choose a linear isometry
+\[
+\mU:\R^{d_0}\to \mathcal E.
+\]
+Define
+\[
+\widetilde{\vp}(\vu):=\vp(\vz_0+\mU\vu),
+\qquad
+\vu\in B_{\R^{d_0}}(\vzero,r_0).
+\]
+Then
+\[
+\nabla \widetilde{\vp}(\vzero)=\mJ_0\mU.
+\]
+Since \(\mU\) is an isometry onto \(\mathcal E=(\ker \mJ_0)^\perp\), the smallest singular value of
+\(\nabla\widetilde{\vp}(\vzero)\) is \(\sigma_0\). By continuity of \(\nabla\widetilde{\vp}\), after shrinking
+\(r_{\mathrm{loc}}\in(0,r_0]\) if necessary we may assume
+\[
+\sup_{\|\vu\|_2<r_{\mathrm{loc}}}
+\|\nabla\widetilde{\vp}(\vu)-\nabla\widetilde{\vp}(\vzero)\|_{\mathrm{op}}
+\le
+\frac{\sigma_0}{2}.
+\]
+For \(\vu,\vv\in B_{\R^{d_0}}(\vzero,r_{\mathrm{loc}})\), the fundamental theorem of calculus yields
+\[
+\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)
+=
+\nabla\widetilde{\vp}(\vzero)(\vu-\vv)
++
+\int_0^1
+\Bigl(
+\nabla\widetilde{\vp}\bigl(\vv+\tau(\vu-\vv)\bigr)-\nabla\widetilde{\vp}(\vzero)
+\Bigr)(\vu-\vv)\,d\tau.
+\]
+Hence
+\[
+\|\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)\|_2
+\ge
+\|\nabla\widetilde{\vp}(\vzero)(\vu-\vv)\|_2
+-
+\frac{\sigma_0}{2}\|\vu-\vv\|_2
+\ge
+\frac{\sigma_0}{2}\|\vu-\vv\|_2.
+\]
+Transporting back through \(\mU\) proves \eqref{eq:direct-colip}.
+
+\smallskip\noindent
+\emph{Step 2: choose a packing in latent space.}
+Fix \(0<\rho<r_{\mathrm{loc}}\), and let
+\[
+\{\vz_1,\dots,\vz_N\}\subset U_{\mathcal E}
+\]
+be a maximal \(\rho\)-separated subset. Since \(U_{\mathcal E}\) is a \(d_0\)-dimensional Euclidean ball
+of radius \(r_{\mathrm{loc}}\) in the affine space \(\vz_0+\mathcal E\), a standard volume comparison gives
+\begin{equation}
+\label{eq:direct-N-lb}
+N\ge
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}.
+\end{equation}
+
+\smallskip\noindent
+\emph{Step 3: simultaneous good samples under the conditional laws.}
+For each \(i=1,\dots,N\), define the conditional law
+\[
+\mathbb Q_{t,\vz_i}(\cdot):=\mathbb P_{\vz_i}(\,\cdot \mid s_t=a_\star).
+\]
+Under \(\mathbb Q_{t,\vz_i}\), let
+\[
+\hat{\veta}^{(i)}_{t-1},\qquad \vh_t^{(i)},\qquad \hat{\vp}_t^{(i)}
+\]
+denote the corresponding random variables. Introduce the three good events
+\[
+A_i^{(\eta)}(t):=\Bigl\{\|\hat{\veta}^{(i)}_{t-1}-\veta(\vz_i)\|_2\le r_t\Bigr\},
+\]
+\[
+A_i^{(p)}(t):=\Bigl\{\|\hat{\vp}^{(i)}_t-\vp(\vz_i)\|_2\le \delta_t\Bigr\},
+\]
+\[
+A_i^{(S)}(t):=\Bigl\{\operatorname{dist}(\vh_t^{(i)},\gS)\le \varepsilon_t\Bigr\},
+\]
+and set
+\[
+\Omega_i(t):=A_i^{(\eta)}(t)\cap A_i^{(p)}(t)\cap A_i^{(S)}(t).
+\]
+
+By the union bound,
+\[
+\mathbb Q_{t,\vz_i}\bigl(\Omega_i(t)^c\bigr)
+\le
+\mathbb Q_{t,\vz_i}\bigl((A_i^{(\eta)}(t))^c\bigr)
++
+\mathbb Q_{t,\vz_i}\bigl((A_i^{(p)}(t))^c\bigr)
++
+\mathbb Q_{t,\vz_i}\bigl((A_i^{(S)}(t))^c\bigr).
+\]
+Assumptions~\textnormal{(v)}--\textnormal{(vii)} imply that each term on the right tends to \(0\)
+uniformly over \(\vz\in U_{\mathcal E,0}\). Since \(\vz_1,\dots,\vz_N\in U_{\mathcal E,0}\), it follows that
+\[
+\sup_{1\le i\le N}\mathbb Q_{t,\vz_i}\bigl(\Omega_i(t)^c\bigr)\to 0,
+\qquad\text{equivalently}\qquad
+\inf_{1\le i\le N}\mathbb Q_{t,\vz_i}\bigl(\Omega_i(t)\bigr)\to 1.
+\]
+
+Now pass to the product probability space
+\[
+\mathbb Q_t:=\bigotimes_{i=1}^N \mathbb Q_{t,\vz_i},
+\]
+so that the \(N\) coordinates are independent and the \(i\)-th coordinate has law
+\(\mathbb Q_{t,\vz_i}\). Since \(N\) is fixed (for the chosen \(\rho\)), we have
+\[
+\mathbb Q_t\!\left(\bigcap_{i=1}^N \Omega_i(t)\right)
+=
+\prod_{i=1}^N \mathbb Q_{t,\vz_i}\bigl(\Omega_i(t)\bigr)\to 1.
+\]
+In particular, for all sufficiently large \(t\),
+\[
+\mathbb Q_t\!\left(\bigcap_{i=1}^N \Omega_i(t)\right)>0.
+\]
+Hence the event \(\bigcap_{i=1}^N \Omega_i(t)\) is nonempty. Choose one
+\(\omega_t\in \bigcap_{i=1}^N \Omega_i(t)\), and define the realized quantities
+\[
+\hat{\veta}_i:=\hat{\veta}^{(i)}_{t-1}(\omega_t),\qquad
+\vh_i:=\vh_t^{(i)}(\omega_t),\qquad
+\hat{\vp}_i:=\hat{\vp}_t^{(i)}(\omega_t).
+\]
+Then, simultaneously for all \(i=1,\dots,N\),
+\[
+\|\hat{\veta}_i-\veta(\vz_i)\|_2\le r_t,\qquad
+\|\hat{\vp}_i-\vp(\vz_i)\|_2\le \delta_t,\qquad
+\operatorname{dist}(\vh_i,\gS)\le \varepsilon_t.
+\]
+From this point onward, the proof is deterministic.
+
+\smallskip\noindent
+\emph{Step 4: pairwise separation of the realized hidden states.}
+For \(i\neq j\), by the triangle inequality and \eqref{eq:direct-colip},
+\begin{align*}
+\|\hat{\vp}_i-\hat{\vp}_j\|_2
+&\ge
+\|\vp(\vz_i)-\vp(\vz_j)\|_2
+-
+\|\hat{\vp}_i-\vp(\vz_i)\|_2
+-
+\|\hat{\vp}_j-\vp(\vz_j)\|_2 \\
+&\ge
+\alpha\|\vz_i-\vz_j\|_2 - 2\delta_t \\
+&\ge
+\alpha\rho - 2\delta_t.
+\end{align*}
+Moreover, \(\hat{\veta}_i\in \mathcal N_t\) on \(\Omega_i(t)\), so \(\vh_i=\mH_{t,a_\star}(\hat{\veta}_i)\in \mH_{t,a_\star}(\mathcal N_t)\).
+By assumption~(iv),
+\[
+\|\hat{\vp}_i-\hat{\vp}_j\|_2
+=
+\|\mD_t(\vh_i)-\mD_t(\vh_j)\|_2
+\le
+L_t\|\vh_i-\vh_j\|_2.
+\]
+Hence
+\begin{equation}
+\label{eq:direct-hidden-sep}
+\|\vh_i-\vh_j\|_2
+\ge
+\eta_t(\rho)
+:=
+\frac{\alpha\rho-2\delta_t}{L_t}.
+\end{equation}
+
+\smallskip\noindent
+\emph{Step 5: projection to the low-dimensional affine space.}
+Let \(\Pi_{\gS}\) denote the orthogonal projection onto \(\gS\), and define
+\[
+\vy_i:=\Pi_{\gS}\vh_i\in \gS.
+\]
+Since \(\operatorname{dist}(\vh_i,\gS)\le \varepsilon_t\),
+\[
+\|\vh_i-\vy_i\|_2\le \varepsilon_t.
+\]
+Therefore, for \(i\neq j\),
+\begin{align*}
+\|\vy_i-\vy_j\|_2
+&\ge
+\|\vh_i-\vh_j\|_2
+-
+\|\vh_i-\vy_i\|_2
+-
+\|\vh_j-\vy_j\|_2 \\
+&\ge
+\eta_t(\rho)-2\varepsilon_t.
+\end{align*}
+So whenever \(\eta_t(\rho)>2\varepsilon_t\), the set \(\{\vy_1,\dots,\vy_N\}\subset \gS\) is
+\((\eta_t(\rho)-2\varepsilon_t)\)-separated.
+
+\smallskip\noindent
+\emph{Step 6: radius bound from the statistic consistency.}
+Set
+\[
+\vc_t:=\Pi_{\gS}\mH_{t,a_\star}(\veta(\vz_0))\in \gS.
+\]
+Since \(\Pi_{\gS}\) is \(1\)-Lipschitz,
+\[
+\|\vy_i-\vc_t\|_2
+\le
+\|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2.
+\]
+Using assumption~(iii), the good event \(\|\hat{\veta}_i-\veta(\vz_i)\|_2\le r_t\), and the
+\(L_\eta\)-Lipschitz property of \(\veta\),
+\begin{align*}
+\|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2
+&=
+\|\mH_{t,a_\star}(\hat{\veta}_i)-\mH_{t,a_\star}(\veta(\vz_0))\|_2 \\
+&\le
+M_t\|\hat{\veta}_i-\veta(\vz_0)\|_2 \\
+&\le
+M_t\Bigl(
+\|\hat{\veta}_i-\veta(\vz_i)\|_2 + \|\veta(\vz_i)-\veta(\vz_0)\|_2
+\Bigr) \\
+&\le
+M_t\bigl(r_t + L_\eta r_{\mathrm{loc}}\bigr)
+=
+R_t.
+\end{align*}
+Thus \(\{\vy_i\}_{i=1}^N\) lies in a \(k_\star\)-dimensional Euclidean ball of radius \(R_t\) inside \(\gS\).
+
+A standard packing bound in dimension \(k_\star\) therefore gives
+\begin{equation}
+\label{eq:direct-N-ub}
+N
+\le
+\left(
+1+\frac{2R_t}{\eta_t(\rho)-2\varepsilon_t}
+\right)^{k_\star}
+\qquad
+\text{whenever }\eta_t(\rho)>2\varepsilon_t.
+\end{equation}
+Combining \eqref{eq:direct-N-lb} and \eqref{eq:direct-N-ub} proves \eqref{eq:direct-master}.
+
+\smallskip\noindent
+\emph{Step 7: derive the lower bound for \(L_t\).}
+Fix \(0<\rho<r_{\mathrm{loc}}\) and suppose \(\alpha\rho>2\delta_t\).
+
+If \(\eta_t(\rho)\le 2\varepsilon_t\), then by definition of \(\eta_t(\rho)\),
+\[
+L_t
+\ge
+\frac{\alpha\rho-2\delta_t}{2\varepsilon_t},
+\]
+which is stronger than \eqref{eq:direct-L-lb}.
+
+If instead \(\eta_t(\rho)>2\varepsilon_t\), then \eqref{eq:direct-master} implies
+\[
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0/k_\star}
+\le
+1+\frac{2R_t}{\eta_t(\rho)-2\varepsilon_t}.
+\]
+Rearranging,
+\[
+\eta_t(\rho)
+\le
+2\varepsilon_t
++
+\frac{2R_t}
+{\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1}.
+\]
+Substituting \(\eta_t(\rho)=(\alpha\rho-2\delta_t)/L_t\) yields \eqref{eq:direct-L-lb}.
+\end{proof}
+
+\begin{cor}[Direct finite-context escape when \(d_0>k_\star\)]
+\label{cor:direct-finite-context-escape}
+Assume the hypotheses of Theorem~\ref{thm:direct-finite-context-packing}, and suppose in addition that
+\[
+d_0>k_\star,
+\qquad
+\sup_t M_t<\infty.
+\]
+Then the three properties
+\[
+r_t\to 0,
+\qquad
+\delta_t\to 0,
+\qquad
+\varepsilon_t\to 0,
+\]
+together with uniform approximate confinement in assumption~\textnormal{(vii)}, force the family
+\(\{L_t\}\) to be unbounded. Equivalently,
+\[
+\sup_t L_t = \infty.
+\]
+In particular, if \(\{L_t\}\) were bounded, then assumptions~\textnormal{(v)}--\textnormal{(vii)}
+could not all hold simultaneously.
+\end{cor}
+
+\begin{proof}
+Suppose, for contradiction, that \(L_t\le L<\infty\) for all sufficiently large \(t\). Let
+\[
+M:=\sup_t M_t<\infty.
+\]
+Since \(d_0>k_\star\), we have \(d_0/k_\star-1>0\). Choose \(c_0>1\) so large that
+\[
+\frac{\sigma_0}{4c_0 M L_\eta}\Bigl(c_0^{d_0/k_\star}-1\Bigr) > 2L.
+\]
+Set
+\[
+\rho:=\frac{r_{\mathrm{loc}}}{c_0}.
+\]
+By Theorem~\ref{thm:direct-finite-context-packing},
+\[
+L_t
+\ge
+\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)-2\delta_t}
+{
+2\varepsilon_t
++
+\dfrac{2M_t(L_\eta r_{\mathrm{loc}}+r_t)}
+{c_0^{d_0/k_\star}-1}
+}.
+\]
+As \(t\to\infty\), the right-hand side converges from below to
+\[
+\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)}
+{
+\dfrac{2M L_\eta r_{\mathrm{loc}}}{c_0^{d_0/k_\star}-1}
+}
+=
+\frac{\sigma_0}{4c_0 M L_\eta}
+\Bigl(c_0^{d_0/k_\star}-1\Bigr)
+>
+2L.
+\]
+Hence \(L_t>L\) for all sufficiently large \(t\), a contradiction.
+\end{proof}
+
+\begin{remark}
+The theorem is formulated in terms of convergence in probability under the conditional laws
+\(\P_{\vz}(\cdot\mid s_t=a_\star)\), because this is the weakest clean assumption needed for the
+simultaneous-good-sample argument. If one has almost-sure convergence instead, then for each fixed
+\(\rho\) the same proof goes through verbatim, and the selection of a simultaneous good realization
+becomes immediate.
+\end{remark}

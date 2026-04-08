@@ -638,15 +638,15 @@ where the convergence is given by \texttt{P1} (Eq.~\eqref{eq:ch5:lc-decoupling})
 % ---------------------------------------------------------------------------
 
 This section provides the formal statement and proof of
-Theorem~\ref{thm:ch5:bayes-realization}, which shows that there exists a
-transformer architecture whose prediction probability on in-distribution
-sequences approximates the Bayesian optimal predictor
-(Eq.~\eqref{eq:ch5:bayes}), given that properties \texttt{P0}--\texttt{P3}
-hold at a given layer.
-The construction uses the remaining upper layers of the transformer to implement
-the map $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$ via a
-combination of MLP lookup and attention-based convex combination, leveraging the
-simplex structure of the interpolation coefficients.
+Theorem~\ref{thm:ch5:bayes-realization}, which shows that if the hidden
+state $\vh_t$ satisfies properties \texttt{P0}--\texttt{P3} for all~$t$,
+there exist transformer layers on top of $\vh_t$ whose prediction
+probability on in-distribution sequences approximates the Bayesian optimal
+predictor (Eq.~\eqref{eq:ch5:bayes}).
+The construction uses the remaining upper layers to implement the map
+$\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$ via a
+combination of MLP lookup and attention-based convex combination, leveraging
+the simplex structure of the interpolation coefficients.
 The full proof, including the supporting lemmas, is provided in the companion
 paper.
 
@@ -656,20 +656,21 @@ paper.
 % ---------------------------------------------------------------------------
 
 This section provides the formal statement and proof of
-Theorem~\ref{thm:ch5:simplex-escape}, which establishes a geometric
-obstruction to out-of-distribution generalization within the task-vector simplex.
-The key idea is a packing argument: if out-of-distribution representations must
-remain inside the shifted simplex
-$\mathcal{S} = \vnu_a + \operatorname{conv}(\vtheta_1, \ldots, \vtheta_K)$
-while producing distinct predictions for distinct latent tasks, then the map
-from hidden states to predictions must have a Lipschitz constant that grows
-exponentially in the ratio of the effective latent dimension to the number of
-training tasks.
-When this ratio exceeds one, the packing argument forces some out-of-distribution
-representation to escape the simplex, providing a geometric explanation for the
-orthogonal subspace observed empirically.
-The full proof, including the precise Lipschitz definition and the packing
-bounds, is provided in the companion paper.
+Theorem~\ref{thm:ch5:simplex-escape}, which establishes a quantitative lower
+bound on the decoder Lipschitz constant under \texttt{M2}.
+Fix a token $a_\star \in \mathcal{V}$ and suppose that, for all sufficiently
+large~$t$, the hidden states $\vh_t$ are Lipschitz-continuous in~$z$ near some
+$z_0$, lie approximately within a $k_\star$-dimensional subspace, and are decoded
+into predicted next-token distributions via a locally $L_t$-Lipschitz map.
+A packing argument shows that if the local rank
+$d_0 = \operatorname{rank}\nabla_z \Pr(\cdot \mid z_0, a_\star)$ exceeds
+$k_\star$, then $L_t$ must grow without bound: representing
+$(r_{\mathrm{loc}}/\rho)^{d_0}$ latent distinctions in $k_\star$ dimensions
+forces the decoder to amplify small differences.
+If the decoder is kept uniformly Lipschitz, accurate out-of-distribution
+inference cannot remain confined to such a subspace, providing a geometric
+explanation for the orthogonal subspace observed empirically.
+The full proof is provided in the companion paper.
 
 % ---------------------------------------------------------------------------
 \section{Variance-Rate Separation}%
@@ -678,17 +679,18 @@ bounds, is provided in the companion paper.
 
 This section provides the formal statement and proof of
 Theorem~\ref{thm:ch5:conditional-variance}, which establishes that the
-conditional variance $\Sigma_t = \E[\operatorname{tr}
+conditional variance
+$\sigma_t^2 = \E[\operatorname{tr}
 \operatorname{Cov}(\vh_t \mid z, s_t)]$ decays at qualitatively different
 rates under the two inference modes.
 
 Under task retrieval (\texttt{M1}), where the model has memorized the
 task, the Bayesian posterior concentrates exponentially fast and the hidden
 state converges to a deterministic function of $(z, s_t)$, so
-$\Sigma_t$ can decay exponentially.
-Under memoryless inference (\texttt{M2}), the prediction depends on
+$\sigma_t^2$ can decay exponentially.
+Under context-based inference (\texttt{M2}), the prediction depends on
 sufficient statistics of the prefix whose fluctuations decay only as
-$\Omega(1/t)$ by the central limit theorem, so $\Sigma_t$ inherits the
+$\Omega(1/t)$ by the central limit theorem, so $\sigma_t^2$ inherits the
 same lower bound.
 
 The proof proceeds via a variational characterization of the conditional
@@ -877,9 +879,9 @@ prefix-dependent variation not captured by $(z, s_t)$ alone.
 
 These results provide direct empirical support for the variance-rate separation
 of Theorem~\ref{thm:ch5:conditional-variance}: under task retrieval
-(\texttt{M1}), the residual variance $\Sigma_t$ vanishes rapidly and $R^2$
-converges to~1; under memoryless inference (\texttt{M2}), $\Sigma_t$ decays only
-as $\Omega(1/t)$, leaving a persistent gap in explained variance.
+(\texttt{M1}), the residual variance $\sigma_t^2$ vanishes rapidly and $R^2$
+converges to~1; under context-based inference (\texttt{M2}), $\sigma_t^2$
+decays only as $\Omega(1/t)$, leaving a persistent gap in explained variance.
 
 \begin{figure}[!htbp]
 \centering
