@@ -1,7 +1,9 @@
 \section{A quantitative packing obstruction for simplex-confined OOD representations}
 \label{sec:simplex-packing-obstruction}
 
-We retain the notation and assumptions of \Secref{sec:task-retrieval}: \(\gV\) is the vocabulary with \(V:=|\gV|\), \(\gZ\subseteq\R^D\) is the latent space, \(\{\vtheta_k\}_{k\le K}\) are the task vectors (Definition~\ref{def:task-vec}), and \(\{\vnu_a\}_{a\in\gV}\) are the token encodings. Under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
+We use the standing notation established at the beginning of Appendix~\ref{app:variance-capture-rate}.
+In this appendix, we additionally write \(D\) for the ambient dimension of the latent space, so \(\gZ\subseteq\R^D\).
+Under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
 As the context length \(t\) grows, the model's next-token prediction converges to the Bayes-optimal conditional distribution \(\P(\cdot \mid \vz, s_t)\).
 In the infinite-context limit, the decoder must therefore map the limiting hidden representation \(\vmu(\vz,a)\) to \(\P(\cdot \mid \vz, a)\).
 
@@ -125,10 +127,10 @@ Uniformly over \(\vz\in U_{\mathcal E,0}\),
 \end{enumerate}
 \end{assumption}
 
-\begin{remark}[Justification of the assumptions]
+\begin{rmk}[Justification of the assumptions]
 \label{rem:assumption-justification}
 Assumptions~(ii)--(v) formalize the same context-based inference pipeline studied in Appendix~\ref{app:variance-capture-rate}: the model computes a prefix statistic $\widehat{\veta}_{t-1}$ converging to a population-level parameter $\veta(\vz)$, then maps it through a hidden-state formation and decoder to produce predictions. In experiments \texttt{E1}--\texttt{E3}, context-statistic consistency~(v) follows from the law of large numbers, and prediction accuracy~(vi) then follows by the continuity of $\mD_t\circ\mH_{t,a_\star}$ (Corollaries~\ref{cor:e1-verify}--\ref{cor:e3-verify} in Appendix~\ref{app:variance-capture-rate} verify these in detail). Assumption~(vii) formalizes the task-vector hypothesis \texttt{P1}: as context grows, the hidden state concentrates near the affine subspace $\calS=\vnu_{a_\star}+\calT$ spanned by the token encoding and the task-vector directions.
-\end{remark}
+\end{rmk}
 
 \begin{thm}[Finite-context packing obstruction]
 \label{thm:finite-context-packing-clean}
@@ -245,7 +247,7 @@ Hence
 &\ge
 \frac{\sigma_0}{2}\|\vu-\vv\|_2.
 \end{align*}
-Transporting this estimate back through \(\mW\) yields \eqref{eq:finite-direct-colip}.
+Transporting this estimate back through \(\mW\) yields Eq.~\ref{eq:finite-direct-colip}.
 
 \medskip\noindent
 \emph{Step 2: choose a finite packing in latent space.}
@@ -370,8 +372,8 @@ From this point onward, the proof is deterministic.
 
 \medskip\noindent
 \emph{Step 4: pairwise separation of the decoded predictions and of the hidden states.}
-Fix \(i\neq j\). By \eqref{eq:finite-direct-colip} and
-\eqref{eq:finite-direct-good-realization},
+Fix \(i\neq j\). By Eq.~\ref{eq:finite-direct-colip} and
+Eq.~\ref{eq:finite-direct-good-realization},
 \begin{align*}
 \|\widehat{\vp}_i-\widehat{\vp}_j\|_2
 &\ge
@@ -385,7 +387,7 @@ Fix \(i\neq j\). By \eqref{eq:finite-direct-colip} and
 &\ge
 \alpha\rho-2\delta_t.
 \end{align*}
-Since \(\widehat{\veta}_i\in \mathcal N_t\) by \eqref{eq:finite-direct-good-realization}, we have
+Since \(\widehat{\veta}_i\in \mathcal N_t\) by Eq.~\ref{eq:finite-direct-good-realization}, we have
 \[
 \vh_i = \mH_{t,a_\star}(\widehat{\veta}_i)\in \mH_{t,a_\star}(\mathcal N_t),
 \]
@@ -416,7 +418,7 @@ Let \(\Pi_{\calS}\) be the orthogonal projection onto \(\calS\), and define
 \qquad
 \vu_i:=\vh_i-\vy_i\in \calT^\perp.
 \]
-By \eqref{eq:finite-direct-good-realization},
+By Eq.~\ref{eq:finite-direct-good-realization},
 \[
 \|\vu_i\|_2=\operatorname{dist}(\vh_i, \calS)\le \varepsilon_t.
 \]
@@ -430,7 +432,7 @@ where \(\vy_i-\vy_j\in \calT\) and \(\vu_i-\vu_j\in \calT^\perp\). Hence these t
 =
 \|\vh_i-\vh_j\|_2^2-\|\vu_i-\vu_j\|_2^2.
 \]
-Using \eqref{eq:finite-direct-hidden-sep} and
+Using Eq.~\ref{eq:finite-direct-hidden-sep} and
 \[
 \|\vu_i-\vu_j\|_2\le \|\vu_i\|_2+\|\vu_j\|_2\le 2\varepsilon_t,
 \]
@@ -455,7 +457,7 @@ Since orthogonal projection is \(1\)-Lipschitz,
 \le
 \|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2.
 \]
-Because \(\widehat{\veta}_i\in \mathcal N_t\) by \eqref{eq:finite-direct-good-realization} and
+Because \(\widehat{\veta}_i\in \mathcal N_t\) by Eq.~\ref{eq:finite-direct-good-realization} and
 \(\veta(\vz_0)\in \mathcal N_t\) as well, the \(M_t\)-Lipschitz property of \(\mH_{t,a_\star}\) yields
 \begin{align*}
 \|\vh_i-\mH_{t,a_\star}(\veta(\vz_0))\|_2
@@ -484,7 +486,7 @@ Therefore
 \medskip\noindent
 \emph{Step 7: packing inside the \(k_\star\)-dimensional affine space \(\calS\).}
 Assume now that \(\lambda_t(\rho)>2\varepsilon_t\). Then by
-\eqref{eq:finite-direct-projected-sep}, the points \(\vy_1,\dots,\vy_N\) form a
+Eq.~\ref{eq:finite-direct-projected-sep}, the points \(\vy_1,\dots,\vy_N\) form a
 $
 \Delta_t(\rho)
 :=
@@ -500,7 +502,7 @@ N
 \right)^{k_\star},
 \]
 again by Corollary~4.2.11 in \cite{vershynin2018high}. Combining this with
-\eqref{eq:finite-direct-N-lb} proves \eqref{eq:finite-direct-packing}.
+Eq.~\ref{eq:finite-direct-N-lb} proves Eq.~\ref{eq:finite-direct-packing}.
 
 \medskip\noindent
 \emph{Step 8: derive the deterministic lower bound for \(L_t\).}
@@ -528,11 +530,11 @@ Since
 \right)^2
 },
 \]
-this already implies \eqref{eq:finite-direct-L-lower}.
+this already implies Eq.~\ref{eq:finite-direct-L-lower}.
 
 \smallskip\noindent
 \emph{Case 2: \(\lambda_t(\rho)>2\varepsilon_t\).}
-Then \eqref{eq:finite-direct-packing} holds, hence
+Then Eq.~\ref{eq:finite-direct-packing} holds, hence
 \[
 \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0/k_\star}
 \le
@@ -562,87 +564,79 @@ Substituting
 \[
 \lambda_t(\rho)=\frac{\alpha\rho-2\delta_t}{L_t}
 \]
-proves \eqref{eq:finite-direct-L-lower}.
+proves Eq.~\ref{eq:finite-direct-L-lower}.
 
 This completes the proof.
 \end{proof}
 
-\begin{remark}
+\begin{rmk}
 For each fixed scale \(\rho\), probability enters only in Step~3, where it is used to show that the
 joint good event has positive probability under the product conditional law \(\Q_t^\rho\). Once such a
 simultaneous good realization exists, the remainder of the proof is purely geometric. In particular,
-the lower bound \eqref{eq:finite-direct-L-lower} is deterministic; it is not merely a high-probability
+the lower bound Eq.~\ref{eq:finite-direct-L-lower} is deterministic; it is not merely a high-probability
 statement.
-\end{remark}
+\end{rmk}
 
-\begin{cor}[Asymptotic consequence when \(d_0>k_\star\)]
-\label{cor:finite-context-unbounded-L}
-Under the hypotheses of Theorem~\ref{thm:finite-context-packing-clean}, assume in addition that
+\paragraph{Asymptotic consequence when \(d_0>k_\star\).}
+When the local rank of the ground-truth map exceeds the task-subspace dimension (\(d_0>k_\star\)) and the hidden-state formation maps have uniformly bounded Lipschitz constants (\(\sup_t M_t<\infty\)), the decoder Lipschitz constants \(\{L_t\}\) must be unbounded. To see this, set \(\rho=r_{\mathrm{loc}}/c_0\) in Eq.~\ref{eq:finite-direct-L-lower} for a large constant \(c_0>1\). Since \(\delta_t,\varepsilon_t,r_t\to 0\), the right-hand side of Eq.~\ref{eq:finite-direct-L-lower} grows as \(c_0^{d_0/k_\star-1}\to\infty\), contradicting any uniform bound \(L_t\le L\). In other words, confining OOD hidden states to the \(k_\star\)-dimensional task-vector subspace while maintaining prediction accuracy forces the decoder to become arbitrarily steep---a geometric signature that the model must eventually break out of the simplex.
+
+
+We now verify that the data-side assumptions of Theorem~\ref{thm:finite-context-packing-clean} hold in \texttt{E3}. The E3 setup and notation---the latent space \(\calZ\) of transition matrices parameterized by their first \(S-1\) entries per row, the Dirichlet prior \(\Dir(\alpha\mathbf{1}_S)\), the prefix transition counts \(N_{t-1}(a,b)\) and \(N_{t-1}(a)\), and the posterior-mean estimator \(\widehat{\veta}_{t-1}(a,b)\)---are established in Corollary~\ref{cor:e3-verify}. We adopt that notation throughout and connect it to the framework of Definition~\ref{def:model-structure}.
+
+\begin{cor}[Verification for \texttt{E3} (mixture of Markov chains)]
+\label{cor:e3-finite-context-verify}
+Adopt the \texttt{E3} setup. Fix \(a_\star\in\gV\) and set
 \[
-d_0>k_\star,
+\vp(\vz):=\P(\cdot\mid \vz,a_\star)=\vz_{a_\star,\cdot}\in \Delta^{S-1},
 \qquad
-\sup_t M_t<\infty.
+\veta(\vz):=\vz\in\R^{S\times (S-1)},
+\qquad
+\widehat{\vp}_t:=\widehat{\veta}_{t-1}(a_\star,\cdot).
 \]
-Then the family \(\{L_t\}_{t\ge 1}\) is unbounded. Equivalently, there is no uniformly Lipschitz family
-of finite-context decoders compatible with Assumption~\ref{assump:regularity-convergence}\textnormal{(v)}--\textnormal{(vii)} when the
-local rank \(d_0\) of the ground-truth map exceeds the affine task-subspace dimension \(k_\star\).
+Then, for every compact set \(U\subset \calZ\), the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Local regularity.}
+The map \(\vp\) is affine in the local coordinates of Corollary~\ref{cor:e3-verify}, so it is \(C^\infty\) on \(U\) with
+\(\operatorname{rank}(\nabla_{\vz}\vp)=S-1\) and thus \(d_0=S-1\).
+
+\item \textbf{Positive conditioning probability.}
+Assumption~\ref{assump:regularity-convergence}\textnormal{(i)} holds on \(U\).
+
+\item \textbf{Lipschitz latent statistic.}
+Assumption~\ref{assump:regularity-convergence}\textnormal{(ii)} holds with \(L_\eta=1\).
+
+\item \textbf{Context-statistic consistency.}
+Assumption~\ref{assump:regularity-convergence}\textnormal{(v)} holds: \(\widehat{\veta}_{t-1}\to\veta(\vz)\) uniformly on \(U\) under \(\Q_{t,\vz}\).
+
+\item \textbf{Prediction accuracy.}
+Assumption~\ref{assump:regularity-convergence}\textnormal{(vi)} holds: \(\widehat{\vp}_t\to\vp(\vz)\) uniformly on \(U\) under \(\Q_{t,\vz}\). More generally, the same conclusion holds whenever
+\(\sup_{\vz\in U}\|\mD_t(\mH_{t,a_\star}(\veta(\vz))) - \vp(\vz)\|_2 \to 0\)
+and \(\mD_t\circ \mH_{t,a_\star}\) is locally continuous on a neighborhood of \(\veta(U)\).
+\end{enumerate}
+
+Consequently, in \texttt{E3} the data-side assumptions entering
+Theorem~\ref{thm:finite-context-packing-clean} are satisfied by the natural transition-statistic estimator. The remaining conditions---Assumption~\ref{assump:regularity-convergence}\textnormal{(iii)},
+\textnormal{(iv)}, and \textnormal{(vii)}---are model-side regularity and confinement assumptions.
 \end{cor}
 
 \begin{proof}
-Suppose, for contradiction, that \(L_t\le L<\infty\) for all sufficiently large \(t\). Let
-\[
-M:=\sup_t M_t<\infty.
-\]
-Since \(d_0>k_\star\), we have \(d_0/k_\star>1\). Choose \(c_0>1\) so large that
-\[
-\frac{\sigma_0}{4c_0 M L_\eta}
-\Bigl(c_0^{d_0/k_\star}-1\Bigr)
->
-2L.
-\]
-Set
-\[
-\rho:=\frac{r_{\mathrm{loc}}}{c_0}.
-\]
-Then Theorem~\ref{thm:finite-context-packing-clean} gives, for all sufficiently large \(t\),
-\[
-L_t
-\ge
-\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)-2\delta_t}
-{
-\sqrt{
-4\varepsilon_t^2
-+
-\left(
-\dfrac{2M_t(L_\eta r_{\mathrm{loc}}+r_t)}{c_0^{d_0/k_\star}-1}
-\right)^2
-}
-}.
-\]
-Using \(M_t\le M\), we further obtain
-\[
-L_t
-\ge
-\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)-2\delta_t}
-{
-\sqrt{
-4\varepsilon_t^2
-+
-\left(
-\dfrac{2M(L_\eta r_{\mathrm{loc}}+r_t)}{c_0^{d_0/k_\star}-1}
-\right)^2
-}
-}.
-\]
-As \(t\to\infty\), the right-hand side converges to
-\[
-\frac{\sigma_0 r_{\mathrm{loc}}/(2c_0)}
-{\dfrac{2ML_\eta r_{\mathrm{loc}}}{c_0^{d_0/k_\star}-1}}
-=
-\frac{\sigma_0}{4c_0 M L_\eta}
-\Bigl(c_0^{d_0/k_\star}-1\Bigr)
->
-2L,
-\]
-which contradicts \(L_t\le L\) for large \(t\). Therefore \(\{L_t\}\) must be unbounded.
+Fix a compact set \(U\subset \calZ\). Since \(U\) stays a positive distance from the boundary of the product of simplices, there exists \(\gamma_U>0\) such that \(\min_{a,b} z_{ab}\ge \gamma_U\) for all \(\vz\in U\). Strict positivity of the transition matrix implies irreducibility and aperiodicity, and the uniform lower bound \(\gamma_U\) guarantees uniform geometric ergodicity of the family \(\{\P_{\vz}:\vz\in U\}\).
+
+\smallskip\noindent\textit{(i)} For all \(t\ge 2\), \(\P_{\vz}(s_t=a_\star)\ge \gamma_U\).
+
+\smallskip\noindent\textit{(ii)} \(\veta(\vz)=\vz\) is the identity, hence \(1\)-Lipschitz in Frobenius norm.
+
+\smallskip\noindent\textit{Local regularity.}
+\(\vp\) is affine in the local coordinates (it extracts the \(a_\star\)-row), so it is \(C^\infty\) with Jacobian of rank \(S-1\).
+
+\smallskip\noindent\textit{(iv)--(v)}
+By the ergodic law of large numbers for additive functionals of finite-state Markov chains (the same argument as in Corollary~\ref{cor:e3-verify}),
+\(\widehat{\veta}_{t-1}(a,b)\to z_{ab}\) uniformly over \(\vz\in U\) under \(\P_{\vz}\). 
+Passing to the conditional law \(\Q_{t,\vz}\) via
+\(\Q_{t,\vz}(A)\le \P_{\vz}(A)/\gamma_U\)
+yields Assumption~\ref{assump:regularity-convergence}\textnormal{(v)}.
+Since \(\widehat{\vp}_t=\widehat{\veta}_{t-1}(a_\star,\cdot)\), Assumption~\ref{assump:regularity-convergence}\textnormal{(vi)} follows immediately.
 \end{proof}
+
+\paragraph{Justification of the factorization \(\vh_t=\mH_{t,a_\star}(\widehat{\veta}_{t-1})\).}
+For a causal transformer, \(\vh_t\) at any fixed middle layer is a deterministic function of \(s_{\le t}\). After conditioning on \(\{s_t=a_\star\}\), this becomes a function of \((s_{<t},a_\star)\). The factorization through \(\widehat{\veta}_{t-1}\) asserts that the middle-layer representation has discarded prefix-level nuisance variation and depends on \(s_{<t}\) only through the task-relevant transition statistic. This is a natural assumption for first-order Markov tasks, where the predictive information in the context is exactly the empirical transition structure; it is the representation-theoretic counterpart of the statistical induction-head picture in \cite{edelman2024evolution}. In practice, exact factorization is not required: it suffices that prefixes with the same transition statistic yield asymptotically the same middle-layer representation.

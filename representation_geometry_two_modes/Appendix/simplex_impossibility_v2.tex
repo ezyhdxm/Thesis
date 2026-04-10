@@ -152,7 +152,7 @@ Hence
 \frac{\sigma_0}{2}\|\vu-\vv\|_2.
 \]
 Transporting this estimate back through \(\mT\) yields
-\eqref{eq:single-token-colip}.
+Eq.~\ref{eq:single-token-colip}.
 
 Now fix \(0<\rho<r_{\mathrm{loc}}\), and choose a maximal \(\rho\)-separated
 subset
@@ -169,7 +169,7 @@ N
 \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0},
 \]
 see Corollary 4.2.11 in \cite{vershynin2018high}. 
-For \(i\neq j\), \eqref{eq:single-token-colip} yields
+For \(i\neq j\), Eq.~\ref{eq:single-token-colip} yields
 \[
 \|\vp(\vz_i)-\vp(\vz_j)\|_2
 \ge
@@ -205,7 +205,7 @@ N
 \right)^{k_\star}.
 \]
 Combining the last two displays proves
-\eqref{eq:single-token-master-improved}.
+Eq.~\ref{eq:single-token-master-improved}.
 
 Taking \(\rho=r_{\mathrm{loc}}/c_0\) for some $c_0 > 1$ gives
 \[
@@ -215,7 +215,7 @@ c_0^{d_0}
 1+\frac{4 c_0 M L}{\sigma_0}
 \right)^{k_\star},
 \]
-which rearranges to \eqref{eq:single-token-explicit-L-improved}.
+which rearranges to Eq.~\ref{eq:single-token-explicit-L-improved}.
 \end{proof}
 
 \begin{rmk}
@@ -224,7 +224,7 @@ For fixed \(a_\star\) and \(\vz_0\), the quantities
 d_0,\ \sigma_0,\ k_\star,\ M,\ r_0,\ r_{\mathrm{loc}},\ L
 \]
 are local constants, while \(\rho\in(0,r_{\mathrm{loc}})\) is the running scale parameter in
-\eqref{eq:single-token-master-improved}. The obstruction is controlled by
+Eq.~\ref{eq:single-token-master-improved}. The obstruction is controlled by
 \[
 d_0=\operatorname{rank}\nabla_z\mP(\vz_0),
 \]
@@ -232,7 +232,7 @@ the number of locally resolved directions of the single-token prediction map, ra
 \end{rmk}
 
 
-When the Jacobian rank \(d_0\) exceeds the intrinsic dimension \(k_\star\) of the task-vector polytope, the packing inequality~\eqref{eq:single-token-master-improved} cannot hold at arbitrarily fine scales, and the two assumptions become mutually exclusive.
+When the Jacobian rank \(d_0\) exceeds the intrinsic dimension \(k_\star\) of the task-vector polytope, the packing inequality~Eq.~\ref{eq:single-token-master-improved} cannot hold at arbitrarily fine scales, and the two assumptions become mutually exclusive.
 
 
 The Lipschitz decoding assumption is quite natural, as the transformer is generally a locally Lipschitz mapping. The Lipschitz encoding assumption requires some justification. In general, the hidden representation $\vh_t$ is a mapping of the sequence $s_{1:t}$, not a direct function of the latent $\vz$. 
@@ -535,7 +535,7 @@ Hence
 \ge
 \frac{\sigma_0}{2}\|\vu-\vv\|_2.
 \]
-Transporting back through \(\mU\) proves \eqref{eq:direct-colip}.
+Transporting back through \(\mU\) proves Eq.~\ref{eq:direct-colip}.
 
 \smallskip\noindent
 \emph{Step 2: choose a packing in latent space.}
@@ -626,7 +626,7 @@ From this point onward, the proof is deterministic.
 
 \smallskip\noindent
 \emph{Step 4: pairwise separation of the realized hidden states.}
-For \(i\neq j\), by the triangle inequality and \eqref{eq:direct-colip},
+For \(i\neq j\), by the triangle inequality and Eq.~\ref{eq:direct-colip},
 \begin{align*}
 \|\hat{\vp}_i-\hat{\vp}_j\|_2
 &\ge
@@ -726,7 +726,7 @@ N
 \qquad
 \text{whenever }\eta_t(\rho)>2\varepsilon_t.
 \end{equation}
-Combining \eqref{eq:direct-N-lb} and \eqref{eq:direct-N-ub} proves \eqref{eq:direct-master}.
+Combining Eq.~\ref{eq:direct-N-lb} and Eq.~\ref{eq:direct-N-ub} proves Eq.~\ref{eq:direct-master}.
 
 \smallskip\noindent
 \emph{Step 7: derive the lower bound for \(L_t\).}
@@ -738,9 +738,9 @@ L_t
 \ge
 \frac{\alpha\rho-2\delta_t}{2\varepsilon_t},
 \]
-which is stronger than \eqref{eq:direct-L-lb}.
+which is stronger than Eq.~\ref{eq:direct-L-lb}.
 
-If instead \(\eta_t(\rho)>2\varepsilon_t\), then \eqref{eq:direct-master} implies
+If instead \(\eta_t(\rho)>2\varepsilon_t\), then Eq.~\ref{eq:direct-master} implies
 \[
 \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0/k_\star}
 \le
@@ -755,7 +755,7 @@ Rearranging,
 \frac{2R_t}
 {\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1}.
 \]
-Substituting \(\eta_t(\rho)=(\alpha\rho-2\delta_t)/L_t\) yields \eqref{eq:direct-L-lb}.
+Substituting \(\eta_t(\rho)=(\alpha\rho-2\delta_t)/L_t\) yields Eq.~\ref{eq:direct-L-lb}.
 \end{proof}
 
 \begin{cor}[Direct finite-context escape when \(d_0>k_\star\)]

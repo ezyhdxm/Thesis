@@ -48,7 +48,7 @@ Taking logarithms, the unnormalised log-posterior is
 \]
 so the posterior depends on the data only through the sufficient statistic
 $\vn^{(t)} = (n_0^{(t)}, \ldots, n_{V-1}^{(t)})$.
-In practice we compute~\eqref{eq:coin_posterior} incrementally via cumulative
+In practice we compute~Eq.~\ref{eq:coin_posterior} incrementally via cumulative
 counts and log-sum-exp normalisation for numerical stability.
 
 \paragraph{Representation model.}
@@ -67,7 +67,7 @@ full history. Since the current token distribution depends on $k$ in the coin
 task, task and token information are generally entangled in
 $\vtheta_{k,t}(\cdot)$.
 
-Our analysis focuses on two testable properties of~\eqref{eq:coin_rep_model}.
+Our analysis focuses on two testable properties of~Eq.~\ref{eq:coin_rep_model}.
 
 \paragraph{(P1) Vanishing residual variance.}
 In the coin task, all information needed for next-token prediction is captured
@@ -103,14 +103,14 @@ and the normalized P1 variance
 }.
 \end{equation}
 Low values of $\widehat{\mathrm{P1Var}}(l,t)$ indicate that $\vh^{(l,b)}_{k,t}$
-is (nearly) determined by the pair $(k,x_t)$, consistent with~\eqref{eq:p1_limit}.
+is (nearly) determined by the pair $(k,x_t)$, consistent with~Eq.~\ref{eq:p1_limit}.
 
 \Figref{fig:p1_variance} shows $\widehat{\mathrm{P1Var}}(l,t)$ versus position~$t$ for layers $l \in \{2,3,4,5\}$, computed on a model trained with $K_{\mathrm{maj}} = 3$ major tasks and $K_{\mathrm{min}} = 8$ minor tasks ($k = 3$, so $n_{\mathrm{minor}} = 2^3$), using $B = 32$ batch samples per (task, token, position) triple. At all layers, the normalised P1~variance decreases with position, confirming that the residual~$\vepsilon$ diminishes as the model observes more tokens. Later layers exhibit lower P1~variance throughout, indicating that deeper representations more rapidly converge to a function of $(x_t, k)$ alone.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.65\textwidth]{Figs/p1_variance_coin_3.png}
-  \caption{Normalised P1 variance \eqref{eq:p1var_def} versus position $t$ for
+  \caption{Normalised P1 variance Eq.~\ref{eq:p1var_def} versus position $t$ for
   layers 2--5 when $K_{\text{min}} = 8$. The decrease toward zero supports (P1):
   residual variance diminishes as evidence accumulates, with deeper layers
   converging faster.}
@@ -132,12 +132,12 @@ suggests the approximation
 \vtheta_{k,t}(x) \approx \vnu_{k,t} + \vphi_t(x),
 \end{equation}
 where $\vnu_{k,t}$ is task-specific (encoding the belief state) and $\vphi_t(x)$
-depends only on the token. We refer to~\eqref{eq:linear_decomp} as a
+depends only on the token. We refer to~Eq.~\ref{eq:linear_decomp} as a
 \emph{linear task--token decomposition}. Its failure indicates genuinely
 token-dependent task representations.
 
 \emph{Empirical task-centered variance.}
-Under~\eqref{eq:linear_decomp}, token effects cancel when centering across
+Under~Eq.~\ref{eq:linear_decomp}, token effects cancel when centering across
 tasks. Accordingly, we define the task-centered vector
 \[
 \vd^{(b)}_{k,t}
@@ -157,7 +157,7 @@ We measure the variability across batches via
 \qquad
 \hat{\vmu}_t := \frac{1}{KB}\sum_{k=1}^K\sum_{b=1}^B \vh^{(b)}_{k,t}.
 \end{equation}
-If~\eqref{eq:linear_decomp} holds and the residual in~\eqref{eq:coin_rep_model}
+If~Eq.~\ref{eq:linear_decomp} holds and the residual in~Eq.~\ref{eq:coin_rep_model}
 is small, then $\vd^{(b)}_{k,t}$ is approximately batch-invariant (equal to
 $\vnu_{k,t}-\frac{1}{K}\sum_{k'}\vnu_{k',t}$), so
 $\widehat{\mathrm{TaskVar}}(l,t)$ should approach zero as $t$ grows. Persistent
@@ -171,15 +171,15 @@ $k = 3$), using $B = 64$ batch samples.
 In the early layers, the task-centered variance is large and persists across
 positions, indicating that the task--token interaction is not yet disentangled.
 In later layers the variance decreases, consistent with the hidden
-representation converging toward the linear decomposition~\eqref{eq:linear_decomp}.
+representation converging toward the linear decomposition~Eq.~\ref{eq:linear_decomp}.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.65\textwidth]{Figs/p2_variance_coin_3.png}
-  \caption{Normalised task-centered variance~\eqref{eq:taskvar_def} versus
+  \caption{Normalised task-centered variance~Eq.~\ref{eq:taskvar_def} versus
   position~$t$ for layers 2--5 when $K_{\text{min}} = 8$. Deeper layers exhibit
   lower variance, supporting the linear task--token
-  decomposition~\eqref{eq:linear_decomp}.}
+  decomposition~Eq.~\ref{eq:linear_decomp}.}
   \label{fig:task_variance}
 \end{figure}
 
@@ -282,10 +282,10 @@ increases in~$k$.
   \centering
   \includegraphics[width=0.65\textwidth]{Figs/forward_probe_coin.png}
   \caption{Validation KL divergence of the forward linear probe
-  (hidden state $\to$ task posterior) versus $k = \log_2 K_{\text{min}}$
+  (hidden state $\to$ task posterior) versus $m = \log_2 K_{\text{min}}$
   for layers~0--3.
   Each experiment uses $K_{\text{maj}} = 3$ major tasks and
-  $K_{\text{min}} = 2^k$ minor tasks, with $B = 256$, $N = 2^{13}$ sequences,
+  $K_{\text{min}} = 2^m$ minor tasks, with $B = 256$, $N = 2^{13}$ sequences,
   and positions $5$--$24$.
   Deeper layers achieve lower loss, indicating more linearly accessible
   posterior information.}
@@ -570,7 +570,7 @@ When the generating task is an OOD task (task~5, panel~b), the picture changes
 qualitatively.
 Here the data are generated from a fresh Dirichlet draw $\vp_{\mathrm{ood}}$
 that does not belong to the major-task pool.
-The posterior~\eqref{eq:coin_posterior} is computed as if the true task were one
+The posterior~Eq.~\ref{eq:coin_posterior} is computed as if the true task were one
 of the $K_{\mathrm{maj}} = 3$ major tasks, with a uniform prior over this pool:
 \[
   \P(Z = k \mid x_{1:t})

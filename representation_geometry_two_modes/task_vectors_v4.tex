@@ -6,7 +6,7 @@ The four idealized properties imply the following hypothesis, which we evaluate 
 \end{tcolorbox}
 
 \subsection{Evaluation results of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
-We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ with empirical averages over a test sample of 1,024 independent sequences (?). For simplicity,  denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
+We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ (Eq.~\ref{eq:task-vec:defn}) with empirical averages over 1,024 independent sequences per task. For simplicity, denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
 
 \textbf{Evaluating long-context stability.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,
 \[
@@ -68,6 +68,7 @@ We next test \texttt{P2} at finite context by fitting the interpolation model in
 \includegraphics[width=0.8\linewidth]{Figs/averaging_r2_combined.png}
 \caption{\textbf{Finite-context interpolation approximately holds.} $R^2$ of the interpolation model (Eq.~\ref{eq:additive_interp_main}) across context positions and layers for \texttt{E1, E2, E3}. Values are close to $1$ except in late layers and early positions.
 }
+\vspace{-10pt}
 \label{fig:averaging_r2}
 \end{figure}
 
@@ -94,14 +95,15 @@ This intervention steers the hidden representation to a chosen point in the task
 We calculate the difference between steered model outputs and the theoretical predictions based on $\alpha_{t,k}^{*}$; we also include the unsteered model as a baseline.
 
 Figure~\ref{fig:injection_simplex} shows that steering causes the model's outputs to move toward the corresponding mixture predictions across the simplex.  
-Mean KL divergence drops from $0.25$ to $0.05$ in \texttt{E1} and \texttt{E3}, and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.  
+Mean KL divergence drops from $0.11$ to $0.03$ in \texttt{E1} and from $0.23$ to $0.06$ in \texttt{E3}, and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.  
 This demonstrates that the task-vector subspace provides a controllable representation through which the model interpolates between tasks.
 Additional details and baseline comparisons are provided in Appendix~\ref{app:alpha_injection}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{Figs/injection_simplex_combined.png}
+\includegraphics[width=0.8\linewidth]{Figs/injection_simplex_combined.png}
 \caption{\textbf{Causal intervention via the task-vector simplex.} Substituting $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$ steers model outputs to align with the corresponding mixture predictions, confirming causal effects.
 }
+\vspace{-10pt}
 \label{fig:injection_simplex}
 \end{figure}

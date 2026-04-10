@@ -1,7 +1,21 @@
 \section{Conditional variance bounds and rate separation}
 \label{app:variance-capture-rate}
 
-We formalize the quantity used in \Secref{sec:generalization-mode}. For any square-integrable random vector $\mX_t \in \R^m$, define
+
+The formal results in both appendices are developed for the finite-state Markovian setting (finite~$\gV$).
+The abstract framework of Theorem~\ref{thm:context-one-over-t} does not require a finite state space, and Corollary~\ref{cor:e2-verify} confirms that the $\Omega(t^{-1})$ lower bound extends to the continuous-state linear regression setting (\texttt{E2}).
+For the exponential decay under task retrieval and for the packing obstruction, analogous results are expected in continuous-state settings via standard posterior contraction and metric-entropy arguments, but we do not pursue that extension here.
+
+\medskip
+
+This appendix provides a complementary view of Theorem~\ref{thm:task-distance-lower}. 
+Theorem~\ref{thm:task-distance-lower} argues that if the dimension of the task vector subspace does not match the dimension of the intrinsic dimension of the latent space, then to implement the mode \texttt{M2} under some regularity conditions, the model cannot rely entirely on the task vector subspace but must need extra dimensions. 
+The goal of this appendix is to argue that even if the task vector subspace matches the dimension of the intrinsic dimension of the latent space, one might still need extra dimensions to operate \texttt{M2} under finite context length. 
+The intuition is that while \texttt{M1} has good long context stability \texttt{P0}, \texttt{M2} has a much worse stability. 
+The hidden representation of a model under \texttt{M2} suffer from much larger variation theoretically, and thus, for finite context, might not reliably confine with in a task vector subspace with small dimension.
+
+We now formalize the above intuition. 
+We define the conditional variance: for any square-integrable random vector $\mX_t \in \R^m$, let
 \begin{equation}
 \sigma^2_t(\mX_t)
 :=
@@ -13,27 +27,84 @@ When $\mX_t=\vh_t$, we write
 \sigma^2_t := \sigma^2_t(\vh_t).
 \]
 Thus $\sigma^2_t$ measures how much variability remains in the hidden state after conditioning on the latent task and current token.
-
 We will also use the Bayes-optimal next-token prediction vector
-\begin{equation}
+\begin{equation*}
 \vq_t
 :=
 \bigl(\P(s_{t+1}=a \mid s_{\le t})\bigr)_{a\in\gV}
-\in \R^{|\gV|}.
+\in \R^{V}.
 \label{eq:q_t_def}
+\end{equation*}
+The Bayes-optimal predictor can be written as
+\begin{equation}
+\vq_t = \sum_{k=1}^K \alpha_{t,k}\, \vp_{k,s_t}.
+\label{eq:q_retrieval}
 \end{equation}
 
 %% ---- Roadmap ----
 
-This appendix provides the formal treatment of Theorem~\ref{thm:conditional-variance-informal} (variance-rate separation). The main results are:
+The main results are:
 \begin{itemize}
 \item Theorem~\ref{thm:retrieval-exp-variance}: under task retrieval (\texttt{M1}), $\sigma^2_t$ can decay exponentially, with Proposition~\ref{prop:posterior-exp-concentration} supplying standard identifiability conditions;
-\item Theorem~\ref{thm:context-one-over-t}: under context-based inference (\texttt{M2}), $\sigma^2_t(\vq)=\Omega(t^{-1})$;
+\item Theorem~\ref{thm:context-one-over-t}: under context-based inference (\texttt{M2}), $\sigma^2_t(\vq_t)=\Omega(t^{-1})$;
 \item Corollary~\ref{cor:hidden-state-one-over-t}: the $\Omega(t^{-1})$ lower bound transfers to $\vh_t$ under regular decodability (Definition~\ref{def:regular-decodability}).
 \end{itemize}
-We then develop auxiliary tools (Propositions~\ref{prop:cond-var-variational} and~\ref{prop:decoder-lower-bound}), prove the main results, and verify the assumptions of Theorem~\ref{thm:context-one-over-t} in \texttt{E1}--\texttt{E3}.
+We begin with auxiliary technical tools (\S\ref{subsec:technical-tools}), then present the exponential decay result for task retrieval in \S\ref{subsec:m1-exp-decay}, followed by the $1/t$ lower bound for context-based inference in \S\ref{subsec:m2-one-over-t}. Finally, \S\ref{subsec:verification-e1e3} verifies the assumptions in \texttt{E1}--\texttt{E3}.
 
-%% ---- Main results ----
+%% ---- Technical tools ----
+
+\subsection{Technical tools}
+\label{subsec:technical-tools}
+
+\begin{prop}[Variational form of conditional variance]
+\label{prop:cond-var-variational}
+Let $\mathcal G_t:=\sigma(z,s_t)$. For any square-integrable random vector $\mX_t\in\R^m$,
+\begin{equation}
+\sigma^2_t(\mX_t)
+=
+\inf_{\vphi_t:\gZ\times\gV\to\R^m}
+\E\|\mX_t-\vphi_t(z,s_t)\|_2^2,
+\label{eq:cond-var-variational}
+\end{equation}
+and the infimum is attained by
+\[
+\vphi_t^\star(z,s_t)=\E[\mX_t\mid z,s_t].
+\]
+\end{prop}
+
+\begin{proof}
+Write $\vm_t:=\E[\mX_t\mid \mathcal G_t]$. For any $\mathcal G_t$-measurable $\mU$,
+the decomposition $\mX_t-\mU=(\mX_t-\vm_t)+(\vm_t-\mU)$ yields
+\[
+\E\|\mX_t-\mU\|_2^2
+=\E\|\mX_t-\vm_t\|_2^2+\E\|\vm_t-\mU\|_2^2,
+\]
+since the cross term vanishes by the tower property.
+The unique minimizer is therefore $\mU=\vm_t$, and the minimum equals
+$\E\|\mX_t-\vm_t\|_2^2
+=\E[\Tr\Cov(\mX_t\mid \mathcal G_t)]
+=\sigma^2_t(\mX_t)$.
+\end{proof}
+
+\begin{rmk}[Connection to Eq.~\ref{eq:cell-means}]
+\label{rem:cond-var-cell-means}
+Taking $\mX_t=\vh_t$ in Proposition~\ref{prop:cond-var-variational} gives
+\[
+\sigma^2_t
+=
+\inf_{\vphi_t:\gZ\times\gV\to\R^d}
+\E\|\vh_t-\vphi_t(z,s_t)\|_2^2.
+\]
+In particular, since $\vmu_{t,z,s_t}=\E[\vh_t\mid z,s_t]$ in Eq.~\ref{eq:cell-means},
+\[
+\sigma^2_t
+=
+\E\|\vh_t-\vmu_{t,z,s_t}\|_2^2
+=
+\E\|\veps_t\|_2^2.
+\]
+Thus \texttt{P0} is exactly the statement $\sigma^2_t\to 0$.
+\end{rmk}
 
 \begin{defn}[Regular decodability]
 \label{def:regular-decodability}
@@ -41,33 +112,247 @@ We say $\vq_t$ is \emph{regularly decodable} from $\vh_t$ if
 $\vq_t = \mD_t(\vh_t)$ a.s.\ for measurable maps $\mD_t$ and
 there exists a constant $C>0$ such that
 \[
-\sigma^2_t(\vq) \le C \cdot \sigma^2_t(\vh)
+\sigma^2_t(\vq_t) \le C \cdot \sigma^2_t(\vh_t)
 \quad \text{for all sufficiently large } t.
 \]
 \end{defn}
 
+\begin{rmk}
+\label{rem:regular-decode-sufficient}
+Our main lower bounds (Theorem~\ref{thm:context-one-over-t},
+Corollary~\ref{cor:hidden-state-one-over-t}) are proved for the
+Bayes-optimal prediction~$\vq_t$, which is assumed to be a function of the
+hidden state via the remaining transformer layers: $\vq_t=\mD_t(\vh_t)$.
+Regular decodability ensures that a lower bound on
+$\sigma^2_t(\vq_t)$ transfers to the hidden state~$\vh_t$;
+without it, a highly expansive decoder could amplify tiny
+hidden-state fluctuations into large output variance, making the
+implication vacuous.
+
+The condition is mild for transformer models.
+When $\vh_t$ is the final hidden state, the decoder is the
+unembedding head (affine plus softmax), which is Lipschitz on any
+bounded domain. When $\vh_t$ is an intermediate-layer
+representation, the decoder comprises the remaining transformer
+blocks followed by the unembedding head; because each
+residual-stream layer applies bounded affine maps, layer
+normalizations, and Lipschitz nonlinearities, the composition is
+again Lipschitz on any bounded set of hidden states. More generally,
+regular decodability holds whenever the decoder maps~\(\mD_t\) are
+uniformly \(L\)-Lipschitz:
+\[
+\|\mD_t(\vx)-\mD_t(\vy)\|_2 \le L\|\vx-\vy\|_2
+\qquad
+\text{for all } \vx,\vy\in\R^d,\ \text{uniformly in } t.
+\]
+Then Proposition~\ref{prop:decoder-lower-bound} below gives
+$
+\sigma_t^2(\vq)\le L^2\,\sigma_t^2(\vh),
+$
+so Definition~\ref{def:regular-decodability} holds with \(C=L^2\).
+\end{rmk}
+
+
+\begin{prop}[Stable decoding transfers variance lower bounds]
+\label{prop:decoder-lower-bound}
+Suppose that for each $t$ there exists a map
+$
+\mD_t:\R^d\to\R^{V}
+$
+such that
+$
+\vq_t=\mD_t(\vh_t)
+$
+a.s. and $\mD_t$ is $L$-Lipschitz uniformly in $t$, i.e.
+\[
+\|\mD_t(\vx)-\mD_t(\vy)\|_2 \le L\|\vx-\vy\|_2
+\qquad
+\text{for all }\vx,\vy\in\R^d.
+\]
+Then
+\begin{equation}
+\sigma^2_t(\vh_t)
+\ge
+\frac{1}{L^2}\,\sigma^2_t(\vq_t).
+\label{eq:decoder-lower-bound}
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Fix any measurable predictor $\vphi_t:\gZ\times\gV\to\R^d$. Then $\mD_t\circ \vphi_t$ is a measurable predictor of $\vq_t$ from $(z,s_t)$. By Proposition~\ref{prop:cond-var-variational},
+\[
+\sigma^2_t(\vq_t)
+\le
+\E\|\vq_t-\mD_t(\vphi_t(z,s_t))\|_2^2.
+\]
+Using $\vq_t=\mD_t(\vh_t)$ and the Lipschitz property,
+\[
+\E\|\vq_t-\mD_t(\vphi_t(z,s_t))\|_2^2
+\le
+L^2\,\E\|\vh_t-\vphi_t(z,s_t)\|_2^2.
+\]
+Taking the infimum over $\vphi_t$ and applying Proposition~\ref{prop:cond-var-variational} again yields
+$\sigma^2_t(\vq_t)\le L^2\,\sigma^2_t(\vh_t)$, i.e.\ Eq.~\ref{eq:decoder-lower-bound}.
+\end{proof}
+
+
+
+%% ---- M1: Exponential decay ----
+
+\subsection{Exponential decay under task retrieval (\texttt{M1})}
+\label{subsec:m1-exp-decay}
+
+\begin{prop}[Sufficient conditions for exponential posterior concentration]
+\label{prop:posterior-exp-concentration}
+Assume the task retrieval regime \textnormal{(\texttt{M1})} with a finite training latent set
+$\gZ_{\mathrm{train}}=[K]$, and suppose:
+\begin{enumerate}
+\item[\textnormal{(B1)}] \textit{Positive prior.}
+$
+\pi_k:=\P(z=k)>0
+$
+for all $k\in [K]$.
+
+\item[\textnormal{(B2)}] \textit{Ergodicity.}
+For each \(k\), the transition matrix \(\mP_k\) on \(\gV\), defined by
+$
+\mP_k(a,b):=\vp_{k,a}(b),
+$
+is irreducible and aperiodic.
+
+\item[\textnormal{(B3)}] \textit{Common support and identifiability.}
+For every \(k\neq k'\),
+\[
+\mP_k(a,b)>0 \iff \mP_{k'}(a,b)>0
+\qquad\text{for all }a,b\in\gV,
+\]
+and there exists \(a\in\gV\) such that
+$
+\vp_{k,a}\neq \vp_{k',a}.
+$
+\end{enumerate}
+Then there exist constants \(C,c>0\) such that
+\[
+\delta_t \le Ce^{-ct}
+\qquad\text{for all }t\ge 1.
+\]
+\end{prop}
+
+\begin{proof}
+Fix \(k\neq k'\), and let \(\P_k\) denote the law of \((s_t)\) under latent \(z=k\).
+By Bayes' rule,
+\[
+\frac{\alpha_{t,k'}}{\alpha_{t,k}}
+=
+\frac{\pi_{k'}\,q_{k'}(s_1)}{\pi_k\,q_k(s_1)}
+e^{-\Lambda_t^{k,k'}},
+\qquad
+\Lambda_t^{k,k'}
+:=
+\sum_{\tau=1}^{t-1}
+\log\frac{\mP_k(s_\tau,s_{\tau+1})}{\mP_{k'}(s_\tau,s_{\tau+1})}.
+\]
+Since \(\gV\) is finite, the prefactor is bounded \(\P_k\)-almost surely by a finite
+constant \(C_{k,k'}^{(0)}\), so
+\[
+\alpha_{t,k'}\le C_{k,k'}^{(0)}e^{-\Lambda_t^{k,k'}}.
+\]
+
+Now define the edge chain \(Y_\tau:=(s_\tau,s_{\tau+1})\), which takes values in
+\[
+\mathcal E:=\{(a,b)\in\gV^2:\mP_k(a,b)>0\}.
+\]
+By \textnormal{(B3)}, \(\mathcal E\) is independent of \(k\). Under \(\P_k\), \((Y_\tau)\) is a
+finite-state Markov chain with transition matrix
+\[
+\mQ_k\bigl((a,b),(u,v)\bigr)=\mathbf 1\{u=b\}\mP_k(b,v).
+\]
+Since \(\mP_k\) is irreducible and aperiodic, so is \(\mQ_k\). Its stationary distribution is
+\[
+\eta_k(a,b):=\vomega_k(a)\mP_k(a,b),
+\]
+where \(\vomega_k\) is the stationary distribution of \(\mP_k\).
+
+Define
+\[
+g_{k,k'}(a,b):=\log\frac{\mP_k(a,b)}{\mP_{k'}(a,b)},
+\qquad (a,b)\in\mathcal E.
+\]
+Then \(\Lambda_t^{k,k'}=\sum_{\tau=1}^{t-1} g_{k,k'}(Y_\tau)\), and the stationary mean of
+\(g_{k,k'}\) under \(\eta_k\) is
+\[
+d(k,k')
+=
+\sum_{(a,b)\in\mathcal E}\eta_k(a,b)g_{k,k'}(a,b)
+=
+\sum_{a\in\gV}\vomega_k(a)\KL\!\bigl(\vp_{k,a}\,\|\,\vp_{k',a}\bigr).
+\]
+By \textnormal{(B3)}, the KL terms are well defined and at least one is strictly positive; since
+\(\mP_k\) is irreducible on a finite state space, \(\vomega_k(a)>0\) for all \(a\). Hence
+\(d(k,k')>0\).
+
+Set \(\gamma_{k,k'}:=\tfrac12 d(k,k')\). Since \((Y_\tau)\) is a finite-state ergodic Markov
+chain and \(g_{k,k'}\) is bounded, \citet[Theorem~3]{chung2012chernoff} gives constants
+\(C_{k,k'}^{(1)},c_{k,k'}^{(1)}>0\) such that
+\[
+\P_k\!\left(\Lambda_t^{k,k'}\le \gamma_{k,k'}t\right)
+\le
+C_{k,k'}^{(1)}e^{-c_{k,k'}^{(1)}t}
+\qquad\text{for all }t\ge 1.
+\]
+Therefore,
+\[
+\E_k[\alpha_{t,k'}]
+\le
+\P_k\!\left(\Lambda_t^{k,k'}\le \gamma_{k,k'}t\right)
++
+C_{k,k'}^{(0)}e^{-\gamma_{k,k'}t}
+\le
+C_{k,k'}^{(2)}e^{-c_{k,k'}^{(2)}t}
+\]
+for suitable constants \(C_{k,k'}^{(2)},c_{k,k'}^{(2)}>0\). Summing over \(k'\neq k\) gives
+\[
+\E_k[1-\alpha_{t,k}]
+=
+\sum_{k'\neq k}\E_k[\alpha_{t,k'}]
+\le
+C_k e^{-c_k t}.
+\]
+Averaging over \(k\in[K]\) with weights \(\pi_k\) yields
+\[
+\delta_t
+=
+\sum_{k=1}^K \pi_k\,\E_k[1-\alpha_{t,k}]
+\le
+Ce^{-ct},
+\]
+as claimed.
+\end{proof}
+
+\begin{rmk}[Sufficient conditions in practice]
+\label{rem:posterior-exp-interpretation}
+If
+\[
+\vp_{k,a}(b)>0
+\qquad\text{for all } k,\ a,\ b,
+\]
+then each \(\mP_k\) is strictly positive, hence ergodic, and all tasks have common
+support. Thus \textnormal{(B2)} and the support part of \textnormal{(B3)} hold
+automatically. The remaining condition is identifiability: for every \(k\neq k'\),
+there exists \(a\in\gV\) such that \(\vp_{k,a}\neq \vp_{k',a}\).
+
+This is generic, for instance, when the rows \(\{\vp_{k,a}\}_{a\in\gV}\) are drawn
+from Dirichlet distributions with strictly positive concentration parameters. In the
+i.i.d.\ setting \texttt{E1}, where \(\vp_{k,a}\) does not depend on \(a\), this
+reduces to pairwise distinct emission distributions.
+\end{rmk}
+
 \begin{thm}[Task retrieval admits exponentially small conditional variance]
 \label{thm:retrieval-exp-variance}
 Assume the task retrieval regime \textnormal{(\texttt{M1})} with a finite training latent set
-\[
-\gZ_{\mathrm{train}}=\{1,\dots,K\}.
-\]
-For each $a\in\gV$ and $k\le K$, let
-\[
-\vp_{k,a}
-:=
-\bigl(\P(s_{t+1}=b\mid z=k,s_t=a)\bigr)_{b\in\gV}
-\in\R^{|\gV|},
-\]
-and let
 $
-\alpha_{t,k}:=\P(z=k\mid s_{\le t})
+\gZ_{\mathrm{train}}=[K].
 $
-be the Bayesian posterior over tasks. Then the Bayes-optimal predictor can be written as
-\begin{equation}
-\vq_t = \sum_{k=1}^K \alpha_{t,k}\, \vp_{k,s_t}.
-\label{eq:q_retrieval}
-\end{equation}
 If the posterior error
 $
 \delta_t:=\E[1-\alpha_{t,z}]
@@ -76,175 +361,65 @@ satisfies
 $
 \delta_t \le C e^{-ct}
 $
-for some constants $C,c>0$, then
+for some constants $C,c>0$ (see Proposition~\ref{prop:posterior-exp-concentration} for sufficient conditions), then
 \begin{equation}
-\sigma^2_t(\vq)\le 2 C e^{-ct}.
+\sigma^2_t(\vq_t)\le 2 C e^{-ct}.
 \label{eq:retrieval-exp-variance}
 \end{equation}
 In particular, the canonical Bayes-optimal representation $\widetilde{\vh}_t:=\vq_t$ satisfies
-\[
-\sigma^2_t(\widetilde{\vh})\le 2Ce^{-ct}.
-\]
+$
+\sigma^2_t(\widetilde{\vh}_t)\le 2Ce^{-ct}.
+$
 Thus exponentially fast collapse of conditional variance is achievable in \textnormal{(\texttt{M1})}.
 \end{thm}
 
-Proposition~\ref{prop:posterior-exp-concentration} below shows that the
-assumption $\delta_t\le Ce^{-ct}$ holds under standard identifiability
-conditions on the transition kernels.
-\begin{prop}[Sufficient conditions for exponential posterior concentration]
-    \label{prop:posterior-exp-concentration}
-    In the setting of Theorem~\ref{thm:retrieval-exp-variance}, assume:
-    \begin{enumerate}
-    \item[\textnormal{(B1)}] \(\rho_k:=\P(z=k)>0\) for every \(k\in\{1,\dots,K\}\).
-    
-    \item[\textnormal{(B2)}] For each \(k\), the transition matrix \(P_k\) on \(\gV\), defined by
-    \[
-    P_k(b\mid a):=\vp_{k,a}(b),
-    \]
-    is irreducible.
-    
-    \item[\textnormal{(B3)}] For every \(k\neq k'\), the kernels \(P_k\) and \(P_{k'}\) have the same support,
-    \[
-    P_k(b\mid a)>0 \iff P_{k'}(b\mid a)>0
-    \qquad\text{for all }a,b\in\gV,
-    \]
-    and \(P_k\neq P_{k'}\).
-    \end{enumerate}
-    Then there exist constants \(C,c>0\) such that
-    \[
-    \delta_t \le Ce^{-ct}\qquad\text{for all }t\ge 1.
-    \]
-    Consequently, Theorem~\ref{thm:retrieval-exp-variance} gives
-    \[
-    \sigma_t^2(\vq)\le 2Ce^{-ct}.
-    \]
-    \end{prop}
-    
-    \begin{proof}
-    Fix \(k\neq k'\). Let \(p_{k,t}(s_{1:t})\) denote the probability of the observed path
-    \(s_{1:t}\) under task \(k\), and consider the log-likelihood ratio
-    \[
-    L_t^{k,k'}
-    := \log \frac{p_{k,t}(s_{1:t})}{p_{k',t}(s_{1:t})}.
-    \]
-    Write
-    \[
-    L_t^{k,k'} = B_{k,k'}(s_1) + \Lambda_t^{k,k'},
-    \qquad
-    \Lambda_t^{k,k'}
-    :=\sum_{\tau=1}^{t-1}
-    \log\frac{P_k(s_{\tau+1}\mid s_\tau)}{P_{k'}(s_{\tau+1}\mid s_\tau)}.
-    \]
-    By \textnormal{(B3)}, the summands in \(\Lambda_t^{k,k'}\) are well defined on every
-    admissible transition. Since \(\gV\) is finite, they are bounded. The initial term
-    \(B_{k,k'}(s_1)\) contributes only a bounded factor to the likelihood ratio (and may be
-    \(+\infty\), in which case the posterior of \(k'\) is already zero), so it is irrelevant
-    for exponential rates.
-    
-    Under \(\P_k\), the edge process \(Y_\tau:=(s_\tau,s_{\tau+1})\) is a finite irreducible
-    Markov chain on the common support
-    \[
-    E:=\{(a,b)\in\gV^2: P_k(b\mid a)>0\}.
-    \]
-    Its stationary distribution is \(\bar\pi_k(a,b)=\pi_k(a)P_k(b\mid a)\), where \(\pi_k\) is
-    the stationary distribution of \(P_k\). Hence, by the ergodic theorem for irreducible
-    Markov chains \citep[Appendix C, Theorem~C.1]{levin2017markov},
-    \[
-    \frac{1}{t}\Lambda_t^{k,k'}
-    \longrightarrow
-    d(k,k')
-    :=
-    \sum_{a\in\gV}\pi_k(a)\,
-    \KL\!\bigl(P_k(\cdot\mid a)\,\|\,P_{k'}(\cdot\mid a)\bigr)
-    \qquad
-    \P_k\text{-a.s.}
-    \]
-    Because \(P_k\neq P_{k'}\) and \(\pi_k(a)>0\) for every \(a\in\gV\), one has
-    \(d(k,k')>0\).
-    
-    Now \(\Lambda_t^{k,k'}\) is an additive functional of the finite irreducible Markov chain
-    \(Y_\tau\). Therefore, the standard large-deviation bound for additive functionals of
-    Markov chains \citep[Theorem~3.1.2]{dembo2010large} implies that, for any
-    \(\eta\in(0,d(k,k'))\), there exist constants \(C_{k,k'},c_{k,k'}>0\) such that
-    \[
-    \P_k\!\left(\Lambda_t^{k,k'}\le \eta t\right)
-    \le C_{k,k'}e^{-c_{k,k'}t}
-    \qquad\text{for all }t\ge 1.
-    \]
-    
-    Bayes' rule gives
-    \[
-    \frac{\alpha_{t,k'}}{\alpha_{t,k}}
-    =
-    \frac{\rho_{k'}}{\rho_k}\,e^{-L_t^{k,k'}},
-    \]
-    and therefore, after absorbing the initial-state term into a constant,
-    \[
-    \alpha_{t,k'}\le C^{(0)}_{k,k'}e^{-\Lambda_t^{k,k'}}.
-    \]
-    Choosing \(\eta=d(k,k')/2\) and splitting according to the event
-    \(\{\Lambda_t^{k,k'}\le \eta t\}\), we obtain
-    \[
-    \E_k[\alpha_{t,k'}]
-    \le
-    \P_k\!\left(\Lambda_t^{k,k'}\le \eta t\right)
-    +
-    C^{(0)}_{k,k'}e^{-\eta t}
-    \le
-    C'_{k,k'}e^{-c'_{k,k'}t}.
-    \]
-    
-    Finally,
-    \[
-    1-\alpha_{t,k}=\sum_{k'\neq k}\alpha_{t,k'},
-    \]
-    so
-    \[
-    \E_k[1-\alpha_{t,k}]
-    \le \sum_{k'\neq k} C'_{k,k'}e^{-c'_{k,k'}t}
-    \le C_k e^{-c_k t}.
-    \]
-    Averaging over the true task \(k\) yields
-    \[
-    \delta_t
-    =
-    \E[1-\alpha_{t,z}]
-    =
-    \sum_{k=1}^K \rho_k\,\E_k[1-\alpha_{t,k}]
-    \le Ce^{-ct}.
-    \]
-    The bound on \(\sigma_t^2(\vq)\) then follows immediately from
-    Theorem~\ref{thm:retrieval-exp-variance}.
-    \end{proof}
-    
-\begin{rmk}[Sufficient conditions in practice]
-\label{rem:posterior-exp-interpretation}
-A simple sufficient condition for (B2)--(B3) is that all transition
-probabilities are strictly positive: $\vp_{k,a}(b)>0$ for all $k,a,b$.
-This holds whenever the rows of each transition matrix are drawn
-from a Dirichlet prior with positive concentration parameters,
-as in experiments \texttt{E1} and \texttt{E3}.
-In the i.i.d.\ setting of \texttt{E1}, the transition probabilities
-$\vp_{k,a}$ do not depend on~$a$, and (B2)--(B3) reduce to the
-requirement that the emission distributions are pairwise distinct.
-\end{rmk}
+\begin{proof}
+By Proposition~\ref{prop:cond-var-variational},
+\[
+\sigma^2_t(\vq_t)
+\le
+\E\|\vq_t-\vp_{z,s_t}\|_2^2,
+\]
+since $(z,s_t)\mapsto \vp_{z,s_t}$ is a measurable predictor from $(z,s_t)$.
+From Eq.~\ref{eq:q_retrieval},
+$
+\vq_t-\vp_{z,s_t}
+=
+\sum_{k\neq z}\alpha_{t,k}(\vp_{k,s_t}-\vp_{z,s_t}).
+$
+Each $\vp_{k,a}$ is a probability vector, so $\|\vp_{k,a}-\vp_{z,a}\|_2\le\sqrt{2}$, and the triangle inequality gives
+\[
+\|\vq_t-\vp_{z,s_t}\|_2^2
+\le
+2\Bigl(\sum_{k\neq z}\alpha_{t,k}\Bigr)^{\!2}
+= 2(1-\alpha_{t,z})^2
+\le 2(1-\alpha_{t,z}).
+\]
+Taking expectations yields
+$\sigma^2_t(\vq_t)\le 2\,\E[1-\alpha_{t,z}] = 2\delta_t \le 2Ce^{-ct}$.
+\end{proof}
+
+%% ---- M2: 1/t floor ----
+
+\subsection{The $1/t$ variance floor under context-based inference (\texttt{M2})}
+\label{subsec:m2-one-over-t}
 
 \begin{thm}[Context-based inference cannot beat the $1/t$ variance scale]
 \label{thm:context-one-over-t}
-Assume the context-based regime \textnormal{(\texttt{M2})}. Suppose the Bayes-optimal predictor takes the form
+Assume the context-based task-learning regime \textnormal{(\texttt{M2})}. Suppose the Bayes-optimal predictor takes the form
 \begin{equation}
 \vq_t = G_{s_t}(\widehat{\veta}_{t-1}),
 \label{eq:q_context_stat}
 \end{equation}
 where $\widehat{\veta}_{t-1}=T_{t-1}(s_{<t})\in\Xi$ is a prefix statistic
 estimating the task parameter $\veta(z)\in\Xi\subset\R^m$, and
-$G_a:\Xi\to\R^{|\gV|}$ is measurable for each $a\in\gV$.
+$G_a:\Xi\to\R^{V}$ is measurable for each $a\in\gV$.
 Assume the following two conditions hold.
 
 \begin{enumerate}
 \item[\textnormal{(A1)}] \textit{First-order approximation.}
 There exists a measurable matrix-valued map
-$\mJ:\gZ\times\gV\to\R^{|\gV|\times m}$ such that
+$\mJ:\gZ\times\gV\to\R^{V\times m}$ such that
 \begin{equation}
 \vq_t
 =
@@ -273,286 +448,47 @@ There exists $c_0>0$ such that for all sufficiently large $t$,
 
 Then
 \begin{equation}
-\sigma^2_t(\vq)\ge \frac{c_0}{2t} + o(t^{-1}),
+\sigma^2_t(\vq_t)\ge \frac{c_0}{2t} + o(t^{-1}),
 \label{eq:q_omega_one_over_t}
 \end{equation}
-and in particular $\sigma^2_t(\vq)=\Omega(t^{-1})$.
+and in particular $\sigma^2_t(\vq_t)=\Omega(t^{-1})$.
 \end{thm}
 
-\begin{cor}[Hidden-state variance lower bound under regular decoding]
-\label{cor:hidden-state-one-over-t}
-Under the hypotheses of Theorem~\ref{thm:context-one-over-t},
-if in addition $\vq_t$ is regularly decodable from $\vh_t$
-(Definition~\ref{def:regular-decodability}), then
-\[
-\sigma^2_t(\vh) = \Omega(t^{-1}).
-\]
-In particular, the hidden state cannot satisfy
-$\sigma^2_t(\vh)=o(t^{-1})$.
-\end{cor}
-
-%% ---- Auxiliary tools ----
-
-\begin{prop}[Variational form of conditional variance]
-\label{prop:cond-var-variational}
-Let $\mathcal G_t:=\sigma(z,s_t)$. For any square-integrable random vector $\mX_t\in\R^m$,
-\begin{equation}
-\sigma^2_t(\mX)
-=
-\inf_{\vphi_t:\gZ\times\gV\to\R^m}
-\E\|\mX_t-\vphi_t(z,s_t)\|_2^2,
-\label{eq:cond-var-variational}
-\end{equation}
-and the infimum is attained by
-\[
-\vphi_t^\star(z,s_t)=\E[\mX_t\mid z,s_t].
-\]
-\end{prop}
-
 \begin{proof}
-Write $\vm_t:=\E[\mX_t\mid \mathcal G_t]$. For any $\mathcal G_t$-measurable $\mU$,
-the decomposition $\mX_t-\mU=(\mX_t-\vm_t)+(\vm_t-\mU)$ yields
-\[
-\E\|\mX_t-\mU\|_2^2
-=\E\|\mX_t-\vm_t\|_2^2+\E\|\vm_t-\mU\|_2^2,
-\]
-since the cross term vanishes by the tower property.
-The unique minimizer is therefore $\mU=\vm_t$, and the minimum equals
-$\E\|\mX_t-\vm_t\|_2^2
-=\E[\Tr\Cov(\mX_t\mid \mathcal G_t)]
-=\sigma^2_t(\mX)$.
-\end{proof}
-
-\begin{rmk}[Connection to Eq.~\eqref{eq:cell-means}]
-\label{rem:cond-var-cell-means}
-Taking $\mX_t=\vh_t$ in Proposition~\ref{prop:cond-var-variational} gives
-\[
-\sigma^2_t
-=
-\inf_{\vphi_t:\gZ\times\gV\to\R^d}
-\E\|\vh_t-\vphi_t(z,s_t)\|_2^2.
-\]
-In particular, since $\vmu_{t,z,s_t}=\E[\vh_t\mid z,s_t]$ in Eq.~\eqref{eq:cell-means},
-\[
-\sigma^2_t
-=
-\E\|\vh_t-\vmu_{t,z,s_t}\|_2^2
-=
-\E\|\veps_t\|_2^2.
-\]
-Thus \texttt{P0} is exactly the statement $\sigma^2_t\to 0$.
-\end{rmk}
-
-\begin{prop}[Stable decoding transfers variance lower bounds]
-\label{prop:decoder-lower-bound}
-Suppose that for each $t$ there exists a map
-\[
-\mD_t:\R^d\to\R^{|\gV|}
-\]
-such that
-\[
-\vq_t=\mD_t(\vh_t)
-\qquad\text{a.s.}
-\]
-and $\mD_t$ is $L$-Lipschitz uniformly in $t$, i.e.
-\[
-\|\mD_t(\vx)-\mD_t(\vy)\|_2 \le L\|\vx-\vy\|_2
-\qquad
-\text{for all }\vx,\vy\in\R^d.
-\]
-Then
+Let $\mathcal G_t:=\sigma(z,s_t)$ and write
+$\vl_t:=\mJ(z,s_t)\bigl(\widehat{\veta}_{t-1}-\veta(z)\bigr)$.
+By Eq.~\ref{eq:q_context_linearization},
+$\vq_t = G_{s_t}(\veta(z)) + \vl_t + \vr_t$.
+Since $G_{s_t}(\veta(z))$ is $\mathcal G_t$-measurable,
+$\sigma^2_t(\vq_t)=\sigma^2_t(\vl_t+\vr_t)$.
+Denoting the $\mathcal G_t$-centered residuals by
+$\tilde\vl_t:=\vl_t-\E[\vl_t\mid \mathcal G_t]$ and
+$\tilde\vr_t:=\vr_t-\E[\vr_t\mid \mathcal G_t]$,
+the inequality $\|\vu+\vv\|_2^2\ge\tfrac12\|\vu\|_2^2-\|\vv\|_2^2$ gives
 \begin{equation}
-\sigma^2_t(\vh)
+\sigma^2_t(\vq_t)
 \ge
-\frac{1}{L^2}\,\sigma^2_t(\vq).
-\label{eq:decoder-lower-bound}
-\end{equation}
-\end{prop}
-
-\begin{proof}
-Fix any measurable predictor $\vphi_t:\gZ\times\gV\to\R^d$. Then $\mD_t\circ \vphi_t$ is a measurable predictor of $\vq_t$ from $(z,s_t)$. By Proposition~\ref{prop:cond-var-variational},
-\[
-\sigma^2_t(\vq)
-\le
-\E\|\vq_t-\mD_t(\vphi_t(z,s_t))\|_2^2.
-\]
-Using $\vq_t=\mD_t(\vh_t)$ and the Lipschitz property,
-\[
-\E\|\vq_t-\mD_t(\vphi_t(z,s_t))\|_2^2
-\le
-L^2\,\E\|\vh_t-\vphi_t(z,s_t)\|_2^2.
-\]
-Taking the infimum over $\vphi_t$ and applying Proposition~\ref{prop:cond-var-variational} again yields
-\[
-\sigma^2_t(\vq)\le L^2 \sigma^2_t(\vh),
-\]
-which is equivalent to \eqref{eq:decoder-lower-bound}.
-\end{proof}
-
-%% ---- Proofs of main results ----
-
-\begin{proof}[Proof of Theorem~\ref{thm:retrieval-exp-variance}]
-By Proposition~\ref{prop:cond-var-variational},
-\[
-\sigma^2_t(\vq)
-\le
-\E\|\vq_t-\vp_{z,s_t}\|_2^2,
-\]
-since $(z,s_t)\mapsto \vp_{z,s_t}$ is a measurable predictor from $(z,s_t)$.
-
-Using \eqref{eq:q_retrieval},
-\[
-\vq_t-\vp_{z,s_t}
-=
-\sum_{k\neq z}\alpha_{t,k}\bigl(\vp_{k,s_t}-\vp_{z,s_t}\bigr).
-\]
-Because each $\vp_{k,a}$ is a probability vector, $\|\vp_{k,a}\|_2\le 1$, and hence
-\[
-\|\vp_{k,a}-\vp_{z,a}\|_2\le \sqrt{2}\le 2.
-\]
-Therefore
-\[
-\|\vq_t-\vp_{z,s_t}\|_2
-\le
-\sum_{k\neq z}\alpha_{t,k}\|\vp_{k,s_t}-\vp_{z,s_t}\|_2
-\le
-\sqrt{2}\sum_{k\neq z}\alpha_{t,k}
-=
-\sqrt{2}\,(1-\alpha_{t,z}).
-\]
-Squaring and using $0\le 1-\alpha_{t,z}\le 1$ gives
-\[
-\|\vq_t-\vp_{z,s_t}\|_2^2
-\le
-2(1-\alpha_{t,z})^2
-\le
-2(1-\alpha_{t,z}).
-\]
-Taking expectation yields
-\[
-\sigma^2_t(\vq)\le 2\,\E[1-\alpha_{t,z}] = 2\delta_t.
-\]
-The bound \eqref{eq:retrieval-exp-variance} follows immediately from $\delta_t\le Ce^{-ct}$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:context-one-over-t}]
-Let $\mathcal G_t:=\sigma(z,s_t)$ and define
-\[
-\va_t:=G_{s_t}(\veta(z)),
-\qquad
-\vl_t:=\mJ(z,s_t)\bigl(\widehat{\veta}_{t-1}-\veta(z)\bigr).
-\]
-Then \eqref{eq:q_context_linearization} becomes
-\[
-\vq_t = \va_t + \vl_t + \vr_t.
-\]
-Since $\va_t$ is $\mathcal G_t$-measurable, adding or subtracting it does not change conditional variance, so
-\[
-\sigma^2_t(\vq)=\sigma^2_t(\vl+\vr).
-\]
-Equivalently, by Proposition~\ref{prop:cond-var-variational},
-\[
-\sigma^2_t(\vq)
-=
-\E\Bigl\|
-(\vl_t-\E[\vl_t\mid \mathcal G_t])
-+
-(\vr_t-\E[\vr_t\mid \mathcal G_t])
-\Bigr\|_2^2.
-\]
-Set
-\[
-\tilde\vl_t:=\vl_t-\E[\vl_t\mid \mathcal G_t],
-\qquad
-\tilde\vr_t:=\vr_t-\E[\vr_t\mid \mathcal G_t].
-\]
-Using the inequality
-\[
-\|\vu+\vv\|_2^2 \ge \frac12\|\vu\|_2^2-\|\vv\|_2^2,
-\]
-we obtain
-\begin{equation}
-\sigma^2_t(\vq)
-\ge
-\frac12\,\E\|\tilde\vl_t\|_2^2
+\tfrac12\,\E\|\tilde\vl_t\|_2^2
 -
 \E\|\tilde\vr_t\|_2^2.
 \label{eq:q_lower_decomp}
 \end{equation}
-
-We first control the main term. Since $\mJ(z,s_t)$ and $\veta(z)$ are $\mathcal G_t$-measurable,
-\[
-\Cov(\vl_t\mid \mathcal G_t)
-=
-\mJ(z,s_t)\Cov(\widehat{\veta}_{t-1}\mid \mathcal G_t)\mJ(z,s_t)^\top.
-\]
-Hence
-\begin{align}
+Since $\mJ(z,s_t)$ is $\mathcal G_t$-measurable,
+\begin{equation}
 \E\|\tilde\vl_t\|_2^2
-&=
-\E\!\left[\operatorname{tr}\Cov(\vl_t\mid \mathcal G_t)\right] \nonumber\\
-&=
+=
 \E\!\left[
 \operatorname{tr}\!\Bigl(
 \mJ(z,s_t)\Cov(\widehat{\veta}_{t-1}\mid z,s_t)\mJ(z,s_t)^\top
 \Bigr)
-\right] \nonumber\\
-&\ge \frac{c_0}{t},
+\right]
+\ge \frac{c_0}{t}
 \label{eq:linear_lower_bound}
-\end{align}
-by \eqref{eq:nondegenerate_stat_fluctuation}.
-
-Next, we bound the remainder term. By Jensen's inequality,
-\[
-\E\|\E[\vr_t\mid \mathcal G_t]\|_2^2 \le \E\|\vr_t\|_2^2.
-\]
-Therefore
-\[
-\E\|\tilde\vr_t\|_2^2
-=
-\E\|\vr_t-\E[\vr_t\mid \mathcal G_t]\|_2^2
-\le
-2\E\|\vr_t\|_2^2 + 2\E\|\E[\vr_t\mid \mathcal G_t]\|_2^2
-\le
-4\E\|\vr_t\|_2^2
-=
-o(t^{-1}),
-\]
-by~(A1). Combining this with \eqref{eq:q_lower_decomp} and \eqref{eq:linear_lower_bound} yields
-\[
-\sigma^2_t(\vq)
-\ge
-\frac{c_0}{2t}+o(t^{-1}),
-\]
-which proves \eqref{eq:q_omega_one_over_t}.
+\end{equation}
+by~(A2), while $\E\|\tilde\vr_t\|_2^2 \le \E\|\vr_t\|_2^2 = o(t^{-1})$ by~(A1).
+Substituting into Eq.~\ref{eq:q_lower_decomp} yields
+$\sigma^2_t(\vq_t) \ge c_0/(2t)+o(t^{-1})$.
 \end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:hidden-state-one-over-t}]
-By Theorem~\ref{thm:context-one-over-t},
-$\sigma^2_t(\vq) \ge c_0/(2t) + o(t^{-1})$.
-Regular decodability gives
-$\sigma^2_t(\vq) \le C\,\sigma^2_t(\vh)$, so
-$\sigma^2_t(\vh) \ge c_0/(2Ct) + o(t^{-1})$.
-\end{proof}
-
-%% ---- Remarks ----
-
-\begin{rmk}[Sufficient conditions for regular decodability]
-\label{rem:regular-decode-sufficient}
-Regular decodability (Definition~\ref{def:regular-decodability}) is the minimal
-condition needed to transfer the $\Omega(t^{-1})$ lower bound from the prediction
-$\vq_t$ to the hidden state $\vh_t$. It is satisfied whenever:
-\begin{enumerate}
-\item[(i)] each $\mD_t$ is uniformly $L$-Lipschitz, with $C=L^2$
-(Proposition~\ref{prop:decoder-lower-bound});
-\item[(ii)] each $\mD_t$ is $C^1$ with
-$\sup_t\|\nabla \mD_t\|_{\mathrm{op}}\le L$ on the support of $\vh_t$;
-\item[(iii)] more generally, whenever the decoder family $\{\mD_t\}$ is
-equicontinuous on the support of $\vh_t$.
-\end{enumerate}
-In practice, the Lipschitz condition~(i) suffices for all standard decoder
-architectures.
-\end{rmk}
 
 \begin{rmk}[Interpretation and application of Theorem~\ref{thm:context-one-over-t}]
 \label{rem:context-thm-interpretation}
@@ -567,14 +503,37 @@ To apply the theorem in concrete settings, one verifies~(A1)--(A2);
 the next proposition provides a standard smooth sufficient condition, and the subsequent corollaries verify it in \texttt{E1}--\texttt{E3}.
 \end{rmk}
 
-%% ---- Smooth sufficient condition ----
+\begin{cor}[Hidden-state variance lower bound under regular decoding]
+\label{cor:hidden-state-one-over-t}
+Under the hypotheses of Theorem~\ref{thm:context-one-over-t},
+if in addition $\vq_t$ is regularly decodable from $\vh_t$
+(Definition~\ref{def:regular-decodability}), then
+\[
+\sigma^2_t(\vh_t) = \Omega(t^{-1}).
+\]
+In particular, the hidden state cannot satisfy
+$\sigma^2_t(\vh_t)=o(t^{-1})$.
+\end{cor}
+
+\begin{proof}
+By Theorem~\ref{thm:context-one-over-t},
+$\sigma^2_t(\vq_t) \ge c_0/(2t) + o(t^{-1})$.
+Regular decodability gives
+$\sigma^2_t(\vq_t) \le C\,\sigma^2_t(\vh_t)$, so
+$\sigma^2_t(\vh_t) \ge c_0/(2Ct) + o(t^{-1})$.
+\end{proof}
+
+%% ---- Verification ----
+
+\subsection{Smooth sufficient conditions and verification in \texttt{E1}--\texttt{E3}}
+\label{subsec:verification-e1e3}
 
 \begin{prop}[A standard smooth sufficient condition for Theorem~\ref{thm:context-one-over-t}]
 \label{prop:delta-method-sufficient}
 Assume the setup of Theorem~\ref{thm:context-one-over-t}, and suppose moreover that:
 
 \begin{enumerate}
-\item[(i)] there is an open neighborhood $U\subset\Theta$ containing $\veta(\gZ)$ such that
+\item[(i)] there is an open neighborhood $U\subset\Xi$ containing $\veta(\gZ)$ such that
 each $G_a$ is $C^2$ on $U$;
 
 \item[(ii)] the Hessians are uniformly bounded on $U$:
@@ -592,7 +551,7 @@ each $G_a$ is $C^2$ on $U$;
 \item[(iv)] there exists $c_0>0$ such that for all sufficiently large $t$,
 \begin{equation}
 \E\!\left[
-\operatorname{tr}\!\Bigl(
+\Tr\!\Bigl(
 \nabla G_{s_t}(\veta(z))
 \,\Cov(\widehat{\veta}_{t-1}\mid z,s_t)\,
 \nabla G_{s_t}(\veta(z))^\top
@@ -604,13 +563,13 @@ each $G_a$ is $C^2$ on $U$;
 \end{enumerate}
 
 Then conditions~(A1)--(A2) of Theorem~\ref{thm:context-one-over-t} hold with
-\[
+$
 \mJ(z,s_t)=\nabla G_{s_t}(\veta(z)).
-\]
+$
 Consequently,
-\[
-\sigma^2_t(\vq)=\Omega(t^{-1}).
-\]
+$
+\sigma^2_t(\vq_t)=\Omega(t^{-1}).
+$
 \end{prop}
 
 \begin{proof}
@@ -625,7 +584,7 @@ G_{s_t}(\vtheta_0)
 +
 \vr_t,
 \]
-where, by \eqref{eq:uniform-hessian-bound}, there exists $C<\infty$ such that
+where, by Eq.~\ref{eq:uniform-hessian-bound}, there exists $C<\infty$ such that
 \[
 \|\vr_t\|_2\le C\|\widehat{\veta}_{t-1}-\vtheta_0\|_2^2.
 \]
@@ -639,8 +598,8 @@ O(t^{-2})
 =
 o(t^{-1}),
 \]
-by \eqref{eq:fourth-moment-root-t}. This verifies~(A1) with
-$\mJ(z,s_t)=\nabla G_{s_t}(\veta(z))$. Assumption~\eqref{eq:smooth-nondegenerate}
+by Eq.~\ref{eq:fourth-moment-root-t}. This verifies~(A1) with
+$\mJ(z,s_t)=\nabla G_{s_t}(\veta(z))$. Assumption~Eq.~\ref{eq:smooth-nondegenerate}
 is exactly~(A2), so the conclusion follows from
 Theorem~\ref{thm:context-one-over-t}.
 \end{proof}
@@ -648,12 +607,10 @@ Theorem~\ref{thm:context-one-over-t}.
 \begin{rmk}[Linear predictors]
 \label{rem:linear-predictor}
 When $G_a$ is linear (or affine) in $\veta$, the remainder $\vr_t$ in
-\eqref{eq:q_context_linearization} vanishes identically, so only the
+Eq.~\ref{eq:q_context_linearization} vanishes identically, so only the
 nondegeneracy condition~(A2) needs to be verified.
 All three experiments \texttt{E1}--\texttt{E3} fall into this case.
 \end{rmk}
-
-%% ---- Verification corollaries: E1, E2, E3 ----
 
 \begin{cor}[Verification in \texttt{E1}: empirical unigram]
 \label{cor:e1-verify}
@@ -670,7 +627,7 @@ parameter $\vp(z)\in\mathrm{int}(\Delta^{S-1})$, and let the predictor under
 Assume
 \begin{equation}
 \inf_{z\in\gZ}
-\operatorname{tr}\!\Bigl(
+\Tr\!\Bigl(
 \diag(\vp(z))-\vp(z)\vp(z)^\top
 \Bigr)
 >0.
@@ -678,7 +635,7 @@ Assume
 \end{equation}
 Then the assumptions of Theorem~\ref{thm:context-one-over-t} hold, and hence
 \[
-\sigma^2_t(\vq)=\Omega(t^{-1}).
+\sigma^2_t(\vq_t)=\Omega(t^{-1}).
 \]
 \end{cor}
 
@@ -693,7 +650,7 @@ The multinomial covariance gives
 \frac{t-1}{(t-1+S\alpha)^2}
 \bigl(\diag(\vp(z))-\vp(z)\vp(z)^\top\bigr),
 \]
-so \eqref{eq:nondegenerate_stat_fluctuation} holds by \eqref{eq:e1-nondeg}.
+so Eq.~\ref{eq:nondegenerate_stat_fluctuation} holds by Eq.~\ref{eq:e1-nondeg}.
 \end{proof}
 
 \begin{cor}[Verification in \texttt{E2}: ridge / running OLS]
@@ -719,7 +676,7 @@ with $\varepsilon_\tau$ conditionally mean-zero and variance $\sigma^2>0$. Let
 \]
 Then the assumptions of Theorem~\ref{thm:context-one-over-t} hold, and hence
 \[
-\sigma^2_t(\vq)=\Omega(t^{-1}).
+\sigma^2_t(\vq_t)=\Omega(t^{-1}).
 \]
 \end{cor}
 
@@ -739,7 +696,7 @@ $\Cov(\widehat{\vbeta}_{t-1}^{\mathrm{ridge}}\mid z,\vx_t)
 =
 \frac{\sigma^2 d}{t}+o(t^{-1}),
 \]
-where $d=\dim(\vbeta)$, yielding \eqref{eq:nondegenerate_stat_fluctuation} with $c_0=\sigma^2 d/2$.
+where $d=\dim(\vbeta)$, yielding Eq.~\ref{eq:nondegenerate_stat_fluctuation} with $c_0=\sigma^2 d/2$.
 \end{proof}
 
 \begin{cor}[Verification in \texttt{E3}: empirical bigram]
@@ -767,7 +724,7 @@ and all states $a$,
 \end{equation}
 Then the assumptions of Theorem~\ref{thm:context-one-over-t} hold, and hence
 \[
-\sigma^2_t(\vq)=\Omega(t^{-1}).
+\sigma^2_t(\vq_t)=\Omega(t^{-1}).
 \]
 \end{cor}
 
@@ -785,16 +742,14 @@ Uniform ergodicity gives $N_{a\cdot}(t{-}1)=\pi_z(a)t+O_p(\sqrt{t})$, so
 \]
 with $\operatorname{tr}\widetilde{\mSigma}_a(z)\ge c\,\lambda_*$ for some $c>0$
 depending only on $\pi_*$ and $\alpha$. Averaging over $s_t$ yields
-\eqref{eq:nondegenerate_stat_fluctuation}.
+Eq.~\ref{eq:nondegenerate_stat_fluctuation}.
 \end{proof}
-
-%% ---- Summary ----
 
 \begin{rmk}[Summary]
 \label{rem:e1e3-one-over-t}
 In all three experiments the context-based predictor is linear in the empirical
 statistic $\widehat{\veta}_{t-1}$, whose $t^{-1/2}$-scale fluctuations yield
-$\sigma^2_t(\vq)=\Omega(t^{-1})$ via Theorem~\ref{thm:context-one-over-t}.
+$\sigma^2_t(\vq_t)=\Omega(t^{-1})$ via Theorem~\ref{thm:context-one-over-t}.
 Under regular decodability, the same lower bound transfers to $\vh_t$
 (Corollary~\ref{cor:hidden-state-one-over-t}).
 \end{rmk}

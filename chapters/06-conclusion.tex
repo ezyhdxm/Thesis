@@ -97,9 +97,10 @@ geometry in properties of the training distribution and proved three
 informal theorems: a realization result showing that the task-vector
 subspace can implement Bayesian inference, a variance bound establishing
 that out-of-distribution inference is inherently noisier under finite
-context, and a decoder lower bound proving that accurate
-out-of-distribution prediction cannot remain confined to a
-low-dimensional subspace.
+context, and a distance lower bound proving that accurate
+out-of-distribution prediction forces representations away from the
+task-vector subspace when the latent dimension exceeds the subspace
+dimension.
 Controlled synthetic experiments confirmed that task vectors implement
 approximate Bayesian inference via convex combinations whose coefficients
 track the posterior, that in-distribution and out-of-distribution

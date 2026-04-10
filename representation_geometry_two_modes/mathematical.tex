@@ -89,6 +89,6 @@ Since ID latents are supported on $\gZ'$ of size $K$, the prediction probability
 \begin{thm}[Informal; internal geometry mirrors Bayesian inference]
 \label{thm:bayes_realization_from_hidden}
 Under the probabilistic framework, suppose \texttt{P0}---\texttt{P3} hold at a given layer and position $t$. Then under certain conditions, there exists a transformer such that its prediction probability on ID sequences approximates Eq.~\ref{eq:bayes}.
-%Under some assumptions, suppose that at some layer and position $t$, the hidden representation $\vh_t$ satisfies~\eqref{eq:additive_interp_main} and~\eqref{eq:posterior_alignment_main}. Then there exists a choice of the remaining transformer layers such that the finalnext-token prediction approximates~\eqref{eq:bayes}. 
+%Under some assumptions, suppose that at some layer and position $t$, the hidden representation $\vh_t$ satisfies~Eq.~\ref{eq:additive_interp_main} and~Eq.~\ref{eq:posterior_alignment_main}. Then there exists a choice of the remaining transformer layers such that the finalnext-token prediction approximates~Eq.~\ref{eq:bayes}. 
 \end{thm}
 The detailed statement and proof of the above Theorem are in Appendix~\ref{app:transformer-construct}. 

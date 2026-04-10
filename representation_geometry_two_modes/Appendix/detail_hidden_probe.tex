@@ -49,7 +49,7 @@ group $A$ after accounting for all other groups:
   \label{eq:partial-r2}
 \end{equation}
 where $R^2_{-A}$ denotes the $R^2$ of the \emph{reduced} model obtained
-from~\eqref{eq:ols-probe} by dropping only the regressors in group $A$
+from~Eq.~\ref{eq:ols-probe} by dropping only the regressors in group $A$
 (task, token, or logit), while keeping the intercept $\vb$ and the remaining
 two groups (read the subscript ``$-A$'' as ``without $A$'').
 Partial $R^2$ isolates a feature's contribution from shared variance:
@@ -96,7 +96,7 @@ decomposition.
   partopsep=0pt,
 ]
   \item \textit{Joint fit.}
-  The joint model~\eqref{eq:ols-probe} achieves
+  The joint model~Eq.~\ref{eq:ols-probe} achieves
   $R^2_{\mathrm{joint}}\in[0.92,0.97]$ across all layers, so task
   identity, token identity, and the output logit together give a
   near-complete linear account of $\bar{\vh}_t$ at late context positions.
@@ -145,4 +145,4 @@ is already encoded in the logit---decreases.
 Equivalently, $\hat{\vp}_t$ at late layers absorbs information about
 both the task $z$ and the current token $s_t$, making the raw task
 identity redundant given the logit, and degrading the fit of the
-additive model in Eq.~\eqref{eq:additive_interp_main}.
+additive model in Eq.~\ref{eq:additive_interp_main}.

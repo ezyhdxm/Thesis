@@ -63,8 +63,9 @@ geometry, and generalization behavior through three main findings.
 \begin{enumerate}
   \item \textbf{A principled framework unifies representation geometry and
     generalization.}
-    Under a latent-variable perspective, a model maps latent tasks to task vectors,
-    and task inference hinges on task-vector geometry
+    We mathematically define task vectors as representations of latent tasks, and
+    characterize two distinct inference modes: Bayesian task retrieval and
+    extrapolative task learning
     (Section~\ref{sec:ch5:math}).
   \item \textbf{Task-vector geometry governs Bayesian task retrieval.}
     For in-distribution sequences, the model infers latent tasks by adjusting the
@@ -366,53 +367,57 @@ Under regularity conditions, $\sigma_t^2$ can decay exponentially under
 \end{theorem}
 
 \noindent
-In addition, \texttt{M2} requires sufficient representational capacity.
-Fix $a_\star \in \mathcal{V}$ and suppose that, for all sufficiently
-large~$t$, the hidden states $\vh_t$ are Lipschitz-continuous in~$z$ near some
-$z_0$, lie approximately within a $k_\star$-dimensional subspace, and are
-decoded into the predicted next-token distribution $\hat{\boldsymbol{p}}_t$
-via a locally $L_t$-Lipschitz map.
-A packing argument (Section~\ref{app:ch5:simplex-packing}) shows that if the
-local rank of $z \mapsto \Pr(\cdot \mid z, a_\star)$ exceeds $k_\star$, then
-$L_t$ must grow without bound.
-Denoting by $R_t$ the radius of the hidden states within the subspace:
+Further, if the latent space $\gZ$ has high intrinsic dimension, the task-vector
+subspace does not have enough capacity to support \texttt{M2}.
+More formally, let
+$\mathcal{T} := \operatorname{span}(\vtheta_2 - \vtheta_1, \ldots,
+  \vtheta_K - \vtheta_1)$
+denote the task-vector subspace with $k_\star := \dim(\mathcal{T})$, and let
+$\mathcal{S} := \vnu_{a_\star} + \mathcal{T}$ be the shifted task subspace.
+Fix $a_\star \in \gV$ and $z_0 \in \operatorname{int}(\gZ)$.
+Assume \texttt{P0} and denote the limit cell mean
+$\vmu_\star(z) := \lim_{t \to \infty} \vmu_{t,z,a_\star}$.
+Let $d_0$ denote the latent degrees of freedom that affect
+$\Pr(\cdot \mid z, a_\star)$ near $z_0$.
 
-\begin{theorem}[Quantitative decoder lower bound under \texttt{M2}; informal]%
+\begin{theorem}[Distance to task subspace lower bound; informal]%
 \label{thm:ch5:simplex-escape}
-If the local rank
-$d_0 := \operatorname{rank}\nabla_z \Pr(\cdot \mid z_0, a_\star) > k_\star$,
-then under regularity conditions there exist constants
-$r_{\mathrm{loc}}, c > 0$ such that for every $0 < \rho < r_{\mathrm{loc}}$
-and all sufficiently large~$t$,
+Assume \texttt{P0}.
+Suppose that on some neighborhood $U \ni z_0$, the prediction
+$\hat{\boldsymbol{p}}(z)$ decoded from $\vmu_\star(z)$ is locally
+$L$-Lipschitz, that
+$\|\hat{\boldsymbol{p}}(z) - \Pr(\cdot \mid z, a_\star)\| \le \delta$
+for all $z \in U$, and that $\{\vmu_\star(z) : z \in U\}$ is bounded.
+Then there exist local constants $c, C > 0$ such that
 \[
-  L_t
+  \sup_{z \in U} \inf_{\boldsymbol{c} \in \mathcal{S}}
+    \|\vmu_\star(z) - \boldsymbol{c}\|_2
   \;\ge\;
-  c\,\frac{\rho}{R_t}
-  \Bigl[
-    \bigl(\tfrac{r_{\mathrm{loc}}}{\rho}\bigr)^{d_0/k_\star} - 1
-  \Bigr].
+  \frac{c - \delta}{L}
+  \;-\;
+  \frac{C}{2^{d_0/k_\star} - 1}.
 \]
 \end{theorem}
 
 \noindent
-See Section~\ref{app:ch5:variance-rate} for the formal variance bound and
-Section~\ref{app:ch5:simplex-packing} for the full packing theorem and proof.
+See Section~\ref{app:ch5:simplex-packing} for the formal theorem and proof,
+and Section~\ref{app:ch5:variance-rate} for further discussion.
 
 \begin{remark}
 Together, Theorems~\ref{thm:ch5:conditional-variance}
 and~\ref{thm:ch5:simplex-escape} characterize two aspects of \texttt{M2}.
-First, under finite context the hidden-state variance decays only polynomially
-in context length, making \texttt{M2} inherently noisier than \texttt{M1} and
-its representations more likely to extend beyond any low-dimensional subspace.
-Second, even in the infinite-context limit, the exponent $d_0/k_\star$ in the
-decoder bound shows that representing a richer set of latents genuinely requires
-additional dimensions: $(r_{\mathrm{loc}}/\rho)^{d_0}$ latent distinctions
-must be packed into $k_\star$ dimensions, forcing the decoder to amplify small
-differences.
-If the decoder is kept uniformly Lipschitz, accurate out-of-distribution
-inference cannot remain confined to such a subspace.
-Empirically, the model resolves this bottleneck by recruiting an additional
-near-orthogonal subspace; see Section~\ref{sec:ch5:two-modes}.
+First, the variance bound shows that under finite context the hidden-state
+variance decays only polynomially in context length, making \texttt{M2}
+inherently noisier than \texttt{M1}.
+Second, the distance bound shows that even in the infinite-context limit,
+confining representations to the task-vector subspace $\mathcal{S}$ while
+maintaining accurate predictions requires the decoder Lipschitz constant to
+grow exponentially in $d_0 / k_\star$.
+When $d_0 \gg k_\star$, a model cannot implement \texttt{M2} accurately
+while staying close to $\mathcal{S}$; smoother decoding (smaller $L$) forces
+a larger deviation from the task-vector subspace.
+This provides a theoretical basis for a model to use near-orthogonal subspaces
+for representing \texttt{M2}; see Section~\ref{sec:ch5:two-modes}.
 \end{remark}
 
 % ---------------------------------------------------------------------------
@@ -601,8 +606,8 @@ baseline.
 
 Figure~\ref{fig:ch5:injection} shows that steering causes model outputs
 to move toward the corresponding mixture predictions across the simplex.
-Mean KL divergence drops from 0.25 to 0.05 in \texttt{E1} and \texttt{E3},
-and mean RMSE drops from 2.8 to 1.1 in \texttt{E2}.
+Mean KL divergence drops from $0.11$ to $0.03$ in \texttt{E1} and from $0.23$ to $0.06$ in \texttt{E3},
+and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.
 This demonstrates that the task-vector subspace provides a controllable
 representation through which the model interpolates between tasks.
 
@@ -610,7 +615,7 @@ representation through which the model interpolates between tasks.
 \centering
 \imgalt[width=0.85\linewidth]%
   {representation_geometry_two_modes/Figs/injection_simplex_combined.png}%
-  {Three panels showing causal intervention results for experiments E1, E2, and E3. Each panel plots steered model outputs against theoretical mixture predictions on the task-vector simplex. Steered outputs closely match mixture targets, with KL divergence dropping from 0.25 to 0.05 in E1 and E3.}
+  {Three panels showing causal intervention results for experiments E1, E2, and E3. Each panel plots steered model outputs against theoretical mixture predictions on the task-vector simplex. Steered outputs closely match mixture targets, with KL divergence dropping from 0.11 to 0.03 in E1 and from 0.23 to 0.06 in E3.}
 \caption{\textbf{Causal intervention via the task-vector simplex.}
 Substituting $\beta_{t,k}$ with randomly drawn $\alpha^*_{t,k}$ steers model
 outputs to align with the corresponding mixture predictions, confirming the
@@ -645,12 +650,12 @@ diversity induces the shift earlier in training.
 These results indicate that increasing task diversity drives a transition from
 Bayesian task retrieval toward extrapolative task learning, echoing findings
 in \citet{raventos2023pretraining,lu2025asymptotic}.
-At the representation level, an ANOVA decomposition confirms that the cell-means
-model (Eq.~\eqref{eq:ch5:cell-means}) explains substantially more hidden-state
-variance for memorized tasks than for unmemorized tasks
-(Section~\ref{app:ch5:anova-major-minor}), consistent with the prediction
-that \texttt{P0} degrades under \texttt{M2}
-(Theorem~\ref{thm:ch5:conditional-variance}).
+%At the representation level, an ANOVA decomposition confirms that the cell-means
+%model (Eq.~\eqref{eq:ch5:cell-means}) explains substantially more hidden-state
+%variance for memorized tasks than for unmemorized tasks
+%(Section~\ref{app:ch5:anova-major-minor}), consistent with the prediction
+%that \texttt{P0} degrades under \texttt{M2}
+%(Theorem~\ref{thm:ch5:conditional-variance}).
 
 \begin{figure}[t]
 \centering

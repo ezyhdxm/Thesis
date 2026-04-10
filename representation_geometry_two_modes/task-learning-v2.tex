@@ -32,34 +32,67 @@ $ Under regularity conditions, $\sigma_t^2$ can decay exponentially under \textt
 %\texttt{M2}; see Sec.~\ref{sec:two-modes}.
 %\end{rmk}
 
-In addition, \texttt{M2} requires sufficient representational capacity.
-Fix \(a_\star\in\gV\) and suppose that, for all sufficiently large \(t\),
-the hidden states \(\vh_t\) are Lipschitz-continuous in \(\vz\) near some
-\(\vz_0\), lie approximately within a \(k_\star\)-dimensional subspace, and are
-decoded into the predicted next-token distribution \(\hat{\vp}_t\) via a locally
-\(L_t\)-Lipschitz map. A packing argument
-(Appendix~\ref{sec:simplex-packing-obstruction}) shows that if the local rank of
-\(\vz \mapsto \P(\cdot\mid \vz,a_\star)\) exceeds \(k_\star\), then \(L_t\) must
-grow without bound. Denoting by \(R_t\) the radius of the hidden states within the subspace:
-
-\begin{thm}[Informal; quantitative decoder lower bound under \texttt{M2}]
-\label{thm:simplex-escape-informal}
-If the local rank
-\(d_0 := \operatorname{rank}\nabla_{\vz}\P(\cdot\mid \vz_0,a_\star) > k_\star\),
-then under regularity conditions there exist constants \(r_{\mathrm{loc}},c>0\) such that
-for every \(0<\rho<r_{\mathrm{loc}}\) and all sufficiently large \(t\),
-$
-L_t
-\;\ge\;
-c\,\frac{\rho}{R_t}
-\bigl[
-(\tfrac{r_{\mathrm{loc}}}{\rho})^{d_0/k_\star}-1
-\bigr].
-$
+Further, if $\gZ$ has a high dimension, then the task-vector subspace does not have enough capacity to operate \texttt{M2}. More formally, suppose $\gZ$ contains a $D$-dimensional Euclidean ball, and assume \texttt{P0} holds. Denote $\mu(z,a) = \lim_{t \to \infty} \mu_{t,z,a}$ which is the long-context limit of $\vh_t$. We say that the mapping from hidden states to model's prediction probability $p$ satisfies $L$-Lip continuity iff $|\mu(z_1, a) - \mu(z_2, a)| < \veps$ implies $\|p(z_1, a) - p(z_2,a)| < L \veps$ for any $z_1,z_2 \in \gZ$ and $a \in \gV$.
+\begin{thm}[Informal; ]
+Suppose that \texttt{P0} holds, $L = O(\exp(cD/K))$ and that a model implements \texttt{M2}. Then its hidden states in long-context limit $\mu(z,a)$ cannot lie in any shifted simplex $\vnu + \operatorname{conv}(\vtheta_1,\dots,\vtheta_K)$ spanned by task vectors.
 \end{thm}
+See formal statements and proofs in Appendix~\ref{sec:simplex-packing-obstruction} and~\ref{app:variance-capture-rate}.
 
-See Appendix~\ref{app:variance-capture-rate} for the formal variance bound and
-Appendix~\ref{sec:simplex-packing-obstruction} for the full packing theorem and proof.
+%In addition, \texttt{M2} requires sufficient representational capacity.
+%Let $\calT := \operatorname{span}(\vtheta_2 - \vtheta_1, \dots, \vtheta_K - \vtheta_1)$
+%denote the task-vector subspace, with $k_\star := \dim(\calT)$.
+%Fix $a_\star \in \gV$ and $\vz_0 \in \operatorname{int}(\gZ)$.
+%Suppose that for all sufficiently large $t$ and latents $\vz$ near $\vz_0$,
+%the hidden representation $\vh_t$ lies in $\vnu_{a_\star} + \calT$
+%and the next-token prediction $\hat{\vp}_t$ converges to
+%$\P(\cdot \mid \vz, a_\star)$.
+%We say the mapping from $\vh_t$ to $\hat{\vp}_t$ satisfies local
+%$L_t$-Lipschitz continuity if
+%$
+%\|\vh_{t,1} - \vh_{t,2}\| < \varepsilon
+%$
+%implies
+%$
+%\|\hat{\vp}_{t,1} - \hat{\vp}_{t,2}\| < L_t\,\varepsilon
+%$
+%for $\vz_1, \vz_2$ near $\vz_0$.
+%\begin{thm}[Informal; decoder lower bound under \texttt{M2}]
+%\label{thm:simplex-escape-informal}
+%If $d_0 := \operatorname{rank}\nabla_{\vz}\P(\cdot\mid \vz_0,a_\star) > k_\star$,
+%then under regularity conditions there exists $c > 0$ such that
+%for all sufficiently large $t$,
+%$
+%L_t \;\ge\; c\,\exp(d_0/k_\star).
+%$
+%\end{thm}
+
+%In addition, \texttt{M2} requires sufficient representational capacity.
+%Fix \( \vz_0 \in \gZ \). Suppose that for all sufficiently large \(t\), the hidden
+%representation \( \vh_t \), restricted to latents \( \vz \) in a neighborhood of \( \vz_0 \),
+%satisfy the following: (i) they concentrate near a \(k_\star\)-dimensional subspace;
+%(ii) they obey suitable regularity conditions; and (iii) they are decoded into the
+%next-token predictor \( \hat{\vp}_t \) via a locally \(L_t\)-Lipschitz map.
+%Assume further that \( \hat{\vp}_t \) is sufficiently close to the Bayes-optimal
+%predictor.
+%Denote by \(R_t\) the radius of $\vh_t$ within
+%this subspace, we then have:
+%\begin{thm}[Informal; quantitative decoder lower bound under \texttt{M2}]
+%\label{thm:simplex-escape-informal}
+%If the local rank
+%\(d_0 := \operatorname{rank}\nabla_{\vz}\P(\cdot\mid \vz_0,a_\star) > k_\star\),
+%then under regularity conditions there exist constants \(r_{\mathrm{loc}},c>0\) such that
+%for every \(0<\rho<r_{\mathrm{loc}}\) and all sufficiently large \(t\),
+%$
+%L_t
+%\;\ge\;
+%c\,\frac{\rho}{R_t}
+%\bigl[
+%(\tfrac{r_{\mathrm{loc}}}{\rho})^{d_0/k_\star}-1
+%\bigr].
+%$
+%\end{thm}
+
+See Appendix~\ref{app:variance-capture-rate} and~\ref{sec:simplex-packing-obstruction} for the formal variance bound and the decoder lower bound, respectively.
 
 \begin{rmk}
 Together, Theorems~\ref{thm:conditional-variance-informal}

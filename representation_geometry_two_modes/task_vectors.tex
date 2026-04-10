@@ -37,7 +37,7 @@ For the discrete-state tasks, $q_k(\cdot \mid s_t=a)$ is the next-token distribu
 given current token $a$; for linear regression, the same formula should be read as the task-posterior
 mixture of task-specific predictive rules given the current covariate.
 
-Equation~\eqref{eq:bayes_mixture_main} suggests a concrete representational hypothesis.
+Eq.~\ref{eq:bayes_mixture_main} suggests a concrete representational hypothesis.
 A hidden state that implements approximate Bayesian inference should contain:
 \begin{enumerate}
     \item the information needed to identify the current observation $s_t$, and
@@ -100,7 +100,7 @@ at finite context, the centered hidden state lies near the convex hull of the ta
 associated with the current observation.
 
 \paragraph{Posterior alignment.}
-Equation~\eqref{eq:finite_context_interp} is a generic decomposition; it does not prescribe the
+Eq.~\ref{eq:finite_context_interp} is a generic decomposition; it does not prescribe the
 meaning of the coefficients $\beta_{t,k}$.
 Our additional hypothesis is that they approximate the Bayesian belief state:
 \begin{equation}
@@ -111,8 +111,8 @@ Our additional hypothesis is that they approximate the Bayesian belief state:
 \end{equation}
 That is, the interpolation weights are not arbitrary but reflect the model's posterior uncertainty
 over the latent task.
-Note that \eqref{eq:long_context_stability_main} follows from
-\eqref{eq:finite_context_interp}--\eqref{eq:posterior_alignment_main}: as the posterior concentrates
+Note that Eq.~\ref{eq:long_context_stability_main} follows from
+Eq.~\ref{eq:finite_context_interp}--Eq.~\ref{eq:posterior_alignment_main}: as the posterior concentrates
 on the true task, the coefficients collapse to a point mass and the residual vanishes.
 
 \paragraph{Optional strengthening: additive separability.}
@@ -123,7 +123,7 @@ Prior work finds that task vectors are token-independent in certain ICL tasks:
 \label{eq:additive_separability_main}
 \end{equation}
 Here $\vtheta_k$ is a token-independent task vector and $\vnu_a$ is a token embedding.
-Under \eqref{eq:additive_separability_main}, equation~\eqref{eq:finite_context_interp} becomes
+Under Eq.~\ref{eq:additive_separability_main}, equation~Eq.~\ref{eq:finite_context_interp} becomes
 \begin{equation}
 \vh_t
 \approx
@@ -131,7 +131,7 @@ Under \eqref{eq:additive_separability_main}, equation~\eqref{eq:finite_context_i
 \label{eq:additive_interp_main}
 \end{equation}
 which disentangles task inference from token identity.
-This is a strictly stronger property than \eqref{eq:finite_context_interp}; we do not assume it
+This is a strictly stronger property than Eq.~\ref{eq:finite_context_interp}; we do not assume it
 a priori and instead test it empirically below.
 For discrete-token tasks (dice and latent Markov), we test separability via two-way ANOVA;
 for linear regression, where the current observation is continuous, we use a shared-slope
@@ -193,7 +193,7 @@ R^2_{\mathrm{tv}}
 \frac{SS_{\mathrm{between}}}{SS_{\mathrm{total}}}.
 \label{eq:task_vector_r2_main}
 \end{equation}
-Under \eqref{eq:long_context_stability_main}, $R^2_{\mathrm{tv}}$ should increase toward $1$ as the context length grows.
+Under Eq.~\ref{eq:long_context_stability_main}, $R^2_{\mathrm{tv}}$ should increase toward $1$ as the context length grows.
 For linear regression, where the covariate is continuous, we instead report the $R^2$ of a full ANCOVA model with task-specific intercepts and slopes, which measures the same quantity: the fraction of hidden-state variance attributable to $(Z, s_t)$.
 
 Figure~\ref{fig:task_vector_r2} shows that this prediction is strongly supported in all three settings.
@@ -249,9 +249,9 @@ latent task.
 %We find that linear regression (T2) satisfies this additivity property, whereas Markov chain fails to satisfy it. In Figure~\ref{todo}, 
 \YZ{explain how to compute, and the evaluation results}.
 
-%We evaluate the additive hypothesis~\eqref{eq:separability} directly from token-conditioned means $\hat{\vtheta}_{k,a}=\E[\vh_t\mid z{=}k,s_t{=}a]$.
+%We evaluate the additive hypothesis~Eq.~\ref{eq:separability} directly from token-conditioned means $\hat{\vtheta}_{k,a}=\E[\vh_t\mid z{=}k,s_t{=}a]$.
 We next examine whether the richer task-token representation further simplifies to the additive
-form~\eqref{eq:additive_separability_main}
+form~Eq.~\ref{eq:additive_separability_main}
 This step is important because posterior alignment will later be assessed by projecting hidden states
 onto a task-only basis.
 Such a projection is most naturally interpretable when the effect of the current observation can be
@@ -326,7 +326,7 @@ shallow and middle layers and increasingly task-dependent slopes in deeper layer
 \end{figure}
 
 \paragraph{Posterior alignment.}
-We now test the posterior alignment claim~\eqref{eq:posterior_alignment_main}.
+We now test the posterior alignment claim~Eq.~\ref{eq:posterior_alignment_main}.
 Since additive separability holds at least approximately, we can project out the
 observation-dependent component and recover coefficients
 $\lambda(t) \in \Delta^{K-1}$ along the task directions.
@@ -349,7 +349,7 @@ $\alpha \sim \mathrm{Dirichlet}(\mathbf{1}_K)$, independent of the sequence, and
 replace the task-vector component of the hidden state by $\alpha^\top \mW_{\mathrm{task}}$
 while leaving the remaining components unchanged.
 If the task subspace approximately encodes the mixture weights as posited by
-\eqref{eq:finite_context_interp}--\eqref{eq:posterior_alignment_main}, then the model's output
+Eq.~\ref{eq:finite_context_interp}--Eq.~\ref{eq:posterior_alignment_main}, then the model's output
 after injection should be close to the corresponding mixture predictor
 $q = \sum_{k} \alpha_k\, q_k(\cdot \mid s_t)$.
 
@@ -370,7 +370,7 @@ Appendix~\ref{app:lambda-computation}--\ref{app:additional-injection}.
 
 To evaluate Property~2, we test whether the hidden state admits the decomposition $\vh_t = \vmu_t + \sum_k \beta_{t,k} \, \vtheta_{k,s_t} + \vepsilon_t$ with coefficients $\beta_{t,k}$ forming a probability vector that tracks the Bayesian posterior. 
 
-Using the task vectors obtained from the probe fit~\eqref{eq:probe}, we project individual hidden-state trajectories onto the task subspace to recover coefficients $\lambda(t) \in \Delta^{K-1}$ and compare them with the oracle posterior $\alpha_{t,k} = \P(z = k \mid s_{\le t})$. The full procedure for computing $\lambda(t)$ is described in Appendix~\ref{app:lambda-computation}. We quantify agreement via the Hellinger distance
+Using the task vectors obtained from the probe fit~Eq.~\ref{eq:probe}, we project individual hidden-state trajectories onto the task subspace to recover coefficients $\lambda(t) \in \Delta^{K-1}$ and compare them with the oracle posterior $\alpha_{t,k} = \P(z = k \mid s_{\le t})$. The full procedure for computing $\lambda(t)$ is described in Appendix~\ref{app:lambda-computation}. We quantify agreement via the Hellinger distance
 %\begin{equation}\label{eq:hellinger}
 %    H(t) \;=\; \sqrt{\frac{1}{2}\sum_{k=1}^K \Big(\sqrt{\lambda_k(t)} - \sqrt{\alpha_{t,k}}\Big)^{\!2}}\,,
 %\end{equation}
@@ -381,7 +381,7 @@ We compare against a \emph{random baseline} (uniform draws from $\Delta^{K-1}$) 
 Figure~\ref{fig:coin-traj-posterior-task0} displays a representative example for the dice task: for data generated under Task~$0$, each coordinate $\lambda_k(t)$ closely tracks the corresponding posterior $\P(Z{=}k \mid s_{\le t})$, with $\lambda_1$ converging to one and the remaining coordinates decaying to zero. 
 Figure~\ref{fig:hellinger_agreement_coin_0} quantifies this across all positions for the dice task. The Hellinger distance decays to near zero, well below the random baseline, and is closer to the posterior compared to the task-basis baseline at the early positions, confirming that the projection coefficients approximately encode the Bayesian posterior. Analogous trajectory plots for linear regression and the latent Markov chain are provided in Appendix~??.
 
-As causal evidence for the linear interpolation, we additionally perform a posterior-weighted injection experiment. At a given layer, we replace the task-subspace component of each hidden state~$\vh_t$ with $\sum_k \alpha_{t,k}\, \hat{\vtheta}_k$, where $\alpha_{t,k}$ is the oracle Bayesian posterior and $\hat{\vtheta}_k$ are the fitted task vectors, leaving all other components unchanged. If the model's hidden state indeed implements the linear interpolation~\eqref{def:2}, then this injection should produce predictions close to the Bayes-optimal output. 
+As causal evidence for the linear interpolation, we additionally perform a posterior-weighted injection experiment. At a given layer, we replace the task-subspace component of each hidden state~$\vh_t$ with $\sum_k \alpha_{t,k}\, \hat{\vtheta}_k$, where $\alpha_{t,k}$ is the oracle Bayesian posterior and $\hat{\vtheta}_k$ are the fitted task vectors, leaving all other components unchanged. If the model's hidden state indeed implements the linear interpolation~Eq.~\ref{def:2}, then this injection should produce predictions close to the Bayes-optimal output. 
 }\fi
 
 \begin{figure}

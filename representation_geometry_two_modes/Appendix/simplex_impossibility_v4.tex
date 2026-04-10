@@ -1,0 +1,319 @@
+\section{A quantitative packing obstruction for simplex-confined OOD representations}
+\label{sec:simplex-packing-obstruction}
+
+
+\paragraph{Standing notation for Appendices~\ref{sec:simplex-packing-obstruction} and~\ref{app:variance-capture-rate}.}
+\label{par:standing-notation}
+We recall and consolidate notation from \Secref{sec:math}.
+Let $\gV$ denote the finite vocabulary with $V:=|\gV|$, and let $\gZ$ denote the latent space with training set $\gZ_{\mathrm{train}}=[K]$.
+At a fixed layer, $\vh_t\in\R^d$ is the hidden state at position~$t$;
+$\{\vtheta_k\}_{k\le K}$ and $\{\vnu_a\}_{a\in\gV}$ are the task vectors and token-encoding vectors (Definition~\ref{def:task-vec});
+$\vmu_{t,k,a}:=\E[\vh_t\mid z{=}k,\,s_t{=}a]$ are the cell means (Eq.~\ref{eq:cell-means}).
+Sequences satisfy the first-order Markov property $\P(s_{t+1}\mid z,s_{\le t})=\P(s_{t+1}\mid z,s_t)$.
+For each $a\in\gV$ and $k\le K$, the conditional next-token distribution is
+$
+\vp_{k,a}
+:=
+\bigl(\P(s_{t+1}=b\mid z=k,s_t=a)\bigr)_{b\in\gV}
+\in\R^{V},
+$
+and the Bayesian posterior is
+$
+\alpha_{t,k}:=\P(z=k\mid s_{\le t}).
+$
+%We use the standing notation of Appendix~\ref{app:variance-capture-rate}, 
+
+Additionally, under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,\vz,a}\) is well-defined, and as \(t\to\infty\) the decoder must map \(\vmu(\vz,a)\) to the Bayes-optimal prediction \(\P(\cdot \mid \vz, a)\).
+
+\paragraph{Setup.}
+We recall and extend the notation of Sec.~\ref{sec:generalization-mode}. Fix a token \(a_\star\in\gV\) and write
+\[
+\vp(\vz):=\P(\cdot \mid \vz,a_\star) \in \Delta^{V-1},
+\qquad
+\vmu_\star(\vz):=\vmu(\vz,a_\star)\in \R^d.
+\]
+Define the task-vector subspace and its shift
+\[
+\calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1),
+\qquad
+\calS:=\vnu_{a_\star}+\calT,
+\]
+and set \(k_\star:=\dim(\calT)\le K-1\); we assume \(k_\star\ge 1\) (otherwise \(\calS\) is a singleton and the conclusions are trivial).
+
+\begin{defn}[Local regularity setup]
+\label{def:local-regularity}
+Fix a base point \(\vz_0\in \operatorname{int}(\calZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Set
+\[
+\mJ_0:=\nabla_{\vz}\vp(\vz_0),
+\qquad
+d_0:=\operatorname{rank}(\mJ_0)\ge 1,
+\qquad
+\sigma_0:=s_{d_0}(\mJ_0)>0,
+\qquad
+\mathcal E:=(\ker \mJ_0)^\perp,
+\]
+where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of~\(\mJ_0\).
+Choose \(r_0>0\) such that \(B(\vz_0,r_0)\subseteq \calZ\), and define
+\[
+U_{\mathcal E,0}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_0).
+\]
+The set \(U_{\mathcal E,0}\) is a \(d_0\)-dimensional ball in the affine subspace \(\vz_0+\mathcal E\) along which \(\vp\) has full local rank.
+The rank \(d_0\) formalizes the ``number of independent directions along which \(\vp(\vz)\) varies'' from Sec.~\ref{sec:generalization-mode}.
+\end{defn}
+
+The following theorem is the formal version of the informal result in Sec.~\ref{sec:generalization-mode}.
+Suppose there exist a neighborhood \(\mathcal U\subseteq \calZ\) of \(\vz_0\) and constants
+\(M<\infty\), \(L>0\), and \(\delta\ge 0\) such that, for all
+\(\vz,\vz'\in \mathcal U\),
+\begin{align}
+\|\vmu_\star(\vz)-\vmu_\star(\vz')\|_2 &\le M,
+\label{eq:local-mu-diameter}\\
+\|\hat{\vp}(\vz)-\hat{\vp}(\vz')\|_2
+&\le
+L\,\|\vmu_\star(\vz)-\vmu_\star(\vz')\|_2,
+\label{eq:local-decoder-lipschitz}\\
+\|\hat{\vp}(\vz)-\vp(\vz)\|_2 &\le \delta,
+\label{eq:local-prediction-error}
+\end{align}
+Let
+\begin{equation}
+ \varepsilon := \sup_{\vz\in\mathcal U}\operatorname{dist}\bigl(\vmu_\star(\vz),\calS\bigr).
+\label{eq:local-simplex-distance}
+\end{equation}
+where
+$
+\operatorname{dist}\bigl(\vmu_\star(\vz),\calS\bigr) := \inf_{\vc \in \calS} \|\vmu_\star(\vz) - \vc\|_2.
+$
+
+\begin{thm}[Finite-context packing obstruction]
+\label{thm:finite-context-packing-clean}
+Assume the setup of Definition~\ref{def:local-regularity} and
+\eqref{eq:local-mu-diameter}--\eqref{eq:local-simplex-distance}.
+Then there exists \(r_{\mathrm{loc}}\in(0,r_0]\) such that
+\[
+U_{\mathcal E}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_{\mathrm{loc}})
+\subseteq \mathcal U,
+\qquad
+\alpha:=\sigma_0/2,
+\]
+and the following hold.
+
+\smallskip\noindent
+\textbf{(a) Local co-Lipschitz estimate for the ground-truth map.}
+For all \(\vz,\vz'\in U_{\mathcal E}\),
+\begin{equation}
+\label{eq:finite-direct-colip}
+\|\vp(\vz)-\vp(\vz')\|_2
+\ge
+\alpha\,\|\vz-\vz'\|_2.
+\end{equation}
+
+\smallskip\noindent
+\textbf{(b) Finite-context packing inequality.}
+For any \(0<\rho<r_{\mathrm{loc}}\) such that
+\[
+\frac{\alpha\rho-2\delta}{L}>2\varepsilon,
+\]
+one has
+\begin{equation}
+\label{eq:finite-direct-packing}
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}
+\le
+\left(
+1+\frac{2M}{
+\sqrt{
+\left(\dfrac{\alpha\rho-2\delta}{L}\right)^2-4\varepsilon^2
+}}
+\right)^{k_\star}.
+\end{equation}
+
+\smallskip\noindent
+\textbf{(c) Lower bound on the confinement radius.}
+For any \(0<\rho<r_{\mathrm{loc}}\) such that \(\alpha\rho>2\delta\),
+\begin{equation}
+\label{eq:finite-direct-eps-lower}
+\varepsilon
+\ge
+\frac{1}{2}
+\left[
+\left(\frac{\alpha\rho-2\delta}{L}\right)^2
+-
+\left(
+\frac{2M}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}
+\right)^2
+\right]_+^{1/2},
+\end{equation}
+where \([x]_+:=\max\{x,0\}\).
+\end{thm}
+
+\begin{proof}
+Choose a linear isometry
+\[
+\mW:\R^{d_0}\to \mathcal E.
+\]
+Define
+\[
+\widetilde{\vp}(\vu):=\vp(\vz_0+\mW\vu),
+\qquad
+\vu\in B_{\R^{d_0}}(\vzero,r_0).
+\]
+Then \(\widetilde{\vp}\) is \(C^1\), and
+\[
+\nabla \widetilde{\vp}(\vzero)=\mJ_0\mW.
+\]
+Since \(\mW\) is an isometry onto \(\mathcal E=(\ker \mJ_0)^\perp\), the smallest singular value of
+\(\nabla \widetilde{\vp}(\vzero)\) equals \(\sigma_0\). By continuity of
+\(\nabla \widetilde{\vp}\) at \(\vzero\), after shrinking \(r_{\mathrm{loc}}\in(0,r_0]\) if necessary,
+we may assume both that \(U_{\mathcal E}\subseteq \mathcal U\) and that
+\[
+\sup_{\|\vu\|_2<r_{\mathrm{loc}}}
+\|\nabla \widetilde{\vp}(\vu)-\nabla \widetilde{\vp}(\vzero)\|_{\mathrm{op}}
+\le
+\frac{\sigma_0}{2}.
+\]
+Now fix \(\vu,\vv\in B_{\R^{d_0}}(\vzero,r_{\mathrm{loc}})\). By the fundamental theorem of calculus,
+\[
+\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)
+=
+\nabla \widetilde{\vp}(\vzero)(\vu-\vv)
++
+\int_0^1
+\Bigl(
+\nabla \widetilde{\vp}\bigl(\vv+\tau(\vu-\vv)\bigr)-\nabla \widetilde{\vp}(\vzero)
+\Bigr)(\vu-\vv)\,d\tau.
+\]
+Therefore
+\begin{align*}
+\|\widetilde{\vp}(\vu)-\widetilde{\vp}(\vv)\|_2
+&\ge
+\|\nabla \widetilde{\vp}(\vzero)(\vu-\vv)\|_2
+-
+\frac{\sigma_0}{2}\|\vu-\vv\|_2 \\
+&\ge
+\frac{\sigma_0}{2}\|\vu-\vv\|_2.
+\end{align*}
+Transporting this estimate back through \(\mW\) gives \eqref{eq:finite-direct-colip}. This proves part~(a).
+
+Fix \(0<\rho<r_{\mathrm{loc}}\), and let
+\[
+\{\vz_1,\dots,\vz_N\}\subset U_{\mathcal E}
+\]
+be a maximal \(\rho\)-separated subset. Since the set is maximal,
+\[
+U_{\mathcal E}
+\subseteq
+\bigcup_{i=1}^N \bigl((\vz_0+\mathcal E)\cap B(\vz_i,\rho)\bigr).
+\]
+Taking \(d_0\)-dimensional Euclidean volume inside the affine space \(\vz_0+\mathcal E\),
+\[
+\omega_{d_0} r_{\mathrm{loc}}^{d_0}
+=
+\operatorname{vol}_{d_0}(U_{\mathcal E})
+\le
+N\,\omega_{d_0}\rho^{d_0},
+\]
+where \(\omega_{d_0}\) is the volume of the unit ball in \(\R^{d_0}\). Hence
+\begin{equation}
+\label{eq:finite-direct-N-lb}
+N\ge \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}.
+\end{equation}
+
+For \(i\neq j\), \eqref{eq:finite-direct-colip} and
+\eqref{eq:local-prediction-error} give
+\begin{align*}
+\|\hat{\vp}(\vz_i)-\hat{\vp}(\vz_j)\|_2
+&\ge
+\|\vp(\vz_i)-\vp(\vz_j)\|_2
+-
+\|\hat{\vp}(\vz_i)-\vp(\vz_i)\|_2
+-
+\|\hat{\vp}(\vz_j)-\vp(\vz_j)\|_2 \\
+&\ge
+\alpha \|\vz_i-\vz_j\|_2 - 2\delta \\
+&\ge
+\alpha\rho-2\delta.
+\end{align*}
+Using \eqref{eq:local-decoder-lipschitz}, we obtain
+\[
+\|\vmu_\star(\vz_i)-\vmu_\star(\vz_j)\|_2
+\ge
+\lambda(\rho),
+\qquad
+\lambda(\rho):=\frac{\alpha\rho-2\delta}{L}.
+\]
+
+Let \(\Pi_{\calS}\) be the orthogonal projection onto \(\calS\), and set
+\[
+\vy_i:=\Pi_{\calS}\vmu_\star(\vz_i)\in\calS,
+\qquad
+\vu_i:=\vmu_\star(\vz_i)-\vy_i\in\calT^\perp.
+\]
+By \eqref{eq:local-simplex-distance},
+\[
+\|\vu_i\|_2=\operatorname{dist}\!\bigl(\vmu_\star(\vz_i),\calS\bigr)\le \varepsilon.
+\]
+Since \(\vy_i-\vy_j\in\calT\) and \(\vu_i-\vu_j\in\calT^\perp\), the Pythagorean theorem gives
+\[
+\|\vy_i-\vy_j\|_2^2
+=
+\|\vmu_\star(\vz_i)-\vmu_\star(\vz_j)\|_2^2
+-
+\|\vu_i-\vu_j\|_2^2
+\ge
+\lambda(\rho)^2-4\varepsilon^2.
+\]
+If \(\lambda(\rho)>2\varepsilon\), the points \(\vy_1,\dots,\vy_N\) are therefore \(\Delta(\rho):=\sqrt{\lambda(\rho)^2-4\varepsilon^2}\)-separated in~\(\calS\).
+
+Setting \(\vc_0:=\Pi_{\calS}\vmu_\star(\vz_0)\), the \(1\)-Lipschitz property of \(\Pi_{\calS}\) and \eqref{eq:local-mu-diameter} give \(\|\vy_i-\vc_0\|_2\le M\), so
+\[
+\{\vy_1,\dots,\vy_N\}\subseteq \calS\cap B(\vc_0,M).
+\]
+
+Assume now that \(\lambda(\rho)>2\varepsilon\). The balls \(\calS\cap B(\vy_i,\Delta(\rho)/2)\), \(i=1,\dots,N\), are pairwise disjoint and contained in \(\calS\cap B(\vc_0,M+\Delta(\rho)/2)\). Comparing \(k_\star\)-dimensional volumes,
+\[
+N\,\omega_{k_\star}\left(\frac{\Delta(\rho)}{2}\right)^{k_\star}
+\le
+\omega_{k_\star}\left(M+\frac{\Delta(\rho)}{2}\right)^{k_\star},
+\]
+so \(N\le(1+2M/\Delta(\rho))^{k_\star}\).
+Combining with \eqref{eq:finite-direct-N-lb} yields \eqref{eq:finite-direct-packing}, proving part~(b).
+
+Finally, fix \(0<\rho<r_{\mathrm{loc}}\) with \(\alpha\rho>2\delta\), and define
+\[
+A(\rho):=
+\frac{2M}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}.
+\]
+If \(\lambda(\rho)^2\le A(\rho)^2\), then \eqref{eq:finite-direct-eps-lower} is immediate,
+since its right-hand side is zero. Assume therefore that \(\lambda(\rho)^2>A(\rho)^2\).
+If, toward a contradiction, \eqref{eq:finite-direct-eps-lower} failed, then we would have
+\[
+4\varepsilon^2<\lambda(\rho)^2-A(\rho)^2.
+\]
+In particular, \(\lambda(\rho)>2\varepsilon\), so part~(b) applies and yields
+\[
+\left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0/k_\star}
+\le
+1+\frac{2M}{\sqrt{\lambda(\rho)^2-4\varepsilon^2}}.
+\]
+Rearranging,
+\[
+\sqrt{\lambda(\rho)^2-4\varepsilon^2}
+\le
+\frac{2M}{
+\left(r_{\mathrm{loc}}/\rho\right)^{d_0/k_\star}-1
+}
+=
+A(\rho),
+\]
+which contradicts \(4\varepsilon^2<\lambda(\rho)^2-A(\rho)^2\). Hence \(4\varepsilon^2\ge\lambda(\rho)^2-A(\rho)^2\), i.e.,
+\[
+\varepsilon
+\ge
+\frac12\bigl[\lambda(\rho)^2-A(\rho)^2\bigr]_+^{1/2},
+\]
+which is \eqref{eq:finite-direct-eps-lower}. This proves part~(c).
+\end{proof}

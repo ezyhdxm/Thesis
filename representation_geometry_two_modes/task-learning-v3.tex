@@ -1,0 +1,22 @@
+\subsection{Task learning: OOD inference operates outside task-vector subspatask-vector geometry alone can't explain OOD inference}
+\label{sec:generalization-mode}
+
+How can a model infer $z' \not\in \gZ$ in context and achieve OOD generalization? Consider that a model has a uniform prior $\pi_{\mathrm{unif}}$ over the entire space $\gZ$, and implements Eq.~(\ref{eq:bayes}) by replacing $\pi_{\mathrm{train}}$ with $\pi_{\mathrm{unif}}$ and $\gZ' = \gZ$. The resulting prediction probability operates as if the model learns to extrapolate tasks beyond the support of training latents. We call this the \textbf{extrapolative task learning mode} (\texttt{M2}).
+
+It turns out that a model can rely solely on context-based statistics instead of memorized task vectors for implementing \texttt{M2} in our experiments: the empirical unigram in \texttt{E1}, the ridge solution in \texttt{E2}, and the empirical bigram in \texttt{E3}. For example, the optimal token prediction under \texttt{M2} for \texttt{E1} is the most frequent token in the context $s_{\le t}$ (Appendix~\ref{app:approx-posterior}). Since \texttt{M2} does not capitalize memorized knowledge, its long-context property is worse than \texttt{M1}.
+\begin{thm}[Informal; worse long-context stability under \texttt{M2}]
+\label{thm:conditional-variance-informal}
+Define the conditional variance
+$
+\sigma_t^2 := \E\!\left[\operatorname{Tr}(\Cov(\vh_t \mid z,s_t))\right].
+$. Then under some conditions, while $\sigma_t^2$ decays exponentially fast under \texttt{M1}, $\sigma_t^2$ is lower bounded by $\Omega(1/t)$ under \texttt{M2}.
+\end{thm}
+Further, if $\gZ$ has a high dimension, then the task-vector subspace does not have enough capacity to operate \texttt{M2}. More formally, suppose $\gZ$ contains a $D$-dimensional Euclidean ball, and assume \texttt{P0} holds. Denote $\mu(z,a) = \lim_{t \to \infty} \mu_{t,z,a}$ which is the long-context limit of $\vh_t$. We say that the mapping from hidden states to model's prediction probability $p$ satisfies $L$-Lip continuity iff $|\mu(z_1, a) - \mu(z_2, a)| < \veps$ implies $\|p(z_1, a) - p(z_2,a)| < L \veps$ for any $z_1,z_2 \in \gZ$ and $a \in \gV$.
+\begin{thm}[Informal; ]
+Suppose that \texttt{P0} holds, $L = O(\exp(cD/K))$ and that a model implements \texttt{M2}. Then its hidden states in long-context limit $\mu(z,a)$ cannot lie in any shifted simplex $\vnu + \operatorname{conv}(\vtheta_1,\dots,\vtheta_K)$ spanned by task vectors.
+\end{thm}
+See formal statements and proofs in Appendix~\ref{sec:simplex-packing-obstruction} and~\ref{app:variance-capture-rate}.
+
+\begin{rmk}
+This result says that implementing \texttt{M2} with a continuous internal-external mapping requires components outside the task-vector subspace. It turns out that empirically, a model uses a near-orthogonal subspace to implement \texttt{M2}; see Sec.~\ref{sec:two-modes}.
+\end{rmk}

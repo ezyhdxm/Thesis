@@ -31,10 +31,9 @@
 \def\twosecrefs#1#2{sections \ref{#1} and \ref{#2}}
 % Reference to three sections.
 \def\secrefs#1#2#3{sections \ref{#1}, \ref{#2} and \ref{#3}}
-% Reference to an equation, lower-case.
-\def\eqref#1{equation~\ref{#1}}
-% Reference to an equation, upper case
-\def\Eqref#1{Equation~\ref{#1}}
+% Reference to an equation
+% \def\eqref#1{equation~\ref{#1}}  % Removed: use Eq.~\ref{} directly
+% \def\Eqref#1{Equation~\ref{#1}}  % Removed: use Eq.~\ref{} directly
 % A raw reference to an equation---avoid using if possible
 \def\plaineqref#1{\ref{#1}}
 % Reference to a chapter, lower-case.
@@ -533,3 +532,4 @@
 
 
 \newcommand{\vxi}{\boldsymbol{\xi}}
+\newcommand{\vomega}{\boldsymbol{\omega}}
