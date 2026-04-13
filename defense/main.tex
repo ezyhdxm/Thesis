@@ -1,0 +1,1730 @@
+%% Thesis Defense Slides
+%% Hao Yan — Department of Statistics, University of Wisconsin–Madison
+%% Compile with: pdflatex main.tex  (or latexmk -pdf main.tex)
+
+\documentclass[xcolor=table,9pt,aspectratio=169]{beamer}
+
+% ---- Packages ----------------------------------------------------------------
+\usepackage{hao}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{appendixnumberbeamer}
+\usepackage{amsmath, amssymb, amsthm, mathtools, bm, bbm}
+\usepackage{amsfonts, graphicx, ifthen}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, decorations.pathreplacing}
+\usetikzlibrary{overlay-beamer-styles}
+\hypersetup{colorlinks, citecolor=cyan, urlcolor=cyan, linkcolor=black}
+
+% ---- Theme -------------------------------------------------------------------
+\usetheme{metropolis}
+\setbeamertemplate{footline}[frame number]{}
+
+% ---- Colors (matching Prelim) ------------------------------------------------
+\definecolor{BlueTOL}{HTML}{222255}
+\definecolor{BrownTOL}{HTML}{666633}
+\definecolor{GreenTOL}{HTML}{225522}
+\definecolor{PurpleTOL}{HTML}{882255}
+
+\setbeamercolor{normal text}{fg=BlueTOL, bg=white}
+\setbeamercolor{alerted text}{fg=BrownTOL}
+\setbeamercolor{example text}{fg=GreenTOL}
+
+\setbeamercolor{block title}{fg=white, bg=BlueTOL}
+\setbeamercolor{block body}{fg=BlueTOL, bg=BlueTOL!6}
+\setbeamercolor{block title alerted}{fg=white, bg=BrownTOL}
+\setbeamercolor{block body alerted}{fg=BlueTOL, bg=BrownTOL!8}
+\setbeamercolor{block title example}{fg=white, bg=GreenTOL}
+\setbeamercolor{block body example}{fg=BlueTOL, bg=GreenTOL!8}
+
+% ---- Convenient varblock env (from Prelim) -----------------------------------
+\newenvironment<>{varblock}[2][0.9\textwidth]{%
+  \begin{minipage}{#1}\begin{actionenv}#3%
+    \def\insertblocktitle{#2}\par%
+    \usebeamertemplate{block example begin}}
+  {\par\usebeamertemplate{block example end}\end{actionenv}\end{minipage}}
+
+% ---- Figure path shortcuts ---------------------------------------------------
+\graphicspath{
+  {../aistats2025/figs/}
+  {../representation_geometry_two_modes/Figs/}
+  {../representation_geometry_two_modes/main-Figs/}
+  {../Prelim/figs/}
+}
+
+% ---- Notation shortcuts (avoid redefining what hao.sty already defines) ------
+\newcommand{\muzer}{\mu_0}
+\newcommand{\lstar}{\lambda^\star}
+\newcommand{\vmu}{\boldsymbol{\mu}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+\newcommand{\vbeta}{\boldsymbol{\beta}}
+\newcommand{\vnu}{\boldsymbol{\nu}}
+\newcommand{\dtti}{d_{2,\infty}}
+\def\gZ{{\mathcal{Z}}}
+
+% ---- Title info --------------------------------------------------------------
+\title{Latent Space Embeddings:\\
+  Fine-Grained Theory, Estimation, and Interpretation}
+\author{Hao Yan}
+\institute{Department of Statistics\\University of Wisconsin--Madison}
+\date{Thesis Defense, 29/04/2026}
+
+% ==============================================================================
+\begin{document}
+% ==============================================================================
+
+\maketitle
+
+% ============================================================
+% BLOCK 1: OPENING  (~5 min, slides 2–5)
+% ============================================================
+
+% ------ Slide: Embedding Methods — overlays for applications + two families ----
+\begin{frame}{Motivaton: Embedding Methods}
+
+\begin{center}
+\tikz[baseline=(def.base)]{
+  \node[fill=GreenTOL!12, draw=GreenTOL!60, rounded corners=5pt,
+        inner sep=8pt, text width=0.82\textwidth, font=\large] (def) {
+    \textbf{\color{GreenTOL}Embedding}: represent data on a vector space that captures latent structure.
+  };
+}
+\end{center}
+
+\vspace{-7pt}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw=BlueTOL, rounded corners=3pt, fill=BlueTOL!6,
+              minimum width=2.0cm, minimum height=1.8cm,
+              font=\footnotesize, align=center, inner sep=4pt},
+  arr/.style={-{Stealth[length=5pt]}, BlueTOL, thick},
+  lbl/.style={font=\footnotesize\color{BrownTOL}, above, midway}
+]
+  % --- Network ---
+  \node[box] (net) at (0,0) {
+    \begin{tikzpicture}[scale=0.7]
+      \foreach \i in {1,...,5} \filldraw[BlueTOL] (72*\i:0.7) circle (1.5pt);
+      \draw[BlueTOL!50, thin] (72:0.7)--(144:0.7)--(216:0.7)--(288:0.7)--(360:0.7)
+                        --(216:0.7) (72:0.7)--(288:0.7);
+    \end{tikzpicture}\\[1pt]
+    {\small Network}
+  };
+
+  % --- Matrix Completion (4x4 with numbers and ?) ---
+  \node[box, right=0.35cm of net] (mat) {
+    \scalebox{0.65}{$\begin{pmatrix}
+      \color{BrownTOL}{3} & \color{BlueTOL!30}{?} & \color{BrownTOL}{1} & \color{BrownTOL}{4} \\
+      \color{BlueTOL!30}{?} & \color{BrownTOL}{2} & \color{BlueTOL!30}{?} & \color{BrownTOL}{5} \\
+      \color{BrownTOL}{1} & \color{BlueTOL!30}{?} & \color{BrownTOL}{3} & \color{BlueTOL!30}{?} \\
+      \color{BrownTOL}{4} & \color{BrownTOL}{1} & \color{BlueTOL!30}{?} & \color{BrownTOL}{2}
+    \end{pmatrix}$}\\[1pt]
+    {\small\shortstack{Matrix\\[-1pt]Completion}}
+  };
+
+  % --- Sequence ---
+  \node[box, right=0.35cm of mat] (txt) {
+    {\normalsize\ttfamily\color{BlueTOL} a\,b\,c}\\[0pt]
+    {\normalsize\ttfamily\color{BlueTOL} d\,e\,f}\\[2pt]
+    {\small Sequence}
+  };
+
+  % --- Arrow ---
+  \draw[arr] ($(txt.east)+(0.1,0)$) -- node[lbl] {embed} ++(1.3,0);
+
+  % --- Embedding space ---
+  \node[box, draw=GreenTOL, fill=GreenTOL!6, right=1.8cm of txt] (embs) {
+    \begin{tikzpicture}[scale=0.7]
+      \draw[->,BlueTOL!25] (-0.1,0)--(1.7,0);
+      \draw[->,BlueTOL!25] (0,-0.1)--(0,1.5);
+      \filldraw[GreenTOL] (0.25,1.20) circle (1.8pt);
+      \filldraw[GreenTOL] (0.40,1.00) circle (1.8pt);
+      \filldraw[GreenTOL] (0.20,0.80) circle (1.8pt);
+      \filldraw[BrownTOL] (1.35,0.25) circle (1.8pt);
+      \filldraw[BrownTOL] (1.20,0.40) circle (1.8pt);
+      \filldraw[BlueTOL]  (0.80,0.60) circle (1.8pt);
+      \filldraw[BlueTOL]  (1.00,1.10) circle (1.8pt);
+    \end{tikzpicture}\\[1pt]
+    {\small Embedding}
+  };
+\end{tikzpicture}
+\end{center}
+
+\pause
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.49\textwidth}
+
+\begin{block}{Linear embeddings}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item PCA / factor models
+  \item Network spectral embedding (ASE, Laplacian eigenmaps)
+  \item Matrix completion
+  \item[$\Rightarrow$] {\small Unified view: eigen/singular subspace of\\
+    $\mM = \mMstar + \mH$ (signal + noise)}
+\end{itemize}
+\end{block}
+
+\column{0.49\textwidth}
+
+\begin{alertblock}{Nonlinear / learned embeddings}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Kernel PCA, t-SNE / UMAP
+  \item word2vec, transformer hidden states
+  \item[$\Rightarrow$] {\small Learned via nonlinear optimization;
+    harder to analyze}
+\end{itemize}
+\end{alertblock}
+
+\end{columns}
+
+\vspace{0.6em}
+{\small\itshape Central question: \textbf{how well does the embedding recover latent structure?}}
+
+\end{frame}
+
+% ------ Slide: Thesis Roadmap -------------------------------------------------
+\begin{frame}{Thesis Roadmap}
+
+\begin{columns}[T]
+\column{0.58\textwidth}
+
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  ch/.style={draw=BlueTOL, fill=BlueTOL!8, rounded corners=3pt,
+             text width=6.6cm, font=\small, inner sep=5pt},
+  today/.style={draw=BrownTOL, fill=BrownTOL!8, rounded corners=3pt,
+               text width=6.6cm, font=\small\bfseries, inner sep=5pt},
+  arr/.style={-{Stealth[length=5pt]}, BlueTOL, thick}
+]
+  \node[ch] (c2) {Coherence-free eigenvector estimation: homoscedastic noise {\footnotesize \citep{YanLev2024}, NeurIPS '24}};
+  \node[ch, below=of c2] (c3) {Improved coherence dependence: heteroscedastic noise {\footnotesize \citep{yan2025improved}, AISTATS '25}};
+  \node[ch, below=of c3] (c4) {Multiple weighted networks {\footnotesize \citep{yan2026multiple}, under review}};
+  \node[today, below=0.6cm of c4] (c5) {Task vectors in language models {\footnotesize \citep{yan2026task}, under review} \alert{[main focus today]}};
+
+  \draw[arr] (c2.south) -- (c3.north);
+  \draw[arr] (c3.south) -- (c4.north);
+  \draw[arr] (c4.south) -- (c5.north); %node[right, font=\scriptsize, xshift=2pt] {open questions $\to$} 
+\end{tikzpicture}
+
+\column{0.38\textwidth}
+
+\begin{block}{Today's plan}
+\begin{itemize}\setlength\itemsep{8pt}
+  \item[\textcolor{BlueTOL}{\textbf{I}}]
+    \textbf{\textcolor{BlueTOL}{Linear embedding theory}}\\
+    {\small Key results on spectral estimation and coherence; open questions that motivate Part~II}
+    %\\{\footnotesize $\sim$12 min}
+
+  \item[\textcolor{BrownTOL}{\textbf{II}}]
+    \textbf{\textcolor{BrownTOL}{Nonlinear embeddings}}\\
+    {\small Task vectors in transformers: framework, theorems, two inference modes, causal validation}\\
+    %{\footnotesize $\sim$32 min}
+\end{itemize}
+\end{block}
+
+\end{columns}
+
+\end{frame}
+
+
+% ============================================================
+% BLOCK 2: Part I — LINEAR THEORY  (~12 min)
+% ============================================================
+
+\begin{frame}{}
+\begin{center}
+  {\Large\textbf{Part~I}}\\[0.5em]
+  {\large Linear Embedding: Theory and Results}%\\[0.3em]
+  %{\small 12 minutes}
+\end{center}
+\end{frame}
+
+% ------ Slide: Setup ----------------------------------------------------------
+\begin{frame}{The Linear Embedding Setup}
+
+\begin{columns}[T]
+\column{0.50\textwidth}
+
+\textbf{Signal-plus-noise model}
+\[
+  \mM = \underbrace{\mUstar \mLambdastar \mUstart}_{\mMstar,\ \text{rank-}r}
+      + \underbrace{\mH}_{\text{noise}}
+\]
+
+\medskip
+\begin{exampleblock}{Examples}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Network analysis: $\mM = \mA$, $\mMstar = \mP$
+  \item Matrix completion: partial observations of a low-rank matrix
+  \item Covariance estimation: sample covariance $=$ population $+$ noise
+\end{itemize}
+\end{exampleblock}
+
+\column{0.46\textwidth}
+
+\begin{block}{Inferential target}
+\textbf{Goal:} recover $\mUstar$ via the leading eigenvectors $\hat{\mU}$ of $\mM$.
+
+\medskip
+\textbf{Loss:} the $\ell_{2 \to \infty}$ norm
+\[
+  \|\hat{\mU} \mW - \mUstar\|_{2\to\infty}
+  = \max_{i} \|\ve_i^\top(\hat{\mU}\mW - \mUstar)\|_2
+\]
+\end{block}
+
+\medskip
+{\small \textbf{Why $\|\cdot\|_{2\to\infty}$?}
+Downstream tasks---clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Ch2 BBP --------------------------------------------------------
+\begin{frame}[shrink=5]{Homoscedastic Noise {\small\normalfont \citep{YanLev2024}}}
+
+% ---- Top row: Setup (left) + Diagram (right) ----
+\begin{columns}[T]
+\column{0.50\textwidth}
+
+\begin{block}{Setup}
+$\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-one). \;
+$\mH_{ij}$ i.i.d., subgaussian, variance~$\sigma^2$.
+
+\smallskip
+\textbf{Coherence:}\;
+$\mu = n\|\vustar\|_\infty^2 \in [1,n].$\\
+{\footnotesize $\mu\!=\!O(1)$: signal spread (easy); \;
+$\mu\!=\!\omega(1)$: signal concentrated.}
+
+\smallskip
+\textbf{BBP threshold:}\; $|\lstar| \approx \sigma\sqrt{n}$.
+\end{block}
+
+\column{0.46\textwidth}
+
+\only<4>{%
+\vspace{0.3em}
+\centering
+\begin{tikzpicture}[font=\small,
+  cell/.style={minimum width=2.5cm, minimum height=1.1cm,
+               draw=BlueTOL!25, inner sep=3pt, outer sep=0pt},
+]
+  \node[cell, fill=GreenTOL!10] at (0,0)
+    {\parbox{2.1cm}{\centering\scriptsize\color{GreenTOL}
+      \textbf{spectral} optimal}};
+  \node[cell, fill=BrownTOL!6] at (2.7,0)
+    {\parbox{2.1cm}{\centering\scriptsize\color{BrownTOL}
+      trivial $\hat{\mU}\!=\!\mzero$}};
+  \node[cell, fill=BlueTOL!8] at (0,-1.3)
+    {\parbox{2.1cm}{\centering\scriptsize\color{BlueTOL}
+      \textbf{debiased} optimal}};
+  \node[cell, fill=BrownTOL!18] at (2.7,-1.3)
+    {\parbox{2.1cm}{\centering\scriptsize\color{BrownTOL!80!black}
+      \textbf{???}\; open}};
+
+  \node[font=\footnotesize, above=1pt] at (0, 0.55)
+    {$|\lstar| \!\gtrsim\! \sigma\!\sqrt{n}$};
+  \node[font=\footnotesize, above=1pt] at (2.7, 0.55)
+    {$|\lstar| \!\lesssim\! \sigma\!\sqrt{n}$};
+  \node[font=\scriptsize, BrownTOL, above=9pt] at (1.35,0.55) {BBP};
+
+  \node[font=\footnotesize, left=3pt] at (-1.25, 0) {$\mu\!=\!O(1)$};
+  \node[font=\footnotesize, left=3pt] at (-1.25,-1.3) {$\mu\!=\!\omega(1)$};
+
+  \draw[thick, dashed, BrownTOL] (1.35,0.75) -- (1.35,-1.95);
+  \draw[thick, dashed, BrownTOL] (-1.25,-0.65) -- (3.95,-0.65);
+
+  \draw[thick, BrownTOL!70, -{Stealth[length=3pt]}]
+    (2.7,-2.05) -- (2.7,-1.9);
+  \node[BrownTOL!80!black, font=\tiny, below=0pt] at (2.7,-2.05)
+    {open question};
+\end{tikzpicture}%
+}% end \only<4>
+
+\end{columns}
+
+% ---- Bottom row: Upper bound (left) + Lower bound (right) ----
+\begin{columns}[T]
+\column{0.50\textwidth}
+
+\onslide<2->{%
+\begin{exampleblock}{Upper bound ($|\lstar| \gtrsim \sigma\sqrt{n\log n}$)}
+A debiased estimator achieves
+\vspace{-0.6em}
+\[
+  d_\infty(\vuhat, \vustar)
+  \lesssim \frac{\sigma\,\mathrm{polylog}(n)}{|\lstar|}
+\]
+\vspace{-0.8em}
+
+with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
+
+\smallskip
+{\footnotesize Na\"ive spectral: $d_\infty \!\lesssim\! \sigma(\sqrt{\log n} + \sqrt{\mu})/|\lstar|$ --- the $\sqrt{\mu}$ is \emph{unavoidable} for the spectral estimator.}
+\end{exampleblock}%
+}% end onslide
+
+\column{0.46\textwidth}
+
+\onslide<3->{%
+\begin{alertblock}{Lower bound ($|\lstar| \lesssim \sigma\sqrt{n}$)}
+{\small New metric entropy bounds for $\ell_{2,\infty}$ subspaces:}
+\vspace{-0.6em}
+\[
+  \inf_{\hat{\mU}} \sup\; \dtti(\hat{\mU},\mUstar)
+  \;\gtrsim\; \frac{\sigma\sqrt{r}}{|\lstar|}
+     \;\wedge\; \sqrt{\frac{\mu\, r}{n\log(n/\mu)}}
+\]
+\vspace{-0.8em}
+
+{\small Spectral methods fail; any algorithm likely computationally hard.}
+\end{alertblock}%
+}% end onslide
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Ch3 Concentration ----------------------------------------------
+\begin{frame}{Heteroscedastic Noise {\small\normalfont \citep{yan2025improved}}}
+
+\textbf{Setting:} $\mH_{ij}$ independent, $\sigma^2 = \max \operatorname{Var}(\mH_{ij})$, $L = \max|\mH_{ij}|$.
+
+\medskip
+\begin{columns}[T]
+\column{0.52\textwidth}
+
+\begin{exampleblock}{Main result}
+A debiased estimator achieves
+\vspace{-0.4em}
+\[
+  \|\hat{\mU}\mW - \mUstar\|_{2\to\infty}
+  \;\lesssim\; \frac{\sigma\,\mathrm{polylog}(n)}{|\lstar|}
+\]
+\vspace{-0.7em}
+
+with \textbf{no $\mu$ dependence} when $L = \widetilde{O}(\sigma)$.
+
+\smallskip
+{\small First coherence-free $\ell_{2\to\infty}$ bounds under heteroscedastic noise; minimax-optimal up to logs.}
+\end{exampleblock}
+
+\pause
+\smallskip
+\begin{block}{Proof strategy}
+{\small Fine-grained eigenvector bounds reduce to controlling the resolvent bilinear form $\vx^\top(\mH - z\mI)^{-1}\vy$.
+Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels when $L \lesssim \sigma$.
+}
+\end{block}
+
+\column{0.44\textwidth}
+
+\pause
+\begin{alertblock}{Open directions}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Sharpen dependence on condition number $\kappa$ and eigengap
+  \item Work with the resolvent \emph{directly} (bypass Neumann truncation) $\to$ potentially tighter bounds
+  \item Extend to noise matrices with dependent entries
+\end{itemize}
+\end{alertblock}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Ch4 Multiple Networks ------------------------------------------
+\begin{frame}{Multiple Networks {\small\normalfont \citep{yan2026multiple}}}
+
+\vspace{-0.2em}
+\[
+  \mY_t = \underbrace{\mMstar}_{\text{shared, low-rank}}
+        + \underbrace{\mB_t}_{\text{node-sparse}}
+        + \underbrace{\mW_t}_{\text{noise}},
+  \qquad t=1,\ldots,T.
+\]
+{\small\textbf{Goal:} recover $\operatorname{supp}(\mB_t)$ and estimate $\mMstar$ in $\|\cdot\|_{2\to\infty}$.}
+
+\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+
+\pause
+\begin{block}{Spectral / row-wise input}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Node-sparse $\mB_t$: signal lives on few rows/columns.
+  \item Sharp \emph{row-level} eigenvector bounds $\Rightarrow$ separate $\mB_t$ from $\mMstar$ per node (not just $\|\cdot\|_{\mathrm{op}}$).
+\end{itemize}
+\end{block}
+
+\column{0.48\textwidth}
+
+\pause
+\begin{exampleblock}{Support recovery}
+{\footnotesize
+Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{T}$):
+\vspace{-0.35em}
+\[
+  \mathrm{SNR}
+  := \frac{\min_{i \in I_\star}
+    \|(B^\star_{ij})_{j \in ([n]\setminus I_\star)\cup\{i\}}\|_2}
+       {\sigma/\sqrt{T}}.
+\]
+\vspace{-0.55em}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item[\textcolor{BlueTOL}{$\bullet$}] \textbf{Minimax:} exact recovery fails if $\mathrm{SNR}\ll n^{1/4}\log^{1/4}n$; partial needs $\Omega(n^{1/4}\log^{1/4}(n/m))$.
+  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates up to constants/logs on uniform-entry subclasses ($|B^\star_{ij}|\gtrsim (\sigma/\sqrt{T})n^{-1/4}\log^{1/4}n$).\\
+  {\scriptsize $T$ shared copies: no near-homoscedasticity assumption.}
+\end{itemize}
+}
+\end{exampleblock}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Part I summary + transition ------------------------------------
+\begin{frame}{What Linear Theory Gives Us}
+
+\begin{columns}[T]
+\column{0.50\textwidth}
+
+\begin{exampleblock}{Results}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Coherence-free $\ell_{2\to\infty}$ bounds} under homo-
+    and heteroscedastic noise (minimax-optimal up to logs).
+  \item \textbf{Sharp support recovery} via row-level eigenvector
+    control across $T$ networks.
+\end{itemize}
+\end{exampleblock}
+
+\column{0.46\textwidth}
+
+\begin{alertblock}{Limits}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Below the BBP threshold: likely computationally hard.
+  \item All results assume $\mM = \mMstar + \mH$.
+    Transformer hidden states are \emph{not} additive.
+\end{itemize}
+\end{alertblock}
+
+\end{columns}
+
+\bigskip
+\begin{block}{The subspace perspective carries forward}
+Throughout Part~I, the key objects are \textbf{low-dimensional subspaces}:
+eigenspaces of $\mMstar$, column spaces of $\mB_t$, and their
+separation.  This same language ---
+\emph{subspaces, projections, orthogonality} --- turns out to be exactly
+the right lens for understanding deep learning representations.
+\end{block}
+
+\end{frame}
+
+% ============================================================
+% BLOCK 3: Part II — NONLINEAR  (~32 min)
+% ============================================================
+
+\begin{frame}{}
+\begin{center}
+  {\Large\textbf{Part~II}}\\[0.5em]
+  {\large Nonlinear Embeddings and Task Vectors}%\\[0.3em]
+  %{\small \citet{yan2026task} ~$\cdot$~ 32 minutes}
+\end{center}
+\end{frame}
+
+% ------ Slide: From Linear to Nonlinear ----------------------------------------
+\begin{frame}{From Linear to Nonlinear}
+
+\begin{columns}[T]
+\column{0.48\textwidth}
+
+\begin{alertblock}{The gap}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Linearization (NTK, kernel PCA) fails to predict real network
+    behavior \citep{wenger2023disconnect}.
+  \item Modern representations exhibit rich low-dimensional structure
+    \citep{wei2022emergent} with no statistical theory explaining
+    \emph{what} it encodes.
+\end{itemize}
+\end{alertblock}
+
+\column{0.48\textwidth}
+
+\begin{exampleblock}{Our approach}
+Train a real transformer on \textbf{synthetic, controlled data} and study
+what geometry emerges --- using statistical tools (ANOVA, regression,
+hypothesis testing) to formulate and test precise claims.
+
+\smallskip
+{\small Full control over the data-generating process $\Rightarrow$
+hypotheses are testable and results are verifiable.}
+\end{exampleblock}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Hidden Representations -----------------------------------------
+\begin{frame}<1-7>{Hidden Representations in Transformers}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+
+% Overlay 1: definition block
+\begin{block}{What is the ``embedding''?}
+For a deep learning model, the \textbf{embedding} at position $t$ is the
+\textbf{hidden representation} $\vh_t^{(\ell)}$ — the activation vector at
+layer~$\ell$.
+\end{block}
+
+% Overlay 6: bullet points after diagram is complete
+\onslide<6->
+
+\medskip
+\textbf{Gray-box approach:} we do \emph{not} open the black box.
+We treat $\vh_t^{(\ell)}$ as an embedding output and would like to understand model behavior through its geometry.
+
+\onslide<7->
+
+\medskip
+\tikz[baseline=(t.base)]{
+  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=4pt, inner sep=6pt] (t)
+    {\small\itshape We focus on a specific capability: \textbf{in-context learning}.};
+}
+
+\onslide<1->
+
+\column{0.06\textwidth}
+\mbox{}
+\column{0.44\textwidth}
+
+\begin{flushright}
+\begin{tikzpicture}[
+  layer/.style={draw=BlueTOL, fill=BlueTOL!8, rounded corners=2pt,
+                minimum width=3.4cm, minimum height=0.55cm,
+                font=\footnotesize, inner sep=3pt},
+  hilit/.style={draw=BrownTOL, fill=BrownTOL!15, rounded corners=2pt,
+                minimum width=3.4cm, minimum height=0.55cm,
+                font=\footnotesize\bfseries, inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt]}, BlueTOL!60, thick},
+]
+  % Reserve vertical space
+  \useasboundingbox (0,-0.6) rectangle (4.2, 5.9);
+
+  % Overlay 2: input tokens + token embedding
+  \node[layer, visible on=<2->] (emb) at (0,0) {Token embedding};
+  \node[below=0.2cm of emb, font=\footnotesize\color{BlueTOL},
+        visible on=<2->] {input tokens: $s_1, s_2, \ldots, s_t$};
+
+  % Overlay 3: first blocks
+  \node[layer, visible on=<3->] (b1)   at (0,0.85) {Transformer block 1};
+  \node[layer, visible on=<3->] (b2)   at (0,1.70) {Transformer block 2};
+  \node[visible on=<3->]        (dots) at (0,2.45) {\color{BlueTOL}$\vdots$};
+  \draw[arr, visible on=<3->] (emb)--(b1);
+  \draw[arr, visible on=<3->] (b1)--(b2);
+  \draw[arr, visible on=<3->] (b2)--(dots);
+
+  % Overlay 4: highlighted block through output
+  \node[hilit, visible on=<4->] (bl)    at (0,3.20) {Transformer block $\ell$};
+  \node[visible on=<4->]        (dots2) at (0,3.95) {\color{BlueTOL}$\vdots$};
+  \node[layer, visible on=<4->] (bL)    at (0,4.70) {Transformer block $L$};
+  \node[layer, visible on=<4->] (out)   at (0,5.55) {Output (next-token prediction)};
+  \draw[arr, visible on=<4->] (dots)--(bl);
+  \draw[arr, visible on=<4->] (bl)--(dots2);
+  \draw[arr, visible on=<4->] (dots2)--(bL);
+  \draw[arr, visible on=<4->] (bL)--(out);
+
+  % Overlay 5: hidden state extraction arrow
+  \draw[BrownTOL, thick, -{Stealth[length=4pt]}, visible on=<5->]
+    (bl.east) -- ++(0.4, 0)
+    node[right, text width=1.8cm, font=\small\color{BrownTOL}]
+    {$\vh_t^{(\ell)}$\\[2pt]{\scriptsize hidden state}};
+\end{tikzpicture}
+\end{flushright}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: In-Context Learning --------------------------------------------
+\begin{frame}{In-Context Learning}
+
+\begin{beamercolorbox}[rounded=true, sep=6pt]{block body}
+\textbf{Example (object $\to$ color):}\quad
+Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}
+
+\pause
+
+\smallskip
+A model reads such demonstrations and predicts the answer
+(\textbf{\color{PurpleTOL}Purple}) --- \textbf{no weight updates}.
+
+\pause
+\textbf{Abstraction:} let $f_k$ denote the rule (e.g., ``object $\to$ color''):
+\vspace{-0.3em}
+\[
+  \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
+  x_T,\, f_k(x_T)}_{\text{demonstrations}},\;
+  x_{T+1},\; \underbrace{?}_{\text{predict}}
+\]
+\end{beamercolorbox}
+
+\vspace{-0.3em}
+\begin{columns}[T]
+\column{0.54\textwidth}
+
+\pause
+
+\begin{exampleblock}{ICL as Bayesian inference \citep{xieexplanation}}
+\vspace{-0.6em}
+\[
+  \Pr(y \mid x_{T+1}, \text{ctx})
+  = {\textstyle\sum_k} \Pr(f_k \mid \text{ctx})\, \Pr(y \mid f_k, x_{T+1})
+\]
+%\vspace{-0.6em}
+{\small The model learns a family of \textbf{tasks} $\{f_k\}_{k=1}^K$ and performs \emph{Bayesian inference} over them as context grows.}
+\end{exampleblock}
+
+\column{0.44\textwidth}
+
+\pause
+
+\begin{alertblock}{Key questions}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Is there a \textbf{unified framework} for
+        understanding in-context learning?
+  \item How does \textbf{geometry} of $\vh_t$ relate to
+        the training distribution?
+  \item What connects internal representations to
+        \textbf{Bayesian inference}?
+\end{itemize}
+\end{alertblock}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Three Experiments ----------------------------------------------
+\begin{frame}{Three Synthetic Experiments}
+
+A \textbf{task} is a latent variable $z$ that determines the data-generating
+distribution~$p_z$.  We train a small transformer on sequences drawn from a
+mixture of $K$ tasks and study its hidden representations.
+
+\medskip
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+\textbf{Experiment} & \textbf{Latent $z$} & \textbf{Observation} \\
+\midrule
+\texttt{E1}: Biased dice
+  & Probability vector $\vp_z$
+  & i.i.d.\ rolls from $p_z$ \\
+\texttt{E2}: Linear regression
+  & Weight vector $\vw \in \R^6$
+  & Pairs $(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon)$ \\
+\texttt{E3}: Markov chains
+  & $S{\times}S$ transition matrix
+  & State sequence from the chain \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{exampleblock}{Shared structure}
+In all three experiments, given $z$, the process is \textbf{first-order
+Markov}: $p(s_{t+1}\mid z, s_{\le t}) = p(s_{t+1}\mid z, s_t)$.
+Context compresses into a \emph{belief} about $z$ --- this is the key
+structural condition.
+
+\smallskip
+{\small \texttt{E1}: categorical/finite tokens;\;
+\texttt{E2}: continuous, Gaussian;\;
+\texttt{E3}: structured, sequential.}
+\end{exampleblock}
+
+\end{frame}
+
+% ------ Slide: Task Vectors & Mode M1 -----------------------------------------
+\begin{frame}[t]{Task Vectors and Mode \texttt{M1} \citep{hendel2023context, todd2024function}}
+
+\begin{center}
+\tikz[baseline=(def.base)]{
+  \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=5pt,
+        inner xsep=6pt, inner ysep=5pt,
+        text width=\dimexpr\textwidth-12pt\relax, font=\footnotesize] (def) {
+    A \textbf{\color{BrownTOL}task vector} $\vtheta_k$ is a direction in
+    $\vh_t$ that encodes \emph{which task} the model is performing.
+    Extracted by averaging hidden states over sequences sharing
+    task~$k$, then centering
+    \citep{hendel2023context, todd2024function, yang2025task}:
+    $\hat\vtheta_k
+      =
+      \frac{1}{n_k}\sum_{i:\,z_i=k} \vh_{t,i}
+      -
+      \frac{1}{N}\sum_{i=1}^{N} \vh_{t,i}$.
+  };
+}
+\end{center}
+
+\vspace{1pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.72\textwidth}
+
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  cell/.style={draw=BlueTOL!20, fill=BlueTOL!3, rounded corners=0.5pt,
+               minimum width=0.55cm, minimum height=0.42cm, inner sep=0pt},
+  mcell/.style={draw=blue!35, fill=blue!8, rounded corners=0.5pt,
+               minimum width=0.55cm, minimum height=0.42cm, inner sep=0pt},
+  tcell/.style={draw=BrownTOL, fill=BrownTOL!25, rounded corners=0.5pt,
+               minimum width=0.55cm, minimum height=0.42cm, inner sep=0pt,
+               font=\scriptsize\bfseries\color{BrownTOL}},
+  arr/.style={-{Stealth[length=2pt]}, BlueTOL!30, very thin},
+  tarr/.style={-{Stealth[length=5pt]}, BrownTOL, thick},
+]
+  \def\cw{0.68}
+  \def\rh{0.55}
+
+  % Force consistent bounding box across overlays
+  \useasboundingbox (-0.40,-0.85) rectangle (7.85, 2.25);
+
+  % Input tokens
+  \foreach \i/\tok in {0/Apple, 1/$\to$, 2/Red, 3/Lime,
+                        4/$\to$, 5/Green, 6/Plum} {
+    \node[font=\tiny\color{BlueTOL}] at (\i*\cw, -0.1) {\tok};
+    \draw[arr] (\i*\cw, 0.06) -- (\i*\cw, 0.22);
+  }
+  \node[font=\tiny\color{BrownTOL}\bfseries] at (7*\cw, -0.1) {$\to$};
+  \draw[arr] (7*\cw, 0.06) -- (7*\cw, 0.22);
+
+  % Brace
+  \draw[decorate, decoration={brace, amplitude=2.5pt, mirror},
+        BlueTOL!40] (-0.18,-0.32) -- (6*\cw+0.18,-0.32)
+    node[midway, below=3pt, font=\tiny\color{BlueTOL}] {Demonstrations};
+  \node[font=\tiny\color{BrownTOL}] at (7*\cw,-0.35) {$x'$};
+
+  % Row 1: lower layers
+  \foreach \i in {0,...,7}
+    \node[cell] at (\i*\cw, 0.45) {};
+
+  % Row 2: middle layer (highlighted)
+  \foreach \i in {0,...,6}
+    \node[mcell] at (\i*\cw, 0.45+\rh) {};
+  \node[tcell] at (7*\cw, 0.45+\rh) {$\vtheta$};
+
+  % Row 3: upper layers
+  \foreach \i in {0,...,7}
+    \node[cell] at (\i*\cw, 0.45+2*\rh) {};
+
+  % Vertical arrows
+  \foreach \i in {0, 3, 6, 7} {
+    \draw[arr] (\i*\cw, 0.45+0.21) -- (\i*\cw, 0.45+\rh-0.21);
+    \draw[arr] (\i*\cw, 0.45+\rh+0.21) -- (\i*\cw, 0.45+2*\rh-0.21);
+  }
+
+  % Model box
+  \draw[BlueTOL!30, rounded corners=3pt, thick]
+    (-0.36, 0.18) rectangle (7*\cw+0.36, 0.45+2*\rh+0.25);
+
+  % Panel (a) label
+  \node[font=\scriptsize\bfseries, BlueTOL, anchor=north]
+    at (2.38, -0.60) {(a) Extract $\vtheta$};
+
+  % ===== Panel (b) — on pause =====
+  \begin{scope}[visible on=<2->]
+
+  % Separator
+  \draw[BlueTOL!15, dashed, thick]
+    (7*\cw+0.60, -0.80) -- (7*\cw+0.60, 0.45+2*\rh+0.25);
+
+  \def\bx{6.4}
+  \node[font=\scriptsize\bfseries, BrownTOL, anchor=north]
+    at (\bx+0.34, -0.60) {(b) Patch $\vtheta$};
+
+  % Query tokens
+  \node[font=\tiny\color{BrownTOL}\bfseries] at (\bx, -0.1) {Corn};
+  \node[font=\tiny\color{BrownTOL}] at (\bx+\cw, -0.1) {$\to$};
+  \draw[arr] (\bx, 0.06) -- (\bx, 0.22);
+  \draw[arr] (\bx+\cw, 0.06) -- (\bx+\cw, 0.22);
+  \node[font=\tiny\color{BrownTOL}] at (\bx+0.34,-0.35) {Query};
+
+  % Rows
+  \foreach \c in {\bx, \bx+\cw} {
+    \node[cell] at (\c, 0.45) {};
+    \node[cell] at (\c, 0.45+2*\rh) {};
+  }
+  \node[cell] at (\bx, 0.45+\rh) {};
+  \node[tcell] at (\bx+\cw, 0.45+\rh) {$\vtheta$};
+
+  % Vertical arrows
+  \foreach \c in {\bx, \bx+\cw} {
+    \draw[arr] (\c, 0.45+0.21) -- (\c, 0.45+\rh-0.21);
+    \draw[arr] (\c, 0.45+\rh+0.21) -- (\c, 0.45+2*\rh-0.21);
+  }
+
+  % Model box
+  \draw[BrownTOL!30, rounded corners=3pt, thick]
+    (\bx-0.36, 0.18) rectangle (\bx+\cw+0.36, 0.45+2*\rh+0.25);
+
+  % Curved arrow: theta transfer
+  \draw[tarr, bend left=18]
+    (7*\cw+0.26, 0.45+\rh+0.22) to (\bx+\cw-0.26, 0.45+\rh+0.22);
+
+  % "Color" label
+  \node[font=\scriptsize\itshape\color{BrownTOL},
+        draw=BrownTOL!30, dashed, rounded corners=2pt,
+        fill=BrownTOL!4, inner sep=2.5pt]
+    at (\bx+0.34, 0.45+1.6*\rh) {``Color''};
+
+  % Output
+  \node[font=\small\bfseries, text=yellow!65!black]
+    at (\bx+\cw, 0.45+2*\rh+0.55) {Yellow};
+  \draw[-{Stealth[length=3pt]}, yellow!65!black, thick]
+    (\bx+\cw, 0.45+2*\rh+0.25) -- (\bx+\cw, 0.45+2*\rh+0.42);
+
+  \end{scope}
+
+\end{tikzpicture}%
+}% end resizebox
+
+\column{0.28\textwidth}
+
+\tikz[baseline=(boxa.base)]{
+  \node[fill=BlueTOL!6, draw=BlueTOL!30, rounded corners=4pt,
+        inner xsep=6pt, inner ysep=4pt,
+        text width=\dimexpr\linewidth-12pt\relax,
+        align=left, font=\footnotesize] (boxa) {
+    \textbf{(a) Extract $\vtheta$.}
+
+    Demonstrations induce a middle-layer hidden direction that identifies the task.
+  };
+}
+
+\vspace{4pt}
+
+\uncover<2->{%
+\tikz[baseline=(boxb.base)]{
+  \node[fill=BrownTOL!8, draw=BrownTOL!35, rounded corners=4pt,
+        inner xsep=6pt, inner ysep=4pt,
+        text width=\dimexpr\linewidth-12pt\relax,
+        align=left, font=\footnotesize] (boxb) {
+    \textbf{(b) Patch $\vtheta$.}
+
+    Injecting that direction alone retrieves the color task and yields ``Yellow.''
+  };
+}}%
+
+\end{columns}
+
+\pause
+\vspace{2pt}
+\begin{alertblock}{Mode \texttt{M1}: Bayesian task retrieval}
+{\footnotesize
+Under the Markov property,
+$\Pr(s_{t+1} \mid s_{\le t})
+  = \sum_{k=1}^{K} \alpha_{t,k}\,\Pr(s_{t+1}\mid z{=}k,\, s_t)$
+with $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$.
+The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{t,k}$.}
+\end{alertblock}
+
+\end{frame}
+
+% ------ Slide: Statistical Framework ------------------------------------------
+\begin{frame}[t]{A Statistical Framework for Hidden Representations}
+
+% ANOVA box — always visible (original wording)
+\begin{center}
+\tikz[baseline=(anova.base)]{
+  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=5pt,
+        inner sep=6pt, text width=0.92\textwidth, font=\small] (anova) {
+    The Markov structure $\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$
+    suggests a two-way ANOVA decomposition of $\vh_t$ by
+    task~$z{=}k$ and token~$s_t{=}a$.
+    For sufficiently large~$t$:
+    \vspace{-0.3em}
+    \[
+      \vh_t \;\approx\;
+      \underbrace{\boldsymbol{\mu}_t
+        + \vtheta_k + \vnu_a + \boldsymbol{\phi}_{k,a}
+      }_{\boldsymbol{\mu}_{t,k,a}}
+      +\; \boldsymbol{\varepsilon}_t
+    \]
+    \vspace{-0.8em}
+
+    \textbf{\color{BrownTOL}Task vector:}\;
+    $\vtheta_k = \lim_{t\to\infty}\!\bigl(\E[\vh_t\mid z{=}k]
+    - \boldsymbol{\mu}_t\bigr)$,\quad
+    $\sum_k \vtheta_k = \vzero$.
+  };
+}
+\end{center}
+
+\vspace{-2pt}
+
+% Overlays 2-5: properties one by one (full width)
+\only<2-5>{
+\begin{exampleblock}{Desired Properties}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
+  \onslide<2-> \textbf{\color{BlueTOL}P0 --- Stability}
+    & \onslide<2-> $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
+    & \onslide<2-> $\vh_t$ becomes $(z,s_t)$-determined \\
+  \onslide<3-> \textbf{\color{BlueTOL}P1 --- Additivity}
+    & \onslide<3-> $\boldsymbol{\phi}_{k,a}\approx 0$
+    & \onslide<3-> no task--token interaction \\
+  \onslide<4-> \textbf{\color{BlueTOL}P2 --- Interpolation}
+    & \onslide<4-> $\vh_t \approx \boldsymbol{\mu}_t
+      + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$
+    & \onslide<4-> $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$ \\
+  \onslide<5-> \textbf{\color{BlueTOL}P3 --- Alignment}
+    & \onslide<5-> $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
+    & \onslide<5-> weights track Bayesian posterior
+\end{tabular}
+\end{exampleblock}
+}
+
+% Overlay 6: properties with inline diagram, viewpoint below
+\only<6->{
+\begin{exampleblock}{Desired Properties}
+\renewcommand{\arraystretch}{1.4}
+{\small
+\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
+  \textbf{\color{BlueTOL}P0 --- Stability}
+    & $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
+    & $\vh_t$ becomes $(z,s_t)$-determined \\
+  \textbf{\color{BlueTOL}P1 --- Additivity}
+    & $\boldsymbol{\phi}_{k,a}\approx 0$
+    & no task--token interaction \\
+  \textbf{\color{BlueTOL}P2 --- Interpolation}
+    & $\vh_t \approx \boldsymbol{\mu}_t
+      + {\textstyle\sum_k}\beta_{t,k}\vtheta_k + \vnu_{s_t}$
+    & $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$ \\
+  \textbf{\color{BlueTOL}P3 --- Alignment}
+    & $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
+    & weights track Bayesian posterior
+\end{tabular}
+}
+\vspace{2pt}
+\centering
+\begin{tikzpicture}[scale=0.65, every node/.style={transform shape},
+  pn/.style={font=\normalsize\bfseries\color{BlueTOL}},
+  ar/.style={double, double distance=1.2pt, -{Implies}, BlueTOL!70,
+             shorten >=2pt, shorten <=2pt},
+]
+  \node[pn] (p3) at (0,   0) {P3};
+  \node[pn] (p2) at (1.8, 0) {P2};
+  \node[pn] (p1) at (3.6, 0) {P1};
+  \node[pn] (p0) at (5.4, 0) {P0};
+  \draw[ar] (p3) -- (p2);
+  \draw[ar] (p3) to[bend right=25] (p1);
+  \draw[ar] (p1) -- (p0);
+\end{tikzpicture}
+\end{exampleblock}
+
+\begin{center}
+\tikz[baseline=(insight.base)]{
+  \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=4pt,
+        inner sep=5pt, text width=0.88\textwidth, font=\small] (insight) {
+    \textbf{\color{BrownTOL}Viewpoint:}\;
+    Task vectors are \textbf{Bayesian belief-state anchors} ---
+    fixed directions in representation space around which
+    the model's posterior over tasks is organized.
+  };
+}
+\end{center}
+}
+
+\end{frame}
+
+% ------ Slide: From Task Vectors to Bayesian Prediction -----------------------
+\begin{frame}{From Task Vectors to Bayesian Prediction}
+
+\begin{block}{Informal Theorem: Task-vector subspace can implement Bayesian inference}
+Suppose \texttt{P0}--\texttt{P3} hold at a given layer for all positions~$t$.
+Then there exist transformer layers on top of $\vh_t$ such that the model's prediction approximates Bayesian task retrieval:
+\[
+  \hat{\vp}(s_{t+1} \mid s_{\le t})
+  \;\approx\; \sum_{k=1}^{K} \alpha_{t,k}\,\Pr(s_{t+1}\mid z{=}k,\, s_t),
+  \qquad \alpha_{t,k} = \Pr(z=k \mid s_{\le t}).
+\]
+\end{block}
+
+\begin{exampleblock}{Construction Intuition: how the transformer implements this}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Weight storage:} the MLP weights memorize the transition
+    kernels $\Pr(s_{t+1}\mid z{=}k,\,s_t)$ for each training task~$k$.
+  \item \textbf{Key--value retrieval:} the MLP nonlinearity acts as a
+    key--query mechanism --- the task-vector component $\vtheta_k$ of
+    $\vh_t$ selects the matching kernel, echoing the view that MLP
+    layers function as key--value memories \citep{geva2021transformer}.
+  \item \textbf{Mixing:} the simplex coefficients $\alpha_{t,k}$
+    combine the retrieved kernels into the final prediction.
+\end{itemize}
+\end{exampleblock}
+
+\end{frame}
+
+% ------ Slide: Empirical Validation P0 ----------------------------------------
+\begin{frame}{Empirical Validation: P0 (Stability)}
+
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+{\small
+\textbf{\color{BlueTOL}P0 --- Stability:}\;
+$\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
+\quad($\vh_t$ becomes determined by $(z,s_t)$).
+}
+\end{beamercolorbox}
+
+\medskip
+
+\textbf{Metric --- Residual variance ratio:}
+\[
+  \frac{\mathrm{SS}_{\mathrm{within}}}{\mathrm{SS}_{\mathrm{total}}}
+  \;=\; \frac{\sum_{k,a,i}\|\vh_{k,a,i} - \hat{\boldsymbol{\mu}}_{k,a}\|^2}
+         {\sum_{k,a,i}\|\vh_{k,a,i} - \bar{\vh}\|^2},
+  \qquad = 0 \text{ iff } \vh_t \text{ is $(z,s_t)$-determined.}
+\]
+
+\vspace{-6pt}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{task_vector_r2_combined.png}
+\end{center}
+
+\vspace{-4pt}
+{\footnotesize \textbf{Takeaway:} Residual variance ratio decreases toward zero as context grows, across all layers and experiments (E1--E3). P0 is validated.}
+
+\end{frame}
+
+% ------ Slide: Empirical Validation P1 ----------------------------------------
+\begin{frame}{Empirical Validation: P1 (Additivity)}
+
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+{\small
+\textbf{\color{BlueTOL}P1 --- Additivity:}\;
+$\boldsymbol{\phi}_{k,a}\approx 0$
+\quad(no task--token interaction).
+}
+\end{beamercolorbox}
+
+\medskip
+
+\textbf{Metric --- Interaction proportion:}
+\[
+  \eta^2_{\mathrm{interaction}}
+  \;=\; \frac{\mathrm{SS}_{\mathrm{interaction}}}{\mathrm{SS}_{\mathrm{between}}},
+  \qquad \text{small } \eta^2 \;\Rightarrow\; \text{additive model holds.}
+\]
+
+\vspace{-6pt}
+\begin{center}
+\includegraphics[width=\linewidth]{anova_interaction_combined_notitle.png}
+\end{center}
+
+\vspace{-4pt}
+{\footnotesize \textbf{Takeaway:} $\eta^2_{\mathrm{interaction}} < 0.02$ in early--middle layers across all three experiments. The additive decomposition is a good approximation.}
+
+\end{frame}
+
+% ------ Slide: Empirical Validation P2 ----------------------------------------
+\begin{frame}{Empirical Validation: P2 (Interpolation)}
+
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+{\small
+\textbf{\color{BlueTOL}P2 --- Interpolation:}\;
+$\vh_t \approx \boldsymbol{\mu}_t
+  + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$,\quad
+$\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$.
+}
+\end{beamercolorbox}
+
+\medskip
+
+\textbf{Metric:} fit the interpolation model with simplex-constrained $\beta_{t,k}$ and report
+\[
+  R^2 = 1 - \frac{\sum_i \|\vh_i - \hat{\vh}_i\|^2}{\sum_i \|\vh_i - \bar{\vh}\|^2},
+  \qquad R^2 \approx 1 \;\Rightarrow\; \vh_t \text{ is a convex combination of task vectors.}
+\]
+
+\vspace{-6pt}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{averaging_r2_combined.png}
+\end{center}
+
+\vspace{-4pt}
+{\footnotesize \textbf{Takeaway:} $R^2 \approx 1$ across context positions and layers
+for all three experiments (E1--E3).}
+
+\end{frame}
+
+% ------ Slide: Empirical Validation P3 ----------------------------------------
+\begin{frame}{Empirical Validation: P3 (Alignment)}
+
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+{\small
+\textbf{\color{BlueTOL}P3 --- Alignment:}\;
+$\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$ ---
+simplex weights track the Bayesian posterior.
+}
+\end{beamercolorbox}
+
+\medskip
+
+\textbf{Test:} compare the fitted simplex coefficients $\beta_{t,k}$ against the
+exact Bayesian posterior $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$
+as context length~$t$ grows.
+
+\medskip
+\begin{center}
+\includegraphics[width=0.9\linewidth]{beta_alpha_traj_c3_l9_t3_simplex.png}
+\end{center}
+
+\vspace{-2pt}
+{\footnotesize \textbf{Takeaway:} Simplex coefficients $\beta_{t,k}$ (\textbf{markers})
+closely track the Bayesian posterior $\alpha_{t,k}$ (\textbf{dashed}) as context grows.}
+
+\end{frame}
+
+% ------ Slide: Causal Intervention --------------------------------------------
+\begin{frame}{Beyond Correlation: Causal Intervention}
+
+Prior experiments are correlational.
+Can we \emph{intervene} on the task-vector subspace
+and predictably steer model output?
+
+\medskip
+\begin{center}
+\tikz[baseline=(intv.base)]{
+  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=5pt,
+        inner sep=7pt, text width=0.92\textwidth, font=\small] (intv) {
+    \textbf{\color{BlueTOL}Intervention.}\;
+    Choose a target posterior $\boldsymbol{\alpha}^*$
+    and replace the task-subspace component of~$\vh_t$:
+    \vspace{-0.3em}
+    \[
+      \vh_t \;\longmapsto\;
+      \vh_t
+      - \underbrace{{\textstyle\sum_k}\,\beta_{t,k}\,\hat\vtheta_k
+        }_{\text{remove natural}}
+      + \underbrace{{\textstyle\sum_k}\,\alpha^*_k\,\hat\vtheta_k
+        }_{\text{inject target}}
+    \]
+    \vspace{-1.0em}
+
+    \textbf{\color{BlueTOL}Prediction under intervention:}\;
+    $\hat p(s_{t+1}) =
+      \sum_k \alpha^*_k\;\Pr(s_{t+1}\mid z{=}k,\, s_t).$
+  };
+}
+\end{center}
+
+\vspace{-2pt}
+\begin{columns}[c]
+\column{0.62\textwidth}
+
+\includegraphics[width=\linewidth]{injection_simplex_combined.png}
+
+\column{0.35\textwidth}
+
+\renewcommand{\arraystretch}{1.2}
+{\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Unsteered} & \textbf{Steered} \\
+\midrule
+KL (\texttt{E1}) & $0.11$ & $\mathbf{0.03}$ \\
+KL (\texttt{E3}) & $0.23$ & $\mathbf{0.06}$ \\
+RMSE (\texttt{E2}) & $2.8$ & $\mathbf{1.1}$ \\
+\bottomrule
+\end{tabular}
+}
+
+\smallskip
+{\footnotesize Steered outputs align with
+mixture targets across all three experiments.}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Mode M2 — Extrapolative Task Learning -------------------------
+\begin{frame}[t,shrink=4]{Mode \texttt{M2}: Extrapolative Task Learning}
+
+\begin{alertblock}{Limitation of \texttt{M1}}
+{\small
+For small $K$, \texttt{M1} can memorize the training tasks.
+At large diversity, not all $z \in \gZ_{\mathrm{train}}$ can be stored and
+retrieved individually, so a second mode must emerge.}
+\end{alertblock}
+\pause
+
+\begin{columns}[T,onlytextwidth]
+\column{0.57\textwidth}
+
+\begin{block}{Full-space Bayesian inference}
+\texttt{M2} performs Bayesian inference over \emph{all} $z \in \gZ$:
+\[
+  \Pr(s_{t+1}\mid s_{\le t})
+  = \int_{\gZ} \Pr(s_{t+1}\mid z, s_t)\,\Pr(z \mid s_{\le t})\,\mathrm{d}z.
+\]
+\end{block}
+\pause
+
+\begin{exampleblock}{Linear regression example}
+{\scriptsize
+Let $\mD_t=(\mX_t,\vy_t)$ and $\vw \sim \mathcal{N}(0,\tau^2 I)$ on
+all $\R^{d_0}$. Then
+\[
+  \hat\vw_t
+  = (\mX_t^\top \mX_t + \lambda \mI)^{-1}\mX_t^\top \vy_t.
+\]
+\[
+  \hat\vw_t
+  = \arg\min_{\vw}\,
+    \|\vy_t - \mX_t\vw\|_2^2 + \lambda\|\vw\|_2^2,
+  \qquad \lambda = \sigma^2/\tau^2.
+\]
+So the posterior mean is exactly \textbf{ridge regression}. \texttt{M2} updates all
+coordinates of $\vw$ and can infer unseen $\vw \notin \gZ_{\mathrm{train}}$.
+}
+\vspace{-0.2em}
+\end{exampleblock}
+
+\column{0.39\textwidth}
+\pause
+
+\begin{block}{Empirical signature of \texttt{M2}}
+Greater task diversity empirically leads to \textbf{context-based task
+learning}, not pure retrieval:
+\texttt{E1} uses an empirical unigram;
+\texttt{E2} is close to ridge regression
+\citep{raventos2023pretraining, lu2025asymptotic};
+\texttt{E3} is close to an empirical bigram, consistent with statistical
+induction heads \citep{edelman2024evolution}.
+\end{block}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Phase Transition -----------------------------------------------
+\begin{frame}[t]{Phase Transition Between \texttt{M1} and \texttt{M2}}
+
+\vspace{-1.5em}
+\begin{center}
+\includegraphics[width=0.94\linewidth]{kl_transition_combined_logx.png}
+\end{center}
+
+\vspace{-2.0em}
+\begin{center}
+{\scriptsize
+\textcolor{BlueTOL}{Blue} $=$ closer to \texttt{M1};\;
+\textcolor{red!75!black}{red} $=$ closer to \texttt{M2};\;
+white $=$ comparable fit.}
+\end{center}
+
+\vspace{-1.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\begin{block}{Setup}
+{\footnotesize
+Compare the model prediction $\hat \vp_t$ to the two idealized modes:
+\[
+\mathrm{KL}_{\texttt{M1}} := \KL(\hat \vp_t \,\|\, \vp_t^{\texttt{M1}}),\qquad
+\mathrm{KL}_{\texttt{M2}} := \KL(\hat \vp_t \,\|\, \vp_t^{\texttt{M2}})
+\]
+\[
+\log\left(\frac{\mathrm{KL}_{\texttt{M1}}}{\mathrm{KL}_{\texttt{M2}}}\right)
+\begin{cases}
+< 0 &\Rightarrow \text{closer to retrieval \texttt{M1}}\\
+> 0 &\Rightarrow \text{closer to extrapolation \texttt{M2}}
+\end{cases}
+\]
+}
+\end{block}
+
+\column{0.49\textwidth}
+\begin{alertblock}{Interpretation}
+{\footnotesize
+As task diversity increases, the model moves from \textbf{Bayesian task
+retrieval} (\texttt{M1}) toward \textbf{extrapolative task learning}
+(\texttt{M2}), and the transition occurs earlier in training.
+}
+\end{alertblock}
+
+\pause
+\vspace{0.5em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+Could this \texttt{M2} regime still be just \emph{interpolation} inside a small
+\textbf{learned task subspace} $\mathcal{S}$?
+\end{beamercolorbox}
+
+\end{columns}
+
+
+
+\end{frame}
+
+% ------ Slide: Two Modes, Two Subspaces ---------------------------------------
+\begin{frame}[t]{Can \texttt{M2} Stay in a Small Subspace?}
+
+\vspace{-1.5em}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.56\textwidth}
+
+\begin{block}{Informal theorem: distance lower bound}
+{\scriptsize
+Let $\mathcal{S}$ be a learned task subspace with $\dim(\mathcal{S})=k_\star$.
+\[
+\vmu_\star(z):=\lim_{t\to\infty}\E[\vh_t\mid z,a_\star].
+\]
+On a neighborhood $U\ni z_0$, suppose the decoded prediction
+$\hat \vp(z)$ from $\vmu_\star(z)$ satisfies
+\[
+\|\hat \vp(z)-\hat \vp(z')\|_2
+\le L\,\|\vmu_\star(z)-\vmu_\star(z')\|_2,
+\quad z,z'\in U,
+\]
+and $\{\vmu_\star(z):z\in U\}$ is bounded. Also let
+\[
+\delta := \sup_{z\in U}\|\hat \vp(z)-\vp(z)\|_2,\qquad
+d_0 := \operatorname{rank}\nabla_z \vp(z_0),
+\]
+\pause
+\vspace{-0.35em}
+\setlength{\fboxsep}{2pt}
+\setlength{\fboxrule}{0.4pt}
+\noindent\makebox[\linewidth][c]{\fbox{$\displaystyle
+  \sup_{z\in U}\;\mathrm{dist}(\vh_t,\mathcal{S})
+  \;\ge\; \frac{c - \delta}{L}
+  - \frac{C}{2^{d_0/k_\star}-1}.
+$}}
+If $d_0 \gg k_\star$, then smooth accurate decoding forces a
+\textbf{nontrivial distance} from $\mathcal{S}$.
+}
+\end{block}
+
+\column{0.40\textwidth}
+\pause
+
+\begin{exampleblock}{Interpretation}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item \textbf{\texttt{M1}}: interpolate among memorized task vectors.
+  \item \textbf{\texttt{M2}}: infer continuously varying latent coordinates.
+  \item In latent Markov (\texttt{E3}), $d_0=S-1$: the next-token law varies
+  along the state simplex, not just one stored task direction.
+\end{itemize}
+\end{exampleblock}
+
+\pause
+\begin{alertblock}{Answer to the question}
+  Only if the relevant latent variation is already low-dimensional.
+  If not, \texttt{M2} must leave any small learned task subspace.
+\end{alertblock}
+
+\end{columns}
+
+%\medskip
+%\pause
+%\begin{alertblock}{Testable prediction}
+%Suppressing one subspace should impair its mode while largely %sparing the
+%other.
+%\end{alertblock}
+
+\end{frame}
+
+% ------ Slide: Finite-context stability under M2 ------------------------------
+\begin{frame}[t]{Finite-Context Stability Is Worse Under \texttt{M2}}
+
+\begin{block}{Informal theorem: conditional variance}
+Let
+$\sigma_t^2 := \E[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z,s_t)]$.
+Under regularity conditions, $\sigma_t^2$ can decay exponentially under
+\textbf{\texttt{M1}}, whereas under \textbf{\texttt{M2}} it satisfies
+$\sigma_t^2 = \Omega(1/t)$.
+\end{block}
+\pause
+
+\begin{columns}[T,onlytextwidth]
+\column{0.56\textwidth}
+
+\begin{alertblock}{Implication for P0 at finite context}
+\texttt{P0} is asymptotic. Under \texttt{M2}, prefix-statistic noise decays only
+polynomially, so finite-context hidden states approach a deterministic
+function of $(z,s_t)$ much more slowly than under \texttt{M1}.
+\end{alertblock}
+
+\column{0.40\textwidth}
+\pause
+
+\begin{exampleblock}{Why this matters for subspaces}
+At realistic context lengths, \texttt{M2} is more diffuse: more prefix-to-prefix
+variation remains, so hidden states are less likely to stay confined within
+a small subspace.
+\end{exampleblock}
+
+\end{columns}
+
+\pause
+{\footnotesize \textbf{Message:} \texttt{M2} is harder to confine both
+\emph{asymptotically} (distance lower bound) and \emph{at finite context}
+(slower variance decay).}
+
+\end{frame}
+
+% ------ Slide: Near-Orthogonal Subspaces --------------------------------------
+\begin{frame}{Near-Orthogonal Subspaces}
+
+\begin{columns}[T]
+\column{0.54\textwidth}
+
+\includegraphics[width=\linewidth]{ood_r2_c4_l10_t4_logx.png}
+
+{\footnotesize $R^2$ of OOD hidden states projected onto the major task subspace
+$\operatorname{col}(\hat{\mTheta})$ vs.\ training steps.
+Curves = different diversity levels.}
+
+\column{0.42\textwidth}
+
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{Low diversity:} $R^2$ remains high — OOD states lie within the task subspace.
+  \item \textbf{High diversity:} $R^2$ drops to $\approx 0$ — OOD states become nearly \textbf{orthogonal} to the simplex.
+\end{itemize}
+
+\medskip
+\begin{exampleblock}{Parallel to the multiple-networks paper}
+$\mMstar$ (shared signal) and $\mB_t$ (localized perturbation)
+live in orthogonal subspaces.\\[4pt]
+Same geometry here:\\
+\texttt{M1} directions $\perp$ \texttt{M2} directions.
+\end{exampleblock}
+
+\end{columns}
+
+\end{frame}
+
+% ------ Slide: Simplex Trajectories -------------------------------------------
+\begin{frame}{Simplex Trajectories — Synthetic and Real LLM}
+
+\begin{columns}[T]
+\column{0.48\textwidth}
+\centering
+{\small \textbf{E3 (Markov chains, synthetic)}}\\[4pt]
+\includegraphics[width=0.92\linewidth]{latent_traj_aligned.png}\\[3pt]
+{\footnotesize ID trajectories $\to$ task vertices.\\
+OOD trajectory (gray) $\to$ near center (orthogonal to simplex plane).}
+
+\column{0.48\textwidth}
+\centering
+{\small \textbf{Qwen2.5-7B (layer 20)}}\\[4pt]
+\includegraphics[width=0.92\linewidth]{real_llm_traj_l20.png}\\[3pt]
+{\footnotesize Natural tasks $\to$ distinct vertices.\\
+Unnatural/OOD $\to$ cluster near center.\\
+\emph{Same qualitative geometry.}}
+
+\end{columns}
+
+\medskip
+\begin{block}{Takeaway}
+The two-mode geometry transfers beyond synthetic models to a 7B-parameter pretrained LLM.
+\end{block}
+
+\end{frame}
+
+% ------ Slide: Causal Double Dissociation -------------------------------------
+\begin{frame}{Causal Double Dissociation}
+
+\textbf{Experiment:} Suppress each subspace by zeroing out the projection of
+$\vh_t$ onto it at an intermediate layer. Measure impact on major-task and OOD performance.
+
+\bigskip
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Suppressed subspace} & \textbf{Major-task loss} & \textbf{OOD loss} \\
+\midrule
+Task-vector simplex (\texttt{M1}) & \textcolor{BrownTOL}{\textbf{large $\uparrow$} (40--60\%)}
+                          & small ($<5\%$) \\
+Orthogonal subspace (\texttt{M2}) & small ($<5\%$)
+                          & \textcolor{BrownTOL}{\textbf{large $\uparrow$} (30--50\%)} \\
+Random orthogonal (control) & small & small \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+\begin{alertblock}{Interpretation}
+A \textbf{causal double dissociation}: the gold standard for establishing that two
+systems are functionally distinct.
+Each subspace is \emph{necessary} for one mode and \emph{irrelevant} for the other.
+\end{alertblock}
+
+\end{frame}
+
+% ------ Slide: When Framework Fails -------------------------------------------
+\begin{frame}{When the Framework Fails — Non-Markovian Tasks}
+
+\begin{columns}[T]
+\column{0.52\textwidth}
+
+\textbf{E4: Planted Dyck language}
+\begin{itemize}
+  \item Latent $z$ = balanced bracket string
+  \item Tokens contain planted characters from $z$ (prob.\ 0.25)
+  \item Correct prediction requires tracking long-range parenthesis-matching
+\end{itemize}
+
+\medskip
+\textbf{P0 fails:} Hidden states depend on the entire prefix, not just $(z, s_t)$.
+
+\column{0.44\textwidth}
+
+% TODO: replace with actual fig:ch5:dyck panels when available
+\begin{block}{Figure placeholder}
+\textit{fig:ch5:dyck}\\[3pt]
+Left: unexplained variance spikes at positions requiring long-range matching.\\
+Right: 2D projection of hidden states — many clusters (prefix memorization, not task belief).
+\end{block}
+
+\end{columns}
+
+\medskip
+\begin{exampleblock}{Takeaway}
+P0--P3 are tied to the \textbf{Markov structure} of the process, not guaranteed by the architecture.
+When context must be tracked non-locally, the task-vector framework breaks down.
+\end{exampleblock}
+
+\end{frame}
+
+% ------ Slide: Ch5 Summary ----------------------------------------------------
+\begin{frame}{Task Vectors — Summary}
+
+\begin{enumerate}\setlength\itemsep{8pt}
+  \item \textbf{P0--P3 framework.}
+    Four empirically testable properties characterizing task-vector geometry.
+    All verified across \texttt{E1}--\texttt{E3}.
+
+  \item \textbf{Theorems 5.1--5.3.}
+    Bayesian realization under \texttt{M1}; variance decay rates for \texttt{M1} vs.\ \texttt{M2};
+    decoder lower bound showing \texttt{M2} must be orthogonal to the simplex.
+
+  \item \textbf{Phase transition.}
+    Sharp \texttt{M1}-to-\texttt{M2} transition governed by task diversity; analogous to the
+    $\sigma$-vs-$L$ threshold in Part~I.
+
+  \item \textbf{Causal double dissociation.}
+    \texttt{M1} and \texttt{M2} subspaces are functionally distinct.
+    Two-mode geometry generalizes to Qwen2.5-7B.
+\end{enumerate}
+
+\end{frame}
+
+
+% ============================================================
+% BLOCK 4: ACT III — CONCLUSION  (~3 min, slides 31–33)
+% ============================================================
+
+\begin{frame}{}
+\begin{center}
+  {\Large\textbf{Part~III}}\\[0.5em]
+  {\large Synthesis and Future Directions}\\[0.3em]
+  {\small 3 minutes}
+\end{center}
+\end{frame}
+
+% ------ Slide: Parallels ------------------------------------------------------
+\begin{frame}{Cross-Cutting Parallels}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lll}
+\toprule
+  & \textbf{Linear (Part~I)} & \textbf{Nonlinear (Part~II)} \\
+\midrule
+Latent directions        & Eigenspace of $\mMstar$        & Task-vector simplex \\
+Structural condition     & Coherence $\mu_0$             & Markov property \\
+Phase transition         & BBP; $\sigma$-vs-$L$          & Task diversity threshold \\
+Geometric separation     & $\mMstar$ vs.\ sparse $\mB_t$    & \texttt{M1} vs.\ \texttt{M2} subspace \\
+Theory maturity          & Proven, minimax-sharp         & Informal + empirical \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+\textit{Making these parallels rigorous — defining signal, noise, and perturbation
+for nonlinear embeddings — is the main open challenge.}
+
+\end{frame}
+
+% ------ Slide: Future Directions ----------------------------------------------
+\begin{frame}{Future Directions}
+
+\begin{enumerate}\setlength\itemsep{10pt}
+  \item \textbf{Tighten the linear theory.}
+    Remove log factors and the symmetry condition;
+    full rank-$r$ coherence-free theory.
+
+  \item \textbf{Multiple observations.}
+    Extend the multiple-networks framework to more groups, discrete networks;
+    characterize the computational-statistical gap for node-sparse recovery.
+
+  \item \textbf{Formal theory for task vectors.}
+    When do transformers provably learn P0--P3?
+    Can the \texttt{M1}--\texttt{M2} transition threshold be characterized analogously to BBP?
+    What replaces the Markov condition when it fails?
+
+  \item \textbf{Unifying linear and nonlinear.}
+    Define signal, noise, and perturbation for nonlinear embeddings;
+    establish identifiability conditions for latent directions in activation spaces.
+\end{enumerate}
+
+\end{frame}
+
+% ------ Slide: Thank You ------------------------------------------------------
+\begin{frame}{Thank You}
+
+\begin{columns}[T]
+\column{0.55\textwidth}
+
+\textbf{Acknowledgments}\\[4pt]
+Advisor and committee — [names]\\
+Collaborators — [names]
+
+\bigskip
+\textbf{Funding}\\[4pt]
+NSF DMS-2052918, DMS-2023239\\
+UW OVCRGE / WARF
+
+\column{0.40\textwidth}
+
+\begin{block}{Contact}
+[email]\\[3pt]
+[website / GitHub]
+\end{block}
+
+\end{columns}
+
+\bigskip\bigskip
+\begin{center}
+\Large Questions?
+\end{center}
+
+\end{frame}
+
+
+% ============================================================
+% BIBLIOGRAPHY
+% ============================================================
+\begin{frame}[allowframebreaks]{References}
+\bibliographystyle{plainnat}
+\bibliography{../references}
+\end{frame}
+
+\end{document}

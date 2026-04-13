@@ -1,0 +1,1786 @@
+Latent Space Embeddings:
+Fine-Grained Theory, Estimation, and Interpretation
+
+Hao Yan
+Thesis Defense, 29/04/2026
+Department of Statistics
+University of Wisconsin–Madison
+
+Motivaton: Embedding Methods
+Embedding: represent data on a vector space that captures latent structure.
+
+3
+?
+
+1
+4
+
+Network
+
+?
+2
+?
+1
+
+1
+?
+3
+?
+
+
+4
+5
+
+?
+2
+
+Matrix
+Completion
+
+abc
+def
+
+embed
+
+Sequence
+Embedding
+
+1 / 36
+
+Motivaton: Embedding Methods
+Embedding: represent data on a vector space that captures latent structure.
+
+3
+?
+
+1
+4
+
+Network
+
+?
+2
+?
+1
+
+1
+?
+3
+?
+
+
+4
+5
+
+?
+2
+
+Matrix
+Completion
+
+abc
+def
+
+embed
+
+Sequence
+Embedding
+
+Linear embeddings
+
+Nonlinear / learned embeddings
+
+• PCA / factor models
+
+• Kernel PCA, t-SNE / UMAP
+
+• Network spectral embedding (ASE, Laplacian
+eigenmaps)
+
+• word2vec, transformer hidden states
+
+• Matrix completion
+⇒ Unified view: eigen/singular subspace of
+
+⇒ Learned via nonlinear optimization; harder to
+analyze
+
+M = M ⋆ + H (signal + noise)
+Central question: how well does the embedding recover latent structure?
+
+1 / 36
+
+Thesis Roadmap
+
+Coherence-free eigenvector estimation: homoscedastic noise [Yan and Levin, 2024], NeurIPS ’24
+
+Today’s plan
+I Linear embedding theory
+Key results on spectral estimation
+
+Improved coherence dependence: heteroscedastic
+noise [Yan and Levin, 2025], AISTATS ’25
+
+Multiple weighted networks [Yan and Levin, 2026],
+under review
+
+and coherence; open questions that
+motivate Part II
+
+II Nonlinear embeddings
+Task vectors in transformers:
+framework, theorems, two inference
+modes, causal validation
+
+Task vectors in language models [Yan et al., 2026],
+under review [main focus today]
+
+2 / 36
+
+Part I
+Linear Embedding: Theory and Results
+
+3 / 36
+
+The Linear Embedding Setup
+
+Signal-plus-noise model
+Inferential target
+⋆ ⋆⊤
+M = |U ⋆ Λ{z
+U } + |{z}
+H
+M ⋆ , rank-r
+
+noise
+
+Examples
+• Network analysis: M = A, M ⋆ = P
+
+Goal: recover U ⋆ via the leading eigenvectors
+Û of M.
+Loss: the ℓ2→∞ norm
+∥ÛW − U ⋆ ∥2→∞ = max ∥ei⊤ (ÛW − U ⋆ )∥2
+i
+
+• Matrix completion: partial observations of a
+low-rank matrix
+• Covariance estimation: sample covariance =
+population + noise
+
+Why ∥ · ∥2→∞ ? Downstream tasks—clustering,
+entrywise confidence intervals, multiple network
+comparison—all need row-level control.
+
+4 / 36
+
+Homoscedastic Noise [Yan and Levin, 2024]
+Setup
+M ⋆ = λ⋆ u ⋆ u ⋆⊤ (rank-one).
+subgaussian, variance σ 2 .
+
+Hij i.i.d.,
+
+Coherence: µ = n∥u ⋆ ∥2∞ ∈ [1, n].
+µ = O(1): signal spread (easy);
+
+µ = ω(1): signal concentrated.
+
+√
+BBP threshold: |λ⋆ | ≈ σ n.
+
+5 / 36
+
+Homoscedastic Noise [Yan and Levin, 2024]
+Setup
+M ⋆ = λ⋆ u ⋆ u ⋆⊤ (rank-one).
+subgaussian, variance σ 2 .
+
+Hij i.i.d.,
+
+Coherence: µ = n∥u ⋆ ∥2∞ ∈ [1, n].
+µ = O(1): signal spread (easy);
+
+µ = ω(1): signal concentrated.
+
+√
+BBP threshold: |λ⋆ | ≈ σ n.
+√
+Upper bound (|λ⋆ | ≳ σ n log n)
+A debiased estimator achieves
+σ polylog(n)
+d∞ (b
+u, u⋆) ≲
+|λ⋆ |
+with no µ dependence; minimax-optimal up to logs.
+√
+√
+√
+Naı̈ve spectral: d∞ ≲ σ( log n + µ)/|λ⋆ | — the µ is
+unavoidable for the spectral estimator.
+
+5 / 36
+
+Homoscedastic Noise [Yan and Levin, 2024]
+Setup
+M ⋆ = λ⋆ u ⋆ u ⋆⊤ (rank-one).
+subgaussian, variance σ 2 .
+
+Hij i.i.d.,
+
+Coherence: µ = n∥u ⋆ ∥2∞ ∈ [1, n].
+µ = O(1): signal spread (easy);
+
+µ = ω(1): signal concentrated.
+
+√
+BBP threshold: |λ⋆ | ≈ σ n.
+√
+Upper bound (|λ⋆ | ≳ σ n log n)
+
+√
+Lower bound (|λ⋆ | ≲ σ n)
+
+A debiased estimator achieves
+σ polylog(n)
+d∞ (b
+u, u⋆) ≲
+|λ⋆ |
+
+New metric entropy bounds for ℓ2,∞ subspaces:
+
+with no µ dependence; minimax-optimal up to logs.
+
+Spectral methods fail; any algorithm likely
+
+√
+√
+√
+Naı̈ve spectral: d∞ ≲ σ( log n + µ)/|λ⋆ | — the µ is
+
+computationally hard.
+
+inf sup d2,∞ (Û, U ⋆ ) ≳
+Û
+
+√
+r
+σ r
+µr
+∧
+|λ⋆ |
+n log(n/µ)
+
+unavoidable for the spectral estimator.
+
+5 / 36
+
+Homoscedastic Noise [Yan and Levin, 2024]
+√
+|λ⋆ | ≳ σ n
+
+Setup
+⋆
+
+⋆
+
+⋆ ⋆⊤
+
+M =λ u u
+(rank-one).
+subgaussian, variance σ 2 .
+
+BBP
+
+√
+|λ⋆ | ≲ σ n
+
+Hij i.i.d.,
+µ = O(1)
+
+spectral optimal
+
+trivial Û = 0
+
+µ = ω(1)
+
+debiased optimal
+
+??? open
+
+Coherence: µ = n∥u ⋆ ∥2∞ ∈ [1, n].
+µ = O(1): signal spread (easy);
+
+µ = ω(1): signal concentrated.
+
+√
+BBP threshold: |λ⋆ | ≈ σ n.
+open question
+
+√
+
+Upper bound (|λ⋆ | ≳ σ n log n)
+
+√
+Lower bound (|λ | ≲ σ n)
+⋆
+
+A debiased estimator achieves
+σ polylog(n)
+d∞ (b
+u, u⋆) ≲
+|λ⋆ |
+
+New metric entropy bounds for ℓ2,∞ subspaces:
+
+with no µ dependence; minimax-optimal up to logs.
+
+Spectral methods fail; any algorithm likely
+
+√
+√
+√
+Naı̈ve spectral: d∞ ≲ σ( log n + µ)/|λ⋆ | — the µ is
+
+computationally hard.
+
+inf sup d2,∞ (Û, U ⋆ ) ≳
+Û
+
+√
+r
+σ r
+µr
+∧
+|λ⋆ |
+n log(n/µ)
+
+unavoidable for the spectral estimator.
+5 / 36
+
+Heteroscedastic Noise [Yan and Levin, 2025]
+Setting: Hij independent, σ 2 = max Var(Hij ), L = max |Hij |.
+Main result
+A debiased estimator achieves
+∥ÛW − U ⋆ ∥2→∞ ≲
+
+σ polylog(n)
+|λ⋆ |
+
+e
+with no µ dependence when L = O(σ).
+First coherence-free ℓ2→∞ bounds under heteroscedastic
+noise; minimax-optimal up to logs.
+
+6 / 36
+
+Heteroscedastic Noise [Yan and Levin, 2025]
+Setting: Hij independent, σ 2 = max Var(Hij ), L = max |Hij |.
+Main result
+A debiased estimator achieves
+∥ÛW − U ⋆ ∥2→∞ ≲
+
+σ polylog(n)
+|λ⋆ |
+
+e
+with no µ dependence when L = O(σ).
+First coherence-free ℓ2→∞ bounds under heteroscedastic
+noise; minimax-optimal up to logs.
+
+Proof strategy
+Fine-grained eigenvector bounds reduce to controlling
+the resolvent bilinear form x ⊤ (H − zI )−1 y . Via
+Neumann expansion + matrix moment bounds
+6 / 36
+
+Heteroscedastic Noise [Yan and Levin, 2025]
+Setting: Hij independent, σ 2 = max Var(Hij ), L = max |Hij |.
+Main result
+A debiased estimator achieves
+σ polylog(n)
+∥ÛW − U ∥2→∞ ≲
+|λ⋆ |
+⋆
+
+e
+with no µ dependence when L = O(σ).
+First coherence-free ℓ2→∞ bounds under heteroscedastic
+noise; minimax-optimal up to logs.
+
+Open directions
+• Sharpen dependence on condition
+number κ and eigengap
+• Work with the resolvent directly (bypass
+Neumann truncation) → potentially
+tighter bounds
+• Extend to noise matrices with
+dependent entries
+
+Proof strategy
+Fine-grained eigenvector bounds reduce to controlling
+the resolvent bilinear form x ⊤ (H − zI )−1 y . Via
+Neumann expansion + matrix moment bounds
+6 / 36
+
+Multiple Networks [Yan and Levin, 2026]
+
+Yt =
+
+M⋆
+|{z}
+
+shared, low-rank
+
++
+
+Bt + Wt ,
+|{z}
+|{z}
+
+node-sparse
+
+t = 1, . . . , T .
+
+noise
+
+Goal: recover supp(Bt ) and estimate M ⋆ in ∥ · ∥2→∞ .
+
+7 / 36
+
+Multiple Networks [Yan and Levin, 2026]
+
+Yt =
+
+M⋆
+|{z}
+
+shared, low-rank
+
++
+
+Bt + Wt ,
+|{z}
+|{z}
+
+node-sparse
+
+t = 1, . . . , T .
+
+noise
+
+Goal: recover supp(Bt ) and estimate M ⋆ in ∥ · ∥2→∞ .
+
+Spectral / row-wise input
+• Node-sparse Bt : signal lives on few
+rows/columns.
+• Sharp row-level eigenvector bounds ⇒
+separate Bt from M ⋆ per node (not just
+∥ · ∥op ).
+
+7 / 36
+
+Multiple Networks [Yan and Levin, 2026]
+
+Yt =
+
+M⋆
+|{z}
+
+shared, low-rank
+
++
+
+Bt + Wt ,
+|{z}
+|{z}
+
+node-sparse
+
+t = 1, . . . , T .
+
+noise
+
+Goal: recover supp(Bt ) and estimate M ⋆ in ∥ · ∥2→∞ .
+
+Spectral / row-wise input
+• Node-sparse Bt : signal lives on few
+rows/columns.
+• Sharp row-level eigenvector bounds ⇒
+separate Bt from M ⋆ per node (not just
+∥ · ∥op ).
+
+Support recovery
+√
+Row SNR (weakest perturbed row vs. σ/ T ):
+⋆
+mini∈I⋆ ∥(Bij )j∈([n]\I⋆ )∪{i} ∥2
+SNR :=
+.
+√
+σ/ T
+• Minimax: exact recovery fails if SNR ≪ n1/4 log1/4 n;
+partial needs Ω(n1/4 log1/4 (n/m)).
+• SDP: same rates up to constants/logs
+on uniform-entry
+√
+subclasses (|Bij⋆ | ≳ (σ/ T )n−1/4 log1/4 n).
+T shared copies: no near-homoscedasticity assumption.
+
+7 / 36
+
+What Linear Theory Gives Us
+
+Results
+
+Limits
+
+• Coherence-free ℓ2→∞ bounds under homoand heteroscedastic noise (minimax-optimal
+up to logs).
+
+• Below the BBP threshold: likely
+computationally hard.
+
+• Sharp support recovery via row-level
+eigenvector control across T networks.
+
+• All results assume M = M ⋆ + H.
+Transformer hidden states are not additive.
+
+The subspace perspective carries forward
+Throughout Part I, the key objects are low-dimensional subspaces: eigenspaces of M ⋆ , column
+spaces of Bt , and their separation. This same language — subspaces, projections, orthogonality —
+turns out to be exactly the right lens for understanding deep learning representations.
+
+8 / 36
+
+Part II
+Nonlinear Embeddings and Task Vectors
+
+9 / 36
+
+From Linear to Nonlinear
+
+The gap
+
+Our approach
+
+• Linearization (NTK, kernel PCA) fails to
+predict real network behavior [Wenger et al.,
+2023].
+
+Train a real transformer on synthetic,
+controlled data and study what geometry
+emerges — using statistical tools (ANOVA,
+regression, hypothesis testing) to formulate and
+test precise claims.
+
+• Modern representations exhibit rich
+low-dimensional structure [Wei et al., 2022]
+with no statistical theory explaining what it
+encodes.
+
+Full control over the data-generating process ⇒
+hypotheses are testable and results are verifiable.
+
+10 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+Gray-box approach: we do not open the black
+(ℓ)
+box. We treat ht as an embedding output
+and would like to understand model behavior
+through its geometry.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+Hidden Representations in Transformers
+
+What is the “embedding”?
+For a deep learning model, the embedding at
+(ℓ)
+position t is the hidden representation ht
+— the activation vector at layer ℓ.
+Gray-box approach: we do not open the black
+(ℓ)
+box. We treat ht as an embedding output
+and would like to understand model behavior
+through its geometry.
+We focus on a specific capability: in-context learning.
+
+Output (next-token prediction)
+
+Transformer block L
+
+..
+.
+(ℓ)
+
+Transformer block ℓ
+
+ht
+
+hidden state
+
+..
+.
+Transformer block 2
+
+Transformer block 1
+Token embedding
+input tokens: s1 , s2 , . . . , st
+11 / 36
+
+In-Context Learning
+Example (object → color):
+
+Apple → Red, Lime → Green, Plum → ?
+
+12 / 36
+
+In-Context Learning
+Example (object → color):
+
+Apple → Red, Lime → Green, Plum → ?
+
+A model reads such demonstrations and predicts the answer (Purple) — no weight updates.
+
+12 / 36
+
+In-Context Learning
+Example (object → color):
+
+Apple → Red, Lime → Green, Plum → ?
+
+A model reads such demonstrations and predicts the answer (Purple) — no weight updates.
+Abstraction: let fk denote the rule (e.g., “object → color”):
+x1 , fk (x1 ), . . . , xT , fk (xT ), xT +1 , |{z}
+?
+|
+{z
+}
+demonstrations
+
+predict
+
+12 / 36
+
+In-Context Learning
+Example (object → color):
+
+Apple → Red, Lime → Green, Plum → ?
+
+A model reads such demonstrations and predicts the answer (Purple) — no weight updates.
+Abstraction: let fk denote the rule (e.g., “object → color”):
+x1 , fk (x1 ), . . . , xT , fk (xT ), xT +1 , |{z}
+?
+|
+{z
+}
+demonstrations
+
+predict
+
+ICL as Bayesian inference [Xie et al., 2022]
+P(y | xT +1 , ctx) =
+
+P
+
+k P(fk | ctx) P(y | fk , xT +1 )
+
+The model learns a family of tasks {fk }K
+k=1 and performs
+Bayesian inference over them as context grows.
+
+12 / 36
+
+In-Context Learning
+Example (object → color):
+
+Apple → Red, Lime → Green, Plum → ?
+
+A model reads such demonstrations and predicts the answer (Purple) — no weight updates.
+Abstraction: let fk denote the rule (e.g., “object → color”):
+x1 , fk (x1 ), . . . , xT , fk (xT ), xT +1 , |{z}
+?
+|
+{z
+}
+demonstrations
+
+ICL as Bayesian inference [Xie et al., 2022]
+P(y | xT +1 , ctx) =
+
+P
+
+k P(fk | ctx) P(y | fk , xT +1 )
+
+The model learns a family of tasks {fk }K
+k=1 and performs
+Bayesian inference over them as context grows.
+
+predict
+
+Key questions
+• Is there a unified framework for
+understanding in-context learning?
+• How does geometry of ht relate to the
+training distribution?
+• What connects internal representations
+to Bayesian inference?
+12 / 36
+
+Three Synthetic Experiments
+
+A task is a latent variable z that determines the data-generating distribution pz . We train a small
+transformer on sequences drawn from a mixture of K tasks and study its hidden representations.
+Experiment
+
+Latent z
+
+E1: Biased dice
+
+Probability vector pz
+
+Observation
+i.i.d. rolls from pz
+6
+
+E2: Linear regression
+
+Weight vector w ∈ R
+
+E3: Markov chains
+
+S×S transition matrix
+
+Pairs (xt , yt = xt⊤ w + ε)
+State sequence from the chain
+
+Shared structure
+In all three experiments, given z, the process is first-order Markov: p(st+1 | z, s≤t ) = p(st+1 | z, st ).
+Context compresses into a belief about z — this is the key structural condition.
+E1: categorical/finite tokens; E2: continuous, Gaussian; E3: structured, sequential.
+
+13 / 36
+
+Task Vectors and Mode M1 [Hendel et al., 2023, Todd et al., 2024]
+
+A task vector θk is a direction in ht that encodes which task the model is performing. Extracted by averaging hidden
+states over sequences sharing task k, then centering [Hendel et al., 2023, Todd et al., 2024, Yang et al., 2025]: θ̂k =
+P
+PN
+1
+1
+i=1 ht,i .
+i: z =k ht,i − N
+n
+k
+
+i
+
+Yellow
+“Color”
+
+Apple
+
+→
+
+Red
+
+Lime
+
+→
+
+Green
+
+Plum
+
+θ
+
+θ
+
+→
+x′
+
+→
+Corn
+Query
+
+(a) Extract θ.
+Demonstrations induce a
+middle-layer hidden direction
+that identifies the task.
+
+Demonstrations
+
+(a) Extract θ
+
+(b) Patch θ
+
+14 / 36
+
+Task Vectors and Mode M1 [Hendel et al., 2023, Todd et al., 2024]
+
+A task vector θk is a direction in ht that encodes which task the model is performing. Extracted by averaging hidden
+states over sequences sharing task k, then centering [Hendel et al., 2023, Todd et al., 2024, Yang et al., 2025]: θ̂k =
+P
+PN
+1
+1
+i=1 ht,i .
+i: z =k ht,i − N
+n
+k
+
+i
+
+Yellow
+“Color”
+θ
+
+Apple
+
+→
+
+Red
+
+Lime
+
+→
+
+Green
+
+Plum
+
+→
+x′
+
+(a) Extract θ.
+Demonstrations induce a
+middle-layer hidden direction
+that identifies the task.
+
+θ
+
+→
+Corn
+Query
+
+(b) Patch θ.
+Injecting that direction alone
+retrieves the color task and
+yields “Yellow.”
+
+Demonstrations
+
+(a) Extract θ
+
+(b) Patch θ
+
+Mode M1: Bayesian task retrieval
+Under the Markov property, P(st+1 | s≤t ) =
+
+PK
+
+k=1 αt,k P(st+1 | z=k, st ) with αt,k = P(z=k | s≤t ). The model retrieves
+
+memorized tasks weighted by the Bayesian posterior αt,k .
+14 / 36
+
+A Statistical Framework for Hidden Representations
+
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+{z
+}
+|
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+15 / 36
+
+A Statistical Framework for Hidden Representations
+
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+{z
+}
+|
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+Desired Properties
+P0 — Stability
+
+E∥εt ∥2 → 0
+
+ht becomes (z, st )-determined
+
+15 / 36
+
+A Statistical Framework for Hidden Representations
+
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+{z
+}
+|
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+Desired Properties
+P0 — Stability
+
+E∥εt ∥2 → 0
+
+ht becomes (z, st )-determined
+
+P1 — Additivity
+
+ϕk,a ≈ 0
+
+no task–token interaction
+
+15 / 36
+
+A Statistical Framework for Hidden Representations
+
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+{z
+}
+|
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+Desired Properties
+P0 — Stability
+
+E∥εt ∥2 → 0
+
+ht becomes (z, st )-determined
+
+P1 — Additivity
+
+ϕk,a ≈ 0
+
+no task–token interaction
+P
+βt,k ≥ 0,
+k βt,k = 1
+
+P2 — Interpolation
+
+ht ≈ µt +
+
+P
+
+k βt,k θk + νst
+
+15 / 36
+
+A Statistical Framework for Hidden Representations
+
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+{z
+}
+|
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+Desired Properties
+P0 — Stability
+
+E∥εt ∥2 → 0
+
+ht becomes (z, st )-determined
+
+P1 — Additivity
+
+ϕk,a ≈ 0
+
+no task–token interaction
+P
+βt,k ≥ 0,
+k βt,k = 1
+
+P
+
+P2 — Interpolation
+
+ht ≈ µt +
+
+P3 — Alignment
+
+βt,k ≈ P(z=k | s≤t )
+
+k βt,k θk + νst
+
+weights track Bayesian posterior
+
+15 / 36
+
+A Statistical Framework for Hidden Representations
+The Markov structure P(st+1 | z, s≤t ) = P(st+1 | z, st ) suggests a two-way ANOVA decomposition of
+ht by task z=k and token st =a. For sufficiently large t:
+ht ≈ µt + θk + νa + ϕk,a + εt
+|
+{z
+}
+µt,k,a
+
+
+Task vector: θk = limt→∞ E[ht | z=k] − µt ,
+
+P
+
+k θk = 0.
+
+Desired Properties
+P0 — Stability
+
+E∥εt ∥2 → 0
+
+ht becomes (z, st )-determined
+
+P1 — Additivity
+
+ϕk,a ≈ 0
+
+P2 — Interpolation
+
+h t ≈ µt +
+
+no task–token interaction
+P
+βt,k ≥ 0,
+k βt,k = 1
+
+P3 — Alignment
+
+βt,k ≈ P(z=k | s≤t )
+P3
+
+P
+
+k βt,k θk + νst
+
+P2
+
+weights track Bayesian posterior
+P1
+
+P0
+
+Viewpoint: Task vectors are Bayesian belief-state anchors — fixed directions in representation
+space around which the model’s posterior over tasks is organized.
+15 / 36
+
+From Task Vectors to Bayesian Prediction
+Informal Theorem: Task-vector subspace can implement Bayesian inference
+Suppose P0–P3 hold at a given layer for all positions t. Then there exist transformer layers on top of
+ht such that the model’s prediction approximates Bayesian task retrieval:
+p̂(st+1 | s≤t ) ≈
+
+K
+X
+
+αt,k P(st+1 | z=k, st ),
+
+αt,k = P(z = k | s≤t ).
+
+k=1
+
+Construction Intuition: how the transformer implements this
+• Weight storage: the MLP weights memorize the transition kernels P(st+1 | z=k, st ) for each
+training task k.
+• Key–value retrieval: the MLP nonlinearity acts as a key–query mechanism — the task-vector
+component θk of ht selects the matching kernel, echoing the view that MLP layers function as
+key–value memories [Geva et al., 2021].
+• Mixing: the simplex coefficients αt,k combine the retrieved kernels into the final prediction.
+16 / 36
+
+Empirical Validation: P0 (Stability)
+P0 — Stability: E∥εt ∥2 → 0
+
+(ht becomes determined by (z, st )).
+
+Metric — Residual variance ratio:
+P
+2
+SSwithin
+k,a,i ∥hk,a,i − µ̂k,a ∥
+,
+= P
+2
+SStotal
+k,a,i ∥hk,a,i − h̄∥
+
+= 0 iff ht is (z, st )-determined.
+
+Takeaway: Residual variance ratio decreases toward zero as context grows, across all layers and experiments (E1–E3). P0 is
+validated.
+17 / 36
+
+Empirical Validation: P1 (Additivity)
+P1 — Additivity: ϕk,a ≈ 0
+
+(no task–token interaction).
+
+Metric — Interaction proportion:
+2
+ηinteraction
+=
+
+SSinteraction
+,
+SSbetween
+
+small η 2 ⇒ additive model holds.
+
+2
+< 0.02 in early–middle layers across all three experiments. The additive decomposition is a good
+Takeaway: ηinteraction
+
+approximation.
+18 / 36
+
+Empirical Validation: P2 (Interpolation)
+
+P2 — Interpolation: ht ≈ µt +
+
+P
+
+k βt,k θk + νst ,
+
+βt,k ≥ 0,
+
+P
+
+k βt,k = 1.
+
+Metric: fit the interpolation model with simplex-constrained βt,k and report
+P
+∥hi − ĥi ∥2
+R 2 = 1 − Pi
+,
+R 2 ≈ 1 ⇒ ht is a convex combination of task vectors.
+2
+∥h
+−
+h̄∥
+i
+i
+
+Takeaway: R 2 ≈ 1 across context positions and layers for all three experiments (E1–E3).
+
+19 / 36
+
+Empirical Validation: P3 (Alignment)
+
+P3 — Alignment: βt,k ≈ P(z=k | s≤t ) — simplex weights track the Bayesian posterior.
+
+Test: compare the fitted simplex coefficients βt,k against the exact Bayesian posterior
+αt,k = P(z=k | s≤t ) as context length t grows.
+
+Takeaway: Simplex coefficients βt,k (markers) closely track the Bayesian posterior αt,k (dashed) as context grows.
+
+20 / 36
+
+Beyond Correlation: Causal Intervention
+
+Prior experiments are correlational. Can we intervene on the task-vector subspace and predictably steer
+model output?
+
+Intervention. Choose a target posterior α∗ and replace the task-subspace component of ht :
+P
+P
+ht 7−→ ht − k βt,k θ̂k + k α∗k θ̂k
+|
+{z
+} | {z }
+inject target
+P remove natural
+Prediction under intervention: p̂(st+1 ) = k α∗k P(st+1 | z=k, st ).
+Unsteered
+
+Steered
+
+KL (E1)
+
+0.11
+
+0.03
+
+KL (E3)
+
+0.23
+
+0.06
+
+RMSE (E2)
+
+2.8
+
+1.1
+
+Steered outputs align with mixture targets
+across all three experiments.
+21 / 36
+
+Mode M2: Extrapolative Task Learning
+Limitation of M1
+When K is small, the model memorizes all K tasks and M1 suffices. But as K grows large,
+memorization becomes impractical — novel tasks z ∈
+/ Ztrain cannot be retrieved. A second inference
+mode must emerge.
+Full-space Bayesian inference
+
+Implication
+
+For OOD z ∈
+/ Ztrain , M2 integrates over the entire latent
+space:
+Z
+p(st+1 | s≤t ) =
+p(st+1 | z, st ) p(z | s≤t ) dz.
+
+M2 is not retrieving one of finitely
+many memorized tasks.
+
+Z
+
+Linear regression example
+Let yi = xi⊤ w + εi with εi ∼ N (0, σ 2 ) and prior
+w ∼ N (0, τ 2 I ) over all Rd0 . Then
+
+p(w | Dt ) = N ŵt , (Xt⊤ Xt /σ 2 + I /τ 2 )−1 ,
+
+It performs continuous Bayesian
+inference from context statistics, so it
+can infer unseen regression weights
+w∈
+/ Ztrain .
+Question
+Could this still be merely interpolation
+inside some small learned subspace S,
+rather than true full-space
+
+22 / 36
+
+Can M2 Stay in a Small Subspace?
+
+Distance lower bound (Thm. 5.3)
+
+Interpretation
+
+Let S be a candidate task subspace of dimension
+k⋆ , and assume the decoder is L-Lipschitz. Then
+
+• M1: interpolation among memorized
+task vectors.
+
+sup dist(ht , S) ≥
+z
+
+c −ε
+C
+− d /k
+.
+L
+2 0 ⋆ −1
+
+If d0 ≫ k⋆ , the right-hand side stays positive, so
+M2 cannot remain confined to a small
+task-vector subspace.
+
+• M2: inference must move outside any
+low-dimensional task simplex when the
+latent space is high-dimensional.
+• For linear regression, ridge works over all
+coordinates of w , not just a few stored
+directions.
+
+Testable prediction
+M1 and M2 are functionally dissociable: suppressing one subspace impairs its mode while leaving
+the other intact.
+23 / 36
+
+Phase Transition Between M1 and M2
+
+Setup:
+• 3 major tasks (90% of data)
+• Nminor = 2m minor tasks (10%)
+log(KLM1 /KLM2 ) across training steps (x-axis, log) and task
+
+• Vary m to control diversity
+
+diversity K (y-axis). Blue = M1 dominant; Red = M2 dominant.
+Sharp diagonal boundary separates regimes.
+
+Interpretation
+Low diversity → M1 (memorize tasks).
+High diversity → M2 develops
+(extrapolate to new tasks).
+Task diversity is the control parameter,
+analogous to L/σ in Part I.
+
+24 / 36
+
+Near-Orthogonal Subspaces
+
+• Low diversity: R 2 remains high —
+OOD states lie within the task
+subspace.
+R 2 of OOD hidden states projected onto the major task subspace
+col(Θ̂) vs. training steps. Curves = different diversity levels.
+
+• High diversity: R 2 drops to ≈ 0 —
+OOD states become nearly
+orthogonal to the simplex.
+Parallel to the multiple-networks paper
+M ⋆ (shared signal) and Bt (localized
+perturbation) live in orthogonal
+subspaces.
+Same geometry here:
+M1 directions ⊥ M2 directions.
+
+25 / 36
+
+Simplex Trajectories — Synthetic and Real LLM
+E3 (Markov chains, synthetic)
+
+Qwen2.5-7B (layer 20)
+
+Natural tasks → distinct vertices.
+Unnatural/OOD → cluster near center.
+Same qualitative geometry.
+
+ID trajectories → task vertices.
+OOD trajectory (gray) → near center (orthogonal to simplex
+plane).
+
+Takeaway
+The two-mode geometry transfers beyond synthetic models to a 7B-parameter pretrained LLM.
+
+26 / 36
+
+Causal Double Dissociation
+
+Experiment: Suppress each subspace by zeroing out the projection of ht onto it at an intermediate
+layer. Measure impact on major-task and OOD performance.
+
+Suppressed subspace
+
+Major-task loss
+
+OOD loss
+
+Task-vector simplex (M1)
+
+large ↑ (40–60%)
+
+small (< 5%)
+
+Orthogonal subspace (M2)
+
+small (< 5%)
+
+large ↑ (30–50%)
+
+Random orthogonal (control)
+
+small
+
+small
+
+Interpretation
+A causal double dissociation: the gold standard for establishing that two systems are functionally
+distinct. Each subspace is necessary for one mode and irrelevant for the other.
+27 / 36
+
+When the Framework Fails — Non-Markovian Tasks
+
+E4: Planted Dyck language
+• Latent z = balanced bracket string
+• Tokens contain planted characters from z (prob.
+0.25)
+• Correct prediction requires tracking long-range
+parenthesis-matching
+P0 fails: Hidden states depend on the entire prefix,
+not just (z, st ).
+
+Figure placeholder
+fig:ch5:dyck
+Left: unexplained variance spikes at
+positions requiring long-range matching.
+Right: 2D projection of hidden states —
+many clusters (prefix memorization, not
+task belief).
+
+Takeaway
+P0–P3 are tied to the Markov structure of the process, not guaranteed by the architecture. When
+context must be tracked non-locally, the task-vector framework breaks down.
+
+28 / 36
+
+Task Vectors — Summary
+
+1. P0–P3 framework. Four empirically testable properties characterizing task-vector geometry. All
+verified across E1–E3.
+2. Theorems 5.1–5.3. Bayesian realization under M1; variance decay rates for M1 vs. M2; decoder
+lower bound showing M2 must be orthogonal to the simplex.
+3. Phase transition. Sharp M1-to-M2 transition governed by task diversity; analogous to the σ-vs-L
+threshold in Part I.
+4. Causal double dissociation. M1 and M2 subspaces are functionally distinct. Two-mode geometry
+generalizes to Qwen2.5-7B.
+
+29 / 36
+
+Part III
+Synthesis and Future Directions
+3 minutes
+
+30 / 36
+
+Cross-Cutting Parallels
+
+Linear (Part I)
+
+Nonlinear (Part II)
+
+Latent directions
+
+Eigenspace of M ⋆
+
+Task-vector simplex
+
+Structural condition
+
+Coherence µ0
+
+Markov property
+
+Phase transition
+
+BBP; σ-vs-L
+
+Task diversity threshold
+
+⋆
+
+Geometric separation
+
+M vs. sparse Bt
+
+M1 vs. M2 subspace
+
+Theory maturity
+
+Proven, minimax-sharp
+
+Informal + empirical
+
+Making these parallels rigorous — defining signal, noise, and perturbation for nonlinear embeddings —
+is the main open challenge.
+
+31 / 36
+
+Future Directions
+
+1. Tighten the linear theory. Remove log factors and the symmetry condition; full rank-r
+coherence-free theory.
+2. Multiple observations. Extend the multiple-networks framework to more groups, discrete
+networks; characterize the computational-statistical gap for node-sparse recovery.
+3. Formal theory for task vectors. When do transformers provably learn P0–P3? Can the M1–M2
+transition threshold be characterized analogously to BBP? What replaces the Markov condition
+when it fails?
+4. Unifying linear and nonlinear. Define signal, noise, and perturbation for nonlinear embeddings;
+establish identifiability conditions for latent directions in activation spaces.
+
+32 / 36
+
+Thank You
+
+Acknowledgments
+Contact
+Advisor and committee — [names]
+Collaborators — [names]
+
+[email]
+[website / GitHub]
+
+Funding
+NSF DMS-2052918, DMS-2023239
+UW OVCRGE / WARF
+
+Questions?
+
+33 / 36
+
+References i
+
+References
+
+Mor Geva, Roei Schuster, Jonathan Berant, and Omer Levy. Transformer feed-forward layers are
+key-value memories. In Proceedings of the 2021 Conference on Empirical Methods in Natural
+Language Processing, pages 5484–5495, 2021.
+Roee Hendel, Mor Geva, and Amir Globerson. In-context learning creates task vectors. In The 2023
+Conference on Empirical Methods in Natural Language Processing, 2023.
+Eric Todd, Millicent L. Li, Arnab Sen Sharma, Aaron Mueller, Byron C. Wallace, and David Bau.
+Function vectors in large language models. In The Twelfth International Conference on Learning
+Representations, 2024. URL https://openreview.net/forum?id=AwyxtyMwaG. arXiv:2310.15213.
+Jason Wei, Yi Tay, Rishi Bommasani, Colin Raffel, Barret Zoph, Sebastian Borgeaud, Dani Yogatama,
+Maarten Bosma, Denny Zhou, Donald Metzler, et al. Emergent abilities of large language models.
+Transactions on Machine Learning Research, 2022.
+
+34 / 36
+
+References ii
+Jonathan Wenger, Felix Dangel, and Agustinus Kristiadi. On the disconnect between theory and
+practice of neural networks: Limits of the NTK perspective. arXiv preprint arXiv:2310.00137, 2023.
+Sang Michael Xie, Aditi Raghunathan, Percy Liang, and Tengyu Ma. An explanation of in-context
+learning as implicit bayesian inference. In International Conference on Learning Representations,
+2022.
+Hao Yan and Keith Levin. Coherence-free entrywise estimation of eigenvectors in low-rank
+signal-plus-noise matrix models. In A. Globerson, L. Mackey, D. Belgrave, A. Fan, U. Paquet,
+J. Tomczak, and C. Zhang, editors, Advances in Neural Information Processing Systems, volume 37,
+pages 126566–126619. Curran Associates, Inc., 2024.
+Hao Yan and Keith Levin. Improved dependence on coherence in eigenvector and eigenvalue estimation
+error bounds. In Yingzhen Li, Stephan Mandt, Shipra Agrawal, and Emtiyaz Khan, editors,
+Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, volume
+258, pages 1549–1557, 2025.
+Hao Yan and Keith Levin. Estimating multiple weighted networks with node-sparse differences and
+shared low-rank structure. Under review, 2026.
+35 / 36
+
+References iii
+
+Hao Yan, Haolin Yang, and Yiqiao Zhong. Task vector geometry underlies dual modes of task
+inference in transformers. Under review, 2026.
+Liu Yang, Ziqian Lin, Kangwook Lee, Dimitris Papailiopoulos, and Robert D Nowak. Task vectors in
+in-context learning: Emergence, formation, and benefits. In Second Conference on Language
+Modeling, 2025. URL https://openreview.net/forum?id=lODGn1Rp5t.
+
+36 / 36
+
+
