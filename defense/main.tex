@@ -1311,6 +1311,44 @@ induction heads \citep{edelman2024evolution}.
 
 \end{frame}
 
+% ------ Slide: ID vs OOD loss -------------------------------------------------
+\begin{frame}[t]{Higher Task Diversity Leads to Better OOD Prediction}
+
+\vspace{-0.6em}
+\begin{columns}[T,onlytextwidth]
+\column{0.4\textwidth}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item<1-> We compare performance on in-distribution (ID) tasks from the training
+  distribution and out-of-distribution (OOD) tasks drawn from a disjoint
+  distribution.
+  \item<2-> Horizontal axis: training step; each curve color indicates a different
+  task diversity level $\log_2(N_{\mathrm{minor}})$.
+\end{itemize}
+\end{beamercolorbox}
+
+\only<3->{
+\vspace{0.5em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item<3-> Across \texttt{E1}--\texttt{E3}, increasing task diversity improves OOD
+  prediction.
+  \item<4-> OOD loss drops substantially, while ID loss changes much less.
+  \item<5-> This is the generalization pattern predicted by \texttt{M2}.
+\end{itemize}
+\end{beamercolorbox}
+}
+
+\column{0.55\textwidth}
+\begin{center}
+\includegraphics[width=\linewidth]{id_ood_loss_combined_c6.png}
+\end{center}
+\end{columns}
+
+\end{frame}
+
 % ------ Slide: Phase Transition -----------------------------------------------
 \begin{frame}[t]{Phase Transition Between \texttt{M1} and \texttt{M2}}
 
@@ -1330,6 +1368,7 @@ white $=$ comparable fit.}
 \vspace{-1.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.47\textwidth}
+\only<2->{
 \begin{block}{Setup}
 {\footnotesize
 Compare the model prediction $\hat \vp_t$ to the two idealized modes:
@@ -1346,8 +1385,10 @@ Compare the model prediction $\hat \vp_t$ to the two idealized modes:
 \]
 }
 \end{block}
+}
 
 \column{0.49\textwidth}
+\only<3->{
 \begin{alertblock}{Interpretation}
 {\footnotesize
 As task diversity increases, the model moves from \textbf{Bayesian task
@@ -1355,18 +1396,134 @@ retrieval} (\texttt{M1}) toward \textbf{extrapolative task learning}
 (\texttt{M2}), and the transition occurs earlier in training.
 }
 \end{alertblock}
+}
 
-\pause
+\only<4->{
 \vspace{0.5em}
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
 \footnotesize
 Could this \texttt{M2} regime still be just \emph{interpolation} inside a small
 \textbf{learned task subspace} $\mathcal{S}$?
 \end{beamercolorbox}
+}
 
 \end{columns}
 
 
+
+\end{frame}
+
+% ------ Slide: Major/Minor Training Mixture ------------------------------------
+\begin{frame}[t]{Major/Minor Training Mixture}
+
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+\small
+To investigate the relation between \texttt{M1} and \texttt{M2}, we design the following data-generation scheme.
+\end{beamercolorbox}
+
+\vspace{0.5em}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+\only<1->{
+\begin{block}{How training data is generated}
+{\small
+\begin{itemize}\setlength\itemsep{4pt}
+  \item<1-> Construct two disjoint task pools and keep them fixed throughout
+  training.
+  \item<2-> \textbf{Major pool:} 3 tasks, sampled with total probability $0.9$.
+  \item<3-> \textbf{Minor pool:} $N_{\mathrm{minor}} = 2^m$ tasks, sampled with
+  total probability $0.1$.
+  \item<4-> \textbf{OOD tasks:} sampled independently at evaluation time and kept
+  disjoint from both pools.
+\end{itemize}
+}
+\end{block}
+}
+
+\column{0.43\textwidth}
+\only<5->{
+\begin{alertblock}{Why this is the right stress test}
+{\small
+\begin{itemize}\setlength\itemsep{4pt}
+  \item<5-> The major tasks are frequent enough for the model to form a clear
+  major-task subspace and perform Bayesian task retrieval (\texttt{M1}).
+  \item<6-> As $m$ grows, the model increasingly relies on extrapolative task
+  inference for minor tasks rather than Bayesian task retrieval for major
+  tasks (\texttt{M2}).
+\end{itemize}
+}
+\end{alertblock}
+}
+
+\end{columns}
+
+\only<7->{
+\vspace{0.5em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\small
+This setting lets us ask how these two inference modes are related geometrically.
+\end{beamercolorbox}
+}
+
+\end{frame}
+
+% ------ Slide: Simplex Trajectories -------------------------------------------
+\begin{frame}[t]{Simplex Trajectories Visualize \texttt{M1} and \texttt{M2}}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.485\textwidth}
+\centering
+{\small \textbf{E2 (Linear regression, synthetic)}}\\[4pt]
+\includegraphics[width=0.96\linewidth]{../../LLM/mini-ICL/paper_figs/linear_traj_aligned.png}
+
+\column{0.485\textwidth}
+\only<4->{
+\centering
+{\small \textbf{Qwen2.5-7B (layer 20)}}\\[4pt]
+\includegraphics[width=0.96\linewidth]{real_llm_traj_l20.png}
+}
+
+\end{columns}
+
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.485\textwidth}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.7ex,rightskip=0.7ex]{block body}
+{\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item<1-> We visualize \texttt{M1} and \texttt{M2} in one geometric picture.
+  \item<2-> $\star$: estimated task vectors.
+  \item<3-> Blue curves: projected averages of $\vh_t$ from ID sequences.
+\end{itemize}
+}
+\end{beamercolorbox}
+
+\column{0.485\textwidth}
+\only<4->{
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.7ex,rightskip=0.7ex]{block body}
+{\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item<4-> Tasks: English$\to$French, antonyms, present$\to$past; OOD: held-out unnatural transformations.
+  \item<5-> Red curves: OOD sequences computed under \texttt{M2}.
+  \item<6-> Marker size: projection $R^2$.
+\end{itemize}
+}
+\end{beamercolorbox}
+}
+\end{columns}
+
+\only<7->{
+\vspace{0.18em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.55ex,leftskip=0.7ex,rightskip=0.7ex]{block body alerted}
+{\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item<7-> ID paths move toward task vertices, tracing Bayesian task inference trajectories.
+  \item<8-> OOD paths stay nearly orthogonal to the learned task-vector subspace.
+  \item<9-> Qwen2.5-7B shows the same qualitative split.
+\end{itemize}
+}
+\end{beamercolorbox}
+}
 
 \end{frame}
 
@@ -1380,35 +1537,44 @@ Could this \texttt{M2} regime still be just \emph{interpolation} inside a small
 
 \begin{block}{Informal theorem: distance lower bound}
 {\scriptsize
-Let $\mathcal{S}$ be a learned task subspace with $\dim(\mathcal{S})=k_\star$.
+Let $\mathcal{S}$ be a learned task subspace with $\dim(\mathcal{S})=k_\star$. Fix a token $a_{\star}$ and let 
 \[
-\vmu_\star(z):=\lim_{t\to\infty}\E[\vh_t\mid z,a_\star].
+\vmu_\star(z):=\lim_{t\to\infty}\E[\vh_t\mid z,a_\star]
+\qquad {\textcolor{BrownTOL}{(\text{limiting cell mean representation})}}
 \]
-On a neighborhood $U\ni z_0$, suppose the decoded prediction
-$\hat \vp(z)$ from $\vmu_\star(z)$ satisfies
+\pause Assume on a neighborhood $U\ni z_0$:
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Model prediction $\hat \vp(z)$ decoded from $\vmu_\star(z)$ is locally $L$-Lipschitz:
 \[
 \|\hat \vp(z)-\hat \vp(z')\|_2
 \le L\,\|\vmu_\star(z)-\vmu_\star(z')\|_2,
-\quad z,z'\in U,
+\quad z,z'\in U.
 \]
-and $\{\vmu_\star(z):z\in U\}$ is bounded. Also let
+  \item \pause The set $\{\vmu_\star(z):z\in U\}$ is bounded.
+  \item \pause The prediction error is given by $\delta := \sup_{z\in U}\|\hat \vp(z)-\vp(z)\|_2$.
+  \item \pause Denote the number of latent directions that change the prediction as
 \[
-\delta := \sup_{z\in U}\|\hat \vp(z)-\vp(z)\|_2,\qquad
-d_0 := \operatorname{rank}\nabla_z \vp(z_0),
+  d_0 := \operatorname{rank}\nabla_z \vp(z_0).
 \]
+\end{itemize}
 \pause
-\vspace{-0.35em}
+Then
 \setlength{\fboxsep}{2pt}
 \setlength{\fboxrule}{0.4pt}
 \noindent\makebox[\linewidth][c]{\fbox{$\displaystyle
-  \sup_{z\in U}\;\mathrm{dist}(\vh_t,\mathcal{S})
+  \sup_{z\in U}\;\mathrm{dist}(\vmu_\star(z),\mathcal{S})
   \;\ge\; \frac{c - \delta}{L}
   - \frac{C}{2^{d_0/k_\star}-1}.
 $}}
-If $d_0 \gg k_\star$, then smooth accurate decoding forces a
-\textbf{nontrivial distance} from $\mathcal{S}$.
 }
 \end{block}
+\pause
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+  \footnotesize
+  If $d_0 \gg k_\star$, then smooth accurate decoding forces a
+\textbf{nontrivial distance} from $\mathcal{S}$.
+\end{beamercolorbox}
+
 
 \column{0.40\textwidth}
 \pause
@@ -1479,127 +1645,194 @@ a small subspace.
 \end{frame}
 
 % ------ Slide: Near-Orthogonal Subspaces --------------------------------------
-\begin{frame}{Near-Orthogonal Subspaces}
+\begin{frame}[t]{Near-Orthogonal Subspaces}
 
-\begin{columns}[T]
-\column{0.54\textwidth}
+\vspace{-1.4em}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{ood_r2_c4_l10_t4_logx.png}
+\end{center}
 
-\includegraphics[width=\linewidth]{ood_r2_c4_l10_t4_logx.png}
-
-{\footnotesize $R^2$ of OOD hidden states projected onto the major task subspace
-$\operatorname{col}(\hat{\mTheta})$ vs.\ training steps.
-Curves = different diversity levels.}
-
-\column{0.42\textwidth}
-
-\begin{itemize}\setlength\itemsep{6pt}
-  \item \textbf{Low diversity:} $R^2$ remains high — OOD states lie within the task subspace.
-  \item \textbf{High diversity:} $R^2$ drops to $\approx 0$ — OOD states become nearly \textbf{orthogonal} to the simplex.
+\vspace{-1.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\only<1->{
+\begin{block}{What we measure}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Metric:} at each training step, project OOD hidden states onto the
+  learned major-task subspace $\operatorname{col}(\hat{\mTheta})$.
+  \item \textbf{Axes:} $x$ = training step; $y$ = projection $R^2$.
+  \item \textbf{Curves:} each color corresponds to a different task diversity level.
 \end{itemize}
-
-\medskip
-\begin{exampleblock}{Parallel to the multiple-networks paper}
-$\mMstar$ (shared signal) and $\mB_t$ (localized perturbation)
-live in orthogonal subspaces.\\[4pt]
-Same geometry here:\\
-\texttt{M1} directions $\perp$ \texttt{M2} directions.
-\end{exampleblock}
-
-\end{columns}
-
-\end{frame}
-
-% ------ Slide: Simplex Trajectories -------------------------------------------
-\begin{frame}{Simplex Trajectories — Synthetic and Real LLM}
-
-\begin{columns}[T]
-\column{0.48\textwidth}
-\centering
-{\small \textbf{E3 (Markov chains, synthetic)}}\\[4pt]
-\includegraphics[width=0.92\linewidth]{latent_traj_aligned.png}\\[3pt]
-{\footnotesize ID trajectories $\to$ task vertices.\\
-OOD trajectory (gray) $\to$ near center (orthogonal to simplex plane).}
-
-\column{0.48\textwidth}
-\centering
-{\small \textbf{Qwen2.5-7B (layer 20)}}\\[4pt]
-\includegraphics[width=0.92\linewidth]{real_llm_traj_l20.png}\\[3pt]
-{\footnotesize Natural tasks $\to$ distinct vertices.\\
-Unnatural/OOD $\to$ cluster near center.\\
-\emph{Same qualitative geometry.}}
-
-\end{columns}
-
-\medskip
-\begin{block}{Takeaway}
-The two-mode geometry transfers beyond synthetic models to a 7B-parameter pretrained LLM.
+}
 \end{block}
+}
+
+\column{0.49\textwidth}
+\only<2->{
+\begin{alertblock}{Interpretation}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Early in training:} OOD states still project substantially onto the
+  major-task subspace.
+  \item \textbf{Low diversity:} this alignment remains high throughout training.
+  \item \textbf{High diversity:} the OOD projection falls during training toward
+  $0$, so OOD computation moves into a nearly orthogonal subspace.
+\end{itemize}
+}
+\end{alertblock}
+}
+
+\end{columns}
+
+\only<3->{
+\vspace{0.5em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+\textbf{Message:} as training progresses, increasing task diversity drives OOD
+computation out of the learned task subspace rather than keeping it inside the
+same geometry.
+\end{beamercolorbox}
+}
 
 \end{frame}
 
 % ------ Slide: Causal Double Dissociation -------------------------------------
 \begin{frame}{Causal Double Dissociation}
+\small
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body}
+Near-orthogonal geometry is still correlational. We therefore test whether it
+also yields \textbf{functional dissociation} by causally ablating subspaces.
+\end{beamercolorbox}
 
-\textbf{Experiment:} Suppress each subspace by zeroing out the projection of
-$\vh_t$ onto it at an intermediate layer. Measure impact on major-task and OOD performance.
+\only<1>{
+\vspace{0.35em}
+\begin{columns}[T,onlytextwidth]
+\column{0.43\textwidth}
+\begin{block}{Question}
+{\small
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Does the task subspace causally support \texttt{M1}?
+  \item Does an orthogonal subspace causally support \texttt{M2}?
+  \item We intervene at one intermediate layer and measure the loss increase on
+  major, OOD, and minor tasks.
+\end{itemize}
+}
+\end{block}
 
-\bigskip
-\begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{lcc}
+\column{0.54\textwidth}
+\begin{block}{Intervention}
+{\small
+\[
+\vh'=\vh-\gamma P_S\vh,
+\qquad
+P_S=B_SB_S^\top
+\]
+\[
+S=\operatorname{col}(\hat{\mTheta})
+\quad\text{or}\quad
+S=\operatorname{col}(\hat{\mV}_{\mathrm{opt}})\subseteq
+\operatorname{col}(\hat{\mTheta})^\perp
+\]
+\[
+\frac{\Delta \mathcal{L}_m}{g_m}
+=
+\frac{\bar{\mathcal{L}}_{m,\mathrm{int}}-\bar{\mathcal{L}}_{m,\mathrm{base}}}
+{\bar{\mathcal{L}}_{m,0}-\bar{\mathcal{L}}_{m,\mathrm{base}}}
+\]
+\vspace{-0.5em}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item $100\%$ means the intervention erases essentially all in-context gain.
+  \item $\hat{\mV}_{\mathrm{opt}}$ is optimized on held-out minor-task sequences
+  with token directions protected.
+\end{itemize}
+}
+\end{block}
+\end{columns}
+}
+
+\only<2>{
+\vspace{0.1em}
+\begin{block}{Relative loss degradation (\%)}
+{\scriptsize
+\centering
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\resizebox{0.82\linewidth}{!}{
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Suppressed subspace} & \textbf{Major-task loss} & \textbf{OOD loss} \\
+& \multicolumn{3}{c}{Remove \texttt{M1}}
+& \multicolumn{3}{c}{Remove \texttt{M2}}
+& Rand. \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & orth. \\
 \midrule
-Task-vector simplex (\texttt{M1}) & \textcolor{BrownTOL}{\textbf{large $\uparrow$} (40--60\%)}
-                          & small ($<5\%$) \\
-Orthogonal subspace (\texttt{M2}) & small ($<5\%$)
-                          & \textcolor{BrownTOL}{\textbf{large $\uparrow$} (30--50\%)} \\
-Random orthogonal (control) & small & small \\
+\texttt{E1} & \textbf{211} & 12 & 14 & 4 & \textbf{96} & \textbf{103} & 3 \\
+\texttt{E3} & \textbf{132} & 13 & 11 & 2 & \textbf{100} & \textbf{107} & 3 \\
+\texttt{E2} & \textbf{84} & $-1$ & $-1$ & 3 & \textbf{85} & \textbf{84} & 2 \\
 \bottomrule
 \end{tabular}
-\end{center}
+}
+}
+\end{block}
 
-\bigskip
-\begin{alertblock}{Interpretation}
-A \textbf{causal double dissociation}: the gold standard for establishing that two
-systems are functionally distinct.
-Each subspace is \emph{necessary} for one mode and \emph{irrelevant} for the other.
-\end{alertblock}
+\vspace{0.12em}
+\begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.75ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\small
+\textbf{Double dissociation.}
+Remove $\operatorname{col}(\hat{\mTheta})$ $\Rightarrow$ hurts only
+\texttt{M1}/major-task inference.
+Remove $\operatorname{col}(\hat{\mV}_{\mathrm{opt}})$ $\Rightarrow$ hurts only
+\texttt{M2}/OOD-minor inference.
+\end{beamercolorbox}
+}
+
+\only<3>{
+\vspace{0.35em}
+\begin{block}{What is likely in the removed orthogonal directions?}
+{\small
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \texttt{E1}: token identity in early layers, unigram frequencies later.
+  \item \texttt{E3}: bigram statistics.
+  \item \texttt{E2}: the current input $\vx_t$ and score $\vx_t^\top\hat{\vbeta}_t$.
+\end{itemize}
+\textbf{Interpretation:} the orthogonal subspace stores prediction-relevant
+context statistics for \texttt{M2}, not Bayesian task identity for \texttt{M1}.
+}
+\end{block}
+}
 
 \end{frame}
 
 % ------ Slide: When Framework Fails -------------------------------------------
-\begin{frame}{When the Framework Fails — Non-Markovian Tasks}
+\begin{frame}{Non-Markovian Tasks}
 
-\begin{columns}[T]
-\column{0.52\textwidth}
+\small
+\textbf{E4: Planted Dyck language.} Brackets are sparsely planted into noise, so
+correct prediction requires long-range matching rather than a local Markov state.
 
-\textbf{E4: Planted Dyck language}
-\begin{itemize}
-  \item Latent $z$ = balanced bracket string
-  \item Tokens contain planted characters from $z$ (prob.\ 0.25)
-  \item Correct prediction requires tracking long-range parenthesis-matching
-\end{itemize}
+\vspace{0.35em}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../representation_geometry_two_modes/Figs/dyck_combined.png}
+\end{center}
 
-\medskip
-\textbf{P0 fails:} Hidden states depend on the entire prefix, not just $(z, s_t)$.
+\vspace{0.15em}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\begin{alertblock}{Why P0 fails}
+\small
+The hidden state is not determined by a compact summary such as $(z,s_t)$:
+the unexplained variance spikes exactly at positions requiring long-range bracket
+matching.
+\end{alertblock}
 
-\column{0.44\textwidth}
-
-% TODO: replace with actual fig:ch5:dyck panels when available
-\begin{block}{Figure placeholder}
-\textit{fig:ch5:dyck}\\[3pt]
-Left: unexplained variance spikes at positions requiring long-range matching.\\
-Right: 2D projection of hidden states — many clusters (prefix memorization, not task belief).
-\end{block}
-
+\column{0.50\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.75ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\small
+\textbf{Interpretation.} The right panel clusters by \emph{full Dyck prefix},
+showing prefix memorization rather than compact task-vector structure.
+\end{beamercolorbox}
 \end{columns}
-
-\medskip
-\begin{exampleblock}{Takeaway}
-P0--P3 are tied to the \textbf{Markov structure} of the process, not guaranteed by the architecture.
-When context must be tracked non-locally, the task-vector framework breaks down.
-\end{exampleblock}
 
 \end{frame}
 
@@ -1627,57 +1860,15 @@ When context must be tracked non-locally, the task-vector framework breaks down.
 \end{frame}
 
 
-% ============================================================
-% BLOCK 4: ACT III — CONCLUSION  (~3 min, slides 31–33)
-% ============================================================
 
-\begin{frame}{}
-\begin{center}
-  {\Large\textbf{Part~III}}\\[0.5em]
-  {\large Synthesis and Future Directions}\\[0.3em]
-  {\small 3 minutes}
-\end{center}
-\end{frame}
-
-% ------ Slide: Parallels ------------------------------------------------------
-\begin{frame}{Cross-Cutting Parallels}
-
-\begin{center}
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{lll}
-\toprule
-  & \textbf{Linear (Part~I)} & \textbf{Nonlinear (Part~II)} \\
-\midrule
-Latent directions        & Eigenspace of $\mMstar$        & Task-vector simplex \\
-Structural condition     & Coherence $\mu_0$             & Markov property \\
-Phase transition         & BBP; $\sigma$-vs-$L$          & Task diversity threshold \\
-Geometric separation     & $\mMstar$ vs.\ sparse $\mB_t$    & \texttt{M1} vs.\ \texttt{M2} subspace \\
-Theory maturity          & Proven, minimax-sharp         & Informal + empirical \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\bigskip
-\textit{Making these parallels rigorous — defining signal, noise, and perturbation
-for nonlinear embeddings — is the main open challenge.}
-
-\end{frame}
 
 % ------ Slide: Future Directions ----------------------------------------------
 \begin{frame}{Future Directions}
 
 \begin{enumerate}\setlength\itemsep{10pt}
-  \item \textbf{Tighten the linear theory.}
-    Remove log factors and the symmetry condition;
-    full rank-$r$ coherence-free theory.
-
-  \item \textbf{Multiple observations.}
-    Extend the multiple-networks framework to more groups, discrete networks;
-    characterize the computational-statistical gap for node-sparse recovery.
-
   \item \textbf{Formal theory for task vectors.}
     When do transformers provably learn P0--P3?
-    Can the \texttt{M1}--\texttt{M2} transition threshold be characterized analogously to BBP?
+    Can the \texttt{M1}--\texttt{M2} transition threshold be characterized?
     What replaces the Markov condition when it fails?
 
   \item \textbf{Unifying linear and nonlinear.}
@@ -1685,35 +1876,10 @@ for nonlinear embeddings — is the main open challenge.}
     establish identifiability conditions for latent directions in activation spaces.
 \end{enumerate}
 
-\end{frame}
+\vspace{2.5em}
 
-% ------ Slide: Thank You ------------------------------------------------------
-\begin{frame}{Thank You}
-
-\begin{columns}[T]
-\column{0.55\textwidth}
-
-\textbf{Acknowledgments}\\[4pt]
-Advisor and committee — [names]\\
-Collaborators — [names]
-
-\bigskip
-\textbf{Funding}\\[4pt]
-NSF DMS-2052918, DMS-2023239\\
-UW OVCRGE / WARF
-
-\column{0.40\textwidth}
-
-\begin{block}{Contact}
-[email]\\[3pt]
-[website / GitHub]
-\end{block}
-
-\end{columns}
-
-\bigskip\bigskip
 \begin{center}
-\Large Questions?
+  Thank you!
 \end{center}
 
 \end{frame}
