@@ -202,25 +202,24 @@
   \node[ch] (c2) {Coherence-free eigenvector estimation: homoscedastic noise {\footnotesize \citep{YanLev2024}, NeurIPS '24}};
   \node[ch, below=of c2] (c3) {Improved coherence dependence: heteroscedastic noise {\footnotesize \citep{yan2025improved}, AISTATS '25}};
   \node[ch, below=of c3] (c4) {Multiple weighted networks {\footnotesize \citep{yan2026multiple}, under review}};
-  \node[today, below=0.6cm of c4] (c5) {Task vectors in language models {\footnotesize \citep{yan2026task}, under review} \alert{[main focus today]}};
+  \uncover<2->{\node[today, below=0.6cm of c4] (c5) {Task vectors in language models {\footnotesize \citep{yan2026task}, under review} \alert{[main focus today]}};}
 
   \draw[arr] (c2.south) -- (c3.north);
   \draw[arr] (c3.south) -- (c4.north);
-  \draw[arr] (c4.south) -- (c5.north); %node[right, font=\scriptsize, xshift=2pt] {open questions $\to$} 
+  \uncover<2->{\draw[arr] (c4.south) -- (c5.north);} %node[right, font=\scriptsize, xshift=2pt] {open questions $\to$} 
 \end{tikzpicture}
 
 \column{0.38\textwidth}
-
 \begin{block}{Today's plan}
 \begin{itemize}\setlength\itemsep{8pt}
   \item[\textcolor{BlueTOL}{\textbf{I}}]
     \textbf{\textcolor{BlueTOL}{Linear embedding theory}}\\
-    {\small Key results on spectral estimation and coherence; open questions that motivate Part~II}
+    {\small Key results on spectral estimation and coherence; open questions}
     %\\{\footnotesize $\sim$12 min}
-
+  \pause
   \item[\textcolor{BrownTOL}{\textbf{II}}]
     \textbf{\textcolor{BrownTOL}{Nonlinear embeddings}}\\
-    {\small Task vectors in transformers: framework, theorems, two inference modes, causal validation}\\
+    {\small Understanding in-context learning through the lens of hidden representation geometry}\\
     %{\footnotesize $\sim$32 min}
 \end{itemize}
 \end{block}
@@ -393,34 +392,38 @@ with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
 % ------ Slide: Ch3 Concentration ----------------------------------------------
 \begin{frame}{Heteroscedastic Noise {\small\normalfont \citep{yan2025improved}}}
 
-\textbf{Setting:} $\mH_{ij}$ independent, $\sigma^2 = \max \operatorname{Var}(\mH_{ij})$, $L = \max|\mH_{ij}|$.
+\textbf{Setting:} $(\mH_{ij})_{1\leq i,j \leq n}$ independent, $\sigma^2 = \max_{i,j} \operatorname{Var}(\mH_{ij})$, $L = \max_{i,j} |\mH_{ij}|$.
 
 \medskip
 \begin{columns}[T]
 \column{0.52\textwidth}
 
-\begin{exampleblock}{Main result}
-A debiased estimator achieves
-\vspace{-0.4em}
-\[
-  \|\hat{\mU}\mW - \mUstar\|_{2\to\infty}
-  \;\lesssim\; \frac{\sigma\,\mathrm{polylog}(n)}{|\lstar|}
-\]
-\vspace{-0.7em}
-
-with \textbf{no $\mu$ dependence} when $L = \widetilde{O}(\sigma)$.
-
-\smallskip
-{\small First coherence-free $\ell_{2\to\infty}$ bounds under heteroscedastic noise; minimax-optimal up to logs.}
-\end{exampleblock}
-
-\pause
-\smallskip
-\begin{block}{Proof strategy}
+\begin{block}{Technical tools}
 {\small Fine-grained eigenvector bounds reduce to controlling the resolvent bilinear form $\vx^\top(\mH - z\mI)^{-1}\vy$.
 Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels when $L \lesssim \sigma$.
 }
 \end{block}
+
+\pause
+\smallskip
+
+\begin{exampleblock}{Main result}
+For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
+\vspace{-0.4em}
+\[
+\begin{aligned}
+  \bigl|\vx^\top \mH^k &\vy - \E \vx^\top \mH^k \vy\bigr|
+  \lesssim \\
+  & c^k
+  \max \Biggl\{ \sqrt{\frac{(\sigma^2 n)^k}{n}},
+    L^k \|\vx\|_\infty\|\vy\|_\infty \Biggr\} \quad \text{(w.h.p.)}
+\end{aligned}
+\]
+\vspace{-0.7em}
+
+\smallskip
+{\small This is the key input for the improved coherence dependence in downstream perturbation bounds.}
+\end{exampleblock}
 
 \column{0.44\textwidth}
 
@@ -428,7 +431,9 @@ Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels wh
 \begin{alertblock}{Open directions}
 \begin{itemize}\setlength\itemsep{4pt}
   \item Sharpen dependence on condition number $\kappa$ and eigengap
+  \pause
   \item Work with the resolvent \emph{directly} (bypass Neumann truncation) $\to$ potentially tighter bounds
+  \pause
   \item Extend to noise matrices with dependent entries
 \end{itemize}
 \end{alertblock}
@@ -442,12 +447,12 @@ Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels wh
 
 \vspace{-0.2em}
 \[
-  \mY_t = \underbrace{\mMstar}_{\text{shared, low-rank}}
-        + \underbrace{\mB_t}_{\text{node-sparse}}
-        + \underbrace{\mW_t}_{\text{noise}},
-  \qquad t=1,\ldots,T.
+  \mY_k = \underbrace{\mMstar}_{\text{shared, low-rank}}
+        + \underbrace{\mB_k}_{\text{node-sparse}}
+        + \underbrace{\mW_k}_{\text{noise}},
+  \qquad k=1,\ldots,K.
 \]
-{\small\textbf{Goal:} recover $\operatorname{supp}(\mB_t)$ and estimate $\mMstar$ in $\|\cdot\|_{2\to\infty}$.}
+{\small\textbf{Goal:} recover $\operatorname{supp}(\mB_t)$ and provide fine-grained estimation of $\mMstar$.}
 
 \medskip
 \begin{columns}[T,onlytextwidth]
@@ -456,8 +461,8 @@ Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels wh
 \pause
 \begin{block}{Spectral / row-wise input}
 \begin{itemize}\setlength\itemsep{2pt}
-  \item Node-sparse $\mB_t$: signal lives on few rows/columns.
-  \item Sharp \emph{row-level} eigenvector bounds $\Rightarrow$ separate $\mB_t$ from $\mMstar$ per node (not just $\|\cdot\|_{\mathrm{op}}$).
+  \item Node-sparse $\mB_k$: signal lives on few rows/columns.
+  \item Sharp \emph{row-level} eigenvector bounds $\Rightarrow$ separate $\mB_k$ from $\mMstar$ per node (not just $\|\cdot\|_{\mathrm{op}}$).
 \end{itemize}
 \end{block}
 
@@ -466,19 +471,19 @@ Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels wh
 \pause
 \begin{exampleblock}{Support recovery}
 {\footnotesize
-Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{T}$):
+Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \vspace{-0.35em}
 \[
   \mathrm{SNR}
   := \frac{\min_{i \in I_\star}
     \|(B^\star_{ij})_{j \in ([n]\setminus I_\star)\cup\{i\}}\|_2}
-       {\sigma/\sqrt{T}}.
+       {\sigma/\sqrt{K}}.
 \]
 \vspace{-0.55em}
 \begin{itemize}\setlength\itemsep{1pt}
   \item[\textcolor{BlueTOL}{$\bullet$}] \textbf{Minimax:} exact recovery fails if $\mathrm{SNR}\ll n^{1/4}\log^{1/4}n$; partial needs $\Omega(n^{1/4}\log^{1/4}(n/m))$.
-  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates up to constants/logs on uniform-entry subclasses ($|B^\star_{ij}|\gtrsim (\sigma/\sqrt{T})n^{-1/4}\log^{1/4}n$).\\
-  {\scriptsize $T$ shared copies: no near-homoscedasticity assumption.}
+  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates up to constants/logs on uniform-entry subclasses ($|B^\star_{ij}|\gtrsim (\sigma/\sqrt{K})n^{-1/4}\log^{1/4}n$).\\
+  {\scriptsize $K$ shared copies: no near-homoscedasticity assumption.}
 \end{itemize}
 }
 \end{exampleblock}
@@ -493,34 +498,35 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{T}$):
 \begin{columns}[T]
 \column{0.50\textwidth}
 
-\begin{exampleblock}{Results}
+\begin{exampleblock}{Main message}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item \textbf{Coherence-free $\ell_{2\to\infty}$ bounds} under homo-
-    and heteroscedastic noise (minimax-optimal up to logs).
-  \item \textbf{Sharp support recovery} via row-level eigenvector
-    control across $T$ networks.
+  \item Linear embeddings make the problem analyzable at a fine scale:
+    eigenvalue, eigenvector, and support estimation errors.
+  \item The same framework yields \textbf{matching lower bounds} and
+    \textbf{sharp phase transitions}.
 \end{itemize}
 \end{exampleblock}
 
 \column{0.46\textwidth}
 
-\begin{alertblock}{Limits}
+\begin{alertblock}{Beyond the linear model}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Below the BBP threshold: likely computationally hard.
-  \item All results assume $\mM = \mMstar + \mH$.
-    Transformer hidden states are \emph{not} additive.
+  \item Some insights from linear theory do extend to nonlinear settings.
+  \item But a \textbf{general} and \textbf{practical} nonlinear theory is
+    still very hard to obtain.
 \end{itemize}
 \end{alertblock}
 
 \end{columns}
 
 \bigskip
-\begin{block}{The subspace perspective carries forward}
-Throughout Part~I, the key objects are \textbf{low-dimensional subspaces}:
-eigenspaces of $\mMstar$, column spaces of $\mB_t$, and their
-separation.  This same language ---
-\emph{subspaces, projections, orthogonality} --- turns out to be exactly
-the right lens for understanding deep learning representations.
+\begin{block}{Why this still matters}
+Many concepts from Part~I remain highly relevant in deep learning:
+\emph{linear structure, subspaces, projections, orthogonality, phase
+transitions}. Even when sharp theory is hard, these ideas help us build
+statistical frameworks to understand and evaluate complex representation
+systems. I will next discuss one project that makes this perspective
+concrete.
 \end{block}
 
 \end{frame}
@@ -1442,7 +1448,7 @@ To investigate the relation between \texttt{M1} and \texttt{M2}, we design the f
 
 \column{0.43\textwidth}
 \only<5->{
-\begin{alertblock}{Why this is the right stress test}
+\begin{alertblock}{Motivation for the training mixture}
 {\small
 \begin{itemize}\setlength\itemsep{4pt}
   \item<5-> The major tasks are frequent enough for the model to form a clear
@@ -1474,7 +1480,7 @@ This setting lets us ask how these two inference modes are related geometrically
 \column{0.485\textwidth}
 \centering
 {\small \textbf{E2 (Linear regression, synthetic)}}\\[4pt]
-\includegraphics[width=0.96\linewidth]{../../LLM/mini-ICL/paper_figs/linear_traj_aligned.png}
+\includegraphics[width=0.96\linewidth]{linear_traj_aligned.png}
 
 \column{0.485\textwidth}
 \only<4->{
@@ -1621,31 +1627,38 @@ $\sigma_t^2 = \Omega(1/t)$.
 \column{0.56\textwidth}
 
 \begin{alertblock}{Implication for P0 at finite context}
-\texttt{P0} is asymptotic. Under \texttt{M2}, prefix-statistic noise decays only
-polynomially, so finite-context hidden states approach a deterministic
-function of $(z,s_t)$ much more slowly than under \texttt{M1}.
+\begin{itemize}
+\item \texttt{P0} is asymptotic.
+\item Under \texttt{M2}, the parametric statistical estimation rate decays only polynomially.
+\item Therefore, finite-context hidden states approach a deterministic function of $(z,s_t)$ much more slowly than under \texttt{M1}.
+\end{itemize}
 \end{alertblock}
 
 \column{0.40\textwidth}
 \pause
 
 \begin{exampleblock}{Why this matters for subspaces}
-At realistic context lengths, \texttt{M2} is more diffuse: more prefix-to-prefix
-variation remains, so hidden states are less likely to stay confined within
-a small subspace.
+\begin{itemize}
+\item At realistic context lengths, \texttt{M2} is more diffuse.
+\item It either has large variations within the task subspace, or it has to escape the task subspace.
+\end{itemize}
 \end{exampleblock}
 
 \end{columns}
 
 \pause
-{\footnotesize \textbf{Message:} \texttt{M2} is harder to confine both
-\emph{asymptotically} (distance lower bound) and \emph{at finite context}
-(slower variance decay).}
+\begin{beamercolorbox}[rounded=true,sep=0.8ex,wd=\linewidth]{block body}
+\footnotesize
+\begin{itemize}
+\item \texttt{M2} is harder to confine in a small subspace both \emph{asymptotically} (distance lower bound) and \emph{at finite context} (slower variance decay).
+\item These results also partially explain the near-orthogonality phenomenon.
+\end{itemize}
+\end{beamercolorbox}
 
 \end{frame}
 
 % ------ Slide: Near-Orthogonal Subspaces --------------------------------------
-\begin{frame}[t]{Near-Orthogonal Subspaces}
+\begin{frame}[t]{Development of Near-Orthogonal Subspaces}
 
 \vspace{-1.4em}
 \begin{center}
