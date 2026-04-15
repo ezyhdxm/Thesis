@@ -1479,8 +1479,8 @@ This setting lets us ask how these two inference modes are related geometrically
 \begin{columns}[T,onlytextwidth]
 \column{0.485\textwidth}
 \centering
-{\small \textbf{E2 (Linear regression, synthetic)}}\\[4pt]
-\includegraphics[width=0.96\linewidth]{linear_traj_aligned.png}
+{\small \textbf{E2 (Linear regression)}}\\[4pt]
+\includegraphics[width=0.96\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
 
 \column{0.485\textwidth}
 \only<4->{
@@ -1711,67 +1711,70 @@ same geometry.
 \end{frame}
 
 % ------ Slide: Causal Double Dissociation -------------------------------------
-\begin{frame}{Causal Double Dissociation}
+\begin{frame}[t]{Causal Double Dissociation}
 \small
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body}
-Near-orthogonal geometry is still correlational. We therefore test whether it
-also yields \textbf{functional dissociation} by causally ablating subspaces.
-\end{beamercolorbox}
 
-\only<1>{
-\vspace{0.35em}
-\begin{columns}[T,onlytextwidth]
-\column{0.43\textwidth}
-\begin{block}{Question}
-{\small
+% ===== Stage 1 (overlays 1--2): Question + Setup =============================
+\only<1-5>{
+\begin{exampleblock}{Question}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Does the task subspace causally support \texttt{M1}?
-  \item Does an orthogonal subspace causally support \texttt{M2}?
-  \item We intervene at one intermediate layer and measure the loss increase on
-  major, OOD, and minor tasks.
+  \item Does the major-task subspace causally support \texttt{M1} inference?
+  \item Does the orthogonal subspace causally support \texttt{M2} inference?
+\end{itemize}
+\end{exampleblock}
+
+\vspace{0.3em}
+\textbf{Approach:} ablate each subspace at one intermediate layer; measure loss
+changes on major, OOD, and minor tasks.
+
+\vfill
+
+\only<2-5>{
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{block}{Intervention}
+Remove the projection of $\vh$ onto subspace~$S$:
+\[
+  \vh'=\vh-\gamma\,\mP_S\vh
+\]
+{\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item $\mP_S$: projection onto $S$
+  \item $S$: learned major-task subspace \emph{or} orthogonal subspace fitted on held-out sequences
 \end{itemize}
 }
 \end{block}
 
-\column{0.54\textwidth}
-\begin{block}{Intervention}
-{\small
+\column{0.48\textwidth}
+\only<3-5>{
+\begin{block}{Evaluation metric}
+For $m\in\{\text{Maj},\text{OOD},\text{Min}\}$:
 \[
-\vh'=\vh-\gamma P_S\vh,
-\qquad
-P_S=B_SB_S^\top
+  \frac{\bar{\mathcal{L}}_{m,\mathrm{int}}-\bar{\mathcal{L}}_{m,\mathrm{base}}}
+       {\bar{\mathcal{L}}_{m,0}-\bar{\mathcal{L}}_{m,\mathrm{base}}} \times 100\%
 \]
-\[
-S=\operatorname{col}(\hat{\mTheta})
-\quad\text{or}\quad
-S=\operatorname{col}(\hat{\mV}_{\mathrm{opt}})\subseteq
-\operatorname{col}(\hat{\mTheta})^\perp
-\]
-\[
-\frac{\Delta \mathcal{L}_m}{g_m}
-=
-\frac{\bar{\mathcal{L}}_{m,\mathrm{int}}-\bar{\mathcal{L}}_{m,\mathrm{base}}}
-{\bar{\mathcal{L}}_{m,0}-\bar{\mathcal{L}}_{m,\mathrm{base}}}
-\]
-\vspace{-0.5em}
-\begin{itemize}\setlength\itemsep{3pt}
-  \item $100\%$ means the intervention erases essentially all in-context gain.
-  \item $\hat{\mV}_{\mathrm{opt}}$ is optimized on held-out minor-task sequences
-  with token directions protected.
+{\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item<3-> $\bar{\mathcal{L}}_{m,\mathrm{int}}$: mean loss with intervention
+  \item<4-> $\bar{\mathcal{L}}_{m,\mathrm{base}}$: mean loss without intervention
+  \item<5-> $\bar{\mathcal{L}}_{m,0}$: zero-shot loss (no in-context examples)
 \end{itemize}
 }
 \end{block}
+}
 \end{columns}
 }
 
-\only<2>{
-\vspace{0.1em}
+\vfill
+}
+
+% ===== Stage 2 (overlay 6): Results table + Double dissociation ===============
+\only<6>{
 \begin{block}{Relative loss degradation (\%)}
-{\scriptsize
 \centering
-\renewcommand{\arraystretch}{1.06}
-\setlength{\tabcolsep}{4pt}
-\resizebox{0.82\linewidth}{!}{
+\smallskip
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lccccccc}
 \toprule
 & \multicolumn{3}{c}{Remove \texttt{M1}}
@@ -1785,90 +1788,183 @@ Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & orth. \\
 \texttt{E2} & \textbf{84} & $-1$ & $-1$ & 3 & \textbf{85} & \textbf{84} & 2 \\
 \bottomrule
 \end{tabular}
-}
-}
+\smallskip
 \end{block}
 
-\vspace{0.12em}
-\begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.75ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
-\small
-\textbf{Double dissociation.}
-Remove $\operatorname{col}(\hat{\mTheta})$ $\Rightarrow$ hurts only
-\texttt{M1}/major-task inference.
-Remove $\operatorname{col}(\hat{\mV}_{\mathrm{opt}})$ $\Rightarrow$ hurts only
-\texttt{M2}/OOD-minor inference.
+\vfill
+
+\begin{alertblock}{Double dissociation}
+\begin{itemize}\setlength\itemsep{5pt}
+  \item Remove major-task subspace $\Rightarrow$ hurts only
+        \texttt{M1}/major-task inference (bold entries, left half).
+  \item Remove orthogonal subspace $\Rightarrow$ hurts only
+        \texttt{M2}/OOD-minor inference (bold entries, right half).
+\end{itemize}
+\end{alertblock}
+
+\vfill
+}
+
+% ===== Stage 3 (overlay 7): R^2 plot + Interpretation =========================
+\only<7-10>{
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\only<8->{
+\begin{block}{Held-out probe $R^2$ for orthogonal directions (\texttt{E3})}
+\centering
+\includegraphics[width=0.95\linewidth]{latent_ols_probe_r2.png}
+\end{block}
+}
+
+\column{0.42\textwidth}
+\begin{exampleblock}{How we interpret orthogonal subspaces}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item<7-> Project hidden states onto the removed orthogonal subspace.
+  \item<7-> Regress on observable context features; report held-out $R^2$.
+  \item<9-> \texttt{E1}: unigram statistics dominate.
+  \item<9-> \texttt{E2}: prediction $\vx_t^\top\hat{\vbeta}_t$ dominates.
+  \item<9-> \texttt{E3}: bigram statistics dominate.
+\end{itemize}
+\end{exampleblock}
+\end{columns}
+
+\only<10->{
+\vfill
+
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+\textbf{Interpretation:} the orthogonal subspace stores prediction-relevant
+context statistics rather than Bayesian task identity.
 \end{beamercolorbox}
 }
-
-\only<3>{
-\vspace{0.35em}
-\begin{block}{What is likely in the removed orthogonal directions?}
-{\small
-\begin{itemize}\setlength\itemsep{4pt}
-  \item \texttt{E1}: token identity in early layers, unigram frequencies later.
-  \item \texttt{E3}: bigram statistics.
-  \item \texttt{E2}: the current input $\vx_t$ and score $\vx_t^\top\hat{\vbeta}_t$.
-\end{itemize}
-\textbf{Interpretation:} the orthogonal subspace stores prediction-relevant
-context statistics for \texttt{M2}, not Bayesian task identity for \texttt{M1}.
-}
-\end{block}
 }
 
 \end{frame}
 
-% ------ Slide: When Framework Fails -------------------------------------------
-\begin{frame}{Non-Markovian Tasks}
+% ------ Slide: When Framework Fails (1/2) -------------------------------------
+\begin{frame}[t]{When the Framework Fails: Non-Markovian Tasks}
 
 \small
-\textbf{E4: Planted Dyck language.} Brackets are sparsely planted into noise, so
-correct prediction requires long-range matching rather than a local Markov state.
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+Our framework relies on the \textbf{Markov property}:
+$\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$.
+What happens when it fails?
+\end{beamercolorbox}
 
-\vspace{0.35em}
+\vspace{0.5em}
+
+\only<2->{
+\begin{block}{E4: Planted Dyck language}
+  \begin{itemize}
+    \item Latent $z$: balanced bracket string of length $2L$
+    (e.g.\ $L\!=\!3$: \texttt{((()))}, \texttt{(()())}, \ldots).
+    \item Characters of $z$ are planted into i.i.d.\ noise at random positions (prob.\ $\rho$).
+  \end{itemize}
+\end{block}
+}
+
+\vspace{0.5em}
+
+\only<3->{
+\begin{exampleblock}{Example ($L\!=\!3$, $z=\texttt{(()())}$, $V\!=\!3$)}
+\centering
+\vspace{0.3em}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r*{13}{c}}
+\textbf{Position} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\
+\midrule
+\textbf{Noise}    & 0 & 1 & 2 & 0 & 1 & 1 & 2 & 0 & 1 & 2 & 1 & 0 & 2 \\
+\textbf{Planted?} &   & \checkmark &   & \checkmark &   &   & \checkmark &   & \checkmark & & \checkmark & & \checkmark \\
+\textbf{Output}   & 0 & \textbf{(} & 2 & \textbf{(} & 1 & 1 & \textbf{)} & 0 & \textbf{(} & 2 & \textbf{)} & 0 & \textbf{)} \\
+\end{tabular}
+\vspace{0.3em}
+\end{exampleblock}
+
+\only<4->{\footnotesize
+Under a uniform prior over all balanced strings of length $2L$, next token probability depends only on counts $\Delta_R,\Delta_U$:
+$$
+\mathbb{P}(x_{v+1}\!=\!\texttt{`('}\mid x_{1:v})
+= \frac{\Delta_R-\Delta_U+2}{\Delta_R-\Delta_U+1}\cdot
+  \frac{L-\Delta_R}{2L-\Delta_U-\Delta_R},
+$$
+The model can choose to memorize the \emph{full prefix} or compress to $(\Delta_R,\Delta_U)$.}
+}
+
+\end{frame}
+
+% ------ Slide: When Framework Fails (2/2) -------------------------------------
+\begin{frame}[t]{Non-Markovian Tasks}
+
+\small
+
+\vspace{-0.4em}
 \begin{center}
-\includegraphics[width=0.9\linewidth]{../representation_geometry_two_modes/Figs/dyck_combined.png}
+\includegraphics[width=0.85\linewidth]{../representation_geometry_two_modes/Figs/dyck_combined.png}
 \end{center}
 
-\vspace{0.15em}
+\vspace{-0.4em}
+\only<2->{
 \begin{columns}[T,onlytextwidth]
 \column{0.46\textwidth}
-\begin{alertblock}{Why P0 fails}
-\small
-The hidden state is not determined by a compact summary such as $(z,s_t)$:
-the unexplained variance spikes exactly at positions requiring long-range bracket
-matching.
+\begin{alertblock}{\texttt{P0} fails}
+{\small
+\textbf{Left:} residual variance (unexplained by $z$ and last 3 planted chars)
+spikes at positions requiring long-range bracket matching.
+$\vh_t$ is \emph{not} determined by $(z,s_t)$.}
 \end{alertblock}
 
 \column{0.50\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.75ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
-\small
-\textbf{Interpretation.} The right panel clusters by \emph{full Dyck prefix},
-showing prefix memorization rather than compact task-vector structure.
-\end{beamercolorbox}
+\only<3->{
+\begin{exampleblock}{Prefix memorization}
+{\small
+\textbf{Right:} a learned 2D linear probe clusters $\vh_t$ by the
+\emph{full Dyck prefix} ($35$ classes at length~$7$).
+The model memorizes entire prefixes rather than forming compact task vectors.}
+\end{exampleblock}
+}
 \end{columns}
+}
+
+\only<4->{
+\vfill
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+\footnotesize
+\textbf{Takeaway:} task-vector geometry is not an architectural guarantee ---
+it depends on the Markov structure of the training distribution.
+\end{beamercolorbox}
+}
 
 \end{frame}
 
 % ------ Slide: Ch5 Summary ----------------------------------------------------
-\begin{frame}{Task Vectors — Summary}
+\begin{frame}[t]{Part II --- Summary}
 
-\begin{enumerate}\setlength\itemsep{8pt}
-  \item \textbf{P0--P3 framework.}
-    Four empirically testable properties characterizing task-vector geometry.
-    All verified across \texttt{E1}--\texttt{E3}.
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body}
+  We analyze in-context learning in transformers through the lens of hidden representation --- 
+A gray-box framework connecting training data, geometry and inference modes of the model.
+\end{beamercolorbox}
 
-  \item \textbf{Theorems 5.1--5.3.}
-    Bayesian realization under \texttt{M1}; variance decay rates for \texttt{M1} vs.\ \texttt{M2};
-    decoder lower bound showing \texttt{M2} must be orthogonal to the simplex.
-
-  \item \textbf{Phase transition.}
-    Sharp \texttt{M1}-to-\texttt{M2} transition governed by task diversity; analogous to the
-    $\sigma$-vs-$L$ threshold in Part~I.
-
-  \item \textbf{Causal double dissociation.}
-    \texttt{M1} and \texttt{M2} subspaces are functionally distinct.
-    Two-mode geometry generalizes to Qwen2.5-7B.
+\begin{enumerate}\setlength\itemsep{10pt}
+  \item<1-> \textbf{A principled framework unifies representation geometry and
+    generalization.}
+    Task vectors mathematically represent latent tasks; their geometry
+    characterizes two inference modes: Bayesian task retrieval (\texttt{M1})
+    and extrapolative task learning (\texttt{M2}).
+  \item<2-> \textbf{Task-vector geometry governs Bayesian task retrieval.}
+    For ID sequences, the model infers latent tasks by adjusting task-vector
+    coefficients in hidden states, converging to the true task vector as
+    context grows.
+  \item<3-> \textbf{Near-orthogonal subspace governs extrapolative task learning.}
+    For OOD sequences, the model generalizes via context statistics encoded
+    in near-orthogonal subspaces, which emerge only at sufficient task diversity.
 \end{enumerate}
+
+\smallskip
+\only<4->{
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body alerted}
+  {\footnotesize \textbf{Connecting thread:} the same concepts from Part~I --- subspaces, orthogonality, projections, phase transitions --- provide the analysis backbone of nonlinear representations.}
+\end{beamercolorbox}
+}
 
 \end{frame}
 
@@ -1879,18 +1975,15 @@ showing prefix memorization rather than compact task-vector structure.
 \begin{frame}{Future Directions}
 
 \begin{enumerate}\setlength\itemsep{10pt}
-  \item \textbf{Formal theory for task vectors.}
-    When do transformers provably learn P0--P3?
-    Can the \texttt{M1}--\texttt{M2} transition threshold be characterized?
-    What replaces the Markov condition when it fails?
-
-  \item \textbf{Unifying linear and nonlinear.}
-    Define signal, noise, and perturbation for nonlinear embeddings;
-    establish identifiability conditions for latent directions in activation spaces.
+  \item \textbf{More complex tasks.} Can we better understand the model behavior under non-Markovian tasks? It would be interesting to understand what the model encodes for such tasks and whether certain phase transition occurs.
+  \item \textbf{Formal theory for ICL.}
+    Can the \texttt{M1}--\texttt{M2} transition threshold be characterized? There are existing works on characterizing such transition \citep{lu2025asymptotic} under a greatly simplified setting. Can we extend these results to a more general setting?
+  \item \textbf{Final Analysis for Nonlinear embedding?}
+  Our analysis presented is still linear in nature. It is interesting to see whether we can have a more principled analysis for nonlinear embeddings. Additionally, it would be interesting to explore practical perturbation theory for nonlinear embeddings.
 \end{enumerate}
 
-\vspace{2.5em}
-
+\vspace{1.5em}
+\pause
 \begin{center}
   Thank you!
 \end{center}
