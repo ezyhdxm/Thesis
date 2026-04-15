@@ -7,6 +7,10 @@
 %   Conference on Neural Information Processing Systems (NeurIPS 2024).
 % }
 
+\noindent\emph{This chapter presents the main ideas, results, and experiments
+from \citet{YanLev2024}; full proofs can be found therein.}
+\medskip
+
 Spectral methods use the leading eigenspace of an observed matrix to estimate a
 low-rank signal matrix. While global recovery measured in the operator or
 Frobenius norm is well understood and minimax optimal in many regimes
@@ -130,7 +134,6 @@ asymptotics yield
   \;\to\;
   \frac{\sigma^2\sqrt{n\mu}}{2\sqrt{2}\,|\lambdastar|^2}.
 \]
-Full details are in Appendix~\ref{app:ch2}.
 \end{proof}
 
 \begin{remark}
@@ -256,8 +259,7 @@ $\alpha_0 \in \cA$ such that the index set $I_{\alpha_0} = \{i : |v_i|
 \end{equation}
 \end{lemma}
 
-The proof is a dyadic argument on the unit sphere and appears in
-Appendix~\ref{app:ch2}.
+The proof is a dyadic argument on the unit sphere.
 
 To motivate Algorithm~\ref{alg:ch2:rank-one}, suppose $\vustar$ is entrywise
 positive. For $\alpha_0 \in \cA$, denote the set satisfying
@@ -362,11 +364,11 @@ does satisfy Assumption~\ref{assump:ch2:lambdahat} whenever
 $|\lambdastar| = \Omega(\sigma\sqrt{n})$ \citep{chen2021asymmetry}.
 Another estimator that falls naturally out of Algorithm~\ref{alg:ch2:rank-one}
 also satisfies Assumption~\ref{assump:ch2:lambdahat}; theoretical results for
-it are given in Appendix~\ref{app:ch2}.
+it are given in \citet{YanLev2024}.
 In practice, $\sigma^2$ is estimated by the plug-in estimator
 $\sighat^2 = \frac{2}{n(n+1)}\sum_{i \leq j}(M_{ij} - \hat{M}_{ij})^2$,
 where $\hat{\mM} = \lambda\vu\vu^\top$; this introduces only a logarithmic
-penalty, as shown in Appendix~\ref{app:ch2}.
+penalty.
 
 \subsection{Algorithm and main result}
 \label{subsec:ch2:alg-rankone}
@@ -438,7 +440,7 @@ with probability at least $1 - O(n^{-8}\log n)$, where $C > 0$ is a
 universal constant.
 \end{theorem}
 
-The proof appears in Appendix~\ref{app:ch2}. It proceeds by conditioning
+The proof proceeds by conditioning
 on the event that $\hat{I} = I_{\alpha_0}$ (which holds with high probability
 under Assumptions~\ref{assump:ch2:gap} and \ref{assump:ch2:lambda}), then
 bounding the column-sum estimate error for $j \in \hat{I}$ and the spectral
@@ -618,8 +620,7 @@ $\dtti{\mUhat}{\mUstar} \geq s^{-1/2}\|\mUhat - \mUstar\|_{\mathrm{F}}$,
 which is tighter than the trivial $n^{-1/2}$ factor. Controlling the packing
 number of $\mathbb{K}_s$ under the Frobenius distance and pulling back to
 $\bbKrmu$ under $\dtti{\cdot}{\cdot}$ gives
-Equation~\eqref{eq:ch2:packing-lower}. Full details are in
-Appendix~\ref{app:ch2}.
+Equation~\eqref{eq:ch2:packing-lower}.
 \end{proof}
 
 \begin{remark}
@@ -627,7 +628,7 @@ Lemma~\ref{lem:ch2:packing} applies when $\mu \gtrsim \log n$. When
 $\mu \lesssim \log n$, any $\mU \in \bbKrmu$ is nearly incoherent and
 Equation~\eqref{eq:ch2:trivial-lower} is essentially tight. A matching upper
 bound on $\log\calM(\bbKrmu, \dtti{\cdot}{\cdot}, \delta)$ (up to logarithmic
-factors) is derived by a covering argument in Appendix~\ref{app:ch2}.
+factors) is derived by a covering argument in \citet{YanLev2024}.
 \end{remark}
 
 \subsection{Improved minimax lower bound}
@@ -659,7 +660,7 @@ such that for all sufficiently large $n$,
 \end{equation}
 \end{theorem}
 
-The proof is given in Appendix~\ref{app:ch2}.
+The proof follows the Yang--Barron method using the packing from Lemma~\ref{lem:ch2:packing}.
 
 \begin{remark}
 \label{rem:ch2:minimax}

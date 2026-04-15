@@ -1,93 +1,122 @@
 % !TEX root = ../thesis.tex
 \label{app:ch2}
 
-This appendix collects proof sketches and supporting arguments for all results
-in Chapter~2. In each section, the key ideas are presented; complete details
-follow the arguments in the original paper \citep{YanLev2024}.
-
-\section{Proof of Lemma~\ref{lem:ch2:tight}}
-\label{app:ch2:tight}
-
-Let $s = \lceil n/\mu \rceil$ and set $\vustar = s^{-1/2}\sum_{i=1}^s \ve_i$,
-so that $\|\vustar\|_\infty = s^{-1/2}$ and $\mu(\vustar) \asymp \mu$.
-Under Assumption~\ref{assump:ch2:gauss}, the BBP transition gives
-$\langle\vu, \vustar\rangle^2 \to 1 - \theta^{-2}$ almost surely with
-$\theta = \lim |\lambdastar|/(\sigma\sqrt{n})$. Writing $\alpha =
-\langle\vu, \vustar\rangle$, the first entry of $\vustar$ satisfies
-$u^\star_1 = s^{-1/2}$ while $u_1 \to \alpha s^{-1/2}$ asymptotically.
-Hence
-\[
-  \dinf{\vu}{\vustar}
-  \geq |u^\star_1 - u_1|
-  \to s^{-1/2}(1-\alpha)
-  \geq \frac{s^{-1/2}}{2\theta^2}
-  = \frac{\sigma^2\sqrt{n\mu}}{2\sqrt{2}\,|\lambdastar|^2},
-\]
-where the last inequality uses $1 - \sqrt{1-x} \geq x/2$ for $x \in [0,1]$.
-\qed
-
-\section{Proof of Lemma~\ref{lem:ch2:positive}}
-\label{app:ch2:positive}
-
-For $\vv \in \bbS^{n-1}$, partition $[n]$ into dyadic magnitude buckets
-$\mathcal{D}_j = \{i : (\log n)^{-j/2} \leq |v_i| < (\log n)^{-(j-1)/2}\}$
-for $j = 1, \ldots, L$ with $L = \log(2n)/\log\log n$. Since
-$\|\vv\|_2^2 = 1$, by pigeonhole some bucket $\mathcal{D}_{j^\star}$
-satisfies $\sum_{i\in\mathcal{D}_{j^\star}} v_i^2 \geq 1/L \geq 1/\log^2 n$
-for large $n$. Setting $\alpha_0 = (\log n)^{-j^\star/2}$ and $I_{\alpha_0}
-= \mathcal{D}_{j^\star}$, one verifies both bounds in
-Equation~\eqref{eq:ch2:Ibound}. \qed
-
-\section{Proof of Theorem~\ref{thm:ch2:rank-one}}
-\label{app:ch2:rankone}
-
-Conditioning on $\hat{I} = I_{\alpha_0}$ (high-probability event under
-Assumptions~\ref{assump:ch2:gap}--\ref{assump:ch2:lambda}), the error
-splits into two parts. For indices $j \notin I_{\alpha_0}$ with small
-$|u^\star_j|$, the spectral bound gives $|u_j - u^\star_j| \lesssim
-\sigma(\log n)^{5/2}/|\lambdastar|$. For $j \in I_{\alpha_0}$, the
-column-sum estimate $\hat{v}_j$ aggregates $|\hat{I}|$ entries, each
-with signal $\lambdastar \alpha_0^2$ against noise of order $\sigma$,
-achieving the same rate via a signal-to-noise argument. Taking the
-maximum over all $j$ gives Equation~\eqref{eq:ch2:upper-bound}. \qed
-
-\section{Proof of Lemma~\ref{lem:ch2:packing} and Theorem~\ref{thm:ch2:minimax}}
-\label{app:ch2:packing}
-
-The packing lower bound constructs an explicit packing of the row-sparse
-sub-manifold $\mathbb{K}_s \subset \mathbb{K}_{r,\mu}$ (matrices with zero
-rows for indices $> s = \lfloor n/\mu\rfloor$). On $\mathbb{K}_s$, the
-$\ell_{2,\infty}$ distance satisfies $\dtti{\mUhat}{\mUstar} \geq
-s^{-1/2}\|\mUhat\boldsymbol{\Gamma} - \mUstar\|_{\mathrm{F}}$ for the
-optimal $\boldsymbol{\Gamma}$. Controlling the Frobenius packing number of
-the $r$-dimensional Stiefel manifold on $s$ rows (via \citealp{pajor1998metric})
-and translating to $\dtti{\cdot}{\cdot}$ yields
-Equation~\eqref{eq:ch2:packing-lower}.
-
-Theorem~\ref{thm:ch2:minimax} then follows by the Yang--Barron method
-\citep{yang1999information}: constructing a $\delta$-separated hypothesis
-class from the packing, bounding KL divergences using the Gaussian structure
-of Assumption~\ref{assump:ch2:gauss}, and applying Fano's inequality. \qed
-
 \section{Additional Numerical Results}
 \label{app:ch2:numerics}
 
-Figures~\ref{fig:app:ch2:lap}--\ref{fig:app:ch2:rankr3} extend the
-simulations in Section~\ref{sec:ch2:numerics} to Laplace and Rademacher
-noise and to rank-$r = 3$.
+Here we collect additional experiments to complement the simulations in
+Section~\ref{sec:ch2:numerics}.
+
+\subsection{Rank-one estimation under Laplace noise}
+
+In Section~\ref{subsec:ch2:num-rankone} we noted that under Laplace noise
+(right column of Figure~\ref{fig:ch2:rank-one}), the estimator $\vuhat$
+given by Algorithm~\ref{alg:ch2:rank-one} appears to have a slight
+dependence on the coherence parameter $\mu$.
+Figure~\ref{fig:app:ch2:lap} gives a closer examination by isolating the
+estimation error of the largest entry of $\vustar$.
+The error on this single entry is much smaller than $10^{-2}$, while the
+overall $d_\infty$ error in Figure~\ref{fig:ch2:rank-one} is well above
+$10^{-2}$.
+This indicates that the $\mu$-dependence observed in the Laplace column of
+Figure~\ref{fig:ch2:rank-one} comes not from estimating the largest entry,
+but from the remaining, nearly incoherent entries whose errors are expected
+to have no dependence on $\mu$ asymptotically.
+The slight $\mu$-dependence is therefore most likely of smaller order than
+the rate in Theorem~\ref{thm:ch2:rank-one} and should not affect the
+asymptotic error rate.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.85\linewidth]{neurips2024/figs/bern_lap_ec.png}%
-    {Log-log line plot of ell-infinity estimation error versus dimension n under Laplace noise with Bernoulli signal. Blue lines show the spectral estimator and orange lines show Algorithm 1, for three coherence levels. Algorithm 1 achieves lower error across all settings.}
-  \caption{$\ell_\infty$ error with Laplace noise (rank-one, Bernoulli signal).}
+  \imgalt[width=0.85\linewidth]{neurips2024/figs/combined_lap_ece.png}%
+    {Two-panel log-log line plot showing the error in recovering the largest entry of the signal eigenvector versus dimension n under Laplace noise. Left panel uses the Bernoulli scheme, right panel uses the Haar scheme. Blue lines show the spectral estimator and orange lines show Algorithm 1 for three coherence levels. The largest-entry error of Algorithm 1 is much smaller than the overall ell-infinity error, indicating the slight mu-dependence in Figure 2.3 originates from other entries.}
+  \caption{Error in recovering the largest entry of $\vustar$ as a function
+  of $n$, by the leading eigenvector (blue) and
+  Algorithm~\ref{alg:ch2:rank-one} (orange), for $\|\vustar\|_\infty$ equal
+  to $0.8$ (dotted), $0.55$ (dashed), and $0.3$ (solid).
+  Left: Bernoulli scheme; right: Haar scheme.
+  Shaded bands are $95\%$ bootstrap confidence intervals.}
   \label{fig:app:ch2:lap}
+\end{figure}
+
+\subsection{Rank-\texorpdfstring{$r$}{r} estimation: additional results}
+
+In addition to the rank-$2$ setting in Section~\ref{subsec:ch2:num-rankr},
+we report results under the $\dtti{\cdot}{\cdot}$ metric and extend to
+rank~$r = 3$.
+Figure~\ref{fig:app:ch2:dtti} compares the $\dtti{\cdot}{\cdot}$ accuracy
+of the spectral estimator (blue) and Algorithm~\ref{alg:ch2:rank-r}
+(orange) for rank~$2$ (top row) and rank~$3$ (bottom row) under Gaussian,
+Rademacher, and Laplace noise.
+As in the rank-one setting, Algorithm~\ref{alg:ch2:rank-r} recovers
+$\mUstar$ with substantially smaller error, especially when the coherence
+$\mu$ is large.
+
+Figure~\ref{fig:app:ch2:rankr3} shows the $d_\infty$ error for rank-$3$
+estimation of each individual eigenvector $\vustar_k$, $k = 1,2,3$.
+Under Gaussian noise, Algorithm~\ref{alg:ch2:rank-r} shows no visible
+dependence on $\mu$.
+Under Rademacher noise, the $\mu$-dependence appears slightly reversed
+relative to the spectral estimator.
+Under Laplace noise, there is again a slight $\mu$-dependence, expected to
+be asymptotically negligible for the same reason as in the rank-one case.
+
+\begin{figure}[ht]
+  \centering
+  \imgalt[width=0.90\linewidth]{neurips2024/figs/combined_ec_r.png}%
+    {Six-panel grid of log-log line plots showing d-two-infinity estimation error versus dimension n for rank-2 (top row) and rank-3 (bottom row) eigenspace estimation. Columns correspond to Gaussian, Rademacher, and Laplace noise. Blue lines show the spectral estimator and orange lines show Algorithm 2 for three coherence levels. Algorithm 2 consistently achieves lower error across all settings.}
+  \caption{Estimation error measured in $\dtti{\cdot}{\cdot}$ as a function
+  of $n$, by the spectral estimator (blue) and
+  Algorithm~\ref{alg:ch2:rank-r} (orange), for $\|\mUstar\|_\infty$ equal
+  to $0.8$ (dotted), $0.55$ (dashed), or $0.3$ (solid).
+  Rows: rank-$2$ (top) and rank-$3$ (bottom); columns: Gaussian (left),
+  Rademacher (middle), Laplace (right).
+  Shaded bands are $95\%$ bootstrap confidence intervals.}
+  \label{fig:app:ch2:dtti}
 \end{figure}
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.85\linewidth]{neurips2024/figs/rank_3_combined_ec.png}%
-    {Three-panel grid of log-log line plots showing ell-2-infinity estimation error for rank-3 eigenspace estimation versus dimension n under Gaussian, Rademacher, and Laplace noise. Multiple colored lines show spectral and Algorithm 2 estimates for each eigenvector. Algorithm 2 consistently outperforms the spectral method.}
-  \caption{$\ell_{2,\infty}$ error for rank-$r=3$ estimation (combined noise types).}
+  \imgalt[width=0.90\linewidth]{neurips2024/figs/rank_3_combined_ec.png}%
+    {Three-panel grid of log-log line plots showing ell-infinity estimation error for rank-3 eigenspace estimation versus dimension n under Gaussian, Rademacher, and Laplace noise. Blue and purple lines of varying width show spectral estimates for eigenvectors 1 through 3; orange and red lines show Algorithm 2. Algorithm 2 consistently outperforms the spectral method across all coherence levels.}
+  \caption{Estimation error measured in $d_\infty$ as a function of $n$ for
+  rank-$r = 3$, by the $k$-th spectral eigenvector (blue/purple) and
+  Algorithm~\ref{alg:ch2:rank-r} (orange/red), for $\|\vustar\|_\infty$
+  equal to $0.8$ (dotted), $0.55$ (dashed), or $0.3$ (solid).
+  Columns: Gaussian (left), Rademacher (middle), Laplace (right).
+  Shaded bands are $95\%$ bootstrap confidence intervals.}
   \label{fig:app:ch2:rankr3}
+\end{figure}
+
+\subsection{Comparison with approximate message passing}
+
+The nearest competing method for entrywise eigenvector estimation is
+approximate message passing (AMP).
+AMP methods make no explicit coherence assumptions, but their underlying
+mechanism essentially requires incoherence: the eigenvector entries are
+modeled as drawn i.i.d.\ from a common distribution, a mean-field
+assumption that is poorly suited to the $d_\infty$ loss.
+We follow the update procedures in \citet{feng2022unifying} and compare
+against Algorithm~\ref{alg:ch2:rank-one} using the same experimental setup
+as Section~\ref{subsec:ch2:num-rankone}, with $\vustar$ generated via the
+Bernoulli scheme and $n$ ranging from $3000$ to $22000$.
+
+Figure~\ref{fig:app:ch2:amp} shows that
+Algorithm~\ref{alg:ch2:rank-one} (orange) achieves substantially smaller
+$d_\infty$ error than both the spectral estimator (blue) and the
+AMP-based method (green) across all coherence levels.
+The AMP method performs particularly poorly because it targets $\ell_2$
+recovery, where small $\ell_2$ error does not imply small entrywise error.
+
+\begin{figure}[ht]
+  \centering
+  \imgalt[width=0.70\linewidth]{neurips2024/figs/amp_ec.png}%
+    {Log-log line plot comparing entrywise estimation error versus dimension n for three methods under Gaussian noise: approximate message passing (green), spectral estimator (blue), and Algorithm 1 (orange), at three coherence levels. Algorithm 1 achieves the lowest error with no visible coherence dependence. AMP performs worst due to its mean-field assumption.}
+  \caption{Estimation error under $d_\infty$ as a function of $n$, by AMP
+  (green), the leading eigenvector (blue), and
+  Algorithm~\ref{alg:ch2:rank-one} (orange), for
+  $\sqrt{n}\|\vustar\|_\infty$ equal to $3n^{1/3}$ (solid), $3n^{1/4}$
+  (dashed), or $3n^{1/5}$ (dotted) under Gaussian noise. Each data point is
+  the mean of $30$ independent trials.}
+  \label{fig:app:ch2:amp}
 \end{figure}

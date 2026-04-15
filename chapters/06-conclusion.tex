@@ -2,114 +2,18 @@
 
 This dissertation has studied latent space embeddings from three
 complementary vantage points: fine-grained spectral estimation theory for
-single observations, joint estimation across multiple related datasets,
-and the empirical geometry of learned representations in deep models.
+single observations (Chapters~2 and~3), joint estimation across multiple
+related datasets (Chapter~4), and the empirical geometry of learned
+representations in deep models (Chapter~5).
 Although the settings range from symmetric spiked matrices to transformer
 hidden states, the common thread is that latent embeddings are statistical
 objects whose local geometric properties---coordinate-level errors,
 separability of shared and localized components, faithfulness of learned
 directions---determine what can be reliably recovered, compared, and
 interpreted.
-This chapter summarizes the contributions, highlights the connections among
-them, and identifies directions for future work.
-
-% ===================================================================
-\section{Summary of Contributions}
-% ===================================================================
-
-\paragraph{Fine-grained spectral estimation (Chapters~2 and~3).}
-A central question in eigenvector and eigenvalue estimation is whether
-the coherence dependence observed in standard spectral bounds reflects a
-genuine statistical barrier or a limitation of the estimator.
-Chapter~2 answered this question in the symmetric spiked Wigner model by
-showing that the spectral estimator is tight---the BBP phase transition
-forces an $\ell_\infty$ error that grows with $\sqrt{\mu}$---while a
-two-phase estimator based on spectral initialization and column-sum
-refinement over a data-driven large-entry subset eliminates coherence
-dependence entirely above the BBP threshold.
-A new metric entropy bound for the coherence-constrained Stiefel manifold
-$\bbKrmu$ under $\dtti{\cdot}{\cdot}$ established that coherence is a
-genuine statistical barrier below the threshold, removing the spurious
-$\sqrt{r/n}$ floor of the classical minimax lower bound.
-Chapter~3 took a complementary approach: rather than designing a new
-estimator, it developed a concentration inequality for bilinear forms
-$\vx^\top\mH^k\vy$ of powers of heteroscedastic noise matrices, proved
-via counting connected multigraph index walks and a unit vector
-decomposition.
-The resulting bound cleanly separates a coherence-free variance term
-(the $\sigma$-term) from a coherence-dependent magnitude term
-(the $L$-term), with the ratio $L/\sigma$ determining which regime
-applies.
-When $L = \widetilde{O}(\sigma)$, all coherence dependence vanishes,
-yielding the first coherence-free eigenvector and eigenvalue perturbation
-bounds under heteroscedastic noise.
-
-Together, the two chapters provide a complete picture of coherence in
-fine-grained spectral estimation:
-Chapter~2 identifies the boundary algorithmically (a better estimator
-eliminates coherence above BBP; no estimator can do so below it), and
-Chapter~3 identifies the boundary analytically (the $\sigma$-term versus
-the $L$-term in the concentration inequality).
-The two perspectives are unified by the observation that coherence limits
-accuracy only when entry-magnitude effects dominate aggregate-variance
-effects---a dichotomy that appears as the BBP threshold in Chapter~2 and
-as the $L/\sigma$ ratio in Chapter~3.
-
-\paragraph{Latent structure across related datasets (Chapter~4).}
-The transition from a single observation to multiple related observations
-raises questions that go beyond variance reduction.
-Chapter~4 formalized a two-group model for multiple weighted networks in
-which a shared low-rank structure $\mMstar$ coexists with node-sparse
-condition-specific perturbations $\mBstar_s$.
-A three-stage algorithm---spectral initialization, SDP-based support
-recovery, and debiased spectral refinement---achieved near-minimax-optimal
-rates for both support identification and entrywise estimation of
-$\mMstar$.
-The chapter identified two qualitatively distinct benefits of multiple
-observations: the standard variance-reduction effect, which improves both
-subspace and entrywise estimation by a factor of $1/\sqrt{N}$; and a more
-fundamental contribution, in which two independent treatment observations
-eliminate the near-homoscedasticity assumption
-(Assumption~\ref{assump:ch4:homoscedastic}) required for
-single-observation support recovery.
-This second benefit is not a quantitative improvement but a qualitative
-relaxation of distributional requirements, demonstrating that joint
-analysis can make problems tractable that are provably unsolvable from a
-single observation.
-
-The row-wise error localization of Theorem~\ref{thm:ch4:spectral}, which
-shows that spectral estimation error concentrates on high-coherence rows,
-provided the foundation for the node-sparse recovery procedure:
-the SDP operates below the BBP threshold of the perturbation matrix
-$\mBstar_s$, detecting localized structure that global spectral methods
-cannot.
-This connection illustrates how the fine-grained perturbation theory of
-Chapters~2 and~3 feeds directly into the multi-observation setting of
-Chapter~4.
-
-\paragraph{Latent directions in learned representations (Chapter~5).}
-Moving from the linear to the nonlinear setting, Chapter~5 examined task
-vectors in transformers---directions in hidden-state space that encode
-unobserved latent tasks---and asked when such directions support stable
-interpretation and causal intervention.
-The chapter developed a mathematical framework grounding task-vector
-geometry in properties of the training distribution and proved three
-informal theorems: a realization result showing that the task-vector
-subspace can implement Bayesian inference, a variance bound establishing
-that out-of-distribution inference is inherently noisier under finite
-context, and a distance lower bound proving that accurate
-out-of-distribution prediction forces representations away from the
-task-vector subspace when the latent dimension exceeds the subspace
-dimension.
-Controlled synthetic experiments confirmed that task vectors implement
-approximate Bayesian inference via convex combinations whose coefficients
-track the posterior, that in-distribution and out-of-distribution
-inference operate in nearly orthogonal subspaces with a causal double
-dissociation, and that the dominant inference mode undergoes a sharp phase
-transition governed by task diversity.
-A non-Markovian counterexample delineated the boundary of the framework,
-and a preliminary experiment on Qwen2.5-7B suggested that the two-mode
-geometry transfers beyond the synthetic setting.
+Rather than restating each chapter's contributions, this chapter
+highlights the themes that connect them, notes limitations, and
+identifies directions for future work.
 
 % ===================================================================
 \section{Cross-Cutting Themes}
@@ -230,7 +134,9 @@ dissertation cannot definitively answer.
 % ===================================================================
 
 The results of this dissertation suggest several directions for future
-research.
+research, organized below by the linear and nonlinear settings.
+
+\subsection{Linear embedding theory}
 
 \paragraph{Closing the gap in fine-grained spectral estimation.}
 The logarithmic factors separating the upper bounds of Chapters~2 and~3
@@ -259,6 +165,17 @@ More broadly, understanding the computational-statistical gap for
 node-sparse recovery---whether polynomial-time algorithms can match the
 information-theoretic limits in all regimes---remains open.
 
+\paragraph{Distributional limits of fine-grained estimation.}
+Chapters~2 and~3 establish point-estimation guarantees, but downstream
+tasks such as hypothesis testing and confidence-interval construction
+require distributional characterizations of the estimation error.
+Deriving entry-level central limit theorems for the debiased estimators
+introduced in Chapters~2 and~4---and quantifying the rate at which the
+normal approximation takes hold---would enable valid statistical
+inference on individual eigenvector entries and network effects.
+
+\subsection{Nonlinear embedding}
+
 \paragraph{Formal theory for learned representations.}
 The empirical findings of Chapter~5 call for a more formal theory of
 representation geometry in deep models.
@@ -276,6 +193,18 @@ The planted Dyck language experiment of Section~\ref{sec:ch5:dyck}
 suggests that the Markov property is necessary for task-vector geometry,
 but a theory of what representations look like when this property fails
 does not yet exist.
+
+\paragraph{Scaling and generality of the two-mode geometry.}
+Chapter~5 validates the two-mode geometry on small synthetic transformers
+and a single pretrained LLM.
+A natural next step is to test whether the near-orthogonal separation of
+inference modes persists across model scales, architectures, and
+pretraining corpora.
+Of particular interest is whether the phase-transition boundary between
+Bayesian task retrieval and extrapolative task learning shifts
+predictably with model capacity, and whether causal interventions on the
+task-vector subspace remain effective in larger models where
+superposition may be more pronounced.
 
 \paragraph{Connecting linear and nonlinear latent geometry.}
 The parallels between the linear and nonlinear settings documented in

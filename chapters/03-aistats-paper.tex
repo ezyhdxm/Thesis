@@ -7,6 +7,10 @@
 %   Artificial Intelligence and Statistics (AISTATS 2025).
 % }
 
+\noindent\emph{This chapter presents the main ideas, results, and experiments
+from \citet{yan2025improved}; full proofs can be found therein.}
+\medskip
+
 Chapter~2 showed that coherence is not a fundamental statistical
 barrier to eigenvector estimation in the above-BBP regime, disproving the
 conjecture of \citet{bhardwaj2024matrix} for symmetric homoscedastic noise.
@@ -314,7 +318,6 @@ $\mH$, $\vx$, and $\vy$.
 Many terms vanish by zero-mean independence; the surviving terms are
 bounded using graphical tools that enforce index constraints and
 facilitate counting.
-Full details are in Appendix~\ref{app:ch3}.
 
 Applying a higher-order Markov inequality and a union bound over all
 integers $2 \leq k \leq 20\log n$, we can translate
@@ -352,8 +355,6 @@ $i \in [m]$, $\|\vx^{(i)}\|_\infty\sqrt{\|\vx^{(i)}\|_0} = O(1)$.
 
 Using this decomposition, our main moment bound follows immediately from
 Corollary~\ref{cor:ch3:premoment}.
-Proof details, including the unit vector decomposition, are in
-Appendix~\ref{app:ch3}.
 
 \begin{theorem}
 \label{thm:ch3:main}
@@ -378,8 +379,8 @@ The above results control the deviation of $\vx^\top\mH^k\vy$ from its
 mean.
 To bound $\vx^\top\mH^k\vy$ itself, it remains to control
 $\E\vx^\top\mH^k\vy$.
-The following lemma, proved via the same decomposition strategy in
-Appendix~\ref{app:ch3}, provides such a bound.
+The following lemma, proved via the same decomposition strategy, provides
+such a bound.
 
 \begin{lemma}
 \label{lem:ch3:mean}

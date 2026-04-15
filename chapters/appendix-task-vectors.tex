@@ -647,8 +647,8 @@ The construction uses the remaining upper layers to implement the map
 $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$ via a
 combination of MLP lookup and attention-based convex combination, leveraging
 the simplex structure of the interpolation coefficients.
-The full proof, including the supporting lemmas, is provided in the companion
-paper.
+The full proof, including the supporting lemmas, is provided in
+\citet{yan2026task}.
 
 % ---------------------------------------------------------------------------
 \section{Simplex Packing Obstruction}%
@@ -672,7 +672,7 @@ $k_\star$ and the decoder is locally $L$-Lipschitz, then the representations
 $\vmu_\star(z)$ cannot remain close to $\mathcal{S}$: the deviation grows at
 least as $1/(2^{d_0/k_\star} - 1)$, forcing the model to recruit dimensions
 outside the task-vector subspace.
-The full proof is provided in the companion paper.
+The full proof is provided in \citet{yan2026task}.
 
 % ---------------------------------------------------------------------------
 \section{Variance-Rate Separation}%
@@ -699,7 +699,7 @@ The proof proceeds via a variational characterization of the conditional
 variance and a decodability assumption that links the hidden-state covariance
 to the prediction quality.
 The full proof, including verification of the conditions for all three
-Markovian experiments, is provided in the companion paper.
+Markovian experiments, is provided in \citet{yan2026task}.
 
 % ---------------------------------------------------------------------------
 \section{Two Inference Modes}\label{app:ch5:two-modes-appendix}

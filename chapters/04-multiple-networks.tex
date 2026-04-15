@@ -1377,7 +1377,7 @@ $\FNR = 1 - |\Ihat \cap \Istar|/|\Istar|$ over 30 trials.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.55\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}%
+  \imgalt[width=0.70\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}%
     {Line plot of false negative rate versus sample size n on log scale, with five curves for signal strength constants C from 0.8 to 2.4. A clear phase transition appears near C equals 1.6: curves for C at or below 1.2 increase with n, while curves for C at or above 2.0 decrease toward zero. Shaded bands show 95 percent bootstrap confidence intervals.}
   \caption{%
     False negative rate (FNR) for recovering $\Istar$ via SDP
@@ -1506,7 +1506,7 @@ are given below.
 \section{Discussion}
 \label{sec:ch4:discussion}
 
-\paragraph{Summary.}
+\textbf{Summary.}
 This chapter has introduced a statistical framework for multiple
 weighted networks under a two-group model with node-sparse differences
 and a shared low-rank structure.
@@ -1533,7 +1533,7 @@ Additional theoretical results—the LSE rate (Appendix~\ref{app:ch4:mle})
 and the linear form of eigenvectors (Appendix~\ref{app:ch4:linearform})—
 are collected in the appendix together with all proofs.
 
-\paragraph{Low-rank estimation.}
+\textbf{Low-rank estimation.}
 Our bias-corrected estimator $\mMhat_2$ achieves near-optimal
 entrywise rates, but outperforms $\mMspec$ only for sufficiently large
 $n$; improving the transition point would enhance practical utility.
@@ -1541,7 +1541,7 @@ The limits of $\ell_{2,\infty}$ estimation from a single observation
 remain an open problem: it is not known whether coherence-independent
 subspace estimation is possible without additional copies.
 
-\paragraph{Node-sparse structure.}
+\textbf{Node-sparse structure.}
 Extending the framework to binary or count-valued networks would
 require robust loss functions, since the SDP is based on a squared
 loss and is sensitive to outliers.
@@ -1552,13 +1552,13 @@ natural next step.
 The computational barriers to node-sparse recovery remain an active
 research direction.
 
-\paragraph{Bridge to Chapter~5.}
-Chapters~2--4 have progressively developed the theory of fine-grained
-spectral estimation: from coherence-free bounds for a single spiked
-matrix, through sharper concentration under heteroscedastic noise, to
-joint estimation across multiple networks with localized heterogeneity.
-The next chapter changes perspective entirely: rather than proving
-theoretical guarantees for a specified statistical model, Chapter~5
-examines latent directions empirically in the learned representation
-spaces of modern transformer models, bringing the language of latent
-geometry into settings where precise noise models are not available.
+%\paragraph{Bridge to Chapter~5.}
+%Chapters~2--4 have progressively developed the theory of fine-grained
+%spectral estimation: from coherence-free bounds for a single spiked
+%matrix, through sharper concentration under heteroscedastic noise, to
+%joint estimation across multiple networks with localized heterogeneity.
+%The next chapter changes perspective entirely: rather than proving
+%theoretical guarantees for a specified statistical model, Chapter~5
+%examines latent directions empirically in the learned representation
+%spaces of modern transformer models, bringing the language of latent
+%geometry into settings where precise noise models are not available.
