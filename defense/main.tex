@@ -70,7 +70,7 @@
   Fine-Grained Theory, Estimation, and Interpretation}
 \author{Hao Yan}
 \institute{Department of Statistics\\University of Wisconsin--Madison}
-\date{Thesis Defense, 29/04/2026}
+\date{PhD Defense, 29/04/2026}
 
 % ==============================================================================
 \begin{document}
@@ -158,6 +158,7 @@
 \column{0.49\textwidth}
 
 \begin{block}{Linear embeddings}
+\begin{minipage}[t][3.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 \begin{itemize}\setlength\itemsep{3pt}
   \item PCA / factor models
   \item Network spectral embedding (ASE, Laplacian eigenmaps)
@@ -165,17 +166,20 @@
   \item[$\Rightarrow$] {\small Unified view: eigen/singular subspace of\\
     $\mM = \mMstar + \mH$ (signal + noise)}
 \end{itemize}
+\end{minipage}
 \end{block}
 
 \column{0.49\textwidth}
 
 \begin{alertblock}{Nonlinear / learned embeddings}
+\begin{minipage}[t][3.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 \begin{itemize}\setlength\itemsep{3pt}
   \item Kernel PCA, t-SNE / UMAP
   \item word2vec, transformer hidden states
-  \item[$\Rightarrow$] {\small Learned via nonlinear optimization;
+  \item[$\Rightarrow$] {\small Learned via complicated optimization;
     harder to analyze}
 \end{itemize}
+\end{minipage}
 \end{alertblock}
 
 \end{columns}
@@ -202,7 +206,7 @@
   \node[ch] (c2) {Coherence-free eigenvector estimation: homoscedastic noise {\footnotesize \citep{YanLev2024}, NeurIPS '24}};
   \node[ch, below=of c2] (c3) {Improved coherence dependence: heteroscedastic noise {\footnotesize \citep{yan2025improved}, AISTATS '25}};
   \node[ch, below=of c3] (c4) {Multiple weighted networks {\footnotesize \citep{yan2026multiple}, under review}};
-  \uncover<2->{\node[today, below=0.6cm of c4] (c5) {Task vectors in language models {\footnotesize \citep{yan2026task}, under review} \alert{[main focus today]}};}
+  \uncover<2->{\node[today, below=0.6cm of c4] (c5) {Representation geometry in language models {\footnotesize \citep{yan2026task}, under review} \alert{[main focus today]}};}
 
   \draw[arr] (c2.south) -- (c3.north);
   \draw[arr] (c3.south) -- (c4.north);
@@ -277,7 +281,7 @@
 
 \medskip
 {\small \textbf{Why $\|\cdot\|_{2\to\infty}$?}
-Downstream tasks---clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.}
+Downstream tasks---perfect clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.}
 
 \end{columns}
 
@@ -292,7 +296,7 @@ Downstream tasks---clustering, entrywise confidence intervals, multiple network 
 
 \begin{block}{Setup}
 $\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-one). \;
-$\mH_{ij}$ i.i.d., subgaussian, variance~$\sigma^2$.
+$(\mH_{ij})_{1\leq i \leq j \leq n}$ independent, subgaussian, variance~$\sigma^2$.
 
 \smallskip
 \textbf{Coherence:}\;
@@ -353,6 +357,7 @@ $\mu\!=\!\omega(1)$: signal concentrated.}
 
 \onslide<2->{%
 \begin{exampleblock}{Upper bound ($|\lstar| \gtrsim \sigma\sqrt{n\log n}$)}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 A debiased estimator achieves
 \vspace{-0.6em}
 \[
@@ -365,6 +370,7 @@ with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
 
 \smallskip
 {\footnotesize Na\"ive spectral: $d_\infty \!\lesssim\! \sigma(\sqrt{\log n} + \sqrt{\mu})/|\lstar|$ --- the $\sqrt{\mu}$ is \emph{unavoidable} for the spectral estimator.}
+\end{minipage}
 \end{exampleblock}%
 }% end onslide
 
@@ -372,6 +378,7 @@ with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
 
 \onslide<3->{%
 \begin{alertblock}{Lower bound ($|\lstar| \lesssim \sigma\sqrt{n}$)}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 {\small New metric entropy bounds for $\ell_{2,\infty}$ subspaces:}
 \vspace{-0.6em}
 \[
@@ -382,6 +389,7 @@ with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
 \vspace{-0.8em}
 
 {\small Spectral methods fail; any algorithm likely computationally hard.}
+\end{minipage}
 \end{alertblock}%
 }% end onslide
 
@@ -407,7 +415,7 @@ Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels wh
 \pause
 \smallskip
 
-\begin{exampleblock}{Main result}
+\begin{exampleblock}{Main result (informal)}
 For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 \vspace{-0.4em}
 \[
@@ -429,13 +437,17 @@ For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 
 \pause
 \begin{alertblock}{Open directions}
-\begin{itemize}\setlength\itemsep{4pt}
+\begin{minipage}[t][5.45cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
+\vspace{0.5em}
+\begin{itemize}\setlength\itemsep{10pt}
   \item Sharpen dependence on condition number $\kappa$ and eigengap
   \pause
-  \item Work with the resolvent \emph{directly} (bypass Neumann truncation) $\to$ potentially tighter bounds
+  \item Work with the resolvent \emph{directly} \\
+  (bypass Neumann truncation) $\implies$ potentially tighter bounds
   \pause
   \item Extend to noise matrices with dependent entries
 \end{itemize}
+\end{minipage}
 \end{alertblock}
 
 \end{columns}
@@ -443,7 +455,7 @@ For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 \end{frame}
 
 % ------ Slide: Ch4 Multiple Networks ------------------------------------------
-\begin{frame}{Multiple Networks {\small\normalfont \citep{yan2026multiple}}}
+\begin{frame}{Multiple Weighted Networks {\small\normalfont \citep{yan2026multiple}}}
 
 \vspace{-0.2em}
 \[
@@ -459,17 +471,19 @@ For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 \column{0.48\textwidth}
 
 \pause
-\begin{block}{Spectral / row-wise input}
-\begin{itemize}\setlength\itemsep{2pt}
+\begin{block}{Row-wise estimation errors}
+\vspace{0.5em}
+\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
+\begin{itemize}\setlength\itemsep{5pt}
   \item Node-sparse $\mB_k$: signal lives on few rows/columns.
   \item Sharp \emph{row-level} eigenvector bounds $\Rightarrow$ separate $\mB_k$ from $\mMstar$ per node (not just $\|\cdot\|_{\mathrm{op}}$).
 \end{itemize}
+\end{minipage}
 \end{block}
 
 \column{0.48\textwidth}
-
-\pause
 \begin{exampleblock}{Support recovery}
+\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=2em
 {\footnotesize
 Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \vspace{-0.35em}
@@ -481,11 +495,13 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \]
 \vspace{-0.55em}
 \begin{itemize}\setlength\itemsep{1pt}
-  \item[\textcolor{BlueTOL}{$\bullet$}] \textbf{Minimax:} exact recovery fails if $\mathrm{SNR}\ll n^{1/4}\log^{1/4}n$; partial needs $\Omega(n^{1/4}\log^{1/4}(n/m))$.
-  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates up to constants/logs on uniform-entry subclasses ($|B^\star_{ij}|\gtrsim (\sigma/\sqrt{K})n^{-1/4}\log^{1/4}n$).\\
-  {\scriptsize $K$ shared copies: no near-homoscedasticity assumption.}
+  \item[\textcolor{BlueTOL}{$\bullet$}] \textbf{Minimax:} exact recovery fails if $$\mathrm{SNR}\ll n^{1/4}\log^{1/4}n;$$
+    partial needs $\Omega(n^{1/4}\log^{1/4}(n/m))$.
+  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates on uniform-entry subclasses\\
+    $$|B^\star_{ij}|\gtrsim (\sigma/\sqrt{K})n^{-1/4}\log^{1/4}n$$
 \end{itemize}
 }
+\end{minipage}
 \end{exampleblock}
 
 \end{columns}
@@ -499,34 +515,41 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \column{0.50\textwidth}
 
 \begin{exampleblock}{Main message}
-\begin{itemize}\setlength\itemsep{4pt}
+\vspace{0.5em}
+\begin{minipage}[t][2.8cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
+\begin{itemize}\setlength\itemsep{5pt}
   \item Linear embeddings make the problem analyzable at a fine scale:
     eigenvalue, eigenvector, and support estimation errors.
   \item The same framework yields \textbf{matching lower bounds} and
     \textbf{sharp phase transitions}.
 \end{itemize}
+\end{minipage}
 \end{exampleblock}
 
 \column{0.46\textwidth}
 
 \begin{alertblock}{Beyond the linear model}
-\begin{itemize}\setlength\itemsep{4pt}
+\vspace{0.5em}
+\begin{minipage}[t][2.8cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
+\begin{itemize}\setlength\itemsep{5pt}
   \item Some insights from linear theory do extend to nonlinear settings.
   \item But a \textbf{general} and \textbf{practical} nonlinear theory is
     still very hard to obtain.
 \end{itemize}
+\end{minipage}
 \end{alertblock}
 
 \end{columns}
 
 \bigskip
 \begin{block}{Why this still matters}
-Many concepts from Part~I remain highly relevant in deep learning:
-\emph{linear structure, subspaces, projections, orthogonality, phase
-transitions}. Even when sharp theory is hard, these ideas help us build
-statistical frameworks to understand and evaluate complex representation
-systems. I will next discuss one project that makes this perspective
-concrete.
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Core ideas from Part~I --- \emph{linear structure, subspaces,
+    projections, orthogonality, phase transitions} --- carry over to nonlinear settings.
+  \item They power statistical frameworks for understanding modern
+    representation systems, even where sharp theory is out of reach.
+  \item Next: one project that makes this perspective concrete.
+\end{itemize}
 \end{block}
 
 \end{frame}
@@ -562,13 +585,13 @@ concrete.
 \column{0.48\textwidth}
 
 \begin{exampleblock}{Our approach}
-Train a real transformer on \textbf{synthetic, controlled data} and study
-what geometry emerges --- using statistical tools (ANOVA, regression,
-hypothesis testing) to formulate and test precise claims.
-
-\smallskip
-{\small Full control over the data-generating process $\Rightarrow$
-hypotheses are testable and results are verifiable.}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item Train a real transformer on \textbf{synthetic, controlled data}.
+  \item Probe the emergent geometry with statistical tools (ANOVA,
+    regression, hypothesis testing).
+  \item Full control over the data-generating process $\Rightarrow$
+    testable hypotheses, verifiable results.
+\end{itemize}
 \end{exampleblock}
 
 \end{columns}
@@ -583,7 +606,7 @@ hypotheses are testable and results are verifiable.}
 
 % Overlay 1: definition block
 \begin{block}{What is the ``embedding''?}
-For a deep learning model, the \textbf{embedding} at position $t$ is the
+For a transformer model, the \textbf{embedding} at position $t$ is the
 \textbf{hidden representation} $\vh_t^{(\ell)}$ — the activation vector at
 layer~$\ell$.
 \end{block}
@@ -597,10 +620,10 @@ We treat $\vh_t^{(\ell)}$ as an embedding output and would like to understand mo
 
 \onslide<7->
 
-\medskip
+\vspace{2.5em}
 \tikz[baseline=(t.base)]{
   \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=4pt, inner sep=6pt] (t)
-    {\small\itshape We focus on a specific capability: \textbf{in-context learning}.};
+    {\small\itshape A specific model capability: \textbf{in-context learning}.};
 }
 
 \onslide<1->
@@ -687,6 +710,7 @@ A model reads such demonstrations and predicts the answer
 \pause
 
 \begin{exampleblock}{ICL as Bayesian inference \citep{xieexplanation}}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 \vspace{-0.6em}
 \[
   \Pr(y \mid x_{T+1}, \text{ctx})
@@ -694,6 +718,7 @@ A model reads such demonstrations and predicts the answer
 \]
 %\vspace{-0.6em}
 {\small The model learns a family of \textbf{tasks} $\{f_k\}_{k=1}^K$ and performs \emph{Bayesian inference} over them as context grows.}
+\end{minipage}
 \end{exampleblock}
 
 \column{0.44\textwidth}
@@ -701,6 +726,7 @@ A model reads such demonstrations and predicts the answer
 \pause
 
 \begin{alertblock}{Key questions}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
 \begin{itemize}\setlength\itemsep{2pt}
   \item Is there a \textbf{unified framework} for
         understanding in-context learning?
@@ -709,6 +735,7 @@ A model reads such demonstrations and predicts the answer
   \item What connects internal representations to
         \textbf{Bayesian inference}?
 \end{itemize}
+\end{minipage}
 \end{alertblock}
 
 \end{columns}
@@ -1038,71 +1065,14 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
         inner sep=5pt, text width=0.88\textwidth, font=\small] (insight) {
     \textbf{\color{BrownTOL}Viewpoint:}\;
     Task vectors are \textbf{Bayesian belief-state anchors} ---
-    fixed directions in representation space around which
-    the model's posterior over tasks is organized.
+    fixed directions around which the posterior over tasks is organized.\;
+    \textbf{\color{BrownTOL}Consequence:} under \texttt{P0}--\texttt{P3}, Bayesian task retrieval
+    $\hat\vp(s_{t+1}\mid s_{\le t}) \approx \sum_k \alpha_{t,k}\Pr(s_{t+1}\mid z{=}k,s_t)$
+    is implementable by layers above~$\vh_t$.
   };
 }
 \end{center}
 }
-
-\end{frame}
-
-% ------ Slide: From Task Vectors to Bayesian Prediction -----------------------
-\begin{frame}{From Task Vectors to Bayesian Prediction}
-
-\begin{block}{Informal Theorem: Task-vector subspace can implement Bayesian inference}
-Suppose \texttt{P0}--\texttt{P3} hold at a given layer for all positions~$t$.
-Then there exist transformer layers on top of $\vh_t$ such that the model's prediction approximates Bayesian task retrieval:
-\[
-  \hat{\vp}(s_{t+1} \mid s_{\le t})
-  \;\approx\; \sum_{k=1}^{K} \alpha_{t,k}\,\Pr(s_{t+1}\mid z{=}k,\, s_t),
-  \qquad \alpha_{t,k} = \Pr(z=k \mid s_{\le t}).
-\]
-\end{block}
-
-\begin{exampleblock}{Construction Intuition: how the transformer implements this}
-\begin{itemize}\setlength\itemsep{3pt}
-  \item \textbf{Weight storage:} the MLP weights memorize the transition
-    kernels $\Pr(s_{t+1}\mid z{=}k,\,s_t)$ for each training task~$k$.
-  \item \textbf{Key--value retrieval:} the MLP nonlinearity acts as a
-    key--query mechanism --- the task-vector component $\vtheta_k$ of
-    $\vh_t$ selects the matching kernel, echoing the view that MLP
-    layers function as key--value memories \citep{geva2021transformer}.
-  \item \textbf{Mixing:} the simplex coefficients $\alpha_{t,k}$
-    combine the retrieved kernels into the final prediction.
-\end{itemize}
-\end{exampleblock}
-
-\end{frame}
-
-% ------ Slide: Empirical Validation P0 ----------------------------------------
-\begin{frame}{Empirical Validation: P0 (Stability)}
-
-\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
-{\small
-\textbf{\color{BlueTOL}P0 --- Stability:}\;
-$\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
-\quad($\vh_t$ becomes determined by $(z,s_t)$).
-}
-\end{beamercolorbox}
-
-\medskip
-
-\textbf{Metric --- Residual variance ratio:}
-\[
-  \frac{\mathrm{SS}_{\mathrm{within}}}{\mathrm{SS}_{\mathrm{total}}}
-  \;=\; \frac{\sum_{k,a,i}\|\vh_{k,a,i} - \hat{\boldsymbol{\mu}}_{k,a}\|^2}
-         {\sum_{k,a,i}\|\vh_{k,a,i} - \bar{\vh}\|^2},
-  \qquad = 0 \text{ iff } \vh_t \text{ is $(z,s_t)$-determined.}
-\]
-
-\vspace{-6pt}
-\begin{center}
-\includegraphics[width=0.9\linewidth]{task_vector_r2_combined.png}
-\end{center}
-
-\vspace{-4pt}
-{\footnotesize \textbf{Takeaway:} Residual variance ratio decreases toward zero as context grows, across all layers and experiments (E1--E3). P0 is validated.}
 
 \end{frame}
 
@@ -1627,59 +1597,6 @@ $\sigma_t^2 = \Omega(1/t)$.
 
 \end{frame}
 
-% ------ Slide: Near-Orthogonal Subspaces --------------------------------------
-\begin{frame}[t]{Development of Near-Orthogonal Subspaces}
-
-\vspace{-1.4em}
-\begin{center}
-\includegraphics[width=0.9\linewidth]{ood_r2_c4_l10_t4_logx.png}
-\end{center}
-
-\vspace{-1.2em}
-\begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
-\only<1->{
-\begin{block}{What we measure}
-{\footnotesize
-\begin{itemize}\setlength\itemsep{3pt}
-  \item \textbf{Metric:} at each training step, project OOD hidden states onto the
-  learned major-task subspace $\operatorname{col}(\hat{\mTheta})$.
-  \item \textbf{Axes:} $x$ = training step; $y$ = projection $R^2$.
-  \item \textbf{Curves:} each color corresponds to a different task diversity level.
-\end{itemize}
-}
-\end{block}
-}
-
-\column{0.49\textwidth}
-\only<2->{
-\begin{alertblock}{Interpretation}
-{\footnotesize
-\begin{itemize}\setlength\itemsep{4pt}
-  \item \textbf{Early in training:} OOD states still project substantially onto the
-  major-task subspace.
-  \item \textbf{Low diversity:} this alignment remains high throughout training.
-  \item \textbf{High diversity:} the OOD projection falls during training toward
-  $0$, so OOD computation moves into a nearly orthogonal subspace.
-\end{itemize}
-}
-\end{alertblock}
-}
-
-\end{columns}
-
-\only<3->{
-\vspace{0.5em}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
-\footnotesize
-\textbf{Message:} as training progresses, increasing task diversity drives OOD
-computation out of the learned task subspace rather than keeping it inside the
-same geometry.
-\end{beamercolorbox}
-}
-
-\end{frame}
-
 % ------ Slide: Causal Double Dissociation -------------------------------------
 \begin{frame}[t]{Causal Double Dissociation}
 \small
@@ -1975,6 +1892,37 @@ A gray-box framework connecting training data, geometry and inference modes of t
 % ============================================================
 
 
+% ------ Slide: Empirical Validation P0 ----------------------------------------
+\begin{frame}{Empirical Validation: P0 (Stability)}
+
+  \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+  {\small
+  \textbf{\color{BlueTOL}P0 --- Stability:}\;
+  $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
+  \quad($\vh_t$ becomes determined by $(z,s_t)$).
+  }
+  \end{beamercolorbox}
+  
+  \medskip
+  
+  \textbf{Metric --- Residual variance ratio:}
+  \[
+    \frac{\mathrm{SS}_{\mathrm{within}}}{\mathrm{SS}_{\mathrm{total}}}
+    \;=\; \frac{\sum_{k,a,i}\|\vh_{k,a,i} - \hat{\boldsymbol{\mu}}_{k,a}\|^2}
+           {\sum_{k,a,i}\|\vh_{k,a,i} - \bar{\vh}\|^2},
+    \qquad = 0 \text{ iff } \vh_t \text{ is $(z,s_t)$-determined.}
+  \]
+  
+  \vspace{-6pt}
+  \begin{center}
+  \includegraphics[width=0.9\linewidth]{task_vector_r2_combined.png}
+  \end{center}
+  
+  \vspace{-4pt}
+  {\footnotesize \textbf{Takeaway:} Residual variance ratio decreases toward zero as context grows, across all layers and experiments (E1--E3). P0 is validated.}
+  
+  \end{frame}
+
 
 % ------ Slide: Empirical Validation P1 ----------------------------------------
 \begin{frame}{Empirical Validation: P1 (Additivity)}
@@ -2005,5 +1953,88 @@ A gray-box framework connecting training data, geometry and inference modes of t
   {\footnotesize \textbf{Takeaway:} $\eta^2_{\mathrm{interaction}} < 0.02$ in early--middle layers across all three experiments. The additive decomposition is a good approximation.}
   
   \end{frame}
+
+
+% ------ Backup Slide: From Task Vectors to Bayesian Prediction ----------------
+\begin{frame}{From Task Vectors to Bayesian Prediction}
+
+\begin{block}{Informal Theorem: Task-vector subspace can implement Bayesian inference}
+Suppose \texttt{P0}--\texttt{P3} hold at a given layer for all positions~$t$.
+Then there exist transformer layers on top of $\vh_t$ such that the model's prediction approximates Bayesian task retrieval:
+\[
+  \hat{\vp}(s_{t+1} \mid s_{\le t})
+  \;\approx\; \sum_{k=1}^{K} \alpha_{t,k}\,\Pr(s_{t+1}\mid z{=}k,\, s_t),
+  \qquad \alpha_{t,k} = \Pr(z=k \mid s_{\le t}).
+\]
+\end{block}
+
+\begin{exampleblock}{Construction Intuition: how the transformer implements this}
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Weight storage:} the MLP weights memorize the transition
+    kernels $\Pr(s_{t+1}\mid z{=}k,\,s_t)$ for each training task~$k$.
+  \item \textbf{Key--value retrieval:} the MLP nonlinearity acts as a
+    key--query mechanism --- the task-vector component $\vtheta_k$ of
+    $\vh_t$ selects the matching kernel, echoing the view that MLP
+    layers function as key--value memories \citep{geva2021transformer}.
+  \item \textbf{Mixing:} the simplex coefficients $\alpha_{t,k}$
+    combine the retrieved kernels into the final prediction.
+\end{itemize}
+\end{exampleblock}
+
+\end{frame}
+
+
+% ------ Backup Slide: Near-Orthogonal Subspaces -------------------------------
+\begin{frame}[t]{Development of Near-Orthogonal Subspaces}
+
+\vspace{-1.4em}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{ood_r2_c4_l10_t4_logx.png}
+\end{center}
+
+\vspace{-1.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\only<1->{
+\begin{block}{What we measure}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Metric:} at each training step, project OOD hidden states onto the
+  learned major-task subspace $\operatorname{col}(\hat{\mTheta})$.
+  \item \textbf{Axes:} $x$ = training step; $y$ = projection $R^2$.
+  \item \textbf{Curves:} each color corresponds to a different task diversity level.
+\end{itemize}
+}
+\end{block}
+}
+
+\column{0.49\textwidth}
+\only<2->{
+\begin{alertblock}{Interpretation}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Early in training:} OOD states still project substantially onto the
+  major-task subspace.
+  \item \textbf{Low diversity:} this alignment remains high throughout training.
+  \item \textbf{High diversity:} the OOD projection falls during training toward
+  $0$, so OOD computation moves into a nearly orthogonal subspace.
+\end{itemize}
+}
+\end{alertblock}
+}
+
+\end{columns}
+
+\only<3->{
+\vspace{0.5em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+\textbf{Message:} as training progresses, increasing task diversity drives OOD
+computation out of the learned task subspace rather than keeping it inside the
+same geometry.
+\end{beamercolorbox}
+}
+
+\end{frame}
 
 \end{document}
