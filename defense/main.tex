@@ -587,10 +587,9 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \begin{exampleblock}{Our approach}
 \begin{itemize}\setlength\itemsep{4pt}
   \item Train a real transformer on \textbf{synthetic, controlled data}.
-  \item Probe the emergent geometry with statistical tools (ANOVA,
-    regression, hypothesis testing).
+  \item Probe the emergent geometry with statistical tools (ANOVA, regression, interventions).
   \item Full control over the data-generating process $\Rightarrow$
-    testable hypotheses, verifiable results.
+  testable hypotheses, verifiable results.
 \end{itemize}
 \end{exampleblock}
 
@@ -750,22 +749,29 @@ distribution~$p_z$.  We train a small transformer on sequences drawn from a
 mixture of $K$ tasks and study its hidden representations.
 
 \medskip
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{lll}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llll}
 \toprule
-\textbf{Experiment} & \textbf{Latent $z$} & \textbf{Observation} \\
+\textbf{Experiment} & \textbf{Latent $z$} & \textbf{Generation of $z$} & \textbf{Observation} \\
 \midrule
 \texttt{E1}: Biased dice
-  & Probability vector $\vp_z$
+  & $\vp_z \in \Delta^5$
+  & $\vp_z \sim \mathrm{Dir}(\boldsymbol{1}_6)$
   & i.i.d.\ rolls from $p_z$ \\
 \texttt{E2}: Linear regression
-  & Weight vector $\vw \in \R^6$
+  & $\vw \in \R^6$
+  & $\vw \sim \mathcal{N}(\boldsymbol{0},\,\boldsymbol{I}_6)$
   & Pairs $(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon)$ \\
 \texttt{E3}: Markov chains
-  & $S{\times}S$ transition matrix
+  & $z \in \R^{S\times S}$
+  & Rows i.i.d.\ $\sim \mathrm{Dir}(\alpha\,\boldsymbol{1}_S)$
   & State sequence from the chain \\
 \bottomrule
 \end{tabular}
+\end{center}
 
 \bigskip
 \begin{exampleblock}{Shared structure}
@@ -974,7 +980,7 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
 \begin{center}
 \tikz[baseline=(anova.base)]{
   \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=5pt,
-        inner sep=6pt, text width=0.92\textwidth, font=\small] (anova) {
+        inner sep=4pt, text width=0.92\textwidth, font=\small] (anova) {
     The Markov structure $\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$
     suggests a two-way ANOVA decomposition of $\vh_t$ by
     task~$z{=}k$ and token~$s_t{=}a$.
@@ -987,21 +993,39 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
       }_{\boldsymbol{\mu}_{t,k,a}}
       +\; \boldsymbol{\varepsilon}_t
     \]
-    \vspace{-0.8em}
-
+    \vspace{-0.6em}
+    \par\noindent
+    \begin{minipage}[c]{0.70\linewidth}
     \textbf{\color{BrownTOL}Task vector:}\;
     $\vtheta_k = \lim_{t\to\infty}\!\bigl(\E[\vh_t\mid z{=}k]
-    - \boldsymbol{\mu}_t\bigr)$,\quad
-    $\sum_k \vtheta_k = \vzero$.
+    - \boldsymbol{\mu}_t\bigr).$
+    \end{minipage}%
+    \only<5->{\hfill%
+    \begin{minipage}[c]{0.28\linewidth}\centering
+      \begin{tikzpicture}[scale=0.7,
+        pn/.style={draw=BlueTOL!35, fill=BlueTOL!8, rounded corners=2pt,
+                   inner sep=2pt, font=\small\bfseries\color{BlueTOL}},
+        ar/.style={double, double distance=1.2pt, -{Implies}, BlueTOL!75,
+                   shorten >=2pt, shorten <=2pt, line width=0.4pt},
+      ]
+        \node[pn] (p3) at (0,   0) {P3};
+        \node[pn] (p2) at (1.3, 0) {P2};
+        \node[pn] (p1) at (2.8, 0) {P1};
+        \node[pn] (p0) at (4.1, 0) {P0};
+        \draw[ar] (p3) -- (p2);
+        \draw[ar] (p1) -- (p0);
+        \draw[ar] (p3.north) to[bend left=40] (p1.north);
+      \end{tikzpicture}
+    \end{minipage}}
   };
 }
 \end{center}
 
 \vspace{-2pt}
 
-% Overlays 2-5: properties one by one (full width)
-\only<2-5>{
-\begin{exampleblock}{Desired Properties}
+% Overlays 2-4: properties one by one (full width)
+\only<2-4>{
+\begin{exampleblock}{Idealized Properties}
 \renewcommand{\arraystretch}{1.4}
 \begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
   \onslide<2-> \textbf{\color{BlueTOL}P0 --- Stability}
@@ -1014,17 +1038,17 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
     & \onslide<4-> $\vh_t \approx \boldsymbol{\mu}_t
       + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$
     & \onslide<4-> $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$ \\
-  \onslide<5-> \textbf{\color{BlueTOL}P3 --- Alignment}
-    & \onslide<5-> $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
-    & \onslide<5-> weights track Bayesian posterior
+  \onslide<4-> \textbf{\color{BlueTOL}P3 --- Alignment}
+    & \onslide<4-> $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
+    & \onslide<4-> weights track Bayesian posterior
 \end{tabular}
 \end{exampleblock}
 }
 
-% Overlay 6: properties with inline diagram, viewpoint below
-\only<6->{
-\begin{exampleblock}{Desired Properties}
-\renewcommand{\arraystretch}{1.4}
+% Overlay 5: properties with inline diagram, viewpoint below
+\only<5->{
+\begin{exampleblock}{Idealized Properties}
+\renewcommand{\arraystretch}{1.2}
 {\small
 \begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
   \textbf{\color{BlueTOL}P0 --- Stability}
@@ -1032,7 +1056,10 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
     & $\vh_t$ becomes $(z,s_t)$-determined \\
   \textbf{\color{BlueTOL}P1 --- Additivity}
     & $\boldsymbol{\phi}_{k,a}\approx 0$
-    & no task--token interaction \\
+    & no task--token interaction \\[-3pt]
+  \multicolumn{3}{@{}c@{}}{%
+    \tikz[baseline=-0.5ex]{\draw[dashed, BlueTOL!40, line width=0.45pt,
+      dash pattern=on 2pt off 2pt] (0,0) -- (0.88\textwidth,0);}} \\[-3pt]
   \textbf{\color{BlueTOL}P2 --- Interpolation}
     & $\vh_t \approx \boldsymbol{\mu}_t
       + {\textstyle\sum_k}\beta_{t,k}\vtheta_k + \vnu_{s_t}$
@@ -1040,35 +1067,22 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
   \textbf{\color{BlueTOL}P3 --- Alignment}
     & $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
     & weights track Bayesian posterior
-\end{tabular}
+\end{tabular}\par
 }
-\vspace{2pt}
-\centering
-\begin{tikzpicture}[scale=0.65, every node/.style={transform shape},
-  pn/.style={font=\normalsize\bfseries\color{BlueTOL}},
-  ar/.style={double, double distance=1.2pt, -{Implies}, BlueTOL!70,
-             shorten >=2pt, shorten <=2pt},
-]
-  \node[pn] (p3) at (0,   0) {P3};
-  \node[pn] (p2) at (1.8, 0) {P2};
-  \node[pn] (p1) at (3.6, 0) {P1};
-  \node[pn] (p0) at (5.4, 0) {P0};
-  \draw[ar] (p3) -- (p2);
-  \draw[ar] (p3) to[bend right=25] (p1);
-  \draw[ar] (p1) -- (p0);
-\end{tikzpicture}
 \end{exampleblock}
 
+\vspace{-4pt}
 \begin{center}
 \tikz[baseline=(insight.base)]{
   \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=4pt,
-        inner sep=5pt, text width=0.88\textwidth, font=\small] (insight) {
+        inner sep=5pt, text width=0.90\textwidth, font=\small] (insight) {
     \textbf{\color{BrownTOL}Viewpoint:}\;
     Task vectors are \textbf{Bayesian belief-state anchors} ---
     fixed directions around which the posterior over tasks is organized.\;
-    \textbf{\color{BrownTOL}Consequence:} under \texttt{P0}--\texttt{P3}, Bayesian task retrieval
+    \textbf{\color{BrownTOL}Existence:} under \texttt{P0}--\texttt{P3}, there \emph{exists} a transformer
+    implementing the \texttt{M1} Bayesian task-retrieval mode
     $\hat\vp(s_{t+1}\mid s_{\le t}) \approx \sum_k \alpha_{t,k}\Pr(s_{t+1}\mid z{=}k,s_t)$
-    is implementable by layers above~$\vh_t$.
+    in the layers above~$\vh_t$.
   };
 }
 \end{center}
@@ -1202,8 +1216,8 @@ mixture targets across all three experiments.}
 
 \begin{alertblock}{Limitation of \texttt{M1}}
 {\small
-For small $K$, \texttt{M1} can memorize the training tasks.
-At large diversity, not all $z \in \gZ_{\mathrm{train}}$ can be stored and
+For small number of training tasks $K$, model can memorize all of them.
+At large $K$, not all $z \in \gZ_{\mathrm{train}}$ can be stored and
 retrieved individually, so a second mode must emerge.}
 \end{alertblock}
 \pause
@@ -1243,14 +1257,13 @@ coordinates of $\vw$ and can infer unseen $\vw \notin \gZ_{\mathrm{train}}$.
 \column{0.39\textwidth}
 \pause
 
-\begin{block}{Empirical signature of \texttt{M2}}
+\begin{block}{Empirical evidence of \texttt{M2}}
 Greater task diversity empirically leads to \textbf{context-based task
 learning}, not pure retrieval:
 \texttt{E1} uses an empirical unigram;
 \texttt{E2} is close to ridge regression
 \citep{raventos2023pretraining, lu2025asymptotic};
-\texttt{E3} is close to an empirical bigram, consistent with statistical
-induction heads \citep{edelman2024evolution}.
+\texttt{E3} is close to an empirical bigram, consistent with \cite{edelman2024evolution}.
 \end{block}
 
 \end{columns}
@@ -1865,7 +1878,7 @@ A gray-box framework connecting training data, geometry and inference modes of t
   \item \textbf{More complex tasks.} Can we better understand the model behavior under non-Markovian tasks? It would be interesting to understand what the model encodes for such tasks and whether certain phase transition occurs.
   \item \textbf{Formal theory for ICL.}
     Can the \texttt{M1}--\texttt{M2} transition threshold be characterized? There are existing works on characterizing such transition \citep{lu2025asymptotic} under a greatly simplified setting. Can we extend these results to a more general setting?
-  \item \textbf{Final Analysis for Nonlinear embedding?}
+  \item \textbf{Improved Analysis for Nonlinear embedding?}
   Our analysis presented is still linear in nature. It is interesting to see whether we can have a more principled analysis for nonlinear embeddings. Additionally, it would be interesting to explore practical perturbation theory for nonlinear embeddings.
 \end{enumerate}
 
