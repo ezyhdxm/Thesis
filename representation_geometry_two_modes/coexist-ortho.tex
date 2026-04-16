@@ -19,7 +19,8 @@ To study how representations accommodate both inference modes, we consider a str
 \begin{tcolorbox}
 \textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
 \end{tcolorbox}
-To test this hypothesis, we train transformers for different $k$, and at each evaluation checkpoints, we extract task vectors as in Sect.~\ref{sec:task-vectors}. For averaged hidden states from OOD sequences, we then calculate their projection $R^2$ on majority task subspace $\operatorname{col}(\hat{\mTheta})$ as the proportion explained by the task-vector subspace. $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment.
+
+To test this hypothesis, we train transformers for different $k$, and at each evaluation checkpoints, we extract task vectors as in Sect.~\ref{sec:task-vectors}. For averaged hidden states from OOD sequences, we then calculate their projection $R^2$ on majority task subspace $\operatorname{col}(\hat{\mTheta})$ as the proportion explained by the task-vector subspace. $R^2=0$ indicates orthogonality and $R^2=1$ indicates full alignment. \HLY{1}
 %If the two inference modes operate without mutual interference, OOD representations should engage directions \emph{orthogonal} to the task subspace $\operatorname{col}(\hat{\mTheta})$ rather than re-using the same directions as major-task retrieval.
 
 %We test this by measuring the projection $R^2$ of OOD hidden states onto

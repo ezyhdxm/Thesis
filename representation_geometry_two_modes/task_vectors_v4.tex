@@ -1,12 +1,12 @@
 
 \section{Task-vector geometry represent Bayesian posterior beliefs}\label{sec:task-vectors}
-The four idealized properties imply the following hypothesis, which we evaluate in this section.
+The four idealized properties imply the following hypothesis, which we evaluate in this section. \HLY{}
 \begin{tcolorbox}
 \textbf{Task-vector geometry represents Bayesian inference}: For ID sequences, the model represents training tasks as learned task vectors and updates their mixture weights from context, approximately tracking the Bayesian posterior. 
 \end{tcolorbox}
 
 \subsection{Evaluation results of properties \texttt{P0}---\texttt{P3}}\label{sec:emp-task-vector}
-We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ (Eq.~\ref{eq:task-vec:defn}) with empirical averages over 1,024 independent sequences per task. For simplicity, denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
+We will show that our stated properties of task vectors are mostly satisfied for experiments \texttt{E1}---\texttt{E3}. Fix $K=3$ in this section. For each experiment, we estimate task vectors by replacing the expectation in the definition of $\vtheta_{z}$ (Eq.~\ref{eq:task-vec:defn}) with empirical averages over 1,024 independent sequences per task. For simplicity, denote the empirical average by $\hat \E$ and other estimated quantities with hat notations.
 
 \textbf{Evaluating long-context stability.} First, we assess how much the variance of hidden states is attributed to latent $z \in [K]$ and the current token $a \in \gV$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens, we calculate $\hat \vmu_t := \hat \E[\vh_t]$ and $\hat \vmu_{t,k, a} := \hat \E[\vh_t \mid z=k, s_t = a]$. By the law of total variance,
 \[
@@ -90,7 +90,7 @@ At each position, we replace the task-subspace component of the hidden state wit
 $
 \sum_k \alpha_{t,k}^{*}\, \hat{\vtheta}_k,
 $
-where $\alpha_{t,k}^{*}$ is randomly drawn from the simplex (see Appendix~\ref{app:lambda-computation}).  
+where $\alpha_{t,k}^{*}$ is randomly drawn from the simplex (see Appendix~\ref{app:alpha_injection}).  
 This intervention steers the hidden representation to a chosen point in the task-vector simplex. 
 We calculate the difference between steered model outputs and the theoretical predictions based on $\alpha_{t,k}^{*}$; we also include the unsteered model as a baseline.
 

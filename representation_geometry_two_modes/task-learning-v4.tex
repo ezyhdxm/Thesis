@@ -1,7 +1,7 @@
 \subsection{Task learning: OOD inference operates outside task-vector subspace}
 \label{sec:generalization-mode}
 
-How can a model infer \(\vz' \notin \gZ\) from context and achieve OOD generalization? One possibility is that it applies Eq.~(\ref{eq:bayes}) with a prior over the full latent space \(\gZ\) rather than only the training support, extrapolating beyond seen latents. We call this the \textbf{extrapolative task-learning mode} (\texttt{M2}).
+How can a model infer \(\vz' \notin \gZ\) from context and achieve OOD generalization? One possibility is that it applies Eq.~(\ref{eq:bayes}) with a uniform prior over the full latent space \(\gZ\) rather than only the training support, extrapolating beyond seen latents. We call this the \textbf{extrapolative task-learning mode} (\texttt{M2}).
 
 In our experiments, \texttt{M2} relies on context statistics---the empirical unigram (\texttt{E1}), ridge solution (\texttt{E2}), and empirical bigram (\texttt{E3})---rather than memorized task vectors (Appendix~\ref{app:approx-posterior}).
 %The key question is whether such extrapolation can be implemented using only the task-vector subspace as in \texttt{M1}. 
@@ -19,7 +19,7 @@ More formally, fix \(a_\star\in\gV\) and write
 $
 \vp(\vz):=\P(\cdot\mid \vz,a_\star)
 $
-as the optimal next token prediction distribution. 
+as the optimal next-token prediction distribution. 
 Assume \texttt{P0} and denote the limit cell mean as
 $
 \vmu_\star(\vz):=\lim_{t\to\infty}\vmu_{t,\vz,a_\star}.

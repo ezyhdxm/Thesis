@@ -1,8 +1,12 @@
 
-\subsection{Long-context decoupling and additive separability}
+\subsection{Long-context stability and decoupling \texttt{P0-P1}}
 \label{app:additive-separability}
 
-\paragraph{Residual variance ratio across context positions.}
+This subsection provides the empirical details behind the long-context properties \texttt{P0}--\texttt{P1}.
+We first present the residual variance ratio across context positions, showing that task identity and the current token account for most of the variance in hidden states (\Secref{app:residual-variance}).
+We then test whether the conditional mean decomposes additively via ANOVA\,/\,ANCOVA (\Secref{app:additive-sep-test}), and provide a complementary OLS probe decomposition for \texttt{E3} (\Secref{app:ols-probe-e3}).
+
+\subsubsection{Residual variance ratio}\label{app:residual-variance}
 
 \begin{figure}[h]
 \centering
@@ -16,6 +20,8 @@ The ratio decreases as context grows (the model gradually infers the latent) and
 
 Figure~\ref{fig:task_vector_r2} reports the full residual-ratio curves across context positions; Table~\ref{tab:p0_p1_combined}(a) (main text) summarises the values at the last position.
 
+\subsubsection{Testing additive separability}\label{app:additive-sep-test}
+
 We test whether the conditional mean $\hat \vmu_{t,k,a} := \hat \E[\vh_t \mid z=k, s_t=a]$ decomposes additively as $\hat \vmu_{t,k,a} \approx \hat \vmu_t + \hat \vtheta_k + \hat \vnu_a$, where the task effect $\hat \vtheta_k$ and token effect $\hat \vnu_a$ do not interact. The key idea is to compare an \emph{additive} model against a \emph{full} model that includes a task--token interaction term.
 
 Fix a layer $\ell$ and position $t$. For experiments \texttt{E1} and \texttt{E3} with discrete tokens $a \in \gV$, the additive model is
@@ -26,16 +32,16 @@ while the full model allows a separate mean for each $(k, a)$ cell. This is a st
 \[
 \underbrace{\sum_{k,a} \|\hat \vmu_{t,k,a} - \hat \vmu_t\|^2}_{\mathrm{SS}_{\mathrm{between}}}
 \;=\;
-\underbrace{|\gV|\sum_k \|\hat \vtheta_k\|^2}_{\mathrm{SS}_{\mathrm{task}}}
+\underbrace{V\sum_k \|\hat \vtheta_k\|^2}_{\mathrm{SS}_{\mathrm{task}}}
 \;+\;
 \underbrace{K \sum_a \|\hat \vnu_a\|^2}_{\mathrm{SS}_{\mathrm{token}}}
 \;+\;
 \underbrace{\sum_{k,a}\|\hat \vmu_{t,k,a} - \hat \vmu_t - \hat \vtheta_k - \hat \vnu_a\|^2}_{\mathrm{SS}_{\mathrm{interaction}}},
 \]
-where $\hat \vtheta_k = (1/|\gV|) \sum_a \hat \vmu_{t,k,a} - \hat \vmu_t$
+where $\hat \vtheta_k = (1/V) \sum_a \hat \vmu_{t,k,a} - \hat \vmu_t$
 and $\hat \vnu_a = (1/K) \sum_k \hat \vmu_{t,k,a} - \hat \vmu_t$.
 
-For experiment \texttt{E2} where the current token $\vx_t \in \R^{d_x}$ is a continuous covariate, the additive model is
+For experiment \texttt{E2}, where the current token $\vx_t \in \R^{d_x}$ is a continuous covariate, the additive model is
 \[
 \vh_t \;=\; \vmu_t + \vtheta_k + \mB\, \vx_t,
 \]
@@ -45,7 +51,7 @@ In both cases, we measure the \emph{interaction proportion}: the fraction of exp
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{Figs/anova_interaction_combined.png}
+\includegraphics[width=\linewidth]{Figs/anova_interaction_combined_notitle.png}
 \caption{\textbf{Additive separability of task and token effects.} All three panels show the interaction proportion $\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due to the task--token interaction term. Left (\texttt{E1}): two-way ANOVA on discrete tokens. Middle (\texttt{E2}): ANCOVA on continuous covariates, $\eta^2_{\mathrm{interaction}} = (R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$. Right (\texttt{E3}): two-way ANOVA on discrete tokens. Small values confirm that the additive model is accurate. Additivity holds broadly, with significant departures in late layers of \texttt{E2} and \texttt{E3}.}
 \label{fig:additive_sep}
 \end{figure}

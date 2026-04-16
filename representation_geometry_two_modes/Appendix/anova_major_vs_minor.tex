@@ -8,7 +8,7 @@ For major tasks (left panels), $R^2$ increases with both context length and laye
 For minor tasks (right panels), $R^2$ is systematically lower in later layers: it plateaus around $0.93$ in \texttt{E1}, drops to $0.74$ in \texttt{E3}, and to $0.83$ in \texttt{E2} (Table~\ref{tab:major_minor_r2}).
 The gap is most pronounced in experiments with richer latent structure (\texttt{E2}, \texttt{E3}), where minor-task hidden states retain substantial prefix-dependent variation not captured by $(z, s_t)$ alone.
 
-These results provide direct empirical support for the variance-rate separation of Theorem~\ref{thm:conditional-variance-informal}: under task retrieval (\texttt{M1}), the residual variance $\sigma^2_t$ vanishes rapidly and $R^2$ converges to~$1$; under context-based inference (\texttt{M2}), $\sigma^2_t$ decays only as $\Omega(1/t)$, leaving a persistent gap in explained variance.
+These results provide direct empirical support for the variance-rate separation of Theorem~\ref{thm:context-one-over-t}: under task retrieval (\texttt{M1}), the residual variance $\sigma^2_t$ vanishes rapidly and $R^2$ converges to~$1$; under context-based inference (\texttt{M2}), $\sigma^2_t$ decays only as $\Omega(1/t)$, leaving a persistent gap in explained variance.
 
 \begin{figure}[ht]
 \centering

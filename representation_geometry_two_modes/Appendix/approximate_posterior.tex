@@ -1,0 +1,99 @@
+%% ——————————————————————————————————————————————————————————
+\section{Approximate Bayesian Solutions}\label{app:approx-posterior}
+
+In addition to the exact Bayesian posterior over the training support
+$\gZ_{\mathrm{train}}$ (Eq.~\ref{eq:bayes}), the main text considers a family
+of approximate predictors that underlies the extrapolative task-learning mode
+\texttt{M2}. Each is defined over an extended latent space
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$: the training tasks retain their
+memorized parameters, while the ``new'' latent represents a previously unseen
+task equipped with a generic prior. Bayesian model averaging over this extended
+space yields a predictor that combines memorized tasks with a context
+statistic---the empirical unigram in \texttt{E1}, the ridge solution in
+\texttt{E2}, and the empirical bigram in \texttt{E3}. Although simpler than
+the exact posterior under $\pi_{\mathrm{train}}$, each approximate predictor is
+itself an exact Bayesian solution under the extended prior.
+
+\paragraph{Approximate solution for biased dice (\texttt{E1}).}
+We extend the latent space to
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$. Each training task
+$z \in \gZ_{\mathrm{train}}$ retains its known probability vector~$\vp_z$;
+the ``new'' latent assumes an unknown outcome distribution
+$\vp_{\mathrm{new}} \sim \mathrm{Dir}(\alpha \mathbf{1}_V)$.
+The prior splits mass $1-p_{\mathrm{minor}}$ uniformly among the training
+tasks and assigns the remaining $p_{\mathrm{minor}}$ to the ``new'' latent.
+Conditioned on $z = \mathrm{new}$, the posterior predictive after observing
+token counts $n_a(t)$ is
+\[
+\P(s_{t+1}=a \mid s_{1:t}, z=\mathrm{new})
+=
+\frac{n_a(t)+\alpha}{t + V\alpha},
+\]
+which is a smoothed empirical unigram estimator. The overall approximate
+predictor is obtained by Bayesian model averaging over
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$.
+
+\paragraph{Approximate solution for noisy linear regression (\texttt{E2}).}
+The latent space is again extended to
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$. Each training task retains its
+memorized weight vector; under $z = \mathrm{new}$, the task parameter has an
+isotropic Gaussian prior
+\[
+\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mI_D),
+\]
+with the same likelihood
+$y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw, \sigma^2)$.
+The posterior mean under this prior is the ridge solution
+\[
+\hat{\vw}_{\mathrm{ridge}}(t)
+=
+(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D)^{-1} \mX_{1:t}^\top \vy_{1:t}.
+\]
+The full approximate predictor is obtained by Bayesian model averaging over
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$. The ridge penalty is therefore
+not a heuristic regularizer; it arises as the Bayesian posterior mean under
+the extended prior.
+
+\paragraph{Approximate solution for latent Markov chains (\texttt{E3}).}
+As in \texttt{E1}, the latent space is extended to
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$, where each training task
+retains its memorized transition matrix. Under $z = \mathrm{new}$, each row of
+the transition matrix is drawn independently from a symmetric Dirichlet prior
+\[
+T_{\mathrm{new}}(i,\cdot) \sim \mathrm{Dir}(\alpha \mathbf{1}_V),
+\qquad i = 1,\ldots,V.
+\]
+Let $N_{ab}(t)$ denote the number of observed transitions $a \to b$ up to time
+$t$, and $N_{a\cdot}(t)=\sum_b N_{ab}(t)$ the row total. The posterior
+predictive under $z = \mathrm{new}$ is
+\[
+\P(s_{t+1}=b \mid s_t=a, s_{1:t}, z=\mathrm{new})
+=
+\frac{N_{ab}(t)+\alpha}{N_{a\cdot}(t)+V\alpha},
+\]
+a smoothed empirical bigram predictor. As before, the full approximate
+predictor is obtained by Bayesian model averaging over
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$.
+
+\paragraph{Summary.}
+In all three experiments, the approximate predictor is an exact Bayesian
+solution under the extended prior over
+$\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$: the training tasks carry their
+memorized parameters, and the ``new'' latent is equipped with a generic
+parametric family that captures previously unseen tasks. This perspective
+explains why the empirical unigram, ridge solution, and empirical bigram arise
+naturally as the context statistics underlying \texttt{M2}.
+
+%% ——————————————————————————————————————————————————————————
+%\subsection{Implementation Notes}\label{app:posterior-impl}
+
+%All posterior computations are performed in log-space to avoid numerical
+%underflow.  Specifically, we maintain unnormalised log-weights
+%$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
+%and normalise via the log-sum-exp operation:
+%\[
+%\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
+%\]
+%Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$ (or $10^{-30}$
+%for the linear regression task) before taking logarithms, ensuring
+%well-defined log-probabilities even for extreme parameter configurations.

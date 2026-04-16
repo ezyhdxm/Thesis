@@ -1,14 +1,14 @@
 This section provides the formal justification for Theorem~\ref{thm:bayes_realization_from_hidden}, which establishes that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement Bayesian prediction.
 We first state the theorem precisely and give a complete proof (\Secref{sec:thm-statement-proof}).
 The proof relies on two technical lemmas, presented in \Secref{sec:technical-lemmas}:
-Lemma~\ref{lem:mlp_lookup_convex} shows that a two-layer ReLU MLP can perform exact lookup on a finite set of latent--token pairs and extends linearly over convex combinations of task vectors;
+Lemma~\ref{lem:mlp_lookup_convex} shows that a two-layer ReLU MLP can perform exact lookup on a finite set of latent--token pairs and extend linearly over convex combinations of task vectors;
 Lemma~\ref{lem:approx_recover_prob_subspace} shows that another two-layer ReLU MLP can approximately invert the softmax by approximating the coordinatewise logarithm, converting an embedded probability vector back into calibrated next-token predictions.
 
 \subsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
 \label{sec:thm-statement-proof}
 
 \begin{thm}[Internal geometry mirrors Bayesian inference; formal version of Theorem~\ref{thm:bayes_realization_from_hidden}]
-Consider a transformer (without LayerNorm) with residual-stream dimension~$d$, vocabulary~$\gV$ with $V := |\gV|$, training latent set $\gZ_{\mathrm{train}} = [K]$, and unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
+Consider a transformer (without LayerNorm) with residual-stream dimension~$d$, vocabulary~$\gV$, training latent set $\gZ_{\mathrm{train}} = [K]$, and unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
 Suppose the following conditions hold.
 \begin{enumerate}[label=(\roman*)]
 \item \textbf{Posterior-aligned representation.}
@@ -20,7 +20,7 @@ At some layer~$\ell$ and position~$t$, the residual stream satisfies
 \qquad
 \alpha_{t,k} = \P(z=k\mid s_{\le t}),
 \]
-where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task-vec:geom}).
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task-retrieval}).
 
 \item \textbf{Linear independence.}
 The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly independent in~$\R^d$; in particular $d \ge K + V$.
@@ -35,18 +35,17 @@ There exists $\varepsilon \in (0,1/V)$ such that
 
 Then for every $\delta > 0$, there exist two additional transformer blocks (each comprising an attention sublayer and a two-layer ReLU MLP sublayer, with total hidden width $O(KV)$) appended after layer~$\ell$ such that the model's next-token prediction $\hat{\vp}_{t+1} \in \R^V$ satisfies
 \[
-\bigl\|\hat{\vp}_{t+1} - \vp^*_{t+1}\bigr\|_\infty
+\bigl\|\hat{\vp}_{t+1} - \vq_{t+1}\bigr\|_\infty
 <
 \delta,
 \]
-where $\vp^*_{t+1} \in \R^V$ is the Bayesian predictive distribution
+where $\vq_{t+1} \in \R^V$ is the Bayesian predictive distribution
 \[
-p^*_{t+1}(a)
+\vq_{t+1}
 :=
-\P(s_{t+1}=a \mid s_{\le t})
-=
-\sum_{k=1}^{K} \alpha_{t,k}\,\P(s_{t+1}=a \mid z=k,\, s_t),
-\qquad a \in \gV.
+\sum_{k=1}^{K} \alpha_{t,k}\,\vp_{k,s_t},
+\qquad
+\vp_{k,a} := \bigl(\P(s_{t+1}=x \mid z=k,\, s_t=a)\bigr)_{x \in \gV}.
 \]
 \end{thm}
 
@@ -57,60 +56,59 @@ Each block has the standard residual-connection architecture: for input~$\vx$, t
 \paragraph{Step 1: Attention preserves the representation.}
 Set the attention output projection to zero.
 By the residual connection, the input to the MLP sublayer remains the same as the input to the attention module. 
-Thus, we can ignore attention layer in the following analysis. 
+Thus, we can ignore the attention layer in the following analysis. 
 
 \paragraph{Step 2: Construct the predictive mixture.}
 Since $d \ge K + V > V$ by condition~(ii), we may choose a full-column-rank matrix $\mE \in \R^{d \times V}$.
 Define the target function (accounting for the residual connection that will add~$\vu$ back)
 \[
-\vf(k,a) := \mE\,\P(\cdot \mid z=k,\, s_t=a) - \vtheta_k - \vnu_a \;\in\; \R^d,
+\vf(k,a) := \mE\,\vp_{k,a} - \vtheta_k - \vnu_a \;\in\; \R^d.
 \]
-where $\P(\cdot \mid z{=}k,\, s_t{=}a) \in \R^V$ is the vector of transition probabilities.
 By condition~(ii) and Lemma~\ref{lem:mlp_lookup_convex}, there exists a two-layer ReLU network $\texttt{MLP}_{\mathrm{mix}}$ with hidden width $2KV$ such that
 \[
 \texttt{MLP}_{\mathrm{mix}}(\vu)
 =
 \sum_{k=1}^K \alpha_{t,k}\,\vf(k,s_t)
 =
-\mE\,\vp^*_{t+1} - \vu.
+\mE\,\vq_{t+1} - \vu.
 \]
 After the residual connection, the output of the first block is
 \[
 \vu + \texttt{MLP}_{\mathrm{mix}}(\vu)
 =
-\mE\,\vp^*_{t+1}.
+\mE\,\vq_{t+1}.
 \]
 
 \paragraph{Step 3: Convert to output probabilities.}
-By condition~(iii), $\vp^*_{t+1} \in \Delta_V^\varepsilon$.
+By condition~(iii), $\vq_{t+1} \in \Delta_V^\varepsilon$.
 Set the attention output projection to zero in the second block.
-The input to this block is $\mE\,\vp^*_{t+1} \in \mathrm{Im}(\mE)$.
+The input to this block is $\mE\,\vq_{t+1} \in \mathrm{Im}(\mE)$.
 Because $\mE$ was chosen with full column rank, its left inverse $\mP := (\mE^\top\mE)^{-1}\mE^\top \in \R^{V \times d}$ satisfies $\mP\mE = \mI_V$.
-Because $d > V$, the unembedding $\mW_{\mathrm{U}} \in \R^{V \times d}$ generically has full row rank; we construct a right inverse $\mW_{\mathrm{U}}^{+} := \mW_{\mathrm{U}}^\top(\mW_{\mathrm{U}}\mW_{\mathrm{U}}^\top)^{-1} \in \R^{d \times V}$, which satisfies $\mW_{\mathrm{U}}\mW_{\mathrm{U}}^{+} = \mI_V$.
+Because $d > V$, the unembedding $\mW_{\mathrm{U}} \in \R^{V \times d}$ generically has full row rank; we construct a right inverse $\mW_{\mathrm{U}}^{\dagger} := \mW_{\mathrm{U}}^\top(\mW_{\mathrm{U}}\mW_{\mathrm{U}}^\top)^{-1} \in \R^{d \times V}$, which satisfies $\mW_{\mathrm{U}}\mW_{\mathrm{U}}^{\dagger} = \mI_V$.
 
 Let $\widetilde{\texttt{MLP}}:\R^V \to \R^V$ be a two-layer ReLU network satisfying $\sup_{\vp \in \Delta_V^\varepsilon}\|\widetilde{\texttt{MLP}}(\vp) - \log \vp\|_\infty < \eta$, which exists for any $\eta > 0$ by the universal approximation theorem (e.g., \citet{pinkus1999approximation}; see also Step~2 in the proof of Lemma~\ref{lem:approx_recover_prob_subspace}).
 We construct $\texttt{MLP}_{\mathrm{out}}:\R^d \to \R^d$ by (again accounting for the residual)
 \[
 \texttt{MLP}_{\mathrm{out}}(\vx)
 :=
-\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\mP\,\vx) \;-\; \vx.
+\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\mP\,\vx) \;-\; \vx.
 \]
 This is a two-layer ReLU network, since the linear term $-\vx$ can be absorbed into the ReLU architecture via the identity $x = \sigma(x) - \sigma(-x)$.
 After the residual connection, the output of the second block is
 \[
-\mE\,\vp^*_{t+1} + \texttt{MLP}_{\mathrm{out}}(\mE\,\vp^*_{t+1})
+\mE\,\vq_{t+1} + \texttt{MLP}_{\mathrm{out}}(\mE\,\vq_{t+1})
 =
-\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\vp^*_{t+1}),
+\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\vq_{t+1}),
 \]
-where we used $\mP\,\mE = \mI_V$ and the $-\mE\,\vp^*_{t+1}$ cancellation.
+where we used $\mP\,\mE = \mI_V$ and the $-\mE\,\vq_{t+1}$ cancellation.
 Applying the unembedding:
 \[
-\mW_{\mathrm{U}}\,\mW_{\mathrm{U}}^{+}\,\widetilde{\texttt{MLP}}(\vp^*_{t+1})
+\mW_{\mathrm{U}}\,\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\vq_{t+1})
 =
-\widetilde{\texttt{MLP}}(\vp^*_{t+1}).
+\widetilde{\texttt{MLP}}(\vq_{t+1}).
 \]
-Therefore $\hat{\vp}_{t+1} = \softmax\!\bigl(\widetilde{\texttt{MLP}}(\vp^*_{t+1})\bigr)$.
-Since $\softmax(\log \vp^*_{t+1}) = \vp^*_{t+1}$ and $\softmax$ is continuous, choosing $\eta$ sufficiently small yields $\|\hat{\vp}_{t+1} - \vp^*_{t+1}\|_\infty < \delta$.
+Therefore $\hat{\vp}_{t+1} = \softmax\!\bigl(\widetilde{\texttt{MLP}}(\vq_{t+1})\bigr)$.
+Since $\softmax(\log \vq_{t+1}) = \vq_{t+1}$ and $\softmax$ is continuous, choosing $\eta$ sufficiently small yields $\|\hat{\vp}_{t+1} - \vq_{t+1}\|_\infty < \delta$.
 \end{proof}
 
 
@@ -163,7 +161,7 @@ In particular, the hidden width is $m=2KV$.
 \end{lemma}
 
 \begin{proof}
-Before giving the full proof, we first provide a high-level overview of the construction. 
+Before giving the full proof, we provide a high-level overview of the construction. 
 In Step 1, we use linear independence to build linear functionals that can uniquely identify each pair $(k,a)$. 
 In Step 2, we convert these functionals into exact indicator functions using a ReLU-based construction. 
 In Step 3, we show how these indicator functions are implemented by the first layer of the network. 
@@ -338,16 +336,16 @@ This proves the convex-linearity claim. Since there are two hidden units per pai
 \begin{rmk}[Connection to key--value memory]
 The construction above can be interpreted through the lens of key--value memory, as discussed in \citet{geva2021transformer}. 
 In our setting, the vectors $\{\vphi_{ij}\}$ play the role of \emph{keys}, which are used to detect whether the input corresponds to a specific pair $(i,j)$ via inner products and thresholding. 
-The second layer then associates each key with a \emph{value} $f(i,j)$, and the \texttt{MLP} output is obtained by aggregating the retrieved values.
+The second layer then associates each key with a \emph{value} $\vf(i,j)$, and the \texttt{MLP} output is obtained by aggregating the retrieved values.
 \end{rmk}
 
 
 
 
 
-\begin{lemma}[Approximate recovery from a probability subspace]
+\begin{lemma}[Approximate recovery of an embedded probability vector]
 \label{lem:approx_recover_prob_subspace}
-Let $V \in \mathbb{N}$, and let $\varepsilon \in (0,1/V)$ be arbitrary. Define
+Let $V \in \mathbb{N}$ and $\varepsilon \in (0,1/V)$. Define
 \[
 \Delta_V^\varepsilon
 :=
@@ -357,52 +355,20 @@ p_x \ge \varepsilon \text{ for all } x\in[V],
 \ \sum_{x=1}^V p_x = 1
 \Bigr\}.
 \]
-Let $\mathcal{V}_{\mathrm{prob}} \subset \R^d$ be a $V$-dimensional subspace,
-and let $\mE \in \R^{d \times V}$ be a linear embedding whose image is
-$\mathcal{V}_{\mathrm{prob}}$.
-
-Suppose that at the final prediction position, the residual stream can be written as
-\[
-\vh = \vh_{\mathrm{rest}} + \mE \vp,
-\qquad
-\vp \in \Delta_V^\varepsilon,
-\]
-and that:
-\begin{itemize}
-\item the readout extracts this subspace linearly, i.e.\ $\mW_{\mathrm{U}} \mE = \mI_V$;
-\item there exists a linear map $\mP \in \R^{V\times d}$ such that
-\[
-\mP \mE = \mI_V,
-\qquad
-\mP \vh_{\mathrm{rest}} = \vzero
-\quad \text{for all admissible } \vh_{\mathrm{rest}}.
-\]
-\end{itemize}
-
-Then for every $\delta > 0$, there exists a two-layer ReLU $\texttt{MLP}$
-\[
-\texttt{MLP}:\R^d \to \R^d
-\]
-such that the resulting next-token distribution
-\[
-\hat{\vp}
-:=
-\softmax(\mW_{\mathrm{U}}\, \texttt{MLP}(\vh))
-\]
-satisfies
+Let $\mE \in \R^{d \times V}$ be a full-column-rank matrix, and let $\mW_{\mathrm{U}} \in \R^{V \times d}$ have full row rank.
+Then for every $\delta > 0$ there exists a two-layer ReLU network $\texttt{MLP}:\R^d \to \R^d$ such that
 \[
 \sup_{\vp \in \Delta_V^\varepsilon}
-\|\hat{\vp} - \vp\|_\infty
+\bigl\|\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)\bigr) - \vp\bigr\|_\infty
 <
 \delta.
 \]
 \end{lemma}
 
 \begin{proof}
-Before giving the details, we outline the argument.
-In Step 1, we observe that applying the coordinatewise logarithm to $\vp$ produces logits that recover $\vp$ exactly after a softmax.
-In Step 2, we approximate this logarithm map uniformly on $\Delta_V^\varepsilon$ using a two-layer ReLU $\texttt{MLP}$.
-In Step 3, we extract $\vp$ linearly from the residual stream, apply this approximation, and re-embed the result.
+In Step~1 we observe that the coordinatewise logarithm produces logits recovering $\vp$ exactly after softmax.
+In Step~2 we approximate this logarithm uniformly on $\Delta_V^\varepsilon$ with a two-layer ReLU network.
+In Step~3 we construct the full $\R^d \to \R^d$ network by extracting $\vp$ via a left inverse of~$\mE$, applying the log-approximation, and re-embedding via a right inverse of~$\mW_{\mathrm{U}}$.
 
 \paragraph{Step 1: Logarithm yields exact logits.}
 For any $\vp \in \Delta_V^\varepsilon$, define
@@ -415,7 +381,7 @@ Then
 \]
 
 \paragraph{Step 2: Approximate the logarithm coordinatewise.}
-Because $p_x \ge \varepsilon > 0$ for all $x$, the map $\vp \mapsto \log \vp$ is continuous on the compact set $\Delta_V^\varepsilon$. Hence, by the universal approximation theorem for single-hidden-layer networks (e.g., \citet{pinkus1999approximation}), for any $\eta > 0$ there exists a two-layer ReLU $\texttt{MLP}$
+Because $p_x \ge \varepsilon > 0$ for all $x$, the map $\vp \mapsto \log \vp$ is continuous on the compact set $\Delta_V^\varepsilon$. Hence, by the universal approximation theorem for single-hidden-layer networks (e.g., \citet{pinkus1999approximation}), for any $\eta > 0$ there exists a two-layer ReLU network
 \[
 \widetilde{\texttt{MLP}}:\R^V \to \R^V
 \]
@@ -428,45 +394,25 @@ such that
 \]
 
 \paragraph{Step 3: Lift to the residual space and apply softmax.}
+Since $\mE$ has full column rank, it admits a left inverse $\mP := (\mE^\top\mE)^{-1}\mE^\top \in \R^{V\times d}$, satisfying $\mP\mE = \mI_V$.
+Since $\mW_{\mathrm{U}}$ has full row rank, it admits a right inverse $\mW_{\mathrm{U}}^{\dagger} := \mW_{\mathrm{U}}^\top(\mW_{\mathrm{U}}\mW_{\mathrm{U}}^\top)^{-1} \in \R^{d\times V}$, satisfying $\mW_{\mathrm{U}}\mW_{\mathrm{U}}^{\dagger} = \mI_V$.
+
 Define $\texttt{MLP}:\R^d \to \R^d$ by
 \[
-\texttt{MLP}(\vh)
+\texttt{MLP}(\vx)
 :=
-\mE\,\widetilde{\texttt{MLP}}(\mP \vh).
+\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\mP\,\vx).
 \]
-Since $\mP$ and $\mE$ are linear, $\texttt{MLP}$ is still a two-layer ReLU network.
-
-For $\vh = \vh_{\mathrm{rest}} + \mE \vp$, we have
+Since $\mP$ and $\mW_{\mathrm{U}}^{\dagger}$ are linear, $\texttt{MLP}$ is still a two-layer ReLU network.
+For input $\vx = \mE\,\vp$, we have $\mP\,\vx = \mP\mE\,\vp = \vp$, so
 \[
-\mP \vh
+\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)
 =
-\mP \vh_{\mathrm{rest}} + \mP \mE \vp
-=
-\vzero + \vp
-=
-\vp,
-\]
-and hence
-\[
-\texttt{MLP}(\vh)
-=
-\mE\,\widetilde{\texttt{MLP}}(\vp).
-\]
-Applying the readout gives
-\[
-\mW_{\mathrm{U}}\, \texttt{MLP}(\vh)
-=
-\mW_{\mathrm{U}} \mE\, \widetilde{\texttt{MLP}}(\vp)
+\mW_{\mathrm{U}}\,\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\vp)
 =
 \widetilde{\texttt{MLP}}(\vp).
 \]
-Therefore,
-\[
-\hat{\vp}
-=
-\softmax(\widetilde{\texttt{MLP}}(\vp)).
-\]
-
+Therefore $\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)\bigr) = \softmax\!\bigl(\widetilde{\texttt{MLP}}(\vp)\bigr)$.
 Since $\softmax(\log \vp) = \vp$ and softmax is continuous, choosing $\eta$ sufficiently small yields
 \[
 \sup_{\vp \in \Delta_V^\varepsilon}

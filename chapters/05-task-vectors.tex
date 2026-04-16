@@ -61,16 +61,7 @@ what can be faithfully recovered and transferred.
 % ---------------------------------------------------------------------------
 
 \paragraph{Task vectors in language models.}
-Prior work has shown that transformers form task-encoding directions in their
-hidden states when performing in-context
-learning~\citep{hendel2023context,todd2024function,yang2025task}.
-These directions, commonly called \emph{task vectors}, steer model behavior
-when manipulated at inference time.
-However, the various notions of task vectors proposed in the literature are often
-ad hoc: they are defined through specific extraction procedures rather than
-grounded in the statistical properties of the training distribution.
-This leaves open the question of when task vectors faithfully reflect the
-underlying latent structure and when they are artifacts of the extraction method.
+Task vectors have emerged as a prominent paradigm for explaining how language models extract task information from context and use it to steer subsequent predictions. However, where such vectors should be obtained from, and which internal activations truly constitute task vectors, remains underexplored and still somewhat controversial in the literature. Existing work typically extracts task vectors using heuristic procedures such as dummy task prompts \citep{hendel2023context}, averaging across multiple task prompts\citep{toddfunction}, or opaque optimization-based selection\citep{li2024incontextlearningstatevector}, and does so from sources including intermediate ICL hidden states \citep{liu2024incontextvectorsmakingcontext}, attention-head outputs \citep{yin2025attention}, and MLP activations \citep{merullo2024languagemodelsimplementsimple}. However, these construction procedures are largely ad hoc: candidate vectors are typically selected from a small set of layers or components and validated mainly by intervention outcomes, rather than derived from a principled characterization of the underlying data distribution or representation geometry.
 
 \paragraph{Bayesian inference and out-of-distribution generalization.}
 Empirical studies have observed that transformers can operate in two distinct
@@ -78,7 +69,7 @@ modes: retrieving tasks seen during training and learning new tasks from
 context~\citep{pan2023context,wei2023larger}.
 Explanations such as Bayesian
 beliefs~\citep{xieexplanation,shai2024transformers,shai2026transformers}
-and induction heads~\citep{elhage2021mathematical,olsson2022context} focus
+and induction heads~\citep{elhage2021mathematical,olsson2022context,song2025ood} focus
 on either in-distribution or out-of-distribution generalization, without
 reconciling the coexistence of both inference modes.
 Synthetic experiments in
@@ -147,10 +138,10 @@ initial distribution.
 
 We use a decoder-only transformer with rotary positional embedding
 (RoPE)~\citep{su2024roformer}.
-For experiments \texttt{E1}, \texttt{E2}, and \texttt{E4} (introduced in
+For experiments \texttt{E1}, \texttt{E3}, and \texttt{E4} (introduced in
 Section~\ref{sec:ch5:dyck}), the model has
 6 layers, 2 attention heads, and hidden dimension $d = 128$.
-For \texttt{E3}, following \citet{akyurek2022learning}, we increase to 16
+For \texttt{E2}, following \citet{akyurek2022learning}, we increase to 16
 layers (all other hyperparameters unchanged).
 All models are trained autoregressively with AdamW~\citep{loshchilov2018decoupled}
 for 30k steps with linear warmup followed by triangle decay.
@@ -398,6 +389,7 @@ their mixture weights from context, approximately tracking the Bayesian posterio
 \subsection{Empirical evaluation of properties P0--P3}%
 \label{sec:ch5:emp-eval}
 
+We fix $K = 3$ in this section.
 We estimate task vectors by replacing the expectation in
 Definition~\ref{def:ch5:task-vector} with empirical averages over 1,024
 independent test sequences.
@@ -558,7 +550,7 @@ representations to test whether task vectors causally control model predictions.
 At each position, we replace the task-subspace component of the hidden state
 with a target interpolation $\sum_k \alpha^*_{t,k}\,\hat{\vtheta}_k$, where
 $\alpha^*_{t,k}$ is drawn randomly from the simplex
-(Section~\ref{app:ch5:lambda-computation}).
+(Section~\ref{app:ch5:alpha-injection}).
 This steers the hidden representation to a chosen point in the task-vector
 simplex.
 We calculate the difference between steered model outputs and the theoretical
@@ -591,13 +583,21 @@ causal role of the task-vector subspace.}
 
 \subsection{Emergence of two inference modes}\label{sec:ch5:two-mode-emergence}
 
-We train transformers under a grid of values for $K = |\gZ_{\mathrm{train}}|$
-and measure each model's predictive distribution against the ideal prediction
-behavior from both \texttt{M1} and \texttt{M2} (as defined in
-Eq.~\eqref{eq:ch5:bayes}), yielding two KL divergences under varying $K$ and
-training steps.
-In this setting, we take $\pi_{\mathrm{train}}$ to be a uniform prior over
-$\gZ_{\mathrm{train}}$.
+Sections~\ref{sec:ch5:bayes-realization} and~\ref{sec:ch5:generalization-mode}
+suggest that increasing the support of $\gZ_{\mathrm{train}}$ changes prediction
+probabilities.
+To contrast the two inference modes, we consider a training mixture
+$\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$
+(Section~\ref{app:ch5:training-mixture}), where 3 major tasks receive prior
+probability 0.9 and $N_{\mathrm{minor}} = 2^m$ minor tasks share the
+remaining~0.1.
+This majority-minority setting allows both inference modes to be distinctly
+observed and measured.
+
+We train transformers under varying $m$ and measure each model's predictive
+distribution against the ideal prediction behavior from both \texttt{M1} and
+\texttt{M2} (as defined in Eq.~\eqref{eq:ch5:bayes}), yielding two KL
+divergences under varying $m$ and training steps.
 To evaluate which inference mode is dominant, we plot
 $\log(\mathrm{KL}_{\mathrm{M1}}/\mathrm{KL}_{\mathrm{M2}})$ in
 Figure~\ref{fig:ch5:kl-transition}.
@@ -608,6 +608,8 @@ described by \texttt{M1}, whereas later in training and at higher diversity it i
 better described by \texttt{M2}.
 The transition boundary is roughly diagonal, suggesting that greater task
 diversity induces the shift earlier in training.
+We also find that the blue regions are associated with stronger
+out-of-distribution performance (Section~\ref{app:ch5:id-ood-loss}).
 These results indicate that increasing task diversity drives a transition from
 Bayesian task retrieval toward extrapolative task learning, echoing findings
 in \citet{raventos2023pretraining,lu2025asymptotic}.
@@ -634,13 +636,6 @@ Higher task diversity generally promotes \texttt{M2}.}
 
 \subsection{Co-existing orthogonal subspaces}\label{sec:ch5:ortho-geometry}
 
-We now study how representations accommodate both inference modes under a
-training mixture
-$\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$
-(Section~\ref{app:ch5:training-mixture}), where 3 major tasks receive prior
-probability 0.9 and $N_{\mathrm{minor}} = 2^m$ minor tasks share the
-remaining~0.1.
-
 \begin{tcolorbox}
 \textbf{Near-orthogonal representation hypothesis}: a transformer internally
 encodes both inference modes via subspaces---Bayesian task retrieval via the
@@ -649,7 +644,7 @@ subspace.
 \end{tcolorbox}
 
 \noindent
-To test this, we train transformers for varying $m$ and extract task vectors
+To test the above hypothesis, we train transformers for varying $m$ and extract task vectors
 as in Section~\ref{sec:ch5:task-vectors}.
 For averaged hidden states from out-of-distribution sequences, we compute the
 projection $R^2$ onto the major task subspace
@@ -674,6 +669,10 @@ initial undifferentiated phase (no KL preference between
 \texttt{M1}/\texttt{M2}, uniformly high $R^2$) followed by
 diversity-driven specialization in which high-$m$ models transition toward
 \texttt{M2} and $R^2$ drops toward zero.
+This staged pattern---consolidation of a common scaffold followed by mode
+specialization---echoes the two-phase dynamics observed in
+grokking~\citep{wang2024grokked} and progressive attention-head
+differentiation~\citep{wang2024differentiation}.
 
 \begin{figure}[t]
 \centering
@@ -873,90 +872,37 @@ be verified, not as architectural guarantees.
 % ---------------------------------------------------------------------------
 
 \paragraph{Connection to the dissertation's latent-geometry theme.}
-The preceding chapters developed a precise statistical language for latent
-geometry in the linear setting: how error is distributed across eigenvector
-coordinates (Chapters~2 and~3), and how shared low-rank structure can be
-separated from localized condition-specific departures (Chapter~4).
-This chapter pursues the same conceptual goal in a richer and less tractable
-setting, where the representations are produced by a learned nonlinear model
-and the latent structure must be inferred empirically rather than derived
-from a specified noise model.
-The key advance is demonstrating that latent structures as complex as
-Bayesian posterior inference---far richer than the pairwise-similarity features
-of Chapters~2--4---can be encoded as concrete geometric objects in a transformer's
-hidden-state space, and that these objects admit the same kinds of local
-analysis (decomposition, projection, causal intervention) that the linear theory
-makes precise.
-
-\paragraph{Orthogonal geometry and the two-group model.}
-The orthogonal subspace geometry identified in
-Sections~\ref{sec:ch5:ortho-geometry} and~\ref{sec:ch5:causal} has a
-structural parallel with the node-sparse two-group model of Chapter~4.
-There, the shared low-rank component $\mMstar$ and the localized departure
-$\mBstar_s$ were assumed to be statistically separable; the key analytical
-task was to show that the spectral estimator could disentangle them.
-Here, $\operatorname{col}(\hat{\mTheta})$ plays the role of
-$\mMstar$---encoding the familiar-task structure that can be retrieved
-directly---and the orthogonal complement
-$\operatorname{col}(\hat{\mV}_{\mathrm{opt}})$ plays the role of
-$\mBstar_s$---encoding the novel-task inference mode that complements rather
-than conflicts with the first.
-The causal double dissociation of Section~\ref{sec:ch5:causal} is the empirical
-counterpart of the theoretical separability result in Chapter~4: just as the
-recovery procedure for $\mBstar_s$ does not contaminate $\mMstar$, the optimized
-orthogonal intervention selectively disrupts out-of-distribution inference
-without affecting major-task performance.
-The separation is data-driven---it emerges as task diversity grows---rather
-than architecturally mandated.
-
-\paragraph{Task diversity as a statistical parameter.}
-Task diversity $K = |\gZ_{\mathrm{train}}|$ governs what the model can feasibly
-represent individually through task vectors, playing a role analogous to sample
-size in Chapters~2--4.
-At low $K$ the model can memorize each latent separately, and the task-vector
-subspace $\operatorname{col}(\hat{\mTheta})$ suffices to explain all observed
-inference behavior.
-As $K$ grows, individual memorization becomes intractable and the model develops a
-complementary inference mode in
-$\operatorname{col}(\hat{\mV}_{\mathrm{opt}})$---a qualitative
-shift that mirrors the way increasing observations in Chapter~4 reveal the sparse
-structure $\mBstar_s$ that a single-observation estimator cannot detect.
-The phase transition in Figure~\ref{fig:ch5:kl-transition} is the empirical
-signature of this shift, and Theorem~\ref{thm:ch5:conditional-variance} provides
-a theoretical basis for why the two modes must differ in their representation
-geometry.
-
-\paragraph{From similarity metrics to Bayesian inference as geometric objects.}
-Chapters~2--4 study settings where latent features are modeled through
-similarity metrics: inner products in a latent space determine connection
-probabilities, covariance structure, or matrix entries.
-The present chapter shows that a nonlinear model can go further, encoding not
-just static features but an entire Bayesian inference procedure as geometric
-structure in its hidden states.
-The task-vector simplex of Section~\ref{sec:ch5:task-vectors} is the geometric
-realization of this inference: convex combinations of task vectors encode the
-posterior distribution over tasks, and the coefficients evolve as context
-accumulates.
-Theorem~\ref{thm:ch5:bayes-realization} formalizes the conditions under which
-this geometric encoding supports faithful Bayesian prediction, while
-Theorem~\ref{thm:ch5:simplex-escape} shows that confining out-of-distribution
-representations to the task-vector subspace forces the decoder Lipschitz
-constant to grow without bound, providing a geometric explanation for the
-orthogonal subspace observed empirically.
+The core concepts of this chapter---low-dimensional embeddings, subspace
+structure, orthogonality, and phase transitions---are shared with
+Chapters~2--4, though the objects they describe are qualitatively different.
+In the linear setting, latent positions are fixed vectors whose pairwise
+inner products determine observed data; here, task vectors are learned
+directions in hidden-state space whose convex combinations encode a
+dynamic posterior belief.
+Subspace projections, used in Chapters~2--4 to isolate signal from noise,
+reappear as the tool for separating the task-retrieval and task-learning
+inference modes into orthogonal components.
+The phase transition from \texttt{M1} to \texttt{M2} as task diversity
+grows (Figure~\ref{fig:ch5:kl-transition}) is an analogue of the
+signal-detection thresholds studied in Chapters~2 and~3: in both cases, a
+qualitative change in a statistical parameter triggers a discrete shift in
+the structure that can be recovered.
+The common thread is that latent geometry---whether estimated via spectral
+methods or learned by a neural network---organizes itself into
+low-dimensional subspaces whose arrangement governs what information is
+recoverable.
 
 \paragraph{Limitations and future directions.}
-Several aspects of this chapter remain incomplete or preliminary.
+Several aspects of this chapter remain preliminary.
 The theoretical analysis provides informal conditions under which task-vector
 geometry supports Bayesian inference, but formal guarantees depending on
 transformer architecture and training dynamics are out of reach.
 The experiments are conducted on small synthetic models and may not scale
-directly to the large pretrained models of practical interest, though the
-Qwen2.5-7B experiment in Figure~\ref{fig:ch5:real-llm-traj} suggests the
-two-mode geometry transfers.
+directly to large pretrained models, though the Qwen2.5-7B experiment in
+Figure~\ref{fig:ch5:real-llm-traj} suggests the two-mode geometry transfers.
 The non-Markovian experiment (Section~\ref{sec:ch5:dyck}) delineates a boundary
-condition for the framework but does not provide a theory of what representations
-look like when the Markov property fails.
-Establishing such a theory would close the gap between the empirical phenomena of
-this chapter and the precise phase-transition analysis available for the linear
-setting, completing the connection between the constructive and interpretive
-directions of this dissertation.
+condition but does not provide a theory of representations when the Markov
+property fails.
+Establishing such a theory would close the gap between the empirical phenomena
+of this chapter and the precise phase-transition analysis available for the
+linear setting.

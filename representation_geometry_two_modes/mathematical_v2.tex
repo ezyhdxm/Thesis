@@ -1,7 +1,7 @@
 \section{A mathematical framework for representation geometry}\label{sec:math}
 
-Let $z \in \gZ$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (residual stream) at position $t$. Throughout this section, we fix a layer and suppress the superscript $\ell$; all quantities are layer dependent. Since the results below do not depend on the specific parameter space of any experiment, we identify the training latents with the index set $[K]:=\{1,\ldots,K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean hidden state at position~$t$.
-As noted in \Secref{sec:setup}, tasks \texttt{E1}--\texttt{E3} satisfy the first-order Markov property: $\P(s_{t+1}\mid z, s_{\le t}) = \P(s_{t+1}\mid z, s_t)$. This motivates two qualitatively different inference regimes whose representational consequences we now analyze.
+Let $\vz \in \gZ$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (residual stream) at position $t$. Throughout this section, we fix a layer and suppress the superscript $\ell$; all quantities are layer dependent. Since the results below do not depend on the specific parameter space of any experiment, we identify the training latents $z$ with the index set $[K]:=\{1,\ldots,K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean hidden state at position~$t$.
+As noted in \Secref{sec:setup}, tasks \texttt{E1}--\texttt{E3} satisfy the first-order Markov property: $\P(s_{t+1}\mid z, s_{\le t}) = \P(s_{t+1}\mid z, s_t)$. This motivates two qualitatively different inference regimes whose representational consequences we now analyze. \YZ{change order.}
 
 
 %\subsection{Task retrieval: memorized tasks and the ANOVA framework}
@@ -38,7 +38,7 @@ whenever the limit exists. Centering ensures $\sum_{k \le K} \vtheta_k = \vzero$
 This additive structure is a form of the \textit{linear representation hypothesis} \citep{parklinear}; in ANOVA terms, \texttt{P1} requires that the interaction between $z$ and $s_t$ is negligible.
 
 \textbf{P2.~Finite-context interpolation.}
-At finite context, the model represents its uncertainty via a convex combination of task vectors. There exist nonnegative coefficients $\{\beta_{t,k}\}_{t\ge 1,\, k\le K}$ satisfying $\sum_{k\le K}\beta_{t,k}=1$ (depending on context $s_1,\ldots,s_t$) such that
+At finite context, the model represents its uncertainty \YZ{?} via a convex combination of task vectors. There exist nonnegative coefficients $\{\beta_{t,k}\}_{t\ge 1,\, k\le K}$ satisfying $\sum_{k\le K}\beta_{t,k}=1$ (depending on context $s_1,\ldots,s_t$) such that
 \begin{equation}
 \vh_t \approx \vmu_t + \sum_{k\le K}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}.
 \label{eq:additive_interp_main}
@@ -59,10 +59,10 @@ As a stronger property, the interpolation coefficients approximate the Bayesian 
 %\vspace{-6pt}
 %\end{wrapfigure}
 
-This provides a mechanistic characterization of \textit{Bayesian inference}: while the Bayesian perspective has been used to explain ICL \citep{xieexplanation}, its internal geometry is previously unknown. These properties are progressively stronger: \texttt{P3} $\Rightarrow$ \texttt{P2}, \texttt{P1} and \texttt{P1} $\Rightarrow$ \texttt{P0} in the long-context limit; see Appendix~\ref{app:property-proofs}.
+This provides a mechanistic characterization of \textit{Bayesian inference}: while the Bayesian perspective has been used to explain ICL \citep{xieexplanation}, its internal geometry is previously unknown. These properties are progressively stronger: \texttt{P3} $\Rightarrow$ \texttt{P2}, \texttt{P1} and \texttt{P1} $\Rightarrow$ \texttt{P0} in the long-context limit; see Appendix~\ref{app:property-proofs}.\HLY{}
 
 %\subsection{From internal geometry to Bayesian prediction}
-\subsection{Task retrieval: task-vector geometry mirrors Bayesian inference}
+\subsection{Task retrieval: task-vector geometry mirrors Bayesian inference}\label{sec:bayesian-mode}
 
 When a model has memorized a task $z$ during training, it can retrieve the latent task $z$ from test prompts via approximate Bayesian  prediction; we call this the \textbf{Bayesian task retrieval mode} (\texttt{M1}). Formally, let $\pi_{\mathrm{train}}$ be the prior distribution over $\gZ_{\mathrm{train}} \subset \gZ$. The optimal prediction under \texttt{M1} is
 \begin{equation}\label{eq:bayes}

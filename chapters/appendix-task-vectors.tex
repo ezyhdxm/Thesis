@@ -127,10 +127,11 @@ To obtain causal evidence for the interpolation model, we intervene on the
 hidden state at layer $\ell$ during the forward pass.
 Let
 \[
-\mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{-1}\hat{\mTheta}
+\mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
 \]
 denote the orthogonal projector onto the task subspace, where
-$\hat{\mTheta} \in \mathbb{R}^{K \times d}$ stacks the centered task vectors.
+$\hat{\mTheta} \in \mathbb{R}^{K \times d}$ stacks the centered task vectors
+and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.
 We replace the task-subspace component with a target interpolation:
 \[
 \vh_t^{\mathrm{inj}}
@@ -490,7 +491,7 @@ $r$ tokens form the initial history.
 
 The approximate predictor used in the two-mode transition analysis
 (Section~\ref{sec:ch5:two-modes}) takes different forms in each experiment,
-but each can be interpreted as exact Bayesian inference under a misspecified
+but each can be interpreted as exact Bayesian inference under an extended
 prior that places mass on memorized tasks together with a generic parametric
 family for unseen tasks.
 

@@ -1106,36 +1106,6 @@ $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
 
 \end{frame}
 
-% ------ Slide: Empirical Validation P1 ----------------------------------------
-\begin{frame}{Empirical Validation: P1 (Additivity)}
-
-\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
-{\small
-\textbf{\color{BlueTOL}P1 --- Additivity:}\;
-$\boldsymbol{\phi}_{k,a}\approx 0$
-\quad(no task--token interaction).
-}
-\end{beamercolorbox}
-
-\medskip
-
-\textbf{Metric --- Interaction proportion:}
-\[
-  \eta^2_{\mathrm{interaction}}
-  \;=\; \frac{\mathrm{SS}_{\mathrm{interaction}}}{\mathrm{SS}_{\mathrm{between}}},
-  \qquad \text{small } \eta^2 \;\Rightarrow\; \text{additive model holds.}
-\]
-
-\vspace{-6pt}
-\begin{center}
-\includegraphics[width=\linewidth]{anova_interaction_combined_notitle.png}
-\end{center}
-
-\vspace{-4pt}
-{\footnotesize \textbf{Takeaway:} $\eta^2_{\mathrm{interaction}} < 0.02$ in early--middle layers across all three experiments. The additive decomposition is a good approximation.}
-
-\end{frame}
-
 % ------ Slide: Empirical Validation P2 ----------------------------------------
 \begin{frame}{Empirical Validation: P2 (Interpolation)}
 
@@ -1998,5 +1968,42 @@ A gray-box framework connecting training data, geometry and inference modes of t
 \bibliographystyle{plainnat}
 \bibliography{../references}
 \end{frame}
+
+
+% ============================================================
+% Backup[slides]
+% ============================================================
+
+
+
+% ------ Slide: Empirical Validation P1 ----------------------------------------
+\begin{frame}{Empirical Validation: P1 (Additivity)}
+
+  \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+  {\small
+  \textbf{\color{BlueTOL}P1 --- Additivity:}\;
+  $\boldsymbol{\phi}_{k,a}\approx 0$
+  \quad(no task--token interaction).
+  }
+  \end{beamercolorbox}
+  
+  \medskip
+  
+  \textbf{Metric --- Interaction proportion:}
+  \[
+    \eta^2_{\mathrm{interaction}}
+    \;=\; \frac{\mathrm{SS}_{\mathrm{interaction}}}{\mathrm{SS}_{\mathrm{between}}},
+    \qquad \text{small } \eta^2 \;\Rightarrow\; \text{additive model holds.}
+  \]
+  
+  \vspace{-6pt}
+  \begin{center}
+  \includegraphics[width=\linewidth]{anova_interaction_combined_notitle.png}
+  \end{center}
+  
+  \vspace{-4pt}
+  {\footnotesize \textbf{Takeaway:} $\eta^2_{\mathrm{interaction}} < 0.02$ in early--middle layers across all three experiments. The additive decomposition is a good approximation.}
+  
+  \end{frame}
 
 \end{document}
