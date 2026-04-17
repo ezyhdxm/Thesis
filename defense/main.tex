@@ -15,7 +15,7 @@
 \usepackage{booktabs}
 \usepackage{natbib}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, decorations.pathreplacing}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, decorations.pathreplacing, fit, backgrounds}
 \usetikzlibrary{overlay-beamer-styles}
 \hypersetup{colorlinks, citecolor=cyan, urlcolor=cyan, linkcolor=black}
 
@@ -89,7 +89,7 @@
 \tikz[baseline=(def.base)]{
   \node[fill=GreenTOL!12, draw=GreenTOL!60, rounded corners=5pt,
         inner sep=8pt, text width=0.82\textwidth, font=\large] (def) {
-    \textbf{\color{GreenTOL}Embedding}: represent data on a vector space that captures latent structure.
+    \textbf{\color{GreenTOL}Embedding}: represent data as vectors so that latent structure is captured.
   };
 }
 \end{center}
@@ -284,7 +284,7 @@
 Downstream tasks---perfect clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.}
 
 \end{columns}
-
+% TODO: Make example block wider
 \end{frame}
 
 % ------ Slide: Ch2 BBP --------------------------------------------------------
@@ -395,6 +395,8 @@ with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
 
 \end{columns}
 
+% TODO: Talk about the lower bound in the lower right box
+
 \end{frame}
 
 % ------ Slide: Ch3 Concentration ----------------------------------------------
@@ -480,6 +482,8 @@ For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 \end{itemize}
 \end{minipage}
 \end{block}
+
+%TODO: mention node sparsity as soon as the equation shows up
 
 \column{0.48\textwidth}
 \begin{exampleblock}{Support recovery}
@@ -574,7 +578,7 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 
 \begin{alertblock}{The gap}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Linearization (NTK, kernel PCA) fails to predict real network
+  \item Linearization (NTK, kernel PCA) fails to predict real network %TODO: use a different word to avoid confusion
     behavior \citep{wenger2023disconnect}.
   \item Modern representations exhibit rich low-dimensional structure
     \citep{wei2022emergent} with no statistical theory explaining
@@ -598,31 +602,42 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \end{frame}
 
 % ------ Slide: Hidden Representations -----------------------------------------
-\begin{frame}<1-7>{Hidden Representations in Transformers}
+\begin{frame}<1-5>{Hidden Representations in Transformers}
+%TODO: explain this in more details
 
 \begin{columns}[T,onlytextwidth]
 \column{0.46\textwidth}
 
-% Overlay 1: definition block
-\begin{block}{What is the ``embedding''?}
-For a transformer model, the \textbf{embedding} at position $t$ is the
-\textbf{hidden representation} $\vh_t^{(\ell)}$ — the activation vector at
-layer~$\ell$.
+% Overlay 1: brief transformer description
+\begin{block}{What is a transformer?}
+Maps an input sequence $s_1, \ldots, s_t$ to a distribution over
+the \textbf{next token} $s_{t+1}$, via a stack of layers (see right).
 \end{block}
 
-% Overlay 6: bullet points after diagram is complete
-\onslide<6->
+% Overlay 3: definition block — appears when the diagram highlights $\vh_t^{(\ell)}$
+% (alertblock = brown, matching the highlighted layer $\ell$ and the $\vh_t^{(\ell)}$ arrow)
+\onslide<3->
+\begin{alertblock}{What is the ``embedding''?}
+The activation vector $\vh_t^{(\ell)}$ obtained from an intermediate
+layer~$\ell$ is called a \textbf{hidden representation} --- the
+\textbf{embedding} in our context. We aim to interpret the
+\emph{latent structure} carried by these embeddings.
+\end{alertblock}
+\onslide<1->
 
+% Overlay 4: gray-box approach paragraph
+\onslide<4->
+
+\smallskip
+\textbf{Gray-box approach:} study model behavior through the
+\emph{geometry} of~$\vh_t^{(\ell)}$.
+
+\onslide<5->
 \medskip
-\textbf{Gray-box approach:} we do \emph{not} open the black box.
-We treat $\vh_t^{(\ell)}$ as an embedding output and would like to understand model behavior through its geometry.
-
-\onslide<7->
-
-\vspace{2.5em}
-\tikz[baseline=(t.base)]{
-  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=4pt, inner sep=6pt] (t)
-    {\small\itshape A specific model capability: \textbf{in-context learning}.};
+\noindent\tikz[baseline=(t.base)]{
+  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=4pt, inner sep=6pt,
+        text width=\dimexpr\linewidth-14pt\relax] (t)
+    {\small\itshape Focus: \textbf{in-context learning}.};
 }
 
 \onslide<1->
@@ -639,39 +654,51 @@ We treat $\vh_t^{(\ell)}$ as an embedding output and would like to understand mo
   hilit/.style={draw=BrownTOL, fill=BrownTOL!15, rounded corners=2pt,
                 minimum width=3.4cm, minimum height=0.55cm,
                 font=\footnotesize\bfseries, inner sep=3pt},
+  io/.style={draw=BlueTOL!70, fill=white, rounded corners=2pt,
+             minimum width=3.4cm, minimum height=0.55cm,
+             font=\footnotesize\color{BlueTOL}, inner sep=3pt},
   arr/.style={-{Stealth[length=4pt]}, BlueTOL!60, thick},
 ]
-  % Reserve vertical space
-  \useasboundingbox (0,-0.6) rectangle (4.2, 5.9);
+  % Reserve vertical space (trimmed to lift the diagram up in the column)
+  \useasboundingbox (-0.2,-1.4) rectangle (4.2, 5.3);
 
-  % Overlay 2: input tokens + token embedding
-  \node[layer, visible on=<2->] (emb) at (0,0) {Token embedding};
-  \node[below=0.2cm of emb, font=\footnotesize\color{BlueTOL},
-        visible on=<2->] {input tokens: $s_1, s_2, \ldots, s_t$};
+  % All layer nodes are positioned up-front so the surrounding "fit" box has
+  % the correct dimensions on every overlay; visibility is controlled per node.
+  \node[layer, visible on=<2->] (b1)    at (0,0)     {Transformer layer 1};
+  \node[layer, visible on=<2->] (b2)    at (0,0.85)  {Transformer layer 2};
+  \node[visible on=<2->]        (dots)  at (0,1.60)  {\color{BlueTOL}$\vdots$};
+  \node[hilit, visible on=<2->] (bl)    at (0,2.35)  {Transformer layer $\ell$};
+  \node[visible on=<2->]        (dots2) at (0,3.10)  {\color{BlueTOL}$\vdots$};
+  \node[layer, visible on=<2->] (bL)    at (0,3.85)  {Transformer layer $L$};
 
-  % Overlay 3: first blocks
-  \node[layer, visible on=<3->] (b1)   at (0,0.85) {Transformer block 1};
-  \node[layer, visible on=<3->] (b2)   at (0,1.70) {Transformer block 2};
-  \node[visible on=<3->]        (dots) at (0,2.45) {\color{BlueTOL}$\vdots$};
-  \draw[arr, visible on=<3->] (emb)--(b1);
-  \draw[arr, visible on=<3->] (b1)--(b2);
-  \draw[arr, visible on=<3->] (b2)--(dots);
+  % Overlay 1: surrounding "Transformer" box (always visible)
+  \begin{scope}[on background layer]
+    \node[draw=BlueTOL!55, dashed, rounded corners=4pt,
+          inner xsep=6pt, inner ysep=8pt,
+          fit=(b1)(b2)(dots)(bl)(dots2)(bL),
+          visible on=<1->,
+          label={[font=\scriptsize\color{BlueTOL!80}, anchor=north east,
+                  inner sep=2pt]north east:Transformer}] (stack) {};
+  \end{scope}
 
-  % Overlay 4: highlighted block through output
-  \node[hilit, visible on=<4->] (bl)    at (0,3.20) {Transformer block $\ell$};
-  \node[visible on=<4->]        (dots2) at (0,3.95) {\color{BlueTOL}$\vdots$};
-  \node[layer, visible on=<4->] (bL)    at (0,4.70) {Transformer block $L$};
-  \node[layer, visible on=<4->] (out)   at (0,5.55) {Output (next-token prediction)};
-  \draw[arr, visible on=<4->] (dots)--(bl);
-  \draw[arr, visible on=<4->] (bl)--(dots2);
-  \draw[arr, visible on=<4->] (dots2)--(bL);
-  \draw[arr, visible on=<4->] (bL)--(out);
+  % Overlay 1: input-tokens box, arrow into Transformer layer 1, arrow from layer L to next token
+  \node[io, visible on=<1->] (in) at (0,-1.05) {input tokens: $s_1, s_2, \ldots, s_t$};
+  \draw[arr, visible on=<1->] (in.north) -- (b1.south);
+  \draw[arr, visible on=<1->] (bL.north) -- ++(0,0.75)
+    node[above, font=\footnotesize\color{BlueTOL}] {next token: $s_{t+1}$};
 
-  % Overlay 5: hidden state extraction arrow
-  \draw[BrownTOL, thick, -{Stealth[length=4pt]}, visible on=<5->]
-    (bl.east) -- ++(0.4, 0)
+  % Overlay 2: arrows connecting all transformer layers
+  \draw[arr, visible on=<2->] (b1)--(b2);
+  \draw[arr, visible on=<2->] (b2)--(dots);
+  \draw[arr, visible on=<2->] (dots)--(bl);
+  \draw[arr, visible on=<2->] (bl)--(dots2);
+  \draw[arr, visible on=<2->] (dots2)--(bL);
+
+  % Overlay 3: hidden state extraction arrow (drawn last so it sits on top)
+  \draw[BrownTOL, thick, -{Stealth[length=4pt]}, visible on=<3->]
+    (bl.east) -- ++(0.55, 0)
     node[right, text width=1.8cm, font=\small\color{BrownTOL}]
-    {$\vh_t^{(\ell)}$\\[2pt]{\scriptsize hidden state}};
+    {$\vh_t^{(\ell)}$\\[2pt]{\tiny hidden representation}};
 \end{tikzpicture}
 \end{flushright}
 
@@ -680,62 +707,202 @@ We treat $\vh_t^{(\ell)}$ as an embedding output and would like to understand mo
 \end{frame}
 
 % ------ Slide: In-Context Learning --------------------------------------------
-\begin{frame}{In-Context Learning}
-
+\begin{frame}[t]{In-Context Learning}
+%TODO: fix spacing
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body}
-\textbf{Example (object $\to$ color):}\quad
-Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}
+\textbf{Abstraction.}\; Let $f_k$ denote a mapping.
+The model reads $T$ demonstrations and predicts the output for a query
+$x_{T+1}$ --- with \textbf{no weight updates}:
+\vspace{-0.3em}
+\[
+  \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
+  x_T,\, f_k(x_T)}_{T\text{-shot demonstrations}},\;
+  \underbrace{x_{T+1}}_{\text{query}},\; \underbrace{?}_{\text{predict}} \implies f_k(x_{T+1})
+\]
 
 \pause
 
 \smallskip
-A model reads such demonstrations and predicts the answer
-(\textbf{\color{PurpleTOL}Purple}) --- \textbf{no weight updates}.
-
+\textbf{Example} ($f_k =$ object $\to$ color):\quad
+Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}\quad
 \pause
-\textbf{Abstraction:} let $f_k$ denote the rule (e.g., ``object $\to$ color''):
-\vspace{-0.3em}
-\[
-  \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
-  x_T,\, f_k(x_T)}_{\text{demonstrations}},\;
-  x_{T+1},\; \underbrace{?}_{\text{predict}}
-\]
+$\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.
 \end{beamercolorbox}
 
-\vspace{-0.3em}
-\begin{columns}[T]
-\column{0.54\textwidth}
-
 \pause
 
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+
 \begin{exampleblock}{ICL as Bayesian inference \citep{xieexplanation}}
-\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\vspace{-0.6em}
+\begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{-0.2em}
+{\footnotesize
 \[
-  \Pr(y \mid x_{T+1}, \text{ctx})
-  = {\textstyle\sum_k} \Pr(f_k \mid \text{ctx})\, \Pr(y \mid f_k, x_{T+1})
+  \Pr(y \mid x_{T+1},\text{demo})
+  = {\textstyle\sum_{k}} \Pr(f_k\mid\text{demo})\, \Pr(y\mid f_k, x_{T+1})
 \]
-%\vspace{-0.6em}
-{\small The model learns a family of \textbf{tasks} $\{f_k\}_{k=1}^K$ and performs \emph{Bayesian inference} over them as context grows.}
+\vspace{-1.4em}
+\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}
+  \item Family of \textbf{tasks} $\{f_k\}_{k=1}^K$ known from pretraining.
+  \item \emph{Infer} the task via $\Pr(f_k\mid\text{demo})$, then \emph{predict} based on the inferred task.
+\end{itemize}
+}
 \end{minipage}
 \end{exampleblock}
 
-\column{0.44\textwidth}
+\column{0.49\textwidth}
 
 \pause
-
-\begin{alertblock}{Key questions}
-\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\begin{itemize}\setlength\itemsep{2pt}
-  \item Is there a \textbf{unified framework} for
-        understanding in-context learning?
-  \item How does \textbf{geometry} of $\vh_t$ relate to
-        the training distribution?
-  \item What connects internal representations to
-        \textbf{Bayesian inference}?
+\begin{alertblock}{Markov structure (given the task)}
+\begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{-0.2em}
+{\footnotesize
+\[
+  \Pr(s_{t+1}\mid f_k,\, s_{\le t}) \;=\; \Pr(s_{t+1}\mid f_k,\, s_t)
+\]
+\vspace{-1.4em}
+\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}
+  \item Given the task $f_k$, the next-token prediction only depends on the current token $s_t$.
+  \item This has important geometric implications for model hidden representations.
 \end{itemize}
+}
 \end{minipage}
 \end{alertblock}
+
+\end{columns}
+
+{\footnotesize\centering
+\textbf{Two pillars of our framework:}
+\textbf{\color{BlueTOL}Bayesian inference} (over tasks)
+\;$+$\;
+\textbf{\color{BrownTOL}Markov structure} (over sequences).\par}
+
+\end{frame}
+
+%TODO: explain the model a more
+
+% ------ Slide: E2 Setup -------------------------------------------------------
+\begin{frame}[t]{Linear Regression as a Testbed for ICL}
+
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+{\small
+\textbf{\color{BlueTOL}Setup (E2).}\;
+A task $f_k$ is parameterized by $\vw_k \in \R^{D}$, with observations
+$y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
+}
+\end{beamercolorbox}
+
+\medskip
+\pause
+
+\begin{exampleblock}{Pretraining data generation}
+{\small
+\textbf{First:} draw a fixed pool of $K$ tasks
+$\gZ_{\mathrm{train}} := \{\vw_1,\dots,\vw_K\}$ with
+$\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
+
+\smallskip
+\textbf{For each sequence:}
+\begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}
+  \item Sample a task $\vw \sim \mathrm{Uniform}(\gZ_{\mathrm{train}})$.
+  \item Generate $(\vx_1, y_1, \ldots, \vx_T, y_T)$ with $y_t = \vx_t^\top \vw + \varepsilon_t$.
+\end{enumerate}
+}
+\end{exampleblock}
+
+{\footnotesize We train the model from scratch using gradient descent (AdamW). Each sampled sequence appear only once during training.}
+
+\pause
+\medskip
+\begin{itemize}
+  \item Under this data generating process, we can precisely characterize the optimal next token prediction $\Pr(y_{T+1} | \mX_{1:T}, \vy_{1:T}, \vx_{T+1})$ given the ICL prompt $\mX_{1:T}, \vy_{1:T}, \vx_{T+1}$.
+  \item It is given by the Bayes optimal predictor with some prior $\Pr(\vw)$ over the latent space $\gZ$.
+\end{itemize}
+
+\end{frame}
+
+% ------ Slide: Two Modes from Two Priors --------------------------------------
+\begin{frame}[t]{Two Modes from Two Priors on $\vw$}
+
+\only<1-3>{%
+\begin{exampleblock}{Pretraining data generation (recap)}
+{\footnotesize
+Pool $\gZ_{\mathrm{train}} = \{\vw_1,\dots,\vw_K\}$ with
+$\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
+Each sequence samples $\vw \sim \mathrm{Uniform}(\gZ_{\mathrm{train}})$ and generates
+$(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon_t)$ for $t = 1,\dots,T$.
+}
+\end{exampleblock}}%
+\only<4>{%
+\begin{exampleblock}{Key Questions}
+{\small
+\begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}
+  \item \emph{How} are they implemented in the hidden state $\vh_t$?
+  \item How do the two modes \emph{relate} geometrically?
+\end{enumerate}
+}
+\end{exampleblock}}%
+
+\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+
+\onslide<2->{%
+\begin{alertblock}{Mode \texttt{M1} --- Bayesian task retrieval}
+{\footnotesize
+\textbf{Prior = empirical pool} (discrete):
+$\Pr(\vw) = \tfrac{1}{K}\textstyle\sum_{k=1}^{K}\delta_{\vw_k}$.
+
+\smallskip
+\textbf{Posterior:}\;
+$\Pr(\vw{=}\vw_k\mid\mX_{1:T}, \vy_{1:T}) = \alpha_{T,k}$,
+\vspace{-0.3em}
+\[
+  \alpha_{T,k} \;\propto\;
+  \exp\!\Bigl(-\tfrac{1}{2\sigma^2}\|\vy_T - \mX_T \vw_k\|^2\Bigr).
+\]
+\vspace{-1.5em}
+
+\textbf{Posterior mean} = mixture of memorized $\vw_k$:
+\vspace{-0.2em}
+\[
+  \E[\vw\mid \mX_{1:T}, \vy_{1:T}] \;=\; \sum_{k=1}^{K}\alpha_{T,k}\,\vw_k.
+\]
+\vspace{-1.5em}
+
+\textbf{Cost:} memorize all $K$ training tasks.
+}
+\end{alertblock}}%
+
+\column{0.49\textwidth}
+
+\onslide<3->{%
+\begin{block}{Mode \texttt{M2} --- Extrapolative task learning}
+{\footnotesize
+\textbf{Prior = generative distribution} (continuous):
+$\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
+
+\smallskip
+\textbf{Posterior} (Gaussian conjugacy):
+\vspace{-0.2em}
+\[
+  \vw \mid \mX_{1:T}, \vy_{1:T} \;\sim\; \mathcal{N}(\hat\vw_T,\, \Sigma_T).
+\]
+\vspace{-1.5em}
+
+\textbf{Posterior mean} = \textbf{ridge regression}:
+\vspace{-0.2em}
+\[
+  \hat\vw_T = (\mX_T^{\!\top}\mX_T + \lambda \mI)^{-1}\mX_T^{\!\top}\vy_T,
+  \;\; \lambda = \tfrac{\sigma^2}{\tau^2}.
+\]
+\vspace{-1.5em}
+
+\textbf{Cost:} learn the family $\gZ$, not individual tasks.
+}
+\end{block}}%
 
 \end{columns}
 
@@ -790,6 +957,8 @@ structural condition.
 
 % ------ Slide: Task Vectors & Mode M1 -----------------------------------------
 \begin{frame}[t]{Task Vectors and Mode \texttt{M1} \citep{hendel2023context, todd2024function}}
+
+%TODO: explain theta_k better, explain how extract and patching works
 
 \begin{center}
 \tikz[baseline=(def.base)]{
@@ -976,7 +1145,7 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
 % ------ Slide: Statistical Framework ------------------------------------------
 \begin{frame}[t]{A Statistical Framework for Hidden Representations}
 
-% ANOVA box — always visible (original wording)
+% ANOVA box — always visible
 \begin{center}
 \tikz[baseline=(anova.base)]{
   \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=5pt,
@@ -995,82 +1164,33 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
     \]
     \vspace{-0.6em}
     \par\noindent
-    \begin{minipage}[c]{0.70\linewidth}
     \textbf{\color{BrownTOL}Task vector:}\;
     $\vtheta_k = \lim_{t\to\infty}\!\bigl(\E[\vh_t\mid z{=}k]
     - \boldsymbol{\mu}_t\bigr).$
-    \end{minipage}%
-    \only<5->{\hfill%
-    \begin{minipage}[c]{0.28\linewidth}\centering
-      \begin{tikzpicture}[scale=0.7,
-        pn/.style={draw=BlueTOL!35, fill=BlueTOL!8, rounded corners=2pt,
-                   inner sep=2pt, font=\small\bfseries\color{BlueTOL}},
-        ar/.style={double, double distance=1.2pt, -{Implies}, BlueTOL!75,
-                   shorten >=2pt, shorten <=2pt, line width=0.4pt},
-      ]
-        \node[pn] (p3) at (0,   0) {P3};
-        \node[pn] (p2) at (1.3, 0) {P2};
-        \node[pn] (p1) at (2.8, 0) {P1};
-        \node[pn] (p0) at (4.1, 0) {P0};
-        \draw[ar] (p3) -- (p2);
-        \draw[ar] (p1) -- (p0);
-        \draw[ar] (p3.north) to[bend left=40] (p1.north);
-      \end{tikzpicture}
-    \end{minipage}}
   };
 }
 \end{center}
 
 \vspace{-2pt}
 
-% Overlays 2-4: properties one by one (full width)
-\only<2-4>{
 \begin{exampleblock}{Idealized Properties}
 \renewcommand{\arraystretch}{1.4}
-\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
+\begin{tabular}{@{}l@{\quad}l@{\qquad\qquad}l@{\quad}l@{}}
   \onslide<2-> \textbf{\color{BlueTOL}P0 --- Stability}
     & \onslide<2-> $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
-    & \onslide<2-> $\vh_t$ becomes $(z,s_t)$-determined \\
-  \onslide<3-> \textbf{\color{BlueTOL}P1 --- Additivity}
-    & \onslide<3-> $\boldsymbol{\phi}_{k,a}\approx 0$
-    & \onslide<3-> no task--token interaction \\
-  \onslide<4-> \textbf{\color{BlueTOL}P2 --- Interpolation}
-    & \onslide<4-> $\vh_t \approx \boldsymbol{\mu}_t
-      + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$
-    & \onslide<4-> $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$ \\
-  \onslide<4-> \textbf{\color{BlueTOL}P3 --- Alignment}
-    & \onslide<4-> $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
-    & \onslide<4-> weights track Bayesian posterior
+    & \onslide<2-> \textbf{\color{BlueTOL}P1 --- Additivity}
+    & \onslide<2-> $\boldsymbol{\phi}_{k,a}\approx 0$ \\
+  \onslide<3-> \textbf{\color{BlueTOL}P2 --- Interpolation}
+    & \multicolumn{3}{@{}l@{}}{\onslide<3-> $\vh_t \approx \boldsymbol{\mu}_t
+      + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$,\quad
+      $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$} \\
+  \onslide<3-> \textbf{\color{BlueTOL}P3 --- Alignment}
+    & \multicolumn{3}{@{}l@{}}{\onslide<3-> $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$\quad
+      (weights track Bayesian posterior)}
 \end{tabular}
 \end{exampleblock}
-}
 
-% Overlay 5: properties with inline diagram, viewpoint below
-\only<5->{
-\begin{exampleblock}{Idealized Properties}
-\renewcommand{\arraystretch}{1.2}
-{\small
-\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
-  \textbf{\color{BlueTOL}P0 --- Stability}
-    & $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$
-    & $\vh_t$ becomes $(z,s_t)$-determined \\
-  \textbf{\color{BlueTOL}P1 --- Additivity}
-    & $\boldsymbol{\phi}_{k,a}\approx 0$
-    & no task--token interaction \\[-3pt]
-  \multicolumn{3}{@{}c@{}}{%
-    \tikz[baseline=-0.5ex]{\draw[dashed, BlueTOL!40, line width=0.45pt,
-      dash pattern=on 2pt off 2pt] (0,0) -- (0.88\textwidth,0);}} \\[-3pt]
-  \textbf{\color{BlueTOL}P2 --- Interpolation}
-    & $\vh_t \approx \boldsymbol{\mu}_t
-      + {\textstyle\sum_k}\beta_{t,k}\vtheta_k + \vnu_{s_t}$
-    & $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$ \\
-  \textbf{\color{BlueTOL}P3 --- Alignment}
-    & $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$
-    & weights track Bayesian posterior
-\end{tabular}\par
-}
-\end{exampleblock}
-
+\only<4->{
 \vspace{-4pt}
 \begin{center}
 \tikz[baseline=(insight.base)]{
@@ -1087,37 +1207,6 @@ The model retrieves memorized tasks weighted by the Bayesian posterior~$\alpha_{
 }
 \end{center}
 }
-
-\end{frame}
-
-% ------ Slide: Empirical Validation P2 ----------------------------------------
-\begin{frame}{Empirical Validation: P2 (Interpolation)}
-
-\begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
-{\small
-\textbf{\color{BlueTOL}P2 --- Interpolation:}\;
-$\vh_t \approx \boldsymbol{\mu}_t
-  + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$,\quad
-$\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$.
-}
-\end{beamercolorbox}
-
-\medskip
-
-\textbf{Metric:} fit the interpolation model with simplex-constrained $\beta_{t,k}$ and report
-\[
-  R^2 = 1 - \frac{\sum_i \|\vh_i - \hat{\vh}_i\|^2}{\sum_i \|\vh_i - \bar{\vh}\|^2},
-  \qquad R^2 \approx 1 \;\Rightarrow\; \vh_t \text{ is a convex combination of task vectors.}
-\]
-
-\vspace{-6pt}
-\begin{center}
-\includegraphics[width=0.9\linewidth]{averaging_r2_combined.png}
-\end{center}
-
-\vspace{-4pt}
-{\footnotesize \textbf{Takeaway:} $R^2 \approx 1$ across context positions and layers
-for all three experiments (E1--E3).}
 
 \end{frame}
 
@@ -1270,46 +1359,10 @@ learning}, not pure retrieval:
 
 \end{frame}
 
-% ------ Slide: ID vs OOD loss -------------------------------------------------
-\begin{frame}[t]{Higher Task Diversity Leads to Better OOD Prediction}
-
-\vspace{-0.6em}
-\begin{columns}[T,onlytextwidth]
-\column{0.4\textwidth}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
-\footnotesize
-\begin{itemize}\setlength\itemsep{4pt}
-  \item<1-> We compare performance on in-distribution (ID) tasks from the training
-  distribution and out-of-distribution (OOD) tasks drawn from a disjoint
-  distribution.
-  \item<2-> Horizontal axis: training step; each curve color indicates a different
-  task diversity level $\log_2(N_{\mathrm{minor}})$.
-\end{itemize}
-\end{beamercolorbox}
-
-\only<3->{
-\vspace{0.5em}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
-\footnotesize
-\begin{itemize}\setlength\itemsep{4pt}
-  \item<3-> Across \texttt{E1}--\texttt{E3}, increasing task diversity improves OOD
-  prediction.
-  \item<4-> OOD loss drops substantially, while ID loss changes much less.
-  \item<5-> This is the generalization pattern predicted by \texttt{M2}.
-\end{itemize}
-\end{beamercolorbox}
-}
-
-\column{0.55\textwidth}
-\begin{center}
-\includegraphics[width=\linewidth]{id_ood_loss_combined_c6.png}
-\end{center}
-\end{columns}
-
-\end{frame}
-
 % ------ Slide: Phase Transition -----------------------------------------------
 \begin{frame}[t]{Phase Transition Between \texttt{M1} and \texttt{M2}}
+
+%TODO: explain the plot in more details like colors...
 
 \vspace{-1.5em}
 \begin{center}
@@ -1373,7 +1426,9 @@ Could this \texttt{M2} regime still be just \emph{interpolation} inside a small
 \end{frame}
 
 % ------ Slide: Major/Minor Training Mixture ------------------------------------
-\begin{frame}[t]{Major/Minor Training Mixture}
+\begin{frame}[t]{Majority/Minority Training Mixture}
+
+%TODO: change to majority/minority
 
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
 \small
@@ -1429,6 +1484,7 @@ This setting lets us ask how these two inference modes are related geometrically
 % ------ Slide: Simplex Trajectories -------------------------------------------
 \begin{frame}[t]{Simplex Trajectories Visualize \texttt{M1} and \texttt{M2}}
 
+%TODO: needs more explanation or a different visualization 
 \begin{columns}[T,onlytextwidth]
 \column{0.485\textwidth}
 \centering
@@ -1564,52 +1620,6 @@ $}}
 
 \end{frame}
 
-% ------ Slide: Finite-context stability under M2 ------------------------------
-\begin{frame}[t]{Finite-Context Stability Is Worse Under \texttt{M2}}
-
-\begin{block}{Informal theorem: conditional variance}
-Let
-$\sigma_t^2 := \E[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z,s_t)]$.
-Under regularity conditions, $\sigma_t^2$ can decay exponentially under
-\textbf{\texttt{M1}}, whereas under \textbf{\texttt{M2}} it satisfies
-$\sigma_t^2 = \Omega(1/t)$.
-\end{block}
-\pause
-
-\begin{columns}[T,onlytextwidth]
-\column{0.56\textwidth}
-
-\begin{alertblock}{Implication for P0 at finite context}
-\begin{itemize}
-\item \texttt{P0} is asymptotic.
-\item Under \texttt{M2}, the parametric statistical estimation rate decays only polynomially.
-\item Therefore, finite-context hidden states approach a deterministic function of $(z,s_t)$ much more slowly than under \texttt{M1}.
-\end{itemize}
-\end{alertblock}
-
-\column{0.40\textwidth}
-\pause
-
-\begin{exampleblock}{Why this matters for subspaces}
-\begin{itemize}
-\item At realistic context lengths, \texttt{M2} is more diffuse.
-\item It either has large variations within the task subspace, or it has to escape the task subspace.
-\end{itemize}
-\end{exampleblock}
-
-\end{columns}
-
-\pause
-\begin{beamercolorbox}[rounded=true,sep=0.8ex,wd=\linewidth]{block body}
-\footnotesize
-\begin{itemize}
-\item \texttt{M2} is harder to confine in a small subspace both \emph{asymptotically} (distance lower bound) and \emph{at finite context} (slower variance decay).
-\item These results also partially explain the near-orthogonality phenomenon.
-\end{itemize}
-\end{beamercolorbox}
-
-\end{frame}
-
 % ------ Slide: Causal Double Dissociation -------------------------------------
 \begin{frame}[t]{Causal Double Dissociation}
 \small
@@ -1737,101 +1747,6 @@ Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & orth. \\
 context statistics rather than Bayesian task identity.
 \end{beamercolorbox}
 }
-}
-
-\end{frame}
-
-% ------ Slide: When Framework Fails (1/2) -------------------------------------
-\begin{frame}[t]{When the Framework Fails: Non-Markovian Tasks}
-
-\small
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
-Our framework relies on the \textbf{Markov property}:
-$\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$.
-What happens when it fails?
-\end{beamercolorbox}
-
-\vspace{0.5em}
-
-\only<2->{
-\begin{block}{E4: Planted Dyck language}
-  \begin{itemize}
-    \item Latent $z$: balanced bracket string of length $2L$
-    (e.g.\ $L\!=\!3$: \texttt{((()))}, \texttt{(()())}, \ldots).
-    \item Characters of $z$ are planted into i.i.d.\ noise at random positions (prob.\ $\rho$).
-  \end{itemize}
-\end{block}
-}
-
-\vspace{0.5em}
-
-\only<3->{
-\begin{exampleblock}{Example ($L\!=\!3$, $z=\texttt{(()())}$, $V\!=\!3$)}
-\centering
-\vspace{0.3em}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{r*{13}{c}}
-\textbf{Position} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\
-\midrule
-\textbf{Noise}    & 0 & 1 & 2 & 0 & 1 & 1 & 2 & 0 & 1 & 2 & 1 & 0 & 2 \\
-\textbf{Planted?} &   & \checkmark &   & \checkmark &   &   & \checkmark &   & \checkmark & & \checkmark & & \checkmark \\
-\textbf{Output}   & 0 & \textbf{(} & 2 & \textbf{(} & 1 & 1 & \textbf{)} & 0 & \textbf{(} & 2 & \textbf{)} & 0 & \textbf{)} \\
-\end{tabular}
-\vspace{0.3em}
-\end{exampleblock}
-
-\only<4->{\footnotesize
-Under a uniform prior over all balanced strings of length $2L$, next token probability depends only on counts $\Delta_R,\Delta_U$:
-$$
-\mathbb{P}(x_{v+1}\!=\!\texttt{`('}\mid x_{1:v})
-= \frac{\Delta_R-\Delta_U+2}{\Delta_R-\Delta_U+1}\cdot
-  \frac{L-\Delta_R}{2L-\Delta_U-\Delta_R},
-$$
-The model can choose to memorize the \emph{full prefix} or compress to $(\Delta_R,\Delta_U)$.}
-}
-
-\end{frame}
-
-% ------ Slide: When Framework Fails (2/2) -------------------------------------
-\begin{frame}[t]{Non-Markovian Tasks}
-
-\small
-
-\vspace{-0.4em}
-\begin{center}
-\includegraphics[width=0.85\linewidth]{../representation_geometry_two_modes/Figs/dyck_combined.png}
-\end{center}
-
-\vspace{-0.4em}
-\only<2->{
-\begin{columns}[T,onlytextwidth]
-\column{0.46\textwidth}
-\begin{alertblock}{\texttt{P0} fails}
-{\small
-\textbf{Left:} residual variance (unexplained by $z$ and last 3 planted chars)
-spikes at positions requiring long-range bracket matching.
-$\vh_t$ is \emph{not} determined by $(z,s_t)$.}
-\end{alertblock}
-
-\column{0.50\textwidth}
-\only<3->{
-\begin{exampleblock}{Prefix memorization}
-{\small
-\textbf{Right:} a learned 2D linear probe clusters $\vh_t$ by the
-\emph{full Dyck prefix} ($35$ classes at length~$7$).
-The model memorizes entire prefixes rather than forming compact task vectors.}
-\end{exampleblock}
-}
-\end{columns}
-}
-
-\only<4->{
-\vfill
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
-\footnotesize
-\textbf{Takeaway:} task-vector geometry is not an architectural guarantee ---
-it depends on the Markov structure of the training distribution.
-\end{beamercolorbox}
 }
 
 \end{frame}
@@ -1968,6 +1883,40 @@ A gray-box framework connecting training data, geometry and inference modes of t
   \end{frame}
 
 
+  % ------ Slide: Empirical Validation P2 ----------------------------------------
+\begin{frame}{Empirical Validation: P2 (Interpolation)}
+
+  %TODO: move to backup and mention that there are subtlety included in the paper
+  
+  \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
+  {\small
+  \textbf{\color{BlueTOL}P2 --- Interpolation:}\;
+  $\vh_t \approx \boldsymbol{\mu}_t
+    + {\textstyle\sum_k}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}$,\quad
+  $\beta_{t,k}\ge 0$,\; ${\textstyle\sum_k}\beta_{t,k}=1$.
+  }
+  \end{beamercolorbox}
+  
+  \medskip
+  
+  \textbf{Metric:} fit the interpolation model with simplex-constrained $\beta_{t,k}$ and report
+  \[
+    R^2 = 1 - \frac{\sum_i \|\vh_i - \hat{\vh}_i\|^2}{\sum_i \|\vh_i - \bar{\vh}\|^2},
+    \qquad R^2 \approx 1 \;\Rightarrow\; \vh_t \text{ is a convex combination of task vectors.}
+  \]
+  
+  \vspace{-6pt}
+  \begin{center}
+  \includegraphics[width=0.9\linewidth]{averaging_r2_combined.png}
+  \end{center}
+  
+  \vspace{-4pt}
+  {\footnotesize \textbf{Takeaway:} $R^2 \approx 1$ across context positions and layers
+  for all three experiments (E1--E3).}
+  
+  \end{frame}
+
+
 % ------ Backup Slide: From Task Vectors to Bayesian Prediction ----------------
 \begin{frame}{From Task Vectors to Bayesian Prediction}
 
@@ -1995,6 +1944,45 @@ Then there exist transformer layers on top of $\vh_t$ such that the model's pred
 \end{exampleblock}
 
 \end{frame}
+
+
+% ------ Slide: ID vs OOD loss -------------------------------------------------
+\begin{frame}[t]{Higher Task Diversity Leads to Better OOD Prediction}
+
+  \vspace{-0.6em}
+  \begin{columns}[T,onlytextwidth]
+  \column{0.4\textwidth}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{4pt}
+    \item<1-> We compare performance on in-distribution (ID) tasks from the training
+    distribution and out-of-distribution (OOD) tasks drawn from a disjoint
+    distribution.
+    \item<2-> Horizontal axis: training step; each curve color indicates a different
+    task diversity level $\log_2(N_{\mathrm{minor}})$.
+  \end{itemize}
+  \end{beamercolorbox}
+  
+  \only<3->{
+  \vspace{0.5em}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.9ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{4pt}
+    \item<3-> Across \texttt{E1}--\texttt{E3}, increasing task diversity improves OOD
+    prediction.
+    \item<4-> OOD loss drops substantially, while ID loss changes much less.
+    \item<5-> This is the generalization pattern predicted by \texttt{M2}.
+  \end{itemize}
+  \end{beamercolorbox}
+  }
+  
+  \column{0.55\textwidth}
+  \begin{center}
+  \includegraphics[width=\linewidth]{id_ood_loss_combined_c6.png}
+  \end{center}
+  \end{columns}
+  
+  \end{frame}
 
 
 % ------ Backup Slide: Near-Orthogonal Subspaces -------------------------------
@@ -2049,5 +2037,154 @@ same geometry.
 }
 
 \end{frame}
+
+% ------ Slide: Finite-context stability under M2 ------------------------------
+\begin{frame}[t]{Finite-Context Stability Is Worse Under \texttt{M2}}
+
+  %TODO: give an informal theorem with less details
+  
+  \begin{block}{Informal theorem: conditional variance}
+  Let
+  $\sigma_t^2 := \E[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z,s_t)]$.
+  Under regularity conditions, $\sigma_t^2$ can decay exponentially under
+  \textbf{\texttt{M1}}, whereas under \textbf{\texttt{M2}} it satisfies
+  $\sigma_t^2 = \Omega(1/t)$.
+  \end{block}
+  \pause
+  
+  \begin{columns}[T,onlytextwidth]
+  \column{0.56\textwidth}
+  
+  \begin{alertblock}{Implication for P0 at finite context}
+  \begin{itemize}
+  \item \texttt{P0} is asymptotic.
+  \item Under \texttt{M2}, the parametric statistical estimation rate decays only polynomially.
+  \item Therefore, finite-context hidden states approach a deterministic function of $(z,s_t)$ much more slowly than under \texttt{M1}.
+  \end{itemize}
+  \end{alertblock}
+  
+  \column{0.40\textwidth}
+  \pause
+  
+  \begin{exampleblock}{Why this matters for subspaces}
+  \begin{itemize}
+  \item At realistic context lengths, \texttt{M2} is more diffuse.
+  \item It either has large variations within the task subspace, or it has to escape the task subspace.
+  \end{itemize}
+  \end{exampleblock}
+  
+  \end{columns}
+  
+  \pause
+  \begin{beamercolorbox}[rounded=true,sep=0.8ex,wd=\linewidth]{block body}
+  \footnotesize
+  \begin{itemize}
+  \item \texttt{M2} is harder to confine in a small subspace both \emph{asymptotically} (distance lower bound) and \emph{at finite context} (slower variance decay).
+  \item These results also partially explain the near-orthogonality phenomenon.
+  \end{itemize}
+  \end{beamercolorbox}
+  
+  \end{frame}
+
+
+% ------ Slide: When Framework Fails (1/2) -------------------------------------
+\begin{frame}[t]{When the Framework Fails: Non-Markovian Tasks}
+
+  \small
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+  Our framework relies on the \textbf{Markov property}:
+  $\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$.
+  What happens when it fails?
+  \end{beamercolorbox}
+  
+  \vspace{0.5em}
+  
+  \only<2->{
+  \begin{block}{E4: Planted Dyck language}
+    \begin{itemize}
+      \item Latent $z$: balanced bracket string of length $2L$
+      (e.g.\ $L\!=\!3$: \texttt{((()))}, \texttt{(()())}, \ldots).
+      \item Characters of $z$ are planted into i.i.d.\ noise at random positions (prob.\ $\rho$).
+    \end{itemize}
+  \end{block}
+  }
+  
+  \vspace{0.5em}
+  
+  \only<3->{
+  \begin{exampleblock}{Example ($L\!=\!3$, $z=\texttt{(()())}$, $V\!=\!3$)}
+  \centering
+  \vspace{0.3em}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{r*{13}{c}}
+  \textbf{Position} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\
+  \midrule
+  \textbf{Noise}    & 0 & 1 & 2 & 0 & 1 & 1 & 2 & 0 & 1 & 2 & 1 & 0 & 2 \\
+  \textbf{Planted?} &   & \checkmark &   & \checkmark &   &   & \checkmark &   & \checkmark & & \checkmark & & \checkmark \\
+  \textbf{Output}   & 0 & \textbf{(} & 2 & \textbf{(} & 1 & 1 & \textbf{)} & 0 & \textbf{(} & 2 & \textbf{)} & 0 & \textbf{)} \\
+  \end{tabular}
+  \vspace{0.3em}
+  \end{exampleblock}
+  
+  \only<4->{\footnotesize
+  Under a uniform prior over all balanced strings of length $2L$, next token probability depends only on counts $\Delta_R,\Delta_U$:
+  $$
+  \mathbb{P}(x_{v+1}\!=\!\texttt{`('}\mid x_{1:v})
+  = \frac{\Delta_R-\Delta_U+2}{\Delta_R-\Delta_U+1}\cdot
+    \frac{L-\Delta_R}{2L-\Delta_U-\Delta_R},
+  $$
+  The model can choose to memorize the \emph{full prefix} or compress to $(\Delta_R,\Delta_U)$.}
+  }
+  
+  \end{frame}
+
+
+
+  
+  % ------ Slide: When Framework Fails (2/2) -------------------------------------
+  \begin{frame}[t]{Non-Markovian Tasks}
+  
+  \small
+  
+  \vspace{-0.4em}
+  \begin{center}
+  \includegraphics[width=0.85\linewidth]{../representation_geometry_two_modes/Figs/dyck_combined.png}
+  \end{center}
+  
+  \vspace{-0.4em}
+  \only<2->{
+  \begin{columns}[T,onlytextwidth]
+  \column{0.46\textwidth}
+  \begin{alertblock}{\texttt{P0} fails}
+  {\small
+  \textbf{Left:} residual variance (unexplained by $z$ and last 3 planted chars)
+  spikes at positions requiring long-range bracket matching.
+  $\vh_t$ is \emph{not} determined by $(z,s_t)$.}
+  \end{alertblock}
+  
+  \column{0.50\textwidth}
+  \only<3->{
+  \begin{exampleblock}{Prefix memorization}
+  {\small
+  \textbf{Right:} a learned 2D linear probe clusters $\vh_t$ by the
+  \emph{full Dyck prefix} ($35$ classes at length~$7$).
+  The model memorizes entire prefixes rather than forming compact task vectors.}
+  \end{exampleblock}
+  }
+  \end{columns}
+  }
+  
+  \only<4->{
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+  \footnotesize
+  \textbf{Takeaway:} task-vector geometry is not an architectural guarantee ---
+  it depends on the Markov structure of the training distribution.
+  \end{beamercolorbox}
+  }
+  
+  \end{frame}
+
+
 
 \end{document}
