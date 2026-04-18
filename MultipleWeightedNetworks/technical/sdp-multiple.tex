@@ -29,7 +29,7 @@ The first step is to extend the results in Lemmas~\ref{lem:key-lower} and~\ref{l
 The second step extends Lemma~\ref{lem:S1:bound} to the current noise setting, while the third step adapts Lemma~\ref{lem:S2:bound} to the current setting.
 The final step is to extend the result to the case where $\mBstar$ follows a more general form given in Equation~\eqref{eq:B-more-and-more-general}.
 
-\paragraph{Step 1: Basic Inequality and Grothendieck's Inequality.}
+\noindent\emph{Step 1 (Basic Inequality and Grothendieck's Inequality).}
 By the optimality of $\mZhat$,
 \begin{equation} \label{eq:Ctil:basic}
     \left\langle \mZhat - \mZstar, \mCtil \right\rangle \leq 0.
@@ -95,7 +95,7 @@ Combining all the results and following the same argument as in Lemmas~\ref{lem:
 	+ \frac{\sigma r^{1/2} n^{3/2}}{\beta}.  
 \end{equation*}
 
-\paragraph{Step 2: Control of $\calP_{T}$.}
+\noindent\emph{Step 2 (Control of $\calP_{T}$).}
 
 Let 
 \begin{equation*}
@@ -145,16 +145,13 @@ it follows that
 	+ \frac{L^2}{n} \log \left(\frac{n^2}{\varepsilon_0}\right)\right),
 \end{equation*}
 which implies that
-    %\begin{equation*}
-    %    \beta^2 \lesssim \max\left\{\sigma^2 \sqrt{\frac{\log(n^2/\varepsilon_0)}{n}}, \frac{L^2}{n} \log\left(\frac{n^2}{\varepsilon_0}\right)\right\}
-    %\end{equation*}
 \begin{equation*}
 \left\|\mZhat - \mZstar\right\|_1 
 \lesssim n^2 \max\left\{ \exp\left(-\frac{n \beta^2}{L^2}\right), 
 		\exp\left(-\frac{n \beta^4}{\sigma^4}\right)\right\}. 
 \end{equation*}
 
-\paragraph{Step 3: Control of $\calP_{T^{\perp}}$.}
+\noindent\emph{Step 3 (Control of $\calP_{T^{\perp}}$).}
 
 Define 
 \begin{equation*}
@@ -189,12 +186,12 @@ and
 \leq \frac{\|\mCtil - \E \mCtil^{(1)}\|}{K}
 		\|\mZhat - \mZstar\|_1 \\
 &\lesssim 
-\|\mZhat - \mZstar\|_1\
+\|\mZhat - \mZstar\|_1
   \left(\frac{\sigma^2 \mutil^{1/2} r^{3/2} (\mutil\vee\log n)^{1/2}}{n} 
 + \frac{\sigma^2}{\sqrt{n}} + \frac{L^2 \sqrt{\log n}}{n}\right).  
 \end{aligned} \end{equation*}
 
-\paragraph{Step 4: Heterogeneous Signal.}
+\noindent\emph{Step 4 (Heterogeneous Signal).}
 Our final step is to extend the previous results to the case where $\mBstar$ follows Equation~\eqref{eq:B-more-and-more-general}. 
 For all $i,j \in [n]$, 
 let 

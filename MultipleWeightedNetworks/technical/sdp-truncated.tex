@@ -1,8 +1,3 @@
-% ============================================================
-%  Proofs of Truncated SDP
-%  Theorem statements are in node-sparse/truncated-sdp.tex.
-%  This file is \input-ed inside \section{...} in appendix-networks.tex.
-% ============================================================
 
 \subsection{Analysis of Truncation Threshold: Proof of Theorem~\ref{thm:tauhat}} \label{sec:proof:thm:tauhat}
 
@@ -45,10 +40,6 @@ so that
 \lesssim \sigma^2 n\log n + |\calS|^2 \sigma^2 .
 \end{equation*}
 Taking square roots and applying this to Equation~\eqref{eq:WcalS:tri}, we obtain
-%\begin{equation*}
-%    |\calS|^2 \sigma^2_{\min} - \sigma^2 n\log n \lesssim \left\|\mW_{\calS}\right\|_{\F}^2 \lesssim \sigma^2 n\log n + |\calS|^2 \sigma^2 ,
-%\end{equation*}
-%    and it follows that 
 \begin{equation*}
     |\calS| \sigma_{\min} - \sigma\sqrt{n} \log n \lesssim \left\|\mWcheck\right\|_{F} \lesssim \sigma |\calS| + \sigma \sqrt{n} \log n.
 \end{equation*}
@@ -59,28 +50,11 @@ Since by construction, $|\calS| \geq n/2$, it follows that for $n$ sufficiently 
 for some constants $c_0, C_0 > \sqrt{2}$, as desired.
 \end{proof}
 
-
-
-
-
-
-
-
-
-
 \subsection{Proof of Theorem~\ref{thm:trunc:sdp}} \label{subsec:proof:trunc:sdp}
 
 \begin{proof}
 The proof follows the blueprint of the vanilla single-copy SDP analysis, with modifications to account for truncation.
 We first treat the homogeneous signal model in \eqref{eq:B-more-general}, and then extend to the heterogeneous case.
-
-%We follow the same strategy used in the analysis of the vanilla single-copy SDP estimator. 
-%We begin by considering the case where $\mBstar$ satisfies the structured form in Equation~\eqref{eq:B-more-general}, and proceed in four steps.
-%In Step 1, analogous to the basic inequality obtained in Lemma~\ref{lem:key-lower}, we obtain the basic inequality for the truncated SDP in Equation~\eqref{eq:basic-ineq:trunc}, 
-%which yields the key inequality in Equation~\eqref{eq:trunc:important} that serves as the foundation of our analysis. 
-%In Step 2, we extend the results in Lemma~\ref{lem:S2:bound} to the truncated SDP, adapting to the truncated setting our bound for the projection onto the orthogonal complement space $T^\perp$.
-%In Step 3, we similarly extend Lemma~\ref{lem:S1:bound} to the truncated SDP.
-%In Step 4, we finally extend Corollary~\ref{cor:sdp-more-general} to the truncated SDP setting, thereby concluding the proof under the more general signal model in Equation~\eqref{eq:B-more-and-more-general}.
 
 We condition our argument on the event $\calE$ defined as
 \begin{equation*}
@@ -96,17 +70,7 @@ We condition our argument on the event $\calE$ defined as
 \end{equation*}
 which holds with probability at least $1-O(n^{-6})$ by Theorem~\ref{thm:tauhat}.
 
-
-
-\paragraph{Step 1: Basic Inequality and Grothendieck's Inequality.}
-%We now analyze the structure of the expectation $\E \Cbar_{ij}$, 
-%depending on the location of $(i,j)$ in the support pattern of $\mBstar$.
-%First, for $i, j \in I^{c}_\star$, we have 
-%\begin{equation*}
-%\Cbar_{ij} = \begin{cases}
-%    \left(\Deltatil_{ij}+\Wtilo_{ij}\right)^2, & \mbox{ if } \left|\Deltatil_{ij}+\Wtilo_{ij}\right| \leq \tau\\
-%    \tau^2, & \mbox{ otherwise. }
-%\end{cases} \end{equation*}
+\noindent\emph{Step 1 (Basic Inequality and Grothendieck's Inequality).}
 We first consider the homogeneous signal model in Equation~\eqref{eq:B-more-general} and assume that
 \begin{equation} \label{eq:beta:trunc}
     \beta = o(\sigma). 
@@ -140,10 +104,6 @@ For notational convenience, we define
 \end{equation*}
 
 By optimality of $\mZhat$,
-%\begin{equation*}
-%    \left\langle \mZhat-\mZstar, \mCbar\right\rangle \leq 0.
-%\end{equation*}
-%Subtracting the expectation $\E \mCbar$ from both sides  yields
 \begin{equation} \label{eq:basic-ineq:trunc}
     \langle \mZhat-\mZstar, \mCbar - \E \mCbar\rangle \leq \langle \mZstar-\mZhat, \E \mCbar\rangle.
 \end{equation}
@@ -151,21 +111,9 @@ Expanding the inner product in Equation~\eqref{eq:basic-ineq:trunc} and applying
 \begin{equation} \label{eq:trunc:important}
 \begin{aligned}
 \langle \mZhat-\mZstar, \mCbar - \E \mCbar\rangle
-%&\leq \left\langle \mZstar-\mZhat, \E \mCbar\right\rangle \\
 &\leq \langle \mZstar-\mZhat, \mTheta + \alpha^2 \mBstar \circ \mBstar + 2\alpha^2 \mBstar \circ \mDeltatil  + \E \mWbar \circ \mWbar\rangle. 
 \end{aligned}
 \end{equation}
-%Similarly, we require an approximate homoscedastic condition on the truncated $\mWtilo$
-%\begin{equation*}
-%    \left\|\E \mWbar \circ \mWbar - \sigbar^2 \mJ \right\|_1 \leq C \sigma^2 n^{3/2}. 
-%\end{equation*}
-%Rearranging the equation, we have
-%\begin{equation*}
-%    \left\langle \mZhat-\mZstar, \mCbar - \E \mCbar\right\rangle - \left\langle \mZhat-\mZstar, 2\alpha^2 \mBstar \circ \mDeltatil  + \mDeltatil  \circ \mDeltatil  + \E \mWbar \circ \mWbar - \sigbar^2 \mJ\right\rangle  \geq \alpha^2 \beta^2 \left\langle \mZhat, - \begin{pmatrix}
-%        \mJ_1 & \\
-%        & \mJ_2
-%    \end{pmatrix}\right\rangle
-%\end{equation*}
 Following the same proof as Lemma~\ref{lem:key-lower}, %with Assumption~\ref{assump:strong:homoscedastic} in place of Assumption~\ref{assump:homoscedastic},
 one arrives at the bound
 \begin{equation} \label{eq:l1-bound:truncated}
@@ -188,8 +136,7 @@ Applying these bounds to Equation~\eqref{eq:l1-bound:truncated}, we conclude tha
     \frac{1}{n^2}\|\mZhat - \mZstar\|_1 = o_{\Pr}(1). 
 \end{equation*}
 
-\paragraph{Step 2: Control of $\calP_T$.}
-%We now extend the analysis of the tangent space component to the truncated setting. 
+\noindent\emph{Step 2 (Control of $\calP_T$).}
 Similar to Lemmma~\ref{lem:S1:bound}, we define $\Sbar_1$ analogously
 \begin{equation} \label{eq:def:Sbar1}
 \Sbar_1
@@ -219,8 +166,7 @@ The following the same argument as Lemma~\ref{lem:S1:bound} and we bound $\Sbar_
 \frac{\sigma\log^{1/2}\left(\frac{n^2}{\varepsilon_0}\right)}{\sqrt{n}}. 
 \end{equation}
 
-\paragraph{Step 3: Control of $\calP_{T^\perp}$.}
-%To control the contribution from the projection onto the orthogonal complement of the tangent space, we define the term
+\noindent\emph{Step 3 (Control of $\calP_{T^\perp}$).}
 Define
 \begin{equation} \label{eq:def:Sbar2}
 \Sbar_2 = \left\langle \calP_{T^\perp} \left(\mZstar - \mZhat\right), 
@@ -228,7 +174,6 @@ Define
 	+ \mTheta + \E \mWbar \circ \mWbar - \sigbar^2 \mJ\right\rangle,
 \end{equation}
 which mirrors the role of $S_2$, defined in Equation~\eqref{eq:S2:define} for the non-truncated setting.
-%Our goal is to bound $|\Sbar_2|$ in terms of the estimation error $\|\mZhat - \mZstar\|_1$.
 
 Following the same proof as Lemma~\ref{lem:S2:bound}, we first establish bounds on 
 \begin{equation*}
@@ -273,8 +218,7 @@ Taking absolute values in Equation~\eqref{eq:def:Sbar2}, applying the triangle i
 with probability at least $1 - O(n^{-7})$.
 Combining Equations~\eqref{eq:Sbar1:bound} and~\eqref{eq:Sbar2:bound}, we obtain a bound for the truncated SDP equivalent to that given in Theorem~\ref{thm:sdp:L1-bound} for the vallina case.
 
-
-\paragraph{Step 4: Heterogeneous Signals.}
+\noindent\emph{Step 4 (Heterogeneous Signals).}
 
 Our final step is to show that the heterogeneous case also holds for the truncated SDP. 
 Suppose that $\mBstar$ satisfies Equation~\eqref{eq:B-more-and-more-general} and $\mB^{(0)}$ satisfies Equation~\eqref{eq:B-more-general}. 
@@ -315,14 +259,6 @@ it follows that
 			2\alpha^2 \mBstar \!\circ\! \mDeltatil  \!+\! \mTheta 
 			\!+\! \E(\mWbar \!\circ\! \mWbar) \!-\! \sigbar^2\mJ\rangle.
 \end{aligned} \end{equation*}
-%\begin{equation*} \begin{aligned}
-%\|\mZhat - \mZstar\|_1
-%&\leq \frac{5}{2\alpha^2 \beta^2} \left\langle \mZstar - \mZhat, 
-	%		\mCbar' - \mE \mCbar'\right\rangle \\ 
-%&~~~~ + \frac{5}{2\alpha^2 \beta^2}\left\langle \mZstar - \mZhat, 
-%		2\alpha^2 \mBstar \circ \mDeltatil  + \mTheta 
-%		+ \E (\mWbar \circ \mWbar) - \sigbar^2 \mJ\right\rangle.
-%\end{aligned} \end{equation*}
 Thus, applying the previous analysis in Step 1 to 3 with $\mCbar'$ %
 yields the desired bound on $\|\mZhat - \mZstar\|_1$. 
 Finally, by standard low rank perturbation theory and Theorem~\ref{thm:tauhat}, the event $\calE$ holds with probability at least $1 - O(n^{-6})$. %, completing the proof. 
@@ -376,7 +312,6 @@ there exists a constant $\alpha \geq 1/2$ such that for all $i,j \in [n]$,
 \end{equation*}
 \end{lemma}
 \begin{proof}
-%For notational simplicity, let $\theta = \Bstar_{ij} + \Deltatil_{ij}$, dropping the dependence on $i,j$. 
 Fix $(i,j)$ and write $\theta = \Bstar_{ij} + \Deltatil_{ij}$.
 Recall that 
 \begin{equation*}
@@ -397,7 +332,6 @@ and
 Denote the probability density function of $\Wtilo_{ij}$ by $f$ and the corresponding cumulative distribution function as $F$.
 We aim to lower bound $\E \Cbar_{ij} - \E \Wbar_{ij}^2$.
 Under the assumption that $\Wtilo_{ij}$ has a symmetric distribution around zero, this differencecan be expressed as 
-
 
 A direct decomposition yields
 \[
@@ -434,137 +368,8 @@ $$
 F(\tau) - F(-\tau) \geq 1 - \frac{\sigma^2}{\tau^2} \geq \frac{1}{2},
 $$
 which completes the proof.
-%Choosing any $\alpha > 1/2$ such that
-%$\alpha^2 \le \tfrac12 [F(\tau)-F(-\tau)]$
-%completes the proof.
 
-
-%\begin{equation}\label{eq:diff:trunc}
-%\begin{aligned}
-%\E \Cbar_{ij} - \E \Wbar_{ij}^2 &=
-%   \int_{-\tau-\theta}^{\tau-\theta} (u+\theta)^2 f(u) du - \int_{-\tau}^{\tau} u^2 f(u) du 
-%\\
-%&~~~~~~~~
-%+\tau^2 \left[F(-\tau-\theta) - F(-\tau) + F(\tau) -F(\tau-\theta)\right] \\
-%&= \int_{-\tau-\theta}^{\tau-\theta} (u+\theta)^2 f(u) du - \int_{-\tau}^{\tau} u^2 f(u) du \\
-%&~~~~~~~
-%+\tau^2 \left[ F(\tau) - F(\tau+\theta) + F(\tau) -F(\tau-\theta)\right] \\
-%\end{aligned}
-%\end{equation}
-%We analyze the right-hand quantity term by term.
-%Since by the Assumption in Equation~\ref{eq:trunc:assump}, $\tau > 2\theta > 0$, we have 
-%\begin{equation}\label{eq:diff:lip}
-%\begin{aligned}
-%&\int_{-\tau-\theta}^{\tau-\theta} (u+\theta)^2 f(u) du 
-%	- \int_{-\tau}^{\tau} u^2 f(u) du \\
-%&= \int_{\tau}^{\tau+\theta} u^2 f(u) du 
-%	- \int_{\tau-\theta}^{\tau} u^2 f(u) du 
-	%- 2\theta \int_{\tau-\theta}^{\tau+\theta} u f(u) du \\
-	%&\quad+ \theta^2 \left[F(\tau-\theta) - F(-\tau-\theta)\right] .
-    %&~~~~\geq \theta\tau^2 \left(f(\tau+\theta) - f(\tau-\theta)\right) - (8\theta \tau + \theta^2) \left(F(\tau+\theta) - F(\tau-\theta)\right) + \theta^2 (F(\tau) - F(-\tau)).
-%\end{aligned}
-%\end{equation}
-%By Assumption~\ref{assump:mono}, we have  
-%\begin{equation}\label{eq:lip:1}
-%\int_{\tau}^{\tau+\theta} u^2 f(u) du - \int_{\tau-\theta}^{\tau} u^2 f(u) du 
-%\geq \theta\tau^2 \left[ f(\tau+\theta) - f(\tau-\theta)\right],
-%\end{equation}
-%\begin{equation}\label{eq:lip:2}
-%\int_{\tau-\theta}^{\tau+\theta} u f(u) du
-%\leq 4\theta \tau f(\tau-\theta)
-%= 4\theta \tau f(\tau) + 4\theta\tau \left[f(\tau-\theta) - f(\tau)\right],
-%\end{equation}
-%and 
-%\begin{equation}\label{eq:lip:3}
-%\begin{aligned}
-%F(\tau-\theta) - F(-\tau-\theta)
-%&= F(\tau) + \left[ F(\tau-\theta) - F(\tau) \right] 
-	%- \left[1 - F(\tau) + F(\tau) - F(\tau+\theta)\right] \\
-%&= F(\tau) - F(-\tau) + \left[ F(\tau-\theta) - F(\tau) \right]
-%	+ \left[F(\tau+\theta) - F(\tau)\right] \\
-%&\geq F(\tau) - F(-\tau) + \theta f(\tau) 
-%	+ \theta \left[f(\tau+\theta) - f(\tau)\right]
-%\end{aligned} \end{equation}
-%Under the Lipschitz continuous condition given in Assumption~\ref{assump:lipschitz},
-%\begin{equation*}
-%    f(\tau+\theta) - f(\tau-\theta) \leq 2\theta \gamma,  \quad F(\tau+\theta) - F(\tau-\theta) \leq 2\theta f(\tau) + 2\theta^2 \gamma.
-%\end{equation*}
-%and
-%\begin{equation*}
-%\begin{aligned}
-%    F(\tau) - F(\tau+\theta) + F(\tau) - F(\tau-\theta) &\leq \theta (f(\tau-\theta) - f(\tau+\theta)) \leq 2\theta^2 \gamma. 
-%\end{aligned}
-%\end{equation*}
-%For power law distribution, one has 
-%\begin{equation*}
-%    f(\tau) \sim \tau^{-v} \quad \text{ and } \quad \gamma \sim v\tau^{-v-1} 
-%\end{equation*}
-%and
-%Applying this to Equations~\eqref{eq:lip:1},~\eqref{eq:lip:2} and~\eqref{eq:lip:3} yields, respectively,
-%\begin{equation*} % (Variance difference) 
-%\int_{\tau}^{\tau+\theta} u^2 f(u) du - \int_{\tau-\theta}^{\tau} u^2 f(u) du 
-%\geq 2\theta^2 \tau^2 \gamma, 
-%\end{equation*}
-%\begin{equation*} % (Linear term upper bound)
-%2\theta \int_{\tau-\theta}^{\tau+\theta} u f(u) du
-%\leq 8\theta^2 \tau f(\tau) + 4\theta^4\tau\gamma, 
-%\end{equation*}
-%and
-%\begin{equation*} % (Cumulative distribution function difference)
-%\theta^2(F(\tau-\theta) - F(-\tau-\theta))
-%\geq \theta^2(F(\tau) - F(-\tau)) + \theta^3 f(\tau) + \theta^4 \gamma.  
-%\end{equation*}
-%Applying the above three bounds to Equation~\eqref{eq:diff:lip}, it follows that
-%\begin{equation*}
-%\int_{-\tau-\theta}^{\tau-\theta} (u+\theta)^2 f(u) du
-%	- \int_{-\tau}^{\tau} u^2 f(u) du 
-%\geq \theta^2 \left[ F(\tau) - F(-\tau) \right] - 3\theta^2 \tau^2 \gamma 
-%	- 9\theta^2 \tau f(\tau) - 4\theta^4 \tau \gamma. 
-%\end{equation*}
-%Applying this bound to Equation~\eqref{eq:diff:trunc},
-%\begin{equation*} \begin{aligned}
-%\E \Cbar_{ij} - \E \Wbar_{ij}^2 
-%&= \int_{-\tau-\theta}^{\tau-\theta} (u+\theta)^2 f(u) du - \int_{-\tau}^{\tau} u^2 f(u) du \\
-%&~~~~~~~
-%+\tau^2 \left[ F(\tau) - F(\tau+\theta) + F(\tau) -F(\tau-\theta)\right] \\
-%&\ge \theta^2 \left[ F(\tau) - F(-\tau) \right] - 3\theta^2 \tau^2 \gamma 
-%        - 9\theta^2 \tau f(\tau) - 4\theta^4 \tau \gamma \\
-%&~~~~~~
-%+\tau^2 \left[ F(\tau) - F(\tau+\theta) + F(\tau) -F(\tau-\theta)\right] .
-%\end{aligned} \end{equation*}
-%By Assumption~\ref{assump:mono}, 
-%\begin{equation*}
-%    F(\tau) - F(\tau+\theta) + F(\tau) -F(\tau-\theta) \geq -\theta f(\tau) + \theta f(\tau) \geq 0,
-%\end{equation*}
-%it follows that
-%\begin{equation*}
-%\E \Cbar_{ij} - \E \Wbar_{ij}^2 
-%\ge \theta^2 \left[ F(\tau) - F(-\tau) \right] - 3\theta^2 \tau^2 \gamma 
-%        - 9\theta^2 \tau f(\tau) - 4\theta^4 \tau \gamma .
-%\end{equation*}
-%By Assumption~\ref{assump:lipschitz}, we have
-%\begin{equation*}
-%3\tau^2 \gamma + 4\theta^2\tau \gamma + 9\tau f(\tau)
-%\leq \frac{1}{2} (F(\tau) - F(-\tau)),
-%\end{equation*}
-%whence
-%\begin{equation*}
-%\E \Cbar_{ij} - \E \Wbar_{ij}^2 
-%\ge \frac{ \theta^2 }{2 } \left[ F(\tau) - F(-\tau) \right].
-%\end{equation*}
-%Choosing $\alpha$ so that
-%\begin{equation*}
-%   \alpha^2 > \frac{1}{4} \geq \frac{1}{2} (F(\tau) - F(-\tau)) = 1 - \Pr(|\Wtilo_{ij}| \geq \tau) \geq 1 - \frac{\sigma^2}{\tau^2}
-%\end{equation*}
-%and recalling the definition of $\theta$ completes the proof.
 \end{proof}
-
-
-
-
-
-
-
 
 \begin{lemma}\label{lem:truncated-upper}
 Under the same setting as Theorem~\ref{thm:trunc:sdp}, suppose that $c_0\sigma \leq \tau \leq C_0 \sigma$, then for all $i,j \in [n]$,

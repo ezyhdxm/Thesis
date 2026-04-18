@@ -1,4 +1,3 @@
-%\subsection{Proof of Theorem \ref{thm:mle-result}}
 
 \begin{theorem} \label{thm:mle-result}
 Let $\mYtil$ be as in Equation~\eqref{eq:mYtil:benchmark}, where $\mW$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, and $\mBstar$ satisfies Assumption~\ref{assump:B-identifiable}. %$\mBstar$ is given by Equation~\eqref{eq:simple-B}. 
@@ -8,7 +7,6 @@ Suppose that $n \geq 3m$ and that
 = o\left(\sqrt{\frac{\sigma^2 n}{\log n}}\right).
 \end{equation}
 Further, with $b$ as defined in Equation~\eqref{eq:def:b},
-%for some constant $0 < c_0 < 1$, $2(1-c_0)n > 3m$ and 
 suppose that for some $k \in [m]$, we have
 \begin{equation} \label{eq:b-MLE-partial-sufficient}
 b
@@ -25,42 +23,24 @@ If instead we have the stronger
 then it holds with probability at least $1-O(n^{-6})$ that the maximum-likelihood estimator recovers $\Istar$ exactly (i.e., $\Ihat = \Istar$).
 \end{theorem}
 
-%\begin{remark}
-%    The problem of recovering $\mBstar$ is closely related to submatrix detection, which involves recovering a row- and column-sparse signal matrix from a noisy observation \citep{ma2015computational,CheXu2016,cai2017computational,cai2020statistical,SohWei2025}.
-%    Existing work in this area largely focuses on the asymmetric setting with i.i.d.~noise and investigates both statistical and computational limits.
-%    Notably, these studies identify regimes in which the problem becomes computationally intractable.
-%    Extending these results to the symmetric setting, which is more relevant to our model, is an interesting direction for future research.
-%    Related work has also examined the estimation of matrices with either row-sparse or column-sparse structure \citep{klopp2015estimation, obozinski2011support, yang2016rate}. 
-%    While these problems are similar in spirit, they do not directly address the symmetric, node-sparse structure considered here.
-%\end{remark}
-
 \begin{proof}
 To analyze the LSE, the high level idea is to make use of the optimality condition of the LSE that the $\Ihat$ is a solution to the optimization problem in Equation~\eqref{eq:least-square-B}.
 Combining with standard concentration inequalities yields the exact and partial recovery results for the LSE. 
 Below, we first prove a few concentration inequalities.  
-%\begin{figure}
-%    \centering
-%    \includegraphics[width=0.5\textwidth]{figs/mle.png}
-%    \caption{The overlap pattern of $I$ and $\Istar$ when $\Istar = [m]$ and $|I \cap \Istar| = m-k$.}
-%    \label{fig:mle}
-%\end{figure}
 
 \begin{figure}[h]
     \centering
     \BeginAccSupp{ActualText={Schematic of the overlap pattern between index sets I and I-star when I-star equals the set {1,...,m} and the intersection I cap I-star has size m minus k. The diagram shows a large n-by-n square subdivided by nested rectangles whose row/column blocks have sizes m-k, k, and k. Two orange-hatched triangular and trapezoidal regions mark entries in S_I minus S_{I-star} that contribute to the first-order deviation, while a purple-hatched trapezoidal region marks entries contributing to the second-order deviation. Dashed lines indicate the shared diagonal.}}%
     \begin{tikzpicture}
-        % Define square size
         \def\s{4.5}
         \def\d{0.5}
         \def\o{0.2}
 
-        % Draw 4 squares sharing the diagonal
         \draw (0,0) rectangle (\s,\s);  
         \draw (\d+\o,\s-\d-\o) rectangle (\s,0);  
         \draw (2*\d+\o,\s-2*\d-\o) rectangle (\s,0); 
         \draw (3*\d+\o,\s-3*\d-\o) rectangle (\s,0); 
         
-        % Draw shared diagonal across all squares
         \draw[dashed] (0,\s) -- (\s,0);  
         \draw[dashed] (2*\d+\o,\s-\d-\o) -- (2*\d+\o,\s-2*\d-\o);
         \draw[dashed] (3*\d+\o,\s-\d-\o) -- (3*\d+\o,\s-3*\d-\o);
@@ -94,8 +74,6 @@ and, for each $k \in [m]$, define
 which is precisely the cardinality of the set $\calS_{I} \setminus \calS_{\Istar}$ when $|I\cap \Istar| = m-k$.
 Under the assumption that $n \geq 3m$, we have that $N_k = \Omega(kn)$ for all $k \in [m]$. 
 
-%\begin{itemize}
-    %\item[1.] \textbf{Bounding Sum of Squares.} 
     We first fix a $k \in [m]$.
      With index set $I$ fixed, we proceed to bound the sum of squares for $W_{ij}$ in the purple shaded region shown in Figure~\ref{fig:mle}, which has $N_k$ entries in total.
 It follows from Lemma~\ref{lem:bern-ineq} that for $t_k > 0$, 
@@ -103,7 +81,6 @@ It follows from Lemma~\ref{lem:bern-ineq} that for $t_k > 0$,
 \Pr\left[\left|%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
 \sum_{(i,j) \in \calS_I - \calS_{\Istar}} (W_{ij}^2 - \E W_{ij}^2)\right|
     \geq t_k \right]
-%&\leq 2 e^{\left(-\frac{t_k^2/2}{N_k L^2 \sigma^2 + \frac{2}{3} L^2 t_k}\right)} \\
 \leq 2 \exp\left( -\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2},
 			\frac{t_k}{L^2} \right\} \right) .
 \end{aligned} \end{equation*}
@@ -112,9 +89,7 @@ Since there are $\binom{n-m}{k}$ choices for $I \cap {\Istar}^c$, an application
 \Pr \left[ \max_{\substack{I \subset [n] \\ I \cap [m]^c = k}} \left|%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
     \sum_{(i,j) \in \calS_I \setminus \calS_{\Istar}} \!\!\!\! (W_{ij}^2 - \E W_{ij}^2)\right| \geq t_k \right] 
     &\leq 2 \binom{n-m}{k} \exp\!\left(-\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2}, \frac{t_k}{L^2} \right\}\right)\\
-    %\leq 2\left(\frac{e(n-m)}{k}\right)^k e^{-Nt_k^2 / 8}\\
     &\leq 2\left(\frac{en}{k}\right)^k \exp\!\left(-\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2}, \frac{t_k}{L^2} \right\}\right)\\
-    %\leq 2\left(\frac{en}{k}\right)^k e^{-knt_k^2 / 16}\\
     &\leq 2\exp \! \left( 2k \log \left(\frac{n}{k}\right)
 	- \frac{1}{2} \min\!\left\{ \frac{t_k^2}{N_k L^2 \sigma^2},
 				\frac{t_k}{L^2} \right\}\right) ,
@@ -128,7 +103,6 @@ for a suitably large constant $C > 0$, it holds for for any $k \in [m]$ that
 \begin{equation} \label{eq:mle:maxbound}
 \max_{\substack{I \subset [n] \\ I \cap [m]^c = k}}
 	\left|
-		%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
     	\sum_{(i,j) \in \calS_{I}-\calS_{\Istar}} (W_{ij}^2 - \E W_{ij}^2)
 		\right|
 	\geq C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)}, L^2 k \log \left(\frac{n}{k} \right)\right\} 
@@ -149,26 +123,10 @@ a second union bound over all $k \in [m]$ yields that for all suitably large $n$
 			L^2 k \log \left(\frac{n}{k} \right)\right\}. 
 \end{aligned} \end{equation}
 %% Commenting out essentially the same argument for the orange region.
-%Following the same procedure, we can bound the sum of squares for $W_{ij}$ in the orange shaded region shown in Figure \ref{fig:mle}. Since there are ${m \choose k}$ choices for $I \cap [m]$, applying a union bound yields that 
-%\begin{equation*}
-%\begin{aligned}
-%    &\Pr\left(\max_{\substack{I \subset [n] \\ I \cap [m]^c = k}} \frac{1}{N \sigma^2}\left|\sum_{i=m-k+1}^{m} \sum_{j=i}^{m} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + \sum_{i=m-k+1}^{m} \sum_{j=m+k+1}^n W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 - N\sigma^2\right| \geq t_k \right)\\
-%    \leq & ~2 {m \choose k} e^{-Nt_k^2 / 8} \leq 2\left(\frac{em}{k}\right)^k e^{-Nt_k^2 / 8}.
-%\end{aligned}
-%\end{equation*}
 %%By setting 
 %%\begin{equation*}
 %%    t = 2\sqrt{\frac{2k\log \left(\frac{em}{k}\right)+16\log n}{N}}
 %%\end{equation*}
-%Following the same procedure and similarly applying a union bound, we have that with probability at least $1 - O(n^{-7})$,
-%\begin{equation}\label{eq:chi-sq-upper2}
-%\begin{aligned}
-%    &\max_{I \subset [n], I\cap [m]^c = k} \left|\sum_{i=m-k+1}^{m} \sum_{j=i}^{m} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + \sum_{i=m-k+1}^{m} \sum_{j=m+k+1}^n W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 - N\sigma^2\right| \\
-%    & \leq ~12\sigma^2 n^{-1/2}N\log^{1/2}\left(\frac{n}{k}\right)
-%    %8\sigma^2 \sqrt{k N \log \left(\frac{e m}{k}\right) + N\log n}
-%\end{aligned}
-%\end{equation}
-%holds for all $k \in [m]$. 
 By the same argument, this time applied to the sum of squares of $W_{ij}$ in the orange shaded region in Figure~\ref{fig:mle}, it holds with probability at least $1-O(n^{-7})$ that for all $k \in [m]$,
 \begin{equation}\label{eq:chi-sq-upper2} \begin{aligned}
 \max_{I \subset [n], I\cap [m]^c = k}
@@ -176,7 +134,6 @@ By the same argument, this time applied to the sum of squares of $W_{ij}$ in the
 \leq C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)}, L^2 k \log \left(\frac{n}{k} \right)\right\}.
 \end{aligned} \end{equation}
  
-%\item [2.] \textbf{Bounding Cross Products.} 
 We now bound the sum of $W_{ij}B^\star_{ij}$ terms corresponding to entries in the orange shaded region shown in Figure~\ref{fig:mle}.
 Under the condition in Equation~\eqref{eq:b-MLE-partial-sufficient}, we have 
 \begin{equation}\label{eq:b:homo}
@@ -192,11 +149,6 @@ Applying standard sub-exponential tail bounds \citep{vershynin2018HDP}, it holds
     \leq 2 \exp\left(\!-\frac{1}{2} \min\left\{\frac{t^2}{\sigma^2 \sum_{(i,j)\in \calS_{\Istar} \!-\! \calS_I} \!B^{\star 2}_{ij}}, \frac{t}{L \max_{(i,j) \in \calS_{\Istar} \!-\! \calS_I} \!|\Bstar_{ij}|}\right\}\right).
 \end{aligned} \end{equation*}
 %%% Old version of the equation, before defining sigma_I separately.
-%\begin{equation*} \begin{aligned}
-%\Pr & \left(\max_{\substack{I \subset [n] \\ I \cap [m]^c = k}}
-%	\frac{\left|\sum_{i=m-k+1}^{m} \left(\sum_{j=i}^{m} (\mBstar \circ \mW)_{\pi_I^{-1}(i)\pi_I^{-1}(j)} + \sum_{j=m+k+1}^n (\mBstar \circ \mW)_{\pi_I^{-1}(i)\pi_I^{-1}(j)} \right) \right|}{\sigma \cdot \left(\sum_{i=m-k+1}^{m} \left(\sum_{j=i}^{m} B^{\star 2}_{\pi_I^{-1}(i)\pi_I^{-1}(j)} + \sum_{j=m+k+1}^n B^{\star 2}_{\pi_I^{-1}(i)\pi_I^{-1}(j)}\right)\right)^{1/2}} \geq t_k \right)\\
-%    & \quad \leq ~2 {m \choose k} e^{-t_k^2 / 2} \leq 2\left(\frac{em}{k}\right)^k e^{-t_k^2 / 2}
-%\end{aligned} \end{equation*}
 Taking 
 \begin{equation*}
 t = C\max\left\{\sigma \left(\sum_{(i,j)\in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2} \sqrt{k\log \left(\frac{n}{k}\right)}, L \max_{i,j \in \calS_{\Istar} - \calS_I} |\Bstar_{ij}| \cdot k \log\left(\frac{n}{k}\right)\right\}
@@ -212,25 +164,11 @@ and applying a union bound over $k \in [m]$ and $I \subset [n]$ such that $|I \c
 \end{aligned} \end{equation}
 where the last inequality follows from the condition in Equation~\eqref{eq:max-bstar}. 
 
-%\item[3.] \textbf{Recovery Results for LSE.}
-
 %%%% Old version of the bound before tidying.
-%\begin{equation}\label{eq:normal-upper} \begin{aligned}
-%    %&\max_{I \subset [n], I\cap [m]^c = k} \left|\sum_{i=m-k+1}^{m} \sum_{j=i}^{m} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)} + \sum_{i=m-k+1}^{m} \sum_{j=m+k+1}^n W_{\pi_I^{-1}(i)\pi_I^{-1}(j)} \right| \\
-%    %\leq & ~8\sigma \sqrt{k N \log \left(\frac{em}{k}\right) + N\log n}
-%    &\max_{\substack{I \subset [n] \\ I \cap [m]^c = k}} \frac{\left|\sum_{i=m-k+1}^{m} \left(\sum_{j=i}^{m} (\mBstar \circ \mW)_{\pi_I^{-1}(i)\pi_I^{-1}(j)} + \sum_{j=m+k+1}^n (\mBstar \circ \mW)_{\pi_I^{-1}(i)\pi_I^{-1}(j)} \right) \right|}{\left(\sum_{i=m-k+1}^{m} \left(\sum_{j=i}^{m} B^{\star 2}_{\pi_I^{-1}(i)\pi_I^{-1}(j)} + \sum_{j=m+k+1}^n B^{\star 2}_{\pi_I^{-1}(i)\pi_I^{-1}(j)}\right)\right)^{1/2}} \\
-%    &\quad \leq ~5\sigma\sqrt{k\log \left(\frac{n}{k}\right)}. %8 \sigma \sqrt{\log n + k\log \left(\frac{em}{k}\right)},
-%\end{aligned} \end{equation}
 For a matrix $\mB$ and a set $I \subseteq [n]$, define $\mB_I = (B_{I,ij})_{1 \leq i,j \leq n} \in \R^{n \times n}$ as
 \begin{equation} \label{eq:matrix-B-I}
     B_{I,ij} = B_{ij} \mathbbm{1}\left\{(i,j) \in I \times I\right\}
-    %\begin{cases}
-    %    B_{ij} &\mbox{ if } (i,j) \in I \times I,\\
-    %    0 &\mbox{ otherwise.}
-    %\end{cases}
 \end{equation}
-%That is, $\mB_I$ is the matrix $\mB$, in which we have set to zero the rows and columns not included in the support set $I$.
-%We also use the notation that $\mB_{I^c \times I^c} := \mB - \mB_I$. 
 For a matrix $\mA$, let $\calM(\mA)$ denote the masked matrix whose upper triangle is filled with entries of $\mA$ and the lower triangle is all zero.
 To establish exact recovery for the LSE $\Ihat$, we start with the basic inequality.
 By the optimality of LSE,
@@ -247,27 +185,14 @@ We will now show that in order for Equation~\eqref{eq:mle-basic-ineq} to hold, w
 If for some $k \in [m]$, 
 $|\hat{I} \cap \Istar| = m-k$, combining Equations~\eqref{eq:chi-sq-upper1}-\eqref{eq:normal-upper} into Equation~\eqref{eq:mle-basic-ineq} yields that with probability at least $1 - O(n^{-7})$, we have 
 \begin{equation*} \begin{aligned}
-     %b^2 &\leq 8b \sigma \sqrt{\frac{k n \log \left(\frac{em}{k}\right) + n \log n}{N}} + 8 \sigma^2 n \sqrt{\frac{k\log \left(\frac{e(n-m)}{k}\right) + \log n}{N}} \\
-    %\implies & b^2 - b \cdot C \sigma \sqrt{\frac{k\log m - k\log k + \log n}{N}} - C \sigma^2\sqrt{\frac{k\log(n-m) - k\log k + \log n}{N}} \leq 0, 
-    %&\leq 8\sigma (b + \sigma\sqrt{n})\sqrt{\frac{k n\log \left(\frac{e n}{k}\right) + n\log n}{N}}, 
     \|\calM(\mB^\star_{\hat{I}^c})\|_\F^2 &\leq C \sigma \|\calM(\mB^\star_{\hat{I}^c})\|_\F \sqrt{k\log \left(\frac{n}{k}\right)} + C L \sigma k \sqrt{n \log \left(\frac{n}{k}\right)}\\
-    %&\leq C \sigma \|\calM(\mB^\star_{\hat{I}^c})\|_\F \sqrt{k\log \left(\frac{n}{k}\right)} + C L \sigma k \sqrt{n \log \left(\frac{n}{k}\right)},
 \end{aligned} \end{equation*}
 where the second inequality follows from Equation~\eqref{eq:def:N}. %
 Taking square roots, it follows that
-%\begin{equation*}
-%\begin{aligned}
-%b &\leq 8 \sigma \sqrt{\frac{k n\log \left(\frac{en}{k}\right) + n\log n}{N}} + 4 \sigma \left(\frac{k \log \left(\frac{en}{k}\right) + \log n}{N}\right)^{1/4} \sqrt{n}\\
-%&= 8 \sigma \sqrt{\frac{n\log \left(\frac{en}{k}\right) + k^{-1}n\log n}{n-m + 1/2- k/2}} + 4 \sigma \left(\frac{ \log \left(\frac{en}{k}\right) + k^{-1}\log n}{n-m + 1/2- k/2}\right)^{1/4} \sqrt{n}\\
-%&\leq 8c_0^{-1/2} \sigma \sqrt{\log \left(\frac{e n}{k} + \frac{\log n}{k}\right)} + 4c_0^{-1/4}\sigma \left(n \log \left(\frac{e n}{k}\right) + \frac{n \log n}{k}\right)^{1/4}
-%\end{aligned}
-%\end{equation*}
 \begin{equation*} \begin{aligned}
 \|\calM(\mB^\star_{\hat{I}^c})\|_F
 &\leq C (L \sigma k)^{1/2} n^{1/4} \log^{1/4} \left(\frac{n}{k}\right).
-%16 \sigma \sqrt{\log n + k \log \left(\frac{e n}{k}\right)} + 4 \sigma \left(N \log n + k N \log \left(\frac{e n}{k}\right) \right)^{1/4}.
 \end{aligned} \end{equation*}
-%as long as $2(1-c_0)n > 3m$. 
 Noting that by the condition in Equation~\eqref{eq:b-MLE-sufficient},
 $
     \|\calM(\mB^\star_{\hat{I}^c})\|_\F \geq \sqrt{k} b
@@ -275,8 +200,6 @@ $
 where $b$ is defined in Equation~\eqref{eq:def:b}, we have 
 \begin{equation*} \begin{aligned}
     b &\leq %16 \sigma \sqrt{\frac{\log n}{k} + \log \left(\frac{e n}{k}\right)} + 4 \sigma \left(\frac{N \log n}{k^2} + \frac{N \log \left(\frac{e n}{k}\right)}{k} \right)^{1/4}\\
-    %&\leq 16 \sigma \sqrt{\frac{\log n}{k} + \log \left(\frac{e n}{k}\right)} + 4 \sigma \left(\frac{(n-m) \log n}{k} + (n-m) \log \left(\frac{e n}{k}\right) \right)^{1/4}.
-    %10 \sigma \log^{1/2} \left(\frac{n}{k}\right) + 5\sigma n^{1/4} \log^{1/4} \left(\frac{n}{k}\right). 
     C (L \sigma)^{1/2} n^{1/4} \log^{1/4} \left(\frac{n}{k}\right)
 \end{aligned} \end{equation*}
 Hence, if for some $k_0 > 0$ and a sufficiently large constant $c_0 > 0$,
@@ -286,23 +209,6 @@ Hence, if for some $k_0 > 0$ and a sufficiently large constant $c_0 > 0$,
 the inequality in Equation~\eqref{eq:mle-basic-ineq} 
 cannot hold for $k \geq k_0$ with probability at least $1 - O(n^{-7})$, and thus we must have $|\hat{I}\cap \Istar| \geq m - k_0$. 
 Taking $k_0 = 1$ yields exact recovery. 
-%Noting that 
-%\begin{equation*}
-%    \frac{k\log m - k\log k + \log n}{N} \ll \sqrt{\frac{k\log(n-m) - k\log k + \log n}{N}}, 
-%\end{equation*}
-%it follows that if
-%Thus, 
-%\begin{equation*}
-%\begin{aligned}
-%    b &\leq C \sigma \left(\frac{k\log(n-m) - k\log k + \log n}{N}\right)^{1/4}\\
-%    &= C \sigma \left(\frac{\log(n-m) - \log k + (\log n)/k}{n-m + 1/2 - k/2}\right)^{1/4}
-%\end{aligned}
-%\end{equation*}
-%for some constant $C$, then $\|U(\mY_{\hat{I}^c})\|_{F}^2 >  \|U(\mY_{\Istar^c})\|_{F}^2$ with probability at least $1 - O(n^{-6})$. Therefore, it suffices to have 
-%\begin{equation*}
-%    b \geq C \sigma \left(\frac{\log(n-m) - \log k + (\log n)/k}{n-m + 1/2 - k/2}\right)^{1/4}
-%\end{equation*}
-%for MLE to recover $\Istar$ exactly. 
-%\end{itemize}
 
 \end{proof}
+

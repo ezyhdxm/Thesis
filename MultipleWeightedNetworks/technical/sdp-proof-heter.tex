@@ -1,4 +1,3 @@
-%\subsection{Proof of Theorem~\ref{thm:sdp:L1-bound}: Heterogeneous Signal}
 \subsubsection{Heterogeneous Signal}
 \label{subsec:proof:cor:sdp-more-general}
 \begin{proof}
@@ -17,10 +16,6 @@ and
 \begin{equation*}
     \calE_2 = \left\{\|\mDelta\| \!\leq\! C\sigma \sqrt{n}\right\}, \qquad \calE = \calE_1 \cap \calE_2.
 \end{equation*}
-%We first fix $\mDelta$ to be any matrix satisfying the conditions of
-%\begin{equation*}
-%    \calE = \calE_1 \cap \calE_2. 
-%\end{equation*}
 We condition on any realization $\mDelta \in \calE$, which occurs with probability
 $1-O(n^{-6})$ by Theorem~\ref{thm:delta_row}.
     
@@ -42,23 +37,14 @@ Under Assumption~\ref{assump:mono} and Lemma~\ref{lem:stoc-dom}, $C_{ij}$ has fi
 By Strassen's theorem \citep[Theorem~17.58]{klenke2013probability}, there exists a coupling $\mC'$ such that $C'_{ij} \eqdist C^{(0)}_{ij}$ and $C'_{ij} \leq C_{ij}$ almost surely for all $i,j \in [n]$. 
 Moreover, for $(i,j) \in I_\star^c \times I_\star^c$, we have $B^\star_{ij} = B^{(0)}_{ij} = 0$ and we pick $C'_{ij} = C_{ij}$ for these entries.
 
-%For $i, j \in \Istar$, when $|B^\star_{ij}| \leq 2|\Deltatil_{ij}|$, we have $B^\star_{ij} + \Deltatil_{ij} = O(\Deltatil_{ij})$ and hence all the proofs remain valid. When $|B_{ij}^\star| \geq 2|\Deltatil_{ij}|$, $\chi^2((\Deltatil_{ij} + B^\star_{ij})^2)$ also has stochastic dominance over $\chi^2(\Deltatil_{ij}^2)$, and we can again pick $C'_{ij} \sim \chi^2(\Deltatil_{ij}^2)$ so that $C'_{ij} \leq C_{ij}$. 
-Let $\mZhat$ denote the SDP solution associated with $\mC$, and define
-\[
-\mC^{(1)} := (\mB^{(0)}+\mW)\circ(\mB^{(0)}+\mW).
-\]
-%Let $\mC^{(1)} := (\mB^{(0)} + \mW) \circ (\mB^{(0)} + \mW)$. 
-%For the general case ,
-%Let $\mZhat$ be the solution to the SDP in Equation~\eqref{eq:prime:sdp:equal} with $\mC$ defined in Equation~\eqref{eq:C-and-C0}.
+Let $\mZhat$ denote the SDP solution associated with $\mC$, and define $\mC^{(1)} := (\mB^{(0)}+\mW)\circ(\mB^{(0)}+\mW)$.
 Following the same proof as Lemma~\ref{lem:key-lower}, Equation~\eqref{eq:sdp-key-upper2} still holds for the $\mC^{(1)}$ given above, since it only relies on the structure of $\mB^{(0)}$ given in Equation~\eqref{eq:B-more-general}.
 We have
 \begin{equation*}
-\begin{aligned}
 \|\mZhat\!-\!\mZstar\|_1
-&\leq \frac{5}{2 \beta^2}\langle\mZstar\!-\!\mZhat, 
+\leq \frac{5}{2 \beta^2}\langle\mZstar\!-\!\mZhat, 
 	\mC\!-\!\E \mC^{(1)} \!+\! \mSig \!-\! \sigma_0^2 \mJ\rangle\leq \frac{5}{2 \beta^2}\langle\mZstar\!-\!\mZhat, 
 		\mC'\!-\!\E \mC^{(1)} \!+\! \mSig \!-\! \sigma_0^2 \mJ\rangle,
-\end{aligned}
 \end{equation*}
 where the second inequality follows the fact that the support of $\mC'-\mC$ and $\mZstar$ as given in Equation~\eqref{eq:def:mZstar} are disjoint, the matrix $\mZhat$ is entrywise nonnegative and 
 \begin{equation*}
@@ -66,5 +52,4 @@ where the second inequality follows the fact that the support of $\mC'-\mC$ and 
 \end{equation*}
 Noting that the other results from Lemmas \ref{lem:Grothendieck:bound}, \ref{lem:S1:bound} and \ref{lem:S2:bound} holds for any $\mZhat$ satisfying Equation~\eqref{eq:sdp-key-upper2}, 
 we conclude that all results proved for $\mBstar$ satisfying Equation~\eqref{eq:B-more-general} remain valid for $\mBstar$ satisfying Equation~\eqref{eq:B-more-and-more-general}. 
-%Finally, noting that the event $\calE$ holds with probability at least $1 - O(n^{-6})$ by Thereom~\ref{thm:delta_row} completes the proof.
 \end{proof}

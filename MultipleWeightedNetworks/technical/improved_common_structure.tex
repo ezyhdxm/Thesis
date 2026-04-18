@@ -9,10 +9,7 @@ We then prove a pair of supporting results in Theorems~\ref{thm:eigenvec:l2} and
 \begin{proof}
 By the first order approximation in Equation~\eqref{eq:first-order-approx}, we have 
 \begin{equation*}
-\begin{aligned}
-     \mU &= \mUstar \mLambdastar \mUstar{}^\top \mU \mLambda^{-1} + \mE %= \mMstar \mU \left(\mLambdastar\right)^{-1} + \tilde{O}\left(\frac{\sigma}{\lambda_{\min }^{\star}}\right)
-     = \mUstar \mR \mSig \mGamma^\top + \mE,
-\end{aligned}
+     \mU = \mUstar \mLambdastar \mUstar{}^\top \mU \mLambda^{-1} + \mE = \mUstar \mR \mSig \mGamma^\top + \mE,
 \end{equation*}
 where $\mE \in \R^{n\times r}$ is given by 
 \begin{equation} \label{eq:E:define} 
@@ -43,7 +40,7 @@ In Step 3, we then symmetrize $\mG$ to get $\mG_{\symm}$ and show that $\mG_{\sy
 In Step 4, we obtain the bound in Equation~\eqref{eq:eigenspace:l2infty}.
 Some technical details are left to the end of the proof, after these four steps.
 
-\paragraph{Step 1: Bounding $\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\|$.}
+\noindent\emph{Step 1 (Bounding $\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\|$).}
 
 By the definition of $\mG$ in Equation~\eqref{eq:G:defin}, we have
 \begin{equation*} \begin{aligned}
@@ -61,9 +58,6 @@ Defining
 ~\text{ and }~
 \mE_2 = \mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1},  
 \end{equation*} 
-%\begin{equation*} \begin{aligned}
-%    &= \mGamma \mSig^2 \mGamma^{\top} + \underbrace{\mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1}}_{\mE_1} + \underbrace{\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}}_{\mE_2}.  
-%\end{aligned} \end{equation*}
 and rearranging, we have
 \begin{equation*}
 \mG^{-1} - \mGamma \mSig^2 \mGamma^{\top} = \mE_1 + \mE_2,
@@ -120,7 +114,7 @@ Additionally, denote the singular values of $\mG^{-1}$ as $\mSighat^2$, we have 
     \left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
 \end{equation}
 
-\paragraph{Step 2: Upper and lower bounds on singular values of $\mQ$.}
+\noindent\emph{Step 2 (Upper and lower bounds on singular values of $\mQ$).}
 
 To obtain an upper bound on $\|\mSighat - \mSig\|$, we need to provide a lower bound on the singular values of $\mQ$.
 By Theorem~\ref{thm:eigenvec:l2}, proved below,
@@ -131,9 +125,6 @@ and for any $k \neq \ell$, we have
 \begin{equation*}
     \sum_{\ell \neq k} \left| Q_{k\ell} \right| = \sum_{\ell\neq k} \left|\frac{\lambdastar_k}{\lambda_\ell} \vustart_k \vu_\ell\right| \lesssim \sum_{\ell \neq k} \frac{\sigma \kappa^3 \sqrt{r \log^7 n}}{\delta^\star_{\ell}}.
 \end{equation*}
-%\begin{equation*}
-%    \sum_{\ell \neq k} \left| Q_{\ell k} \right| = \sum_{\ell\neq k} \left|\frac{\lambdastar_\ell}{\lambda_k} \vustart_\ell \vu_k\right| \lesssim \sum_{\ell \neq k} \frac{\sigma \kappa^3 \sqrt{r \log^7 n}}{\delta^\star_{k}} .
-%\end{equation*}
 Thus, for $\delta^\star_{\ell} \gg \sigma \kappa^3 r\sqrt{r \log^7 n}$ and $n$ sufficiently large, we have
 \begin{equation*}
 \min_{k \in [r]} ~ \min \left\{\left|Q_{kk}\right| - \sum_{\ell \neq k} \left| Q_{\ell k} \right|, ~ \left|Q_{kk}\right| - \sum_{\ell \neq k} \left| Q_{k \ell} \right| \right\} \geq \frac{1}{2},
@@ -157,36 +148,16 @@ By Lemma~\ref{lem:dd:singular:upper}, we have
 \|\mQ\| &\leq 2\max_{k\in[r]}\{|Q_{kk}|\} = 2\max_{k\in[r]}\left\{\left|\frac{\lambdastar_k}{\lambda_k} \vustart_k \vu_k \right|\right\} \\
     &\leq 2 \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k} \|\vustar_k\|_2 \|\vu_k\|_2 \right|\right\} = 2 \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k}\right|\right\}. 
 \end{aligned} \end{equation*}
-By Theorem~\ref{thm:eigenvalue:rank-r}, when $n$ is sufficiently large, we have
-\begin{equation*}
-    \frac{1}{2} \leq \max_{k \in [r]} \left\{\left|\frac{\lambdastar_k}{\lambda_k}\right|\right\} \leq 2.
-\end{equation*}
-Thus, it follows that for $n$ sufficiently large,
+By Theorem~\ref{thm:eigenvalue:rank-r}, when $n$ is sufficiently large, we have $1/2 \leq \max_{k \in [r]} \left|\lambdastar_k/\lambda_k\right| \leq 2$. Thus, it follows that for $n$ sufficiently large,
 \begin{equation}\label{eq:upper:srQ}
     \|\mSig\| = \|\mQ\| \leq 4. 
 \end{equation}
-%Denote the principle angles between $\mGamma$ and $\mGammahat$ as a diagonal matrix $\mTheta$. 
-%We have
-%\begin{equation*}
-%    \left\|\mGamma^\top \mGammahat\right\| = \|\cos\mTheta\| = \sqrt{1 - \|\sin \mTheta\|^2}. 
-%\end{equation*}
-%By Wedin's $\sin\Theta$ theorem and Equation~\eqref{eq:lower:srQ}, we have
-%\begin{equation*}
-%    \|\sin\mTheta\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}},
-%\end{equation*}
-%and thus,
-%\begin{equation*}
-%    \left\|\mGamma^\top \mGammahat\right\| \geq \sqrt{1 - \frac{\sigma^2 \kappa^2 r \log n}{\left(\lambdastar_{\min}\right)^2}}.
-%\end{equation*}
 Combining the fact that $\|\mA^{-1}-\mB^{-1}\| \leq \|\mA^{-1}\|\|\mA-\mB\|\|\mB^{-1}\|$ with Equations~\eqref{eq:lower:srQ},~\eqref{eq:Ginv:op} and~\eqref{eq:Sighat2:op}, we have
 \begin{equation}\label{eq:G:op}
-\begin{aligned}
-    \left\|\mG - \mGamma \mSig^{-2} \mGamma^\top\right\| &\lesssim \left\|\mSighat^{-2}\right\| \left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top \right\|\left\|\mSig^{-2}\right\| 
-    \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}. 
-\end{aligned}
+    \left\|\mG - \mGamma \mSig^{-2} \mGamma^\top\right\| \lesssim \left\|\mSighat^{-2}\right\| \left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top \right\|\left\|\mSig^{-2}\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}. 
 \end{equation}
 
-\paragraph{Step 3: Bounds on $\mG_{\symm}$ and $\mPsihat$.}
+\noindent\emph{Step 3 (Bounds on $\mG_{\symm}$ and $\mPsihat$).}
 
 Recall the definition of $\mG_{\symm}$ in Equation~\eqref{eq:Gsymm:def}.
 By the triangle inequality, it follows from Equation~\eqref{eq:G:op} that
@@ -207,18 +178,8 @@ it follows from Lemma~\ref{lem:square-root-lipschitz} and Equation~\eqref{eq:Gsy
 \begin{equation}\label{eq:Gsymm:sqrt:op}
     \left\|\mPsihat - \mGamma \mSig^{-1} \mGamma^\top\right\| \lesssim \left\|\mG_{\symm} - \mGamma \mSig^{-2} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
 \end{equation}
-%Therefore, since the operator norm is unitarily invariant, we recall the definition of $\mPsihat$ in Equation~\eqref{eq:Psihat:def} and have 
-%\begin{equation} \label{eq:Psihat:op}
-%\begin{aligned}
-%    \left\|\mPsihat - \mGamma \mSig^{-1} \mGamma^\top \mGammahat_{\symm}\right\| &=
-%    \left\| \mGammahat_{\symm} \mSighat^{-1}_{\symm} - \mGamma \mSig^{-1} \mGamma^\top \mGammahat_{\symm} \right\| \\
-%    &= \left\|\mG_{\symm}^{1/2} - \mGamma \mSig^{-1} \mGamma^\top\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}},
-%\end{aligned}
-%\end{equation}
-%where the last inequality follows from Equation~\eqref{eq:Gsymm:sqrt:op}. 
-%Let $\mOhat := \mGamma^\top \mGammahat_{\symm}$, which is an orthonormal matrix in $\R^{r\times r}$.  
 
-\paragraph{Step 4: Bounding the $\ell_{2,\infty}$ norm.}
+\noindent\emph{Step 4 (Bounding the $\ell_{2,\infty}$ norm).}
 Now consider the bias-corrected estimator $\mU \mPsihat$, we have 
 \begin{equation} \label{eq:UhatPsihat:bound} \begin{aligned} 
     \left\|\mU \mPsihat - \mUstar \mR \mGamma^\top\right\|_{2,\infty} 
@@ -242,9 +203,7 @@ For the second right-hand term in Equation~\eqref{eq:UhatPsihat:bound}, recall t
 where inequality $(i)$ follows from Equation (50) in \cite{chen2021asymmetry} and inequality $(ii)$ follows from Lemma~\ref{lem:inf:series:bound}. 
 We obtain that with probability at least $1 - O(n^{-17})$, 
 \begin{equation*}
-\begin{aligned}
-\|\mE \mPsihat\|_{2,\infty} &\leq \left\|\mE\right\|_{2,\infty} \left\|\mPsihat\right\| \lesssim \frac{\sigma \kappa r\sqrt{\log^7 n}}{\lambdastar_{\min}},
-\end{aligned}
+\|\mE \mPsihat\|_{2,\infty} \leq \left\|\mE\right\|_{2,\infty} \left\|\mPsihat\right\| \lesssim \frac{\sigma \kappa r\sqrt{\log^7 n}}{\lambdastar_{\min}},
 \end{equation*}
 where the second inequality follows from Equation~\eqref{eq:Eil:entry:bound}. 
 Noting that $\mR \mGamma^\top \in \bbO_{r}$, we conclude that 
@@ -253,7 +212,7 @@ Noting that $\mR \mGamma^\top \in \bbO_{r}$, we conclude that
 \end{equation*}
 obtaining the desired bound.
 
-\paragraph{Supporting technical bounds.}
+\noindent\emph{Supporting technical bounds.}
 It remains for us to return to the bounds in Equations~\eqref{eq:UH1Ustar}  and~\eqref{eq:UWWU}. 
 To bound the term $\|\mU^\top \mW^{(1)\top} \mUstar\|$, we instead consider bounding $\|\mU^\top \mHtilde \mUstar\|$ for any $\mHtilde$ that satisfies the same assumptions as $\mH$. 
 The reason is that for any symmetric random matrix $\mW$, we can decompose $\mW = \mH_1 + \mH_2$, where $\mH_1$ contains the upper-triangular entries of $\mW$, and $\mH_2$ contains the strict lower-triangular entries of $\mW$. Both $\mH_1$ and $\mH_2$ satisfy the same set of assumptions as $\mH$ and one can use triangle inequality to control bounds involving $\mW$. 
@@ -266,9 +225,7 @@ Noting that
 \end{equation*}
 we have
 \begin{equation*}
-\begin{aligned}
-    \mU^\top \mHtilde \mUstar &= \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \mU^\top_{i,\cdot} \mU^{\star}_{j,\cdot} =: \sum_{i=1}^n \sum_{j=1}^n \mZ_{ij}. 
-\end{aligned}
+    \mU^\top \mHtilde \mUstar = \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \mU^\top_{i,\cdot} \mU^{\star}_{j,\cdot} =: \sum_{i=1}^n \sum_{j=1}^n \mZ_{ij}. 
 \end{equation*}
 Since
 \begin{equation*}

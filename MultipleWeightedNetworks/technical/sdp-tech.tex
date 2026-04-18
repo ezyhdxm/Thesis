@@ -3,61 +3,6 @@
 \label{sec:proof:sdp:key-lower}
 
 \begin{proof}
-%We prove a lightly more general result. Consider another SDP
-%\begin{equation*}
-%\begin{aligned}
-%\widetilde{\mZ}_{\mathrm{SDP}}=\underset{\mZ}{\arg \min } & \langle \E \mC, \mathbf{Z}\rangle %\\
-%\text { s.t. } & \mathbf{Z} \succeq 0 \\
-%& Z_{i i} \leq 1, \quad \forall i \in[n] \\
-%& Z_{i j} \geq 0, \quad \forall i, j \in[n] \\
-%& \langle\mathbf{I}, \mathbf{Z}\rangle=K \\
-%& \langle\mathbf{J}, \mathbf{Z}\rangle=K^2
-%\end{aligned}
-%\end{equation*}
-%where $\mC = (\mBstar + \mW) \circ (\mBstar + \mW)$. 
-%the previous SDP is equivalent to 
-%\begin{equation*}
-%\begin{aligned}
-%\widetilde{\mZ}_{\mathrm{SDP}}=\underset{\mZ}{\arg \max } & \left\langle \begin{pmatrix}
-%    \mJ_1 & \\
-%    & \mJ_2
-%\end{pmatrix}, \mathbf{Z} \right \rangle \\
-%\text { s.t. } & \mathbf{Z} \succeq 0 \\
-%& Z_{i i} \leq 1, \quad \forall i \in[n] \\
-%& Z_{i j} \geq 0, \quad \forall i, j \in[n] \\
-%& \langle\mathbf{I}, \mathbf{Z}\rangle=K \\
-%& \langle\mathbf{J}, \mathbf{Z}\rangle=K^2.
-%\end{aligned}
-%\end{equation*}
-%The solutions to this SDP is given by
-%\begin{equation} \label{eq:sdp-EC}
-%\begin{aligned}
-%    \widetilde{\mZ} = &\begin{pmatrix}
-%        \widetilde{\mZ}_1 & \\
-%        & \widetilde{\mZ}_2
-%    \end{pmatrix},\\
-%    \text { s.t. }  \widetilde{\mZ} \succeq 0, \quad
-%&\widetilde{Z}_{i i} \leq 1,  \forall i \in[n], \quad 
-%\widetilde{Z}_{i j} \geq 0, \forall i, j \in[n] \\
-%& \langle\mathbf{I}, \widetilde{\mZ}\rangle=K, \quad
-%\langle\mathbf{J}, \widetilde{\mZ}\rangle=K^2.
-%\end{aligned}
-%\end{equation}
-%Suppose that $\operatorname{tr}(\widetilde{\mZ}_1) = \alpha$ for some $0 \leq \alpha \leq m$, since $\mZtilde_1$ is positive semidefinite, we must have $\operatorname{tr}(\mZtilde_1) \geq 
-%\frac{1}{m} \vone_m^T\mZtilde_1 \vone_m$, and hence,
-%\begin{equation*}
-%    \left\langle \mZtilde_1, \mJ_1 \right\rangle \leq m \operatorname{tr} (\widetilde{\mZ}_{1}) = m\alpha. 
-%\end{equation*}
-%By the constrain that $\operatorname{tr}(\mZtilde) = K$, we have $\operatorname{tr}(\mZtilde_2) = K-\alpha$ and therefore,
-%\begin{equation*}
-%    \langle \mZtilde_2, \mJ_2 \rangle \leq K \operatorname{tr}(\mZtilde) = K(K-\alpha). 
-%\end{equation*}
-%Hence,
-%\begin{equation*}
-%    \langle \mZtilde, \mJ \rangle = \langle \mZtilde_1, \mJ_1 \rangle + \langle \mZtilde_2, \mJ_2 \rangle \leq K^2 - (K-m)\alpha.
-%\end{equation*}
-%When $K > m$, the only solution would be $\alpha = 0$, and thus, the only solution to Equation~\eqref{eq:sdp-EC} is $\mZstar$. 
-%Let $\mSig \in \R^{n\times n}$ denote the matrix of noise variances with entries $\Sigma_{ij} = \sigma^2_{ij}$. 
 Recall that $\mC = \mYtil \circ \mYtil$. 
 By optimality of $\mZhat$,
 \begin{equation} \label{eq:sdp:basic}
@@ -82,15 +27,6 @@ The expectation of $\mCo$ is given by
 \end{pmatrix} + \left(\mSig - \sigma_0^2 \mJ\right),
 \end{equation*}
 where $\mJ_1 \in \R^{m\times m}$ and $\mJ_2 \in \R^{K\times K}$ are matrices of all ones. 
-%By Equation~\eqref{eq:sdp:basic:basic}, 
-%\begin{equation*}
-%\left\langle \widehat{\mZ}-\mZstar, \mC - \E \mCo\right\rangle
-%\le
-%\left\langle \mZstar - \mZhat, \E \mCo\right\rangle .
-%\end{equation*}
-%Expanding $\E \mCo$ and
-%using the fact that $\langle \mZhat - \mZstar, \mJ \rangle = 0$ due to 
-%using the SDP constraint $\langle \mJ, \mZhat \rangle = \langle \mJ, \mZstar \rangle = K^2$, it follows that
 Combining \eqref{eq:sdp:basic} with $\langle\mJ,\widehat{\mZ}\rangle
 =\langle\mJ,\mZstar\rangle=K^2$ gives
 \begin{equation} \label{eq:sdp-i:I}
@@ -108,23 +44,7 @@ By the definition of $\mZstar$ in Equation~\eqref{eq:def:mZstar}, $\mZstar$ is a
     & \mJ_2
 \end{pmatrix} - \mJ \right\rangle = 0, \quad \langle\mJ,\widehat{\mZ}-\mZstar\rangle=0
 \end{equation*}
-%Additionally, by the constraint $\langle \mJ, \mZhat \rangle = K^2$ in Equation~\eqref{eq:prime:sdp}, we have
-%\begin{equation}\label{eq:sdp-i:III}
-%	\langle \mJ, \mZhat - \mZstar \rangle = 0. 
-%\end{equation}
 and hence Equation~\eqref{eq:sdp-i:I} implies that %
-%\begin{equation*}
-%\left\langle \widehat{\mZ}-\mZstar, \mC - \E \mCo\right\rangle
-%\le
-%\beta^2
-%\left\langle \mZhat,
-%	\begin{pmatrix} \mJ_1 & \\
-%    			& \mJ_2 \end{pmatrix}
-%	- \mJ \right\rangle
-%+ \langle \mZstar - \widehat{\mZ}, 
-%	\mSig - \sigma^2_0 \mJ\rangle .
-%\end{equation*}
-%Rearranging terms, it follows that 
 \begin{equation} \label{eq:sdp-key-upper-mid}
 \begin{aligned}
     2\sum_{i=1}^m \sum_{j=m+1}^n \widehat{Z}_{ij} &= \left\langle \mZhat, \mJ - \begin{pmatrix}
@@ -132,26 +52,9 @@ and hence Equation~\eqref{eq:sdp-i:I} implies that %
     & \mJ_2
 \end{pmatrix}\right\rangle  \\
 &\leq \frac{1}{\beta^2} \langle \mZstar - \widehat{\mZ}, \mC - \E \mCo + \mSig - \sigma^2_0 \mJ\rangle. %\frac{1}{\beta^2}\left\langle \mZhat, \mBstar \circ \mBstar - \beta^2\begin{pmatrix}
-%    \mJ_1 & \\
-%    & \mJ_2
-%\end{pmatrix}
-%\right\rangle.
 \end{aligned}
 \end{equation}
-%Noting that by Equation~\eqref{eq:B-more-and-more-general}, one can verify that 
-%\begin{equation*}
-%    \frac{1}{\beta^2}\left\langle \mZstar - \mZhat, \mBstar \circ \mBstar - \beta^2\begin{pmatrix}
-%    \mJ_1 & \\
-%    & \mJ_2
-%\end{pmatrix}\right\rangle \leq 0,
-%\end{equation*}
-%therefore, we conclude from Equation~\eqref{eq:sdp-key-upper-mid} that 
-%\begin{equation} \label{eq:sdp-key-upper-1}
-%    2\sum_{i=1}^m \sum_{j=m+1}^n \widehat{Z}_{ij} \leq \frac{1}{\beta^2} \langle \mZstar - \widehat{\mZ}, \mC - \E \mC^{(1)}\rangle.
-%\end{equation}
 Applying Lemma~\ref{lem:Zhat-l1} to the left hand side of Equation~\eqref{eq:sdp-key-upper-mid} %and 
-%combining Equation~\eqref{eq:sdp-important-observe} with the left hand side of Equation~\eqref{eq:sdp-key-upper-mid}, %
-% \left\|\mZhat - \mZstar \right\|_1 < 5 \sum_{i=1}^m \sum_{j=m+1}^n \Zhat_{ij}, which is all you need for this next step, no?
 \begin{equation*}
 \|\mZhat - \mZstar\|_1 
 \leq \frac{5}{2\beta^2} \left\langle\mZstar-\mZhat, \mC-\E \mCo + \mSig - \sigma^2_0 \mJ\right\rangle,
@@ -184,30 +87,13 @@ Applying H\"{o}lder's inequality, and using the fact that $\|\mZhat - \mZstar\|_
 
 By construction of $\mBstar$ and conditioning on
 $\|\mDeltatil\|_{\F}\le C\sigma\sqrt{rn}$,
-%\begin{equation*}
-%\|\mDeltatil \circ \mBstar\|_1
-%\leq \beta \|\mDeltatil\|_1
-%\leq \beta n \|\mDeltatil\|_{\F} \lesssim \sigma \beta r^{1/2}n^{3/2}.
-%\end{equation*}
 \[
 \|\mDeltatil\circ\mBstar\|_1\lesssim \sigma\beta r^{1/2}n^{3/2},
 \qquad
 \|\mDeltatil\circ\mDeltatil\|_1\lesssim \sigma^2 nr,
 \]
-%where the last inequality follows from the conditioning on $\{\|\mDeltatil\|_{\F} \leq C \sigma \sqrt{r n}\}$.
-%Additionally, we have
-%$\|\mDeltatil \circ \mDeltatil\|_{1} = \|\mDeltatil\|_\F^2
-%	\lesssim \sigma^2 n r$
 and Assumption~\ref{assump:homoscedastic} gives 
 $\|\mSig - \sigma^2_0 \mJ\|_1 \lesssim \sigma^2 n^{3/2}$ .
-%Conditioned on the event $\{\|\mDelta\|_\infty \leq C\sigma \kappa^2\mu r n^{-1/2}\log^{1/2} n\}$, we have 
-%\begin{equation*}
-%\begin{aligned}
-%    &\frac{1}{\beta^2}\left(\|\mDelta \circ \mBstar\|_{\infty} + \|\mDelta\circ \mDelta\|_{\infty} + \|\mSig - \sigma^2 \mJ\|_{\infty}\right)\\
-%    &\lesssim \frac{\sigma \kappa^2 \mu r}{\beta} \sqrt{\frac{\log n}{n}} + \frac{\sigma^2 \kappa^4 \mu^2 r^2}{\beta^{2}} \cdot \frac{\log n}{n} + \frac{L\sigma}{\beta^2} \sqrt{\frac{\log(n/m)}{n}} = o(1),
-%\end{aligned}
-%\end{equation*}
-%where the last equality holds from the assumption that $\kappa^2 \mu r=o\left(\frac{\beta}{\sigma}\sqrt{\frac{n}{\log n}}\right)$. 
 Applying the triangle inequality yields %it follows that
 \begin{equation*}
 \left\|\mDeltatil\circ \mBstar + \mDeltatil\circ \mDeltatil 
@@ -221,31 +107,7 @@ Applying this bound to Equation~\eqref{eq:l1-bound-mid} completes the proof:
 \begin{equation*}
     \|\mZhat - \mZstar\|_1 \lesssim \frac{1}{\beta^2} \left| \left\langle\mZstar-\mZhat, \mCo - \E \mCo + 2\mDeltatil \circ \mWtilo \right\rangle \right| + \frac{\sigma^2 n^{3/2} + \sigma^2 n r}{\beta^2} + \frac{\sigma r^{1/2} n^{3/2}}{\beta}. 
 \end{equation*}
-% conditioned on the event $\{\|\mDelta\|_\infty \leq C\sigma \kappa^2\mu r n^{-1/2}\log^{1/2} n\}$.
-%as we set out to show.
 \end{proof}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 \subsubsection{Weak Bound by Grothendieck's inequality: Proof of Lemma \ref{lem:Grothendieck:bound}}
 \label{sec:proof:sdp:grothendieck}
@@ -287,7 +149,6 @@ By Assumption~\ref{assump:noise} on the magnitude of $\mWtilo$, we have
     \lesssim L^2, \quad \text{and} \quad \E X_{ij}^2 
     \leq \E (\Wtilo_{i j})^4 \leq L^2 \sigma^2. 
 \end{equation*}
-%Noting that the moment generating function of $X_{ij}$ are bounded by the moment generating function of $\chi^2_1$ random variables, we can apply the $\chi^2$ tail bound in Lemma \ref{lem:chi-sq-concen} and obtain
 Applying Bernstein's inequality stated in Lemma~\ref{lem:bern-ineq}, for any $t < n^2 \sigma^2$,
 \begin{equation*}
 \Pr\left[ \left|\sum_{1\leq i\leq j \leq n} X_{ij}\right| \geq t\right]
@@ -338,16 +199,9 @@ Applying Equations~\eqref{eq:W-C1-groth} and~\eqref{eq:BW-C1-groth} to Equation~
 For $\alpha_2$, applying Grothendieck's inequality again,
 \begin{equation} \label{eq:alpha2:groth}
 \alpha_2
-%=\left|\langle \mZhat-\mZstar, \mDeltatil \circ \mWtilo \rangle \right|
 \lesssim \max_{\vx, \vy \in \{\pm\}^{n}} 
   \left|\sum_{1\leq i,j \leq n} \Deltatil_{ij} \Wtilo_{ij} x_i y_j\right|.
 \end{equation}
-%Noting that $\sum_{1\leq i,j \leq n} |\Deltatil_{ij}| W_{ij} \sim N(0, \sigma^2\|\mDelta\|_F^2)$,
-%it follows that with probability at least $1 - O(n^{-7})$
-%\begin{equation}\label{eq:Delta-W-groth}
-%    \left|\langle \widehat{\mZ}-\mZstar, \mDelta \circ \mW \rangle \right| \leq 4 \sigma\|\mDelta\|_F\sqrt{n} + C %\sigma\|\mDelta\|_F\sqrt{\log n} \leq C\sigma^2 r^{1/2} n
-%\end{equation}
-%conditioned on $\{\|\mDelta\|_F \leq C\sigma \sqrt{r n}\}$.
 Conditioning on the event
 $\{\|\mDeltatil\|_\F \le C\sigma\sqrt{rn}\}\cap\{\|\mDeltatil\|_\infty\le C\sigma\}$,
 each summand is bounded by $\|\mDeltatil\|_\infty L$ with variance proxy
@@ -359,33 +213,6 @@ $\sigma^2\|\mDeltatil\|_\F^2$. Bernstein's inequality and a union bound give, wi
 \lesssim \sigma^2 n^{3/2},
 \end{equation}
 where the last step uses $r\le n$ and Equation~\eqref{eq:L-sigma}.
-%Noting that 
-%\begin{equation*}
-%\left|\Deltatil_{ij} \Wtilo_{ij} x_i y_j\right|
-%\leq \|\mDeltatil\|_{\infty} L 
-%\quad \text{and} \quad
-%\E \left(\Deltatil_{ij} \Wtilo_{ij} x_i y_j\right)^2 
-%\leq \Deltatil_{ij}^2 \sigma^2,
-%\end{equation*}
-%applying Bernstein's inequality as stated in Lemma~\ref{lem:bern-ineq} yields that for any $t > 0$,
-%\begin{equation*}
-%\Pr\left[ \left|\sum_{1\leq i\leq j \leq n} 
-%		\Deltatil_{ij} \Wtilo_{ij} x_i y_j\right| \geq t\right]
-%\leq 2 \exp \left( -c \min\left\{ \frac{t}{\|\mDeltatil\|_{\infty} L}, 
-%			\frac{t^2}{\sigma^2 \|\mDelta\|_\F^2}\right\} \right).
-%\end{equation*}
-%Applying the union bound and choosing a suitable $t$, it follows that with probability at least $1 - O(n^{-40})$ 
-%\begin{equation*} \begin{aligned}
-%    \max_{\vx, \vy \in \{\pm 1\}^n}\left|\sum_{1\leq i\leq j \leq n} \Deltatil_{ij} \Wtilo_{ij} x_i y_j\right| &\lesssim \max \left\{ L n \|\mDeltatil\|_{\infty}, \sigma \|\mDeltatil\|_\F \sqrt{n} \right\} \lesssim \max \left\{ \sigma L n, \sigma^2 n r^{1/2} \right\}\\
-%    &\lesssim \sigma^2 n^{3/2}
-%\end{aligned} \end{equation*}
-%where the second inequality holds as we conditioned on the event $\{\|\mDeltatil\|_{\F} \leq C\sigma \sqrt{r n}\} \cap \{\|\mDeltatil\|_{\infty} \leq C \sigma\}$, the last inequality follows from Equation~\eqref{eq:L-sigma} and the fact that $r \leq n$.
-%Applying this bound to Equation~\eqref{eq:alpha2:groth} yields
-%\begin{equation} \label{eq:alpha2:bound}
-%\alpha_2
-%=\left|\langle \mZhat-\mZstar, \mDeltatil \circ \mWtilo \rangle \right|
-%\lesssim \sigma^2 n^{3/2}. 
-%\end{equation}
 
 Applying Equations~\eqref{eq:C1-groth-concen} and~\eqref{eq:alpha2:bound} to Equation~\eqref{eq:Grothendieck:triangle}
 \begin{equation} \label{eq:Grothendieck:final}
@@ -396,19 +223,7 @@ Applying Equations~\eqref{eq:C1-groth-concen} and~\eqref{eq:alpha2:bound} to Equ
 \end{equation}
 with probability at least $1 - O(n^{-40})$ %conditioned on the event $\{\|\mDeltatil\|_{\F} \leq C\sigma \sqrt{r n}\} \cap \{\|\mDeltatil\|_{\infty} \leq C \sigma\}$, 
 as we set out to show, where the last inequality follows from Equation~\eqref{eq:L-sigma}.
-%\begin{equation*}
-%\begin{aligned}
-%    \left|\langle \mZhat-\mZstar, \mCo - \E \mCo + 2\mDeltatil \circ \mW\rangle\right| &\leq \left|\langle \widehat{\mZ}-\mZstar, \mC^{(1)} - \E \mCo\rangle\right| + \left|\langle \mZhat-\mZstar, 2\mDeltatil \circ \mWtilo\rangle\right| \\
-%    &\lesssim \sigma n^{3/2} (\beta \vee L)
-%\end{aligned}
-%\end{equation*}
 \end{proof}
-
-
-
-
-
-
 
 \subsubsection{\texorpdfstring{Control of $S_1$}{Control of S1}: Lemma \ref{lem:S1:bound} and Proof} \label{subsec:lem:S1:bound}
 
@@ -424,13 +239,10 @@ Under the conditions in Lemmas~\ref{lem:key-lower} and~\ref{lem:Grothendieck:bou
 \end{equation}
 holds for some sufficiently large constant $C > 0$.
 Then with probability at least $1 - O(n^{-7})$, the quantity $S_1$ defined in Equation~\eqref{eq:S1:define} satisfies
-\begin{equation*} \begin{aligned}
-|S_{1}|
-%&\lesssim  (\beta + \|\mDelta\|_{\infty}) \sigma \lceil \varepsilon / K\rceil \sqrt{K \log (K^2 / \varepsilon)} + \sigma^2 \lceil \varepsilon / K\rceil \sqrt{K \log (K^2 / \varepsilon)}\\
-&\lesssim \sigma \|\mZhat - \mZstar\|_1 
+\begin{equation*}
+|S_{1}| \lesssim \sigma \|\mZhat - \mZstar\|_1 
 \left(\beta \sqrt{\frac{r(\mut \vee \log n)}{n}} + \sigma \frac{r (\mut \vee \log n)}{n}
-+ L \sqrt{\frac{\log \left(n^2 \|\mZhat - \mZstar\|_1^{-1}\right)}{n}}\right) 
-\end{aligned}
++ L \sqrt{\frac{\log \left(n^2 \|\mZhat - \mZstar\|_1^{-1}\right)}{n}}\right) .
 \end{equation*}
 \end{lemma}
 \begin{proof}
@@ -444,35 +256,14 @@ Recalling the definition of $S_1$ and applying the triangle inequality, we have
 \end{equation}
 We remind the reader that $\calP_T$ is defined in Equation~\eqref{eq:calP:define}.
 
-%Let 
-%\begin{equation*}
-%	\varepsilon_0 := \|\mZhat - \mZstar\|_1. 
-%\end{equation*}
-%Applying this bound to Equation~\eqref{eq:S1:start},
-%\begin{equation}\label{eq:S1:basecamp}
-%|S_1|
-%\lesssim \left| \left \langle \mZstar-\mZhat, \calP_T\left(\mC - \E \mCo\right)%
-%	 \right \rangle \right|
-%+ \sigma^2  \lceil \varepsilon_0 / K\rceil \sqrt{n} .
-%\end{equation}
-
 Consider two upper-triangular matrices:
 $\mXi^{(1)} = [\xi^{(1)}_{ij}] \in \R^{n \times n}$ with entries
 \begin{equation} \label{eq:def:xi1}
 \xi^{(1)}_{ij} = 2(\Deltatil_{ij} + B^\star_{ij}) \Wtilo_{ij} \mathbbm{1} \{i \leq j\}
-%\begin{cases}
-%    2(\Deltatil_{ij} + B^\star_{ij}) \Wtilo_{ij} & \text{ if } 1\leq i < j \leq n\\
-%    0 & \text{ otherwise } \\
-%\end{cases}
 \end{equation}
 and $\mXi^{(2)} = [\xi^{(2)}_{ij}] \in \R^{n \times n}$ with entries
 \begin{equation} \label{eq:def:xi2}
 \xi^{(2)}_{ij} = \left((\Wtilo_{ij})^2 - \sigma^2_{ij}\right) \mathbbm{1} \{i < j\} + \frac{1}{2}\left((\Wtilo_{ii})^2 - \sigma^2_{ii}\right) \mathbbm{1} \{i = j\}
-%\begin{cases}
-%    (\Wtilo_{ij})^2 - \sigma^2_{ij} & \text{ if } 1\leq i < j \leq n\\
-%    \frac{1}{2}(\Wtilo_{ii})^2 - \frac{1}{2}\sigma^2_{ii} & \text{ if } 1\leq i = j \leq n \\
-%    0 & \text{ if } 1\leq j < i \leq n .
-%\end{cases}
 \end{equation}
 Expanding out the Hadamard products, one may verify that
 \begin{equation*}
@@ -515,14 +306,9 @@ Throughout the proof, we will frequently use the equalities
 \begin{equation*}
     \left\langle \mA_1, \mA_2 \mA_3\right\rangle = \tr(\mA_1^\top \mA_2 \mA_3) = \tr(\mA_3 \mA_1^\top \mA_2) = \langle \mA_1 \mA_3^\top, \mA_2\rangle 
 \end{equation*}
-%and
-%\begin{equation*}
-%    \left \langle \mA_1, \mA_2 \right \rangle = \tr(\mA_1^\top \mA_2) = \tr(\mA_2^\top \mA_1) = \left \langle \mA_2, \mA_1 \right \rangle
-%\end{equation*}
 which holds for any compatible matrices $\mA_1, \mA_2$ and $\mA_3$.
 
 Recalling the definition of $S_{11}$ from Equation~\eqref{eq:def:S1parts}, the definition of $\calP_T$ in Equation~\eqref{eq:calP:define} and $K=n-m$, we have
-%For the term $S_{11}$, by the definition of $\calP_T$, we have
 \begin{equation*} \begin{aligned}
 S_{11}
 &= \left\langle\mZstar-\mZhat, 
@@ -534,8 +320,6 @@ S_{11}
 	\frac{ \mZstar\mXi^{(1)}\mZstar}{K^2} 
 		+ \frac{\mZstar\mXi^{(1)\top} \mZstar}{K^2}
 	\right\rangle.\\
-    %&= 2\left\langle\mathbf{Z}^{\star}-\widehat{\mathbf{Z}},\mathbf{Z}^{\star} \mXi^{(1)}/K + \mathbf{Z}^{\star}\mXi^{(1)\top} /K \right\rangle
-    %- 2\left\langle\left(\mathbf{Z}^{\star}-\widehat{\mathbf{Z}}\right) \mZstar/K, \mathbf{Z}^{\star} \mXi^{(1)}/K\right\rangle.
 	&= 
 2 \left\langle\mZstar-\mZhat,
 	\frac{\mZstar}{K} \mXi^{(1)} + \frac{\mZstar}{K}\mXi^{(1)\top} 
@@ -544,34 +328,13 @@ S_{11}
 		\frac{\mZstar}{K} \mXi^{(1)} \right\rangle
 \end{aligned} \end{equation*}
 where the last equality follows from the fact that
-\begin{equation*} \begin{aligned}
+\begin{equation*}
 \left\langle\mZstar-\mZhat, \frac{1}{K^{2}}\mZstar \mXi^{(1) \top} \mZstar
 	\right\rangle = \left\langle\mZstar-\mZhat, 
 	 \frac{1}{K^2} \mZstar \mXi^{(1)} \mZstar\right\rangle
 = \left\langle \left(\mZstar-\mZhat\right) \frac{ \mZstar }{K},
-		 \frac{\mZstar}{K} \mXi^{(1)} \right\rangle
-\end{aligned}
+		 \frac{\mZstar}{K} \mXi^{(1)} \right\rangle .
 \end{equation*}
-%and
-%\begin{equation*} \begin{aligned}
-%\left\langle\mZstar-\mZhat, \frac{1}{K^{2}}\mZstar \mXi^{(1) \top} \mZstar
-%	\right\rangle 
-%&= \left\langle \frac{1}{K} \mZstar \mXi^{(1)}, 
-%		\frac{1}{K} \left(\mZstar-\mZhat\right) \mZstar
-%	\right\rangle \\
-%&=\left\langle\left(\mZstar-\mZhat\right) \frac{ \mZstar }{K},
-%		\frac{ \mZstar }{K} \mXi^{(1)} \right\rangle,
-%\end{aligned} \end{equation*}
-%we have 
-%\begin{equation*}
-%S_{11}
-%= 
-%2 \left\langle\mZstar-\mZhat,
-%	\frac{\mZstar}{K} \mXi^{(1)} + \frac{\mZstar}{K}\mXi^{(1)\top} 
-%	\right\rangle 
-%-2\left\langle\left(\mZstar-\mZhat\right) \frac{\mZstar}{K}, 
-%		\frac{\mZstar}{K} \mXi^{(1)} \right\rangle.
-%\end{equation*}
 Hence, by the triangle inequality, it holds that %with probability at least $1 - O(n^{-40})$ that 
 \begin{equation} \label{eq:S1parts:S11:expand}
 \begin{aligned}
@@ -596,36 +359,10 @@ and by a similar argument,
 		\frac{ \mZstar \mXi^{(2)}}{K} \right\rangle\right|.
 \end{aligned}
 \end{equation}
-%For any matrix $\mA$ such that $\|\mA\|_{\infty} \leq 1$ and $\|\mA\|_{1} \leq \tau$, 
-%it follows that for $\ell = 1$ and $2$, 
-%\begin{equation*}
-%\begin{aligned}
-%    \frac{1}{K}\langle \mA, \mZstar \mXi^{(\ell)} \rangle &= \frac{1}{K} \sum_{1\leq i,j \leq n} A_{ij} \sum_{k=1}^n  Z_{ik}^\star \xi_{kj}^{(\ell)}\\
-%    &= \sum_{j=1}^n \left(\sum_{i=m+1}^n A_{ij} / K\right) \sum_{k=m+1}^n \xi_{kj}^{(\ell)}.\\
-%\end{aligned}
-%\end{equation*}
 
 Recalling the definitions of the matrices $\mXi^{(1)}$ and $\mXi^{(2)}$ from Equations~\eqref{eq:def:xi1} and~\eqref{eq:def:xi2}, define the random variables
 $X^{(\ell)}_j = |\sum_{k=m+1}^n \xi^{(\ell)}_{kj}|$ 
 for $j \in [n]$ and $\ell \in \{1,2\}$.
-%and let $a_j := \left|\sum_{i=m+1}^n A_{ij}\right| / K$ for $j \in [n]$. It follows that
-%\begin{equation}\label{eq:reduce-to-order}
-%\begin{aligned}
-%    \frac{1}{K}\langle \mA, \mZstar \mXi^{(\ell)} \rangle &\leq \sum_{j=1}^n a_j X^{(\ell)}_j \leq \sum_{j=1}^{\lceil \sum_{i=1}^n a_i \rceil} X^{(\ell)}_{(j)} \leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X^{(\ell)}_{(j)}. 
-%\end{aligned}
-%\end{equation}
-%We also have that 
-%\begin{equation*}
-%    \left(\frac{1}{K} \mZstar \mA\right)_{ij} = \frac{1}{K} \sum_{k=1}^n Z^\star_{ik} A_{kj} \leq \|\mA\|_{\infty} \leq 1,
-%\end{equation*}
-%and
-%\begin{equation*}
-%\begin{aligned}
-%    \sum_{i=1}^n \sum_{j=1}^n \left(\frac{1}{K} \mZstar \mA\right)_{ij} &= \frac{1}{K}\sum_{i=1}^n \sum_{j=1}^n \sum_{k=1}^n Z^\star_{ik} A_{kj} = \sum_{j=1}^n \sum_{k=1}^n A_{kj} \left(\sum_{i=1}^n Z^\star_{ik} / K\right)\\
-%    &\leq \|\mA\|_1 \leq \varepsilon_0. 
-%\end{aligned}
-%\end{equation*}
-%Therefore, we also have $\|\mZstar\mA/K\|_{\infty} \leq 1$ and $\|\mZstar\mA/K\|_{1} \leq \varepsilon_0$.
 Let 
 $
 \varepsilon_0 = \|\mZstar - \mZhat\|_{1}. 
@@ -644,19 +381,6 @@ and
 \!\leq\! \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X^{(\ell)}_{(j)}.
 \end{equation}
 The terms involving $\mXi^{(\ell)\top}$ in $S_{11}$ and $S_{12}$ can be controlled similarly.
-%Recall that the sub-exponential norm for a random variable $Y \in \R$ is defined as 
-%    \begin{equation*}
-%        \|Y\|_{\psi_1} :=\inf \{t>0: \mathbb{E} \exp (|Y| / t) \leq 2\}.
-%    \end{equation*}
-%One can verify that conditioned on $\mDelta$, 
-%\begin{equation*}
-%    \max_{i\in [K], j\in[n]} \|\xi^{(1)}_{ij}\|_{\psi_1} \leq C \left(\beta + \|\mDelta\|_{\infty}\right)\sigma 
-%\end{equation*}
-%and
-%\begin{equation*}
-%    \max_{i\in [K], j\in[n]} \|\xi^{(2)}_{ij}\|_{\psi_1} \leq C \sigma^2 
-%\end{equation*}
-%for some constant $C > 0$. 
 Following the assumptions in Lemma \ref{lem:key-lower} and \ref{lem:Grothendieck:bound}, we have $\varepsilon_0/K = o_{\Pr}(n)$. 
 Hence, the conditions in Lemma~\ref{lem:order-statistics-bound} are satisfied with high probability. 
 Two applications of Lemma~\ref{lem:order-statistics-bound}, one with
@@ -694,67 +418,33 @@ Applying the above two displays to Equations~\eqref{eq:S1:S11S12:intermezzo} and
 	\frac{ \log^{1/2} \frac{n^2}{\varepsilon_0} }{\sqrt{n}},
 \end{equation}
 where the last inequality follows from the growth rate conditions in Lemma~\ref{lem:key-lower}.
-%\begin{equation*}
-%    \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X^{(1)}_{(j)} \leq C_0 (\beta + \|\mDelta\|_{\infty}) \sigma \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)}
-%\end{equation*}
-%and
-%\begin{equation*}
-%    \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X^{(2)}_{(j)} \leq C_0 \sigma^2 \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)},
-%\end{equation*}
-%conditioned on $\{\|\mDelta\|_{\infty} \leq C \sigma \kappa^2 \mu r n^{-1 / 2} \log ^{1 / 2} n, \|\mDelta\|_F \leq C\sigma\sqrt{r n}\}$.
-%Similarly, we also have with probability at least $1 - O(n^{-7})$ that 
-%\begin{equation*}
-%    \frac{1}{K}\langle \mA, \mZstar \mXi^{(1)T} \rangle \leq C_0 (\beta + \|\mDelta\|_{\infty}) \sigma \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)}
-%\end{equation*}
-%and
-%\begin{equation*}
-%    \frac{1}{K}\langle \mA, \mZstar \mXi^{(2)T} \rangle \leq C_0 \sigma^2 \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)}.
-%\end{equation*}
 
-%%%%%
-%
-% Starting the S_{13} bound
-%
-%%%%
 By the triangle inequality, we have
-\begin{equation} \label{eq:S1:S13:tri} \begin{aligned}
+\begin{equation} \label{eq:S1:S13:tri}
 \left|S_{13}\right| \lesssim 
 \left|\left\langle\mZstar-\mZhat,
 	\calP_{T}(\mDeltatil \circ \mDeltatil)\right\rangle\right| 
 + \left|\left\langle\mZstar-\mZhat, 
 	\calP_{T}(\mDeltatil \circ \mBstar)\right\rangle\right|.
-\end{aligned} \end{equation}
+\end{equation}
 To bound the first of these terms, we expand the definition of $\calP_T$ and apply the triangle inequality to obtain
 \begin{equation*}
-\begin{aligned}
-&\left|\left\langle\mZstar-\mZhat,
+\left|\left\langle\mZstar-\mZhat,
 	\calP_{T}(\mDeltatil \circ \mDeltatil)\right\rangle\right|
-%&~~\le
-%\left| \left\langle\mZstar-\mZhat,
-%	\frac{\mZstar}{K} (\mDeltatil \circ \mDeltatil)\right\rangle \right|
-%+ \left| \left\langle\mZstar-\mZhat,
-%	(\mDeltatil \circ \mDeltatil)\frac{\mZstar}{K} \right\rangle \right|
-%+ \left| \left\langle\mZstar-\mZhat,
-%	\frac{\mZstar(\mDeltatil \circ \mDeltatil)\mZstar}{K^2} \right\rangle
-%	\right| \\
 \le 2
 \left| \left\langle\mZstar-\mZhat, 
 		\frac{\mZstar}{K}(\mDeltatil \circ \mDeltatil) 
 	\right\rangle \right|
 + \left| \left\langle \left(\mZstar-\mZhat\right)\frac{\mZstar}{K},
 	\frac{\mZstar}{K}(\mDeltatil \circ \mDeltatil) \right\rangle \right|.
-\end{aligned} 
 \end{equation*}
 Let $X^{(3)}_j = \sum_{i=m+1}^n \Deltatil_{ij}^2$ for $j \in [n]$. 
 Applying Lemma~\ref{lem:reduce-to-order}, we have
-\begin{equation} \label{eq:S1:S13:part1} \begin{aligned}
+\begin{equation} \label{eq:S1:S13:part1}
 \left|\left\langle\mZstar-\mZhat, \calP_{T}(\mDeltatil \circ \mDeltatil)\right\rangle\right| 
-%&\lesssim 
-%\left|\left\langle\mZstar-\mZhat, \mZstar (\mDeltatil \circ \mDeltatil) / K\right\rangle\right| + \left|\left\langle \left(\mZstar-\mZhat\right) \mZstar / K, \mZstar (\mDeltatil \circ \mDeltatil) / K \right\rangle\right|\\
-&\lesssim \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)}^{(3)} 
+\lesssim \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)}^{(3)} 
 \lesssim \lceil \varepsilon_0 / K\rceil \|\mDeltatil\|_{2,\infty}^2  \lesssim \sigma^2 r (\mut \vee \log n) \lceil \varepsilon_0 / K\rceil,
-\end{aligned}
-\end{equation} %YH: only need conditioned on Delta. 
+\end{equation}
 where the last inequality follows from Equation~\eqref{eq:event:S1:delta}. 
 
 Similarly, for the second term in Equation~\eqref{eq:S1:S13:tri},
@@ -841,55 +531,7 @@ Since $\sigma \leq L$ by Equation~\eqref{eq:L-sigma}, applying Equations~\eqref{
 \end{equation*} 
 Taking $\varepsilon_0 = \|\mZstar - \mZhat\|_1$ into the above bound yields the desired result. 
 
-
-%I think one of the other lemmas in this section handles that?
-
-%\begin{equation*}
-%    \frac{1}{K}\langle \mA, \mZstar (\mW \circ \mW - \sigma^2 \mJ) \rangle \leq C_0 \sigma^2 \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)}
-%\end{equation*}
-%and
-%\begin{equation*}
-%    \frac{1}{K}\langle \mA, \mZstar (\mBstar \circ \mW)  \rangle \leq C_0 \beta \sigma \lceil \varepsilon_0 / K\rceil \sqrt{K \log (K^2 / \varepsilon_0)}
-%\end{equation*}
-%holds for all $\mA$ such that $\|\mA\|_{\infty} \leq 1$ and $\|\mA\|_{1} \leq \varepsilon_0$.
-
-%Thus, if we set $\varepsilon_0 = \|\mZstar - \mZhat\|_1$, it follows that with probability at least $1 - O(n^{-7})$, 
-%\begin{equation*}
-%    S_1 \lesssim \frac{(\sigma+\beta) \sigma \varepsilon_0}{K} \sqrt{K \log (K^2 / \varepsilon_0)}.
-%\end{equation*}
-
 \end{proof}
-
-
-
-
-
-
-
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   Lemma \ref{lem:S2:bound}   %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 \subsubsection{\texorpdfstring{Control of $S_2$}{Control of S2}: Lemma \ref{lem:S2:bound} and Proof}
 
@@ -924,15 +566,6 @@ Expanding the definition of $S_2$,
 \end{aligned}
 \end{equation}
 where the last inequality holds by the matrix Hölder inequality and the fact that $\calP_{T^\perp}(\mZhat) \succeq 0$. 
-%Combining with Lemma \ref{lem:A-circ-W-op} and \ref{lem:chi-square-op}, we obtain that with probability at least $1 - O(n^{-7})$ 
-%\begin{equation*}
-%\begin{aligned}
-%    &\|\mC^{(1)}-\E \mC^{(1)} + 2\mDelta\circ \mW\| \\
-%    \lesssim ~&\sigma \|\mDelta\|_{2, \infty} + \sigma \|\mDelta\|_{\infty}\sqrt{\log n} + \sigma \|\mBstar\|_{2,\infty} + \sigma \|\mBstar\|_{\infty}\sqrt{\log n} + \sigma^2 \sqrt{n}\\
-%    \lesssim ~& \sigma \|\mDelta\| + \sigma \|\mDelta\|_{\infty}\sqrt{\log n} + \sigma \beta \sqrt{n} + \sigma^2 \sqrt{n}
-%    \leq C\sigma^2 \sqrt{n},
-%\end{aligned}
-%\end{equation*}
 By the triangle inequality,
 \begin{equation} \label{eq:CEC1:bigtri}
 \left\|\mC - \E \mCo\right\| 
@@ -943,22 +576,15 @@ By the triangle inequality,
 
 By basic properties of matrix norms,
 \begin{equation} \label{eq:CEC1:term1}
-\begin{aligned}
-\|\mDeltatil \circ \mDeltatil\| &\leq \|\mDeltatil \circ \mDeltatil\|_\F 
-%= \left(\sum_{1\leq i,j \leq n} \Deltatil_{ij}^4 \right)^{1/2}
+\|\mDeltatil \circ \mDeltatil\| \leq \|\mDeltatil \circ \mDeltatil\|_\F 
 \leq \|\mDeltatil\|_{\infty} \|\mDeltatil\|_\F 
 \lesssim \sigma^2 \mut^{1/2} r^{3/2} \left(\mut \vee \log n\right)^{1/2}.
-\end{aligned} \end{equation}
+\end{equation}
 By Assumption~\ref{assump:noise},
 \begin{equation*}
 \left|(\Wtilo_{ij})^2 - \sigma_{ij}^2\right| \leq 2L^2 \quad \text{and} \quad \E \left((\Wtilo_{ij})^2 - \sigma_{ij}^2\right)^2 \leq \sigma^2 L^2 .
 \end{equation*}
 The matrix version of Bernstein's inequality, as stated in Theorem~\ref{thm:bernstein}, implies that %for any $t > 0$,
-%\begin{equation*}
-%\Pr\left[ \|\mWtilo \circ \mWtilo - \mSig\| \geq 4\sigma L \sqrt{n} + t\right]
-%\leq n \exp\left(-\frac{c t^2}{L^4}\right).
-%\end{equation*}
-%Taking $t = C L^2 \log^{1/2} n$ for suitably large constant $C$, 
 with probability at least $1-O(n^{-8})$,
 \begin{equation} \label{eq:CEC1:term2}
 \|\mWtilo \circ \mWtilo - \mSig\| 
@@ -1009,44 +635,4 @@ Applying Lemma~\ref{lem:S2-aux},
 \end{equation*}
 By $K = n-m$ and $m < n/3$, the above bound implies the result stated in Lemma~\ref{lem:S2:bound}.  
 \end{proof}
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

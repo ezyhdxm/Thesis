@@ -1,33 +1,11 @@
 
-%TODO: incorporate
-%Proofs are deferred to Section~\ref{apx:minimax:proofs}.
-
-%TODO: incorporate so that this meshes with the technical results below.
-%Before discussing computationally efficient methods to estimate $\Istar$, we first examine whether the lower bound in Equation~\eqref{eq:b-MLE-sufficient} is optimal in a minimax sense. %TODO: update after reorg.
-
 We establish minimax lower bounds for recovering the node support $\Istar$ under the symmetric noise model in Equation~\eqref{eq:mYtil:benchmark}.
-%We now turn to the case where Assumption~\ref{assump:homoscedastic} holds.
 Let $\veta^\star \in \{0,1\}^n$ denote the binary support indicator defined in \eqref{eq:selector:star}, and write
 $\veta_{\sim i}^\star = (\eta_j^\star)_{j \in [n]\setminus\{i\}}$.
-%As a concrete example, consider the task of determining whether $1$ belongs to the node support $\Istar$.
-%Given $\veta_{\sim 1}^\star$ and an observation $\mYtil$ drawn from the model in Equation~\eqref{eq:mYtil:benchmark}, recovering $\eta_1^\star$ reduces to the following binary hypothesis testing problem:
-%\begin{equation} \label{eq:hp-test-1}
-%    H_{1,0}: \eta_1^\star=0 \quad \text{vs} \quad H_{1,1}: \eta_1^\star = 1. 
-%\end{equation}                                                                 %Conditioned on knowing all elements of $\mBstar$ in $\Istar\backslash\{1\}$, the testing problem in Equation~\eqref{eq:hp-test-1} becomes equivalent to testing
-%\begin{equation*}
-%    H_{1,0}: (B^\star_{1j})_{j \in ([n]\backslash\Istar)\cup \{1\}} = 0 \quad \text{vs} \quad H_{1,1}: (B^\star_{1j})_{j \in ([n]\backslash\Istar)\cup \{1\}} \neq 0.
-%\end{equation*}
-%Consider the collection of hypothesis testing problems
 Support recovery is at least as hard as simultaneously solving the collection of conditional testing problems
-%\begin{equation*} 
-%    H_{i,0}: \eta_i^\star=0 \quad \text{vs} \quad H_{i,1}: \eta_i^\star = 1, \quad \text{ for } i =1,2,\dots n,
-%\end{equation*}
-%and note that this task is strictly harder than solving the corresponding set of conditional testing problems,                                                  
 \begin{equation*}
     H_{i,0}: \eta_i^\star=0 \quad \text{vs} \quad H_{i,1}: \eta_i^\star = 1, \quad \text{given } \veta_{\sim i}^\star, \quad \text{ for } i=1,2,\dots,n ,
 \end{equation*}
-%where one assumes knowledge of the inclusion or exclusion status of all nodes except node $i$.
-%Each of these conditional problems is equivalent to testing
 each of which is equivalent to testing whether node $i$ has any nonzero interaction with nodes outside the support,
 \begin{equation*}
     H_{i,0}: (B^\star_{ij})_{j \in ([n]\backslash\Istar)\cup \{i\}} = 0 \quad \text{vs} \quad H_{i,1}: (B^\star_{ij})_{j \in ([n]\backslash\Istar)\cup \{i\}} \neq 0. 
@@ -51,39 +29,6 @@ For any estimator $\vetahat \in [0,1]^n$ derived from the observation $\mYtil = 
 Since $\|\vetahat-\veta\|_{\rmH}\le n$, any bound of the form
 $\Pr(\vetahat\neq\veta)\le\alpha$ implies
 $\E_{\mB^\star}\|\vetahat-\veta\|_{\rmH}\le n\alpha$.
-%Thus, lower bounds on misclassification probability translate directly into lower bounds on expected Hamming error.
-%To facilitate the comparison between bounds on $\Pr\left(\vetahat \neq \veta\right)$ and bounds on the expected Hamming error $\E_{\mBstar} \|\vetahat - \veta\|_{\rmH}$, we note the following implication:
-%if $\Pr(\vetahat \neq \veta^\star) \leq \alpha$ for some $\alpha \in [0,1]$, then by the trivial upper bound $\|\veta^\star - \vetahat\|_{\rmH} \leq n$, we have
-%\begin{equation*}
-%\E_{\mBstar} \|\veta^\star - \vetahat\|_{\rmH}
-%\leq 0 \cdot \Pr\left[ \|\veta^\star - \vetahat \|_{\rmH} = 0 \right]
-%        + n ~\Pr\left[ \|\veta^\star - \vetahat\|_{\rmH} \neq 0 \right]
-%\leq n \alpha. 
-%\end{equation*}
-%    \begin{lemma}\label{lem:prob-to-hamming}
-%        If $\Pr(\vetahat \neq \veta^\star) \leq \alpha$ for some $\alpha \in [0,1]$, then
-%        \begin{equation*}
-%            \E_{\mB^\star} \|\veta^\star - \vetahat\|_{\rmH} \leq \alpha n. 
-%        \end{equation*}
-%    \end{lemma}
-%    \begin{proof}
-%        By definition, $\|\veta^\star - \vetahat\|_{\rmH} \leq n$, it follows that 
-%        \begin{equation*}
-%            \E_{\mB^\star} \|\veta^\star - \vetahat\|_{\rmH} \leq 0\cdot \Pr\{\|\veta^\star - \vetahat\|_{\rmH} = 0\} + n \Pr\{\|\veta^\star - \vetahat\|_{\rmH} \neq 0\}
-%            \leq n \alpha. 
-%        \end{equation*}
-%    \end{proof}
-    %\begin{equation*}
-    %    \vetahat_{\lambda, i} = \indic\{\alpha_i > 0\}, \quad \text{for } i\in [n],
-    %\end{equation*}
-    %and let $\veta^\star \in \{0,1\}^n$ be given by
-    %\begin{equation*}
-    %    \veta_{i}^\star = \indic\{i \in \Istar\}, \quad \text{for } i\in [n].
-    %\end{equation*}
-    %Define the Hamming distance between $\vetahat_{\lambda}$ and $\veta_{i}^\star$ as 
-    %\begin{equation*}
-    %    \|\veta^\star - \vetahat_{\lambda}\|_{\rmH} := \sum_{i=1}^n |\eta^\star_i - \hat{\eta}_{\lambda, i}|.
-    %\end{equation*}
 As a result, upper bounds on the misclassification probability $\Pr\left(\vetahat \neq \veta\right)$ can be translated into corresponding bounds on $\E_{\mBstar} \|\veta - \vetahat\|_{\rmH}$.
 Theorem~\ref{thm:symmetric:minimax} provides a minimax lower bound for the expected Hamming error over the parameter set $\calB_S(b,n,m)$.
 
@@ -121,10 +66,8 @@ Theorem~\ref{thm:symmetric:minimax} provides a minimax lower bound for the expec
     \end{itemize}
     Several supporting technical lemmas are deferred to Section~\ref{subsec:symmetric:minimax:technical}.
 
- 
-\paragraph{Step 1: Constructing a prior.}
+\noindent\emph{Step 1 (Constructing a prior).}
 We construct a prior over $\calB_S(b,n,m)$ in two stages.
-%To define a probability measure over $\calB_S(b, n, m)$, we proceed in two steps. 
 First, we sample the binary support indicator vector $\veta \in \{0,1\}^n$ from a prior $\pi_\Theta$, defined in Lemma~\ref{lem:minimax:technical}, with parameter $m' \in (0, m]$. %= m - (3/2)\sqrt{m \log m}$. 
 Conditioned on $\veta$, for each $i \in [n]$:
 \begin{itemize}
@@ -143,11 +86,7 @@ However, since the event $\calE^c$ occurs almost surely under our construction (
 Thus, for notational and technical simplicity, we proceed with the sampling distribution defined above.
 Under $\calB_S(b,n,m) \setminus \calE$, the support $I_{\mB}$ corresponds to the indices $i$ such that $\eta_i = 1$. 
 
-%Although the prior $\pi_{\Theta}$ defines a valid probability distribution over $\calB_S(b,n,m)$, 
-%computing the Bayes risk under this prior is challenging.
 Direct evaluation of the Bayes risk under $\pi_\Theta$ is difficult.
-%Fortunately, we can construct a simpler distribution that yields a lower bound on the Bayes risk under $\pi_{\Theta}$ that is easier to analyze. 
-%Let $\pi$ denote the product measure of $n$ independent Bernoulli distributions with shared parameter $m'/n$. 
 Instead, let $\pi$ denote the product prior with independent
 $\mathrm{Bernoulli}(m'/n)$ coordinates.
 By Equation~\eqref{eq:independent-lower-bound} in Lemma \ref{lem:minimax:technical},
@@ -164,13 +103,11 @@ then conditioned on $\veta$, draw $\{B_{ii}\} \cup \{B_{ij} | j: \eta_j = 0\}$ f
 For $i, j \in [n]$ distinct such that $\eta_i = \eta_j = 1$, set $B_{ij}$ to be a small fixed nonzero value such as $\sigma / n$.    
 In this way, we are guaranteed that $I_{\mB}$ as well as $\veta$ are almost surely identifiable. 
  
-\paragraph{Step 2: Bayes risk reduces to testing $n$ hypotheses.}
+\noindent\emph{Step 2 (Bayes risk reduces to testing $n$ hypotheses).}
 To analyze the information available for estimating $\eta_i$, define the following subsets of observed entries:
 \begin{equation*}
     \mYtil_{\sim i} = \{\Ytil_{jk}: j\neq i, k\neq i\} \cup \{\Ytil_{ik}: \eta_k = 1, k\neq i\}, \quad \text{and} \quad \vytil_i = \{\Ytil_{ik}: \eta_{k} = 0\} \cup \{\Ytil_{ii}\}.
 \end{equation*}
-% \vytil_i = \{\Ytil_{ik} : \eta_k = 0 \} \cup \{ \Ytil_{ki}: \eta_{k} = 0\} \cup \{\Ytil_{ii}\}
-% Unless I'm misunderstanding something?
 Denote 
 \begin{equation}\label{eq:geta:define}
     g(\veta, \mYtil_{\sim i}) := \E \left[ \left. \left|\etahat_i(\mYtil) - \eta_i\right| \right| \veta, \widetilde{\mY}_{\sim i}\right].
@@ -213,8 +150,6 @@ the inner expectation of Equation~\eqref{eq:lower-risk-eq2} reduces to
 \begin{equation} \label{eq:lower-risk-eq2.5}
 \begin{aligned}
     \inf_{\etahat_i\in [0,1]} \!\!\!\E_{\pi_0} \!\left[ \left. \!\E \!\left[ \left|\etahat_i(\widetilde{\vy}_i, \!\widetilde{\mY}_{\!\!\sim i}) \!-\! \eta_i\right| \!| \veta, \!\widetilde{\mY}_{\!\!\sim i}\right] \right| \veta_{\sim i}, \!\widetilde{\mY}_{\!\!\sim i}\right]
-    %= & \inf_{\etahat_i \in [0,1]} \left\{\frac{m'}{n}\E \left[1-\etahat_i(\widetilde{\vy}_i, \widetilde{\mY}_{\sim i}) | \eta_i = 1, \veta_{\sim i}, \widetilde{\mY}_{\sim i}\right] + \frac{n - m'}{n} \E \left[ \etahat_i(\widetilde{\vy}_i, \widetilde{\mY}_{\sim i}) | \eta_i = 0, \veta_{\sim i}, \widetilde{\mY}_{\sim i}\right]\right\}\\
-    %= &\inf_{T_i \in [0,1]} \left\{\frac{m'}{n}  - \frac{m'}{n}\E \left[T_i(\widetilde{\vy}_i) | \eta_i = 1, \veta_{\sim i}, \widetilde{\mY}_{\sim i}\right] + \frac{n - m'}{n} \E \left[ T_i(\widetilde{\vy}_i) | \eta_i = 0, \veta_{\sim i}, \widetilde{\mY}_{\sim i}\right]\right\}\\
     \!\!=\!\!\! \inf_{T_i( \widetilde{\vy}_i ) \in [0,1]} \!\!\!\!\E_{\pi_0} \!\left[\E \left[ \left|T_i(\widetilde{\vy}_i) \!-\! \eta_i\right| | \veta \right]\!| \veta_{\sim i}\right],
 \end{aligned} 
 \end{equation}
@@ -227,7 +162,7 @@ Taking Equation~\eqref{eq:lower-risk-eq2.5} into Equation~\eqref{eq:lower-risk-e
 \end{aligned}
 \end{equation}
 
-\paragraph{Step 3: Lower bound the expected test errors.}
+\noindent\emph{Step 3 (Lower bound the expected test errors).}
 Recall the sampling scheme for $\veta$ and $\mB$ described in Step 1.
 For a given $\veta_{\sim i}$, the right hand side of Equation~\eqref{eq:lower-risk-eq2.5} corresponds to a hypothesis testing problem under a Gaussian mixture model.
 Let 
@@ -255,13 +190,12 @@ Combining the above display with Lemma \ref{lem:minimax:risk}, when we choose a 
 \begin{aligned}
     \inf_{T_i(\vytil_i) \in [0,1]} \E_{\pi_0} [\E \left[ \left|T_i(\vytil_i) - \eta_i\right| \veta \right] | \veta_{\sim i}] &= \inf_{T(\vy) \in [0,1]} \E_{\pi_0} \E_\eta \left[ \left|T(\vy) - \eta\right| \right]\\
     &\geq \frac{m^{\prime}}{n}-\frac{m^{\prime 2}}{4 n^2} \exp \left(\frac{b^4 C}{k \sigma^4}\right)-\frac{3 m^{\prime 2}}{4 n^2},\\
-    %&\geq \frac{m}{n} - \frac{3\sqrt{m \log m}}{2n} - \frac{m^{2}}{4 n^2} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^{2}}{4 n^2}.
 \end{aligned}
 \end{equation}
 where $C > 0$ is a universal constant. 
 As a reminder, $k$ in Equation~\eqref{eq:lower-risk-eq3} is a random quantity defined in Equation~\eqref{eq:k:define}. 
 
-\paragraph{Step 4: Combining the results.}
+\noindent\emph{Step 4 (Combining the results).}
 Combining Equations~\eqref{eq:lower-risk-eq2.6} and~\eqref{eq:lower-risk-eq3},
 \begin{equation*}
 \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH 
@@ -270,13 +204,6 @@ Combining Equations~\eqref{eq:lower-risk-eq2.6} and~\eqref{eq:lower-risk-eq3},
 Defining $a = C b^4 / \sigma^4$ and applying Lemma~\ref{lem:exp-expect-binom}, we have for sufficiently large $n$ and $3m < n$, 
 \begin{equation*} \begin{aligned}
 \inf_{\vetahat \in [0,1]^n} & \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH \\
-%&\geq \max_{m' \in (0, m]} 
-%m'\left[ 1 - \frac{3m^{\prime}}{4n} 
-%	-\frac{m^{\prime}}{4n}
-%	\left( \exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)
-%			\right\}
-%		+ \exp \left\{ \frac{a}{\log n}-C n\right\} +e^{\frac{C a}{n}}
-%			\right) \right] \\
 &\geq \max_{m' \in (0, m]} \frac{m'}{4}
 	\left[ 3 - \frac{m^{\prime}}{n}
 		\left( \exp \left\{a-C n \log \frac{n}{3 m^{\prime}} \right\} 
@@ -301,10 +228,6 @@ Thus, combining Equations~\eqref{eq:lower-risk-eq1}-\eqref{eq:lower-risk-indep},
 \end{equation*}
 which completes the proof.
 \end{proof}
-
-%The proof of Theorem~\ref{thm:symmetric:minimax} is given in Appendix~\ref{apx:proof:thm:symmetric:minimax}, 
-%together with the following result in Appendix~\ref{sec:proof:cor:minimax-recoverable}.
-%Choosing $b$ appropriately yields the following corollary.
 
 Following Theorem~\ref{thm:symmetric:minimax}, we present a more interpretable lower bound on the minimax risk, which highlights the dependence on $b$, $n$, $\sigma$, and $m'$ more explicitly.
 
@@ -345,21 +268,6 @@ Taking exponentials on both sides and applying Theorem~\ref{thm:symmetric:minima
 	+ \exp \left\{ \frac{a}{\log n}-C n\right\} 
 	+\exp\left\{\frac{C a}{n}\right\} \right) > 2.
 \end{equation}
-%\begin{equation*}
-%\begin{aligned}
-%    &3 - \frac{m^{\prime}}{n}\left( \exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\} + \exp \left(\frac{a}{\log n}-C n\right)+\exp\{\frac{C a}{n}\} \right) \leq 2\\
-%    %\implies & \frac{m^{\prime}}{n}\left( \exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\}+2 \exp \left(\frac{a}{\log n}-C n\right)+e^{\frac{C a}{n}} \right) \geq 1\\
-%    \implies & \exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\} + \exp \left(\frac{a}{\log n}-C n\right)+\exp\{\frac{C a}{n}\} \geq \frac{n}{m^{\prime}}.
-%\end{aligned}
-%\end{equation*}
-%It further implies that 
-%\begin{equation*}
-%\begin{aligned}
-%    &\max\left\{\exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\}, \exp \left\{\frac{a}{\log n}-C n\right\}, e^{\frac{C a}{n}} \right\} \geq \frac{n}{3m'}\\
-%    \implies & \max\left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right),\frac{a}{\log n}-C n, \frac{C a}{n}\right\} \geq \log\left(\frac{n}{3m'}\right)
-%\end{aligned}
-%\end{equation*}
-%rearranging and taking logarithms on both sides of Equation~\eqref{eq:minimax:requirement} yields
 Combining this with Equation~\eqref{eq:lower-risk-indep}, we have that
 \begin{equation*}%\label{eq:small-a-large-risk}
 \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH 
@@ -377,7 +285,6 @@ as claimed.
 
 Corollary~\ref{cor:minimax-recoverable} extends directly to $N$ independent observations.
 The proof of Theorem~\ref{thm:multiple:minimax-recoverable} is similar to that of Theorem~\ref{thm:symmetric:minimax}.
-%Details are provided in Appendix~\ref{subsec:multiple:minimax-recoverable}.
 \begin{theorem}\label{thm:multiple:minimax-recoverable}
     Suppose we observe $N\geq 1$ independent samples of the form
     $$
@@ -446,12 +353,10 @@ The proof of Theorem~\ref{thm:multiple:minimax-recoverable} is similar to that o
     The remainder of the proof directly follows the same argument as in the proof of Theorem~\ref{thm:symmetric:minimax}.
 \end{proof}
 
-
 \begin{remark}\label{rem:mle-snr}
     By Equations~\eqref{eq:final-lower-risk} and~\eqref{eq:final-lower-risk-multiple}, when $m \geq 6$, we may take $m' = 1$ and conclude that, for some constant $c_0$,
     \begin{equation*} \begin{aligned}
         \inf_{\vetahat \in [0,1]^{n}} \sup_{\mBstar \in \calB_S(b, n, m)} \E_{\mBstar}\|\vetahat-\veta\|_{\rmH} &\geq %1 - \frac{1}{4n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3}{4 n} - 4\exp \left(-\frac{\left(m-1\right)^2}{2 m}\right)\\ 
-        %&\geq \frac{1}{2} - \frac{1}{4n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3}{4 n}
         c_0 > 0,
     \end{aligned} \end{equation*}
     provided that $b < C N^{-1/2} \sigma n^{1/4}\log^{1/4} \left(n/3\right)$.
@@ -483,27 +388,4 @@ The proof of Theorem~\ref{thm:multiple:minimax-recoverable} is similar to that o
 Both the exact recovery threshold and the partial recovery threshold can be achieved by the least squares estimator (LSE) when the noise satisfies $L \asymp \sigma$,
 as established in Equation~\eqref{eq:b-MLE-partial-sufficient} in Theorem \ref{thm:mle-result}.
 Consequently, the LSE is minimax rate-optimal in recovering $\Istar$ under this regime.
-%We first randomly sample $m$ indices from $[n]$ without replacement and denote the obtained set as $I$. 
-%For each $j \in I$, we then sample $\left(B_{i j}\right)_{j \in ([n] \backslash I) \cup\{i\}}$ from a uniform distribution over $b\mathbb{S}^{n-m}$. 
-%With probability $1$ the smallest index set satisfying Equation~\ref{eq:group-sparsity} for the obtained $\mB$ is the same as $I$. 
-%For any $\vetahat$, we have 
-%\begin{equation} \label{eq:minimax-first-step}
-%\begin{aligned}
-%    \E_{\mB} \|\vetahat-\veta\|_{\rmH} &= \sum_{i=1}^n \E_{\mB}\left|\eta_i-\hat{\eta}_i\right|\\
-%    &=\sum_{i=1}^n \left(\frac{m}{n} \E_{\mB|\eta_i = 1} |1 - \hat{\eta}_i| + \frac{n-m}{n} \E_{\mB|\eta_i = 0} |0 - \hat{\eta}_i|\right)\\
-%   &\geq \sum_{i=1}^n \inf_{\hat{T}_i \in [0,1]} \left(\frac{m}{n} \E_{\mB|\eta_i = 1} \left|1 - \hat{T}_i\right| + \frac{n-m}{n} \E_{\mB|\eta_i = 0} \left|0 - \hat{T}_i\right|\right).\\
-%\end{aligned}
-%\end{equation}
-
-%For any $T: \R^{n-m+1} \to [0,1]$, define 
-%\begin{equation*}
-%    R(T(\vy)) := \frac{m}{n} \E_b(1 - T(\vy)) + \frac{n-m}{n} \E_0 T(\vy),
-%\end{equation*}
-%where $\vy \stackrel{d}{=} \vtheta + \vw \in \R^{n-m+1}$, $\vw \sim \calN(0, \sigma^2 \mI_{n-m+1})$ and under the operator $\E_b$, $\vtheta\sim \operatorname{Unif}(b\mathbb{S}^{n-m})$, while under $\E_0$ we have $\vtheta = 0$. We will first relate Equation~\eqref{eq:minimax-first-step} to $\inf_{T\in[0,1]} R(T(\vy))$. For any $i \in [n]$, we denote $\Tilde{\vy}_i = \left(Y_{i j}\right)_{j \in ([n] \backslash I) \cup\{i\}}$ and let $\mY_{\sim i}$ be the entries in $(Y_{ij})_{1\leq i \leq j \leq n}$ that are not in $\Tilde{\vy}_i$. Continuing from the last inequality in Equation~\eqref{eq:minimax-first-step}, we have
-%\begin{equation*}
-%\begin{aligned}
-%    &\inf_{\hat{T}_i \in [0,1]} \left(\frac{m}{n} \E_{\mB|\eta_i = 1} (1 - \hat{T}_i ) + \frac{n-m}{n} \E_{\mB|\eta_i = 0} \hat{T}_i \right)\\
-%    = & \inf_{\hat{T}_i \in [0,1]} \left(\frac{m}{n} \E_{\mB|\eta_i = 1} \left(\E_{\mB|\eta_i = 1}\left[1 - \hat{T}_i(\Tilde{\vy}_i, \mY_{\sim i}) | \eta_{\sim i}, \mY_{\sim i} \right]\right) + \frac{n-m}{n} \E_{\mB|\eta_i = 0} \hat{T}_i \right)
-%\end{aligned}
-%\end{equation*}
 

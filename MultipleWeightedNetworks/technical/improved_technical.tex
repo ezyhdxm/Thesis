@@ -16,11 +16,9 @@ Consider $\mM$ given in Equation~\eqref{eq:M:asym}. Let $\vu_l$ and $\lambda_l$ 
     %For any fixed vector $\vx, \vy \in \R^{n}$ %satisfying $\|\vx\|_{0} \leq N_x$, $\|\vy\|_{0} \leq N_y$ and $\|\vx\|_{\infty} \leq e N_x^{-1/2}$, $\|\vy\|_{\infty} \leq e N_y^{-1/2}$, 
 Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries satisfying Assumption~\ref{assump:noise} and the bound in Equation~\eqref{eq:L-sigma}, for any fixed unit vectors $\vx$ and $\vy \in \R^n$, it holds with probability at least $1 - \tilde{O}(n^{-40})$ that for all integers $k$ satisfying $2 \leq k \leq 20\log n$,
 \begin{equation} \label{eq:main-bound}
-\begin{aligned}
-    &\left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim c_2^k (\log n)^{2}
-    %&\max\Biggl\{\! (\sigma^2 n\log^3 \! n)^{k/2} \sqrt{\frac{1}{n}},  (B\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\}
+    \left|\vx^\top \mH^k \vy - \E \vx^\top \mH^k \vy \right| \lesssim c_2^k (\log n)^{2}
     \max\Biggl\{\! \sqrt{ \frac{ (\sigma^2 n\log^3 \! n)^{k} }{n}},  (L\log^3 n)^k \|\vx\|_{\infty}\|\vy\|_{\infty} \! \Biggr\} .
-\end{aligned} \end{equation}
+\end{equation}
 \end{theorem}
 
 \begin{theorem}[Theorem 6 in \cite{yan2025improved}]\label{thm:linear-form-rank-r}
@@ -34,27 +32,21 @@ Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries satis
  \end{equation}
  Then for any fixed unit vector $\va\in\R^n$ and for any $l \in [r]$, with probability at least $1 - O(r n^{-20})$,
  \begin{equation} \label{eq:master:rank-r}
-    \begin{aligned}
-        &\left|\va^\top \vu_l - \sum_{j=1}^r \frac{\lambdastar_j \vustart_j \vu_l}{\lambda_l} \va^\top \vustar\right| \lesssim \sqrt{\frac{\kappa^2 r \log^4 n}{n}} 
+        \left|\va^\top \vu_l - \sum_{j=1}^r \frac{\lambdastar_j \vustart_j \vu_l}{\lambda_l} \va^\top \vustar\right| \lesssim \sqrt{\frac{\kappa^2 r \log^4 n}{n}}
         \max\Bigg\{\frac{\mu^{\frac{1}{2}} L \log^3 n}{\lambdastar_{\min}} \|\va\|_{\infty}, \frac{\sigma \sqrt{n \log ^3 n}}{\lambdastar_{\min}} \Bigg\}.
-    \end{aligned}
     \end{equation}
 \end{theorem}
 
 \begin{theorem}\label{thm:eigenvalue:rank-r}
     Suppose that the noise parameters defined in Assumption~\ref{assump:noise} satisfy
     \begin{equation*}
-    \begin{aligned}
-        &\delta^\star_l \geq
+        \delta^\star_l \geq
         c_3 r^2 \! \max\!\left\{\! \frac{\kappa \mu L\! \log ^5\! n}{n}, \kappa \sigma \log^{7/2} \right\}
-    \end{aligned}
     \end{equation*}
     and $\lambdastar_{\min}$ satisfies condition~\eqref{eq:lambdastar-max} for some sufficiently large constants $c_3 > 0$ and $C_2 > 0$. 
     Then given any $l \in [r]$, with probability $1 - O(r^2 n^{-20})$, the eigenvalue $\lambda_l$ is real-valued, and
     \begin{equation}\label{eq:eigenvalue-rank-r}
-    \begin{aligned}
         |\lambda_l - \lambdastar_l| \leq
         c_3 r^2\max\Bigg\{\frac{\kappa \mu L \log ^5 n}{n}, \kappa \sigma \log^{7/2} n\Bigg\}.
-    \end{aligned}
     \end{equation}
 \end{theorem}

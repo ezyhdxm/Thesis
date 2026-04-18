@@ -1,31 +1,3 @@
-%\begin{lemma} \label{lem:asymmetric-minimax}
-%    If $m < n/3$, then when $n$ is sufficiently large, there exists a prior over $\mathcal{B}_S(b, n, m)$ and a universal constant $C > 0$, such that 
-%    \begin{equation*}
-%        \inf_{\vetahat} \E \E_\mB \left[\|\veta - \vetahat\|_\rmH \right] \geq \max_{m' \in (0, m]} \left(\frac{m'}{4} f_n(C b^4/\sigma^4, m') -4 m^{\prime} \exp \left(-\frac{\left(m-m^{\prime}\right)^2}{2 m}\right) \right), %\left\{m / 2 - \frac{m^2}{4 n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3 m^2}{4 n}, \frac{1}{2}-\frac{1}{4 n} \exp \left(\frac{b^4 C}{n \sigma^4}\right)-\frac{3}{4 n}\right\}.
-%    \end{equation*}
-%    where for $a \in \R$, $f_n(a, m')$ is given by
-%    \begin{equation*}
-%        f_n(a, m') := 3-\frac{m^{\prime}}{n}\left(\exp \left\{a-C n \log \left(\frac{n}{3 m^{\prime}}\right)\right\}+\exp \left(\frac{a}{\log n}-C n\right)+e^{\frac{C a}{n}}\right)
-%    \end{equation*}
-%    for some universal constant $C > 0$.
-%\end{lemma}
-
-%In this section, we provide a proof of Theorem~\ref{thm:symmetric:minimax}, along with the proof of Corollaries~\ref{cor:minimax-recoverable} and~\ref{thm:multiple:minimax-recoverable}.
-%Several supporting technical lemmas are deferred to Section~\ref{subsec:symmetric:minimax:technical}.
-
-%\subsection{Proof of Theorem \ref{thm:symmetric:minimax}}
-%\label{apx:proof:thm:symmetric:minimax}
-
-
-
-%\subsection{Proof of Corollary~\ref{cor:minimax-recoverable}}
-%\label{sec:proof:cor:minimax-recoverable}
-
-
-%\subsection{Proof of Theorem~\ref{thm:multiple:minimax-recoverable}}
-%\label{subsec:multiple:minimax-recoverable}
-
-
 
 \subsection{Technical Lemmas for Minimax Support Recovery} 
 \label{subsec:symmetric:minimax:technical}
@@ -52,16 +24,7 @@ Then for any $\vetahat \in \R^n$ that is a measurable function of $(\mYtil_{1},\
 \inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_{\rmH}
 \geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH
 	- 4m'\exp\left(-\frac{(m-m')^2}{2m}\right).
-%m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
 \end{equation}
-%In particular, taking $m' = m - (3/2) \sqrt{m \log m}$ yields that 
-%\begin{equation*}
-%    \inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_\rmH \geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH - 4m^{-1/8}, %m-\frac{m^2}{4 n} \exp \left(\frac{b^4 C^2}{n \sigma^4}\right)-\frac{3 m^2}{4 n}.
-%\end{equation*}
-%and taking $m' = 1$ yields that 
-%\begin{equation*}
-%    \inf_{\vetahat} \E_{\pi_\Theta} \E_{\veta} \|\veta - \vetahat\|_\rmH \geq \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH - 4\exp\left(-\frac{(m-1)^2}{2m}\right).
-%\end{equation*}
 \end{lemma}
 \begin{proof}
 The result follows from a minor adaptation of Theorem 1.1 in \cite{butucea2018hamming}. 
@@ -86,14 +49,10 @@ L &= \frac{f_1(\vy)}{f_0(\vy)}
 = \frac{\E_{\vtheta \sim \Unif(b\bbS^{k-1})}
 	\exp \left\{-\frac{1}{2 \sigma^2}\left\|\vy-\vtheta \right\|^2\right\}}
 	{\exp \left\{-\frac{1}{2 \sigma^2}\|\vy\|^2\right\}} \\
-%&= \E_{\vtheta \sim \Unif(b\bbS^{k-1})}
-%\exp \left\{-\frac{1}{2 \sigma^2}\left\|\vtheta \right\|^2 
-%		+ \frac{1}{\sigma^2} \vy^\top\vtheta \right\}\\
 &= \exp \left\{-\frac{b^2}{2 \sigma^2}\right\}
 	\E_{\vtheta \sim \Unif(b\bbS^{k-1})} 
 		\exp\left\{\frac{1}{\sigma^2} \vy^\top\vtheta\right\}.
 \end{aligned} \end{equation*}
-%To compute the second moment of $L$ under the null hypothesis, we have
 Therefore, 
 \begin{equation*} \begin{aligned}
 \E_0 L^2 &= \E_0\left[ \exp \left\{-\frac{b^2}{ \sigma^2}\right\}\E_{\vtheta \sim \Unif(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^\top\vtheta\right\}\right) \E_{\tilde\vtheta \sim \Unif(b\bbS^{k-1})} \left(\exp \left\{\frac{1}{\sigma^2} \vy^\top\tilde\vtheta\right\}\right) \right]\\
@@ -106,10 +65,6 @@ By Fubini's Theorem and properties of the Gaussian moment generating function, %
     \begin{aligned}
         \E_0 L^2 &= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ 
    \E_0 \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\}\right]\\
-   %&= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{ 
-%\frac{\|\vtheta+\tilde{\vtheta}\|_2^2}{2\sigma^2} \right\} \right]\\
-%&= \exp \left\{-\frac{b^2}{ \sigma^2}\right\} \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{ \frac{b^2}{\sigma^2} + 
-%\frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right]\\
 &= \E_{\vtheta, \tilde{\vtheta} \sim \Unif(b\bbS^{k-1})} \left[ \exp\left\{
 \frac{\vtheta^\top\tilde{\vtheta}}{\sigma^2} \right\} \right] = \E_{\vv, \tilde{\vv} \sim \Unif(\bbS^{k-1})} \left[ \exp\left\{
 \frac{b^2\vv^\top\tilde{\vv}}{\sigma^2} \right\} \right].
@@ -133,9 +88,6 @@ Noting the right hand side does not depend on $\tilde\vv$, we have
 as we set out to show.
 \end{proof}
 
-
-
-
 \begin{lemma} \label{lem:likelihood:second-moment:beta}
 Consider $\vy = \vtheta + \vw$, where $\vw \sim \calN(0, \sigma^2 \mI_k)$ and we test the two hypotheses 
 \begin{equation*}
@@ -157,9 +109,7 @@ Let $f_i$ be the probability density of $\vy$ under hypothesis $H_i$ for $i=0,1$
     \end{equation*}
     and
     \begin{equation*}
-    \begin{aligned}
         \E_0 L^2 = \exp\left\{ -\frac{k\beta^2}{\sigma^2} \right\} \E_0\left[ \E_{\vtheta, \tilde{\vtheta} \sim \beta\Unif(\{\pm 1\}^k)} \exp \left\{\frac{1}{\sigma^2} \vy^\top(\vtheta+\tilde\vtheta)\right\} \right].
-    \end{aligned}
     \end{equation*}
     Interchanging the order of the expectation and using properties of the Gaussian moment generating function, we have 
     \begin{equation*}
@@ -205,7 +155,6 @@ By the definition of $\pi_0$, we can write the risk of $T$ as
 \begin{equation*} \begin{aligned}
 R(T) = 
     \E_{\pi_0} \E_\eta |T(\vy) - \eta|  &= %\sum_{j=1}^n \E_{\vb_j} |\eta_j - \hat\eta_j|\\
-    %&= {n \choose m}^{-1} \sum_{I: |I| = m} \left( \sum_{j \in I} \E_{a} |1 - \hat\eta_j| + \sum_{j \in I^c} \E_{0} |0 - \hat\eta_j|\right)\\
     \frac{m'}{n} \E_1(1 - T(\vy)) + \frac{n - m'}{n} \E_0 T(\vy) .
 \end{aligned} \end{equation*}
 Consider the simple versus simple hypothesis testing problem
@@ -226,28 +175,22 @@ Let $\alpha = m'/n$ and denote the likelihood ratio as $L(\vy) =  f_1(\vy) / f_0
 Then the minimum risk can be written as 
 \begin{equation*} \begin{aligned}
     R(T^\star) &= \alpha + (1 - \alpha) \E_0 T^\star - \alpha \E_1 T^\star
-    %&= \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} [\alpha f_1 - (1-\alpha)f_0] d\vy\\
     = \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} \frac{\alpha f_1 - (1-\alpha)f_0}{(1-\alpha) f_0} \cdot (1 - \alpha) f_0 d\vy\\
     &= \alpha - \int_{\frac{\alpha}{1-\alpha}L > 1} \left(\alpha L - (1 - \alpha)\right) \cdot f_0 d\vy
 \end{aligned} \end{equation*}
 Noting that 
-\begin{equation*} \begin{aligned}
-\int \alpha f_1  - (1-\alpha)f_0 d\vy
-%&= \int_{\frac{\alpha}{1-\alpha}L > 1} \alpha f_1 - (1-\alpha)f_0  d\vy + \int_{\frac{\alpha}{1-\alpha}L < 1} \alpha f_1 - (1-\alpha)f_0 d\vy\\
-    &= 2\alpha - 1,
-\end{aligned} \end{equation*}
+\begin{equation*}
+\int \alpha f_1  - (1-\alpha)f_0 d\vy = 2\alpha - 1,
+\end{equation*}
 and 
 \begin{equation*}
-\begin{aligned}
-    \E_0 \left|\alpha L - (1 - \alpha)\right| &= \int_{\frac{\alpha}{1-\alpha}L > 1} \alpha f_1 - (1-\alpha)f_0 d\vy - \int_{\frac{\alpha}{1-\alpha}L < 1} \alpha f_1 - (1-\alpha)f_0 d\vy,
-\end{aligned}
+    \E_0 \left|\alpha L - (1 - \alpha)\right| = \int_{\frac{\alpha}{1-\alpha}L > 1} \alpha f_1 - (1-\alpha)f_0 d\vy - \int_{\frac{\alpha}{1-\alpha}L < 1} \alpha f_1 - (1-\alpha)f_0 d\vy,
 \end{equation*}
 it follows that 
-\begin{equation*} \begin{aligned}
-R(T^\star)
-&= \alpha - \frac{1}{2}(2\alpha - 1 
+\begin{equation*}
+R(T^\star) = \alpha - \frac{1}{2}(2\alpha - 1 
 	+ \E_0 \left|\alpha L - (1 - \alpha)\right|)=\frac{1}{2} - \frac{1}{2}\E_0 \left|\alpha L - (1 - \alpha)\right|. 
-\end{aligned} \end{equation*}
+\end{equation*}
 Applying Jensen's inequality,
 \begin{equation} \label{eq:minimax:middle-step}
 \begin{aligned}
@@ -333,10 +276,9 @@ Letting $\mu_k = \E (k-1)$, we have that
 To bound $P_1$, let $X = \sum_{j\neq i} \eta_j$ and observe that $X \sim \Binom(n-1, m'/n)$.
 It follows that 
 \begin{equation*}
-\begin{aligned}
-    P_1 &= \Pr\left(X \geq n-1-\log n\right)
+    P_1 = \Pr\left(X \geq n-1-\log n\right)
     \leq e^{-\frac{n-1}{n} m'} \left(\frac{e (n-1)m'/n }{n - 1 -\log n}\right)^{n-1-\log n},
-\end{aligned} \end{equation*}
+\end{equation*}
 where the inequality follows from Chernoff's inequality for large deviations \citep[see Theorem 2.3.1 in][]{vershynin2018HDP}.
 For suitably large $n$, we have $n-1-\log n > en/3$, and it follows that
 \begin{equation} \label{eq:P1-upper-2}

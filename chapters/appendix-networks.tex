@@ -6,10 +6,7 @@
 % ============================================================
 \label{app:ch4}
 
-% Conflict resolution: \sgn
-% The chapter defined \sgn as a 0-argument operator name via \providecommand.
-% The proof files use \sgn{M} to produce \operatorname{sgn}(M) with parentheses.
-% \renewcommand replaces the 0-argument version with the 1-argument version.
+% Override \sgn (defined as 0-argument by chapter) so proof files can write \sgn{M}.
 \renewcommand{\sgn}[1]{\operatorname{sgn}(#1)}
 
 % ============================================================
@@ -174,10 +171,6 @@ $\mathcal{M}(\mu,\sigma_{\min}) := \{\mMstar = \lambdastar\vustar{\vustar}^\top:
     \E\|\mMhat - \mMstar\|_\infty
     \geq \frac{\sigma_{\min}}{8\sqrt{N}}\sqrt{\frac{3\mu}{n}}.
   \]
-  The $N$-dependence reflects pure variance reduction; the $\mu$-scaling
-  is unchanged by the number of observations.
-  This shows that $\mMhat_2$ is near-minimax-optimal (up to logarithmic
-  factors and the eigengap term) when $\deltastarmax \asymp \deltastarmin$.
 \end{theorem}
 
 \input{MultipleWeightedNetworks/technical/common-minimax}

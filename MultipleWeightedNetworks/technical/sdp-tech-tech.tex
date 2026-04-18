@@ -73,11 +73,10 @@ Since $\calP_{T^\perp} (\mZstar) = 0$ by definition of $\calP_{T^\perp}$ in Equa
 		\left(\mI-\frac{1}{K}\mZstar\right) .
 \end{equation*}
 By cyclicity of the trace and the fact that $\mI-\frac{1}{K}\mZstar$ is a projection matrix, it follows that
-\begin{equation*} \begin{aligned}
+\begin{equation*}
 \tr \calP_{T^\perp}(\mZhat)
-&= \tr \left[\left(\mI-\frac{1}{K}\mZstar\right)(\mZhat - \mZstar)\right] \\
-&= \frac{1}{K}\tr \left[\mZstar (\mZstar-\mZhat)\right] .
-\end{aligned}
+= \tr \left[\left(\mI-\frac{1}{K}\mZstar\right)(\mZhat - \mZstar)\right]
+= \frac{1}{K}\tr \left[\mZstar (\mZstar-\mZhat)\right] .
 \end{equation*}
 where the last equality holds since $\tr(\mZstar) = \tr(\mZhat) = K$. 
 Since $\mZstar_{ik} = 1$ for $i, k \in I_\star^c$ and $\mZstar_{ik} = 0$ otherwise, we have
@@ -110,22 +109,20 @@ Without loss of generality, we assume that $\Istar = [m]$.
 By definition of $\mZstar$, we have $\Zstar_{ik} = 0$ if either $i \in \Istar = [m]$ or $k \in [m]$. 
 It follows that
 \begin{equation*}
-\begin{aligned}
 \frac{1}{K}\langle \mA, \mZstar \mXi \rangle 
-&= \frac{1}{K} \sum_{1\leq i,j \leq n} A_{ij} \sum_{k=1}^n \Zstar_{ik} \Xi_{kj}
+= \frac{1}{K} \sum_{1\leq i,j \leq n} A_{ij} \sum_{k=1}^n \Zstar_{ik} \Xi_{kj}
 = \sum_{j=1}^n \left(\sum_{i=m+1}^n \frac{ A_{ij} }{ K }\right) 
 	\sum_{k=m+1}^n \Xi_{kj}.
-\end{aligned} \end{equation*}
+\end{equation*}
 Let $a_j := \left|\sum_{i=m+1}^n A_{ij}\right| / K$ for $j \in [n]$. 
 By the assumption that $\|\mA\|_{\infty} \leq 1$, we have $a_j \leq 1$ for all $j \in [n]$.
 It follows from the above display and the definition of $X_j$ that 
 \begin{equation}\label{eq:reduce-to-order}
-\begin{aligned}
 \frac{1}{K}\langle \mA, \mZstar \mXi \rangle 
-&\leq \sum_{j=1}^n a_j X_j 
+\leq \sum_{j=1}^n a_j X_j 
 \leq \sum_{j=1}^{\lceil \sum_{i=1}^n a_i \rceil} X_{(j)} 
 \leq \sum_{j=1}^{\lceil \varepsilon_0 / K\rceil} X_{(j)}, 
-\end{aligned} \end{equation}
+\end{equation}
 where the second inequality follows from $a_j \leq 1$ for all $j \in [n]$ and properties of order statistics, while the last inequality follows from the assumption that $\|\mA\|_1 \leq \varepsilon_0$.
 We also have that 
 \begin{equation*}

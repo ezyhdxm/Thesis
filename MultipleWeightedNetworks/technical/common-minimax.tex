@@ -112,21 +112,6 @@ Recalling that $d = \lfloor p/4 \rfloor$ and taking $c_1 = \min\{\frac{1}{4\sqrt
 Recalling that $u_0 = \sqrt{\mu /n}$ and picking a suitable $c_2$ to make $\vuomega$ to have unit norm finishes the proof. 
 \end{proof}
 
-%\subsection{Proof of Theorem~\ref{thm:multiple:linear-form:minimax}}
-
-%\label{sec:proof:thm:multiple:linear-form:minimax}
-
-%\begin{proof}
-%    We use a similar strategy as the one given in Section E.1 of \cite{cheng2021tackling}. 
-%    Consider the following hypotheses 
-%    $$
-%    \begin{array}{ll}
-%    \mathcal{H}_0: & \mM^{(a)}=\mMstar+\mW^{(a)} = \sum_{j=1} \lambdastar_j  \vustar_j \vustart_j+\mW^{(a)} ; \\
-%    \mathcal{H}_k: & \mM^{(a)} =\mM_k+\mW^{(a)}=\lambdastar_l \vutilde_l \vutilde_l^{\top}+\lambda_k^{\star} \vutilde_k \vutilde_k^{\top}+\sum_{j: j \neq k, j \neq l} \lambdastar_j \vustar_j \vustart_j + \mW^{(a)} .
-%    \end{array}
-%    $$
-%\end{proof}
-
 \subsection{Minimax Results for Entrywise Recovery with a Single Observation}
 \label{sec:proof:thm:rank1:linfty:minimax}
 
@@ -162,7 +147,7 @@ Consider testing the following two hypotheses
 where $\mM^{(0)} = \lambdastar \vu^{(0)} \vu^{(0)\top}$ and  $\mM^{(1)} = \lambdastar \vu^{(1)} \vu^{(1)\top}$ are rank-one matrices and, observed subject to additive noise $\mW$, where $\mW$ is an independent mean-zero Gaussian matrix with $\E W_{ij}^2 = \sigma^2_{ij} \geq \sigma^2_{\min}$.
 Let $\Pr_{k,i,j}$ stand for the distribution of $\mM^{(k)}_{ij}$ for $k = 0, 1$ and $\Pr_k$ denote the product measure obtained from $\Pr_{k,i,j}$, i.e., $\Pr_k = \prod_{1\leq i,j \leq n} \Pr_{k,i,j}$ for $k = 0, 1$.
 We show how to obtain a lower bound for $\|\mMstar-\mMhat\|_{\infty}$ by choosing suitable $\vu^{(0)}$ and $\vu^{(1)}$ such that the KL divergence $\KLD{\Pr_1}{\Pr_0}$ is small, while  $\|\mM^{(1)}-\mM^{(0)}\|_{\infty}$ is large, and then applying standard tools from \cite{tsybakov2008introduction} to get the minimax rate.
-\paragraph{Step 1: calculation of KL divergence.} 
+\noindent\emph{Step 1 (Calculation of KL divergence).}
 We first calculate the KL divergence of $\Pr_0$ from $\Pr_1$ 
 as follows 
 \begin{equation*}
@@ -187,7 +172,7 @@ where the last inequality holds due to the fact that for any unit vectors $\vu$ 
 &\leq 2\|\vu-\vv \|_2^2.
 \end{aligned} \end{equation*}
 
-\paragraph{Step 2: bounding minimax probability of error. } 
+\noindent\emph{Step 2 (Bounding minimax probability of error).}
 Define the minimax probability of errors as 
 \begin{equation*}
     p_{e,1} := \inf_{\psi} \max \left\{ ~\Pr\left(\psi \text{ rejects } \calH_0 \mid \calH_0\right), \quad \Pr\left(\psi \text{ rejects } \calH_1 \mid \calH_1\right) ~\right\},
@@ -222,7 +207,6 @@ By the construction, we have
 \begin{equation*} \begin{aligned}
 \left\|\vu^{(0)} - \vu^{(1)}\right\|^2_{2} 
 &= \left(u_1^{(1)}-u_1^{(0)}\right)^2 + \left(u_2^{(1)}-u_2^{(0)}\right)^2 \\
-%&= \frac{\mu}{n} \left(\left(\cos \theta_1 - \cos \theta_0\right)^2 + \left(\sin \theta_1 - \sin \theta_0\right)^2\right) \\
 &= \frac{2\mu}{n} \left(1-\cos(\theta_1 - \theta_0)\right). 
 \end{aligned} \end{equation*}
 By Equation~\eqref{eq:calM:def}, we have 
@@ -278,7 +262,6 @@ Over the set of rank-one signal matrices $\calM(\mu, \sigma_{\min})$ as defined 
 where the infimum is over all estimators of $\mMstar$ that take as input the observed matrices $\{\mM^{(l)}\}_{l \in [N]}$.
 \end{corollary}
 
-
 \begin{proof}
 Consider the following collection of hypothesis tests:
 \begin{equation*}
@@ -305,3 +288,4 @@ and
 \end{equation*}
 Combining the above two dislay equations and applying Theorem 2.2 in \cite{tsybakov2008introduction} again yields the desired minimax lower bound.
 \end{proof}
+

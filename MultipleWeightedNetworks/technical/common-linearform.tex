@@ -47,7 +47,7 @@ For the $\ell_\infty$-perturbation:
 The proof adapts the arguments of \cite{cheng2021tackling} with improved concentration bounds from \cite{yan2025improved}.
 Recall that $\mH$ is an asymmetric noise matrix given in Equation~\eqref{eq:M:asym} and $\vu_l$ is the $l$-th right eigenvector of $\mMasym$.
 
-\paragraph{$\ell_2$-perturbation.}
+\noindent\emph{$\ell_2$-perturbation.}
 By Equations (83) and (84) in \cite{cheng2021tackling}, we have
 \begin{equation} \label{eq:l2:I}
 \sqrt{1 - \sum_{k=1}^r \left|\vustart_k \vu_l\right|^2} 
@@ -70,7 +70,7 @@ which yields the bound in \eqref{eq:l2:perturb:inner:diff}.
 Putting the above in Equations~\eqref{eq:l2:I} and~\eqref{eq:l2:III} together (which are improved results of Equation (84) and (89) in \cite{cheng2021tackling}), we obtain the bound in Equation~\eqref{eq:l2:perturb:norm} (see details in Equation (90) in \cite{cheng2021tackling}).
 The bound in Equation~\eqref{eq:l2:perturb:inner:same} then follows from the identity $\left|\vustart_l \vu_l\right| =1-\frac{1}{2} \min \left\{\left\|\vu_l \pm \vustar_l \right\|_2^2\right\}$.
 
-\paragraph{Perturbation of linear forms.}
+\noindent\emph{Perturbation of linear forms.}
 By the triangle inequality,
 \begin{equation} \label{eq:IV}
 \left|\boldsymbol{a}^{\top}\left(\vu_l
@@ -121,7 +121,7 @@ we have
 \end{aligned} \end{equation*}
 which completes the proof of Equation~\eqref{eq:naive:linear-form}.
 
-\paragraph{$\ell_\infty$-perturbation.}
+\noindent\emph{$\ell_\infty$-perturbation.}
 Setting $\va$ to the standard bases yields the bound in \eqref{eq:naive:entrywise}, which completes the proof.
 \end{proof}
 
@@ -145,10 +145,9 @@ where
 \gamma_3 := \calU_1 + \calU_2
 \end{equation}
 and the quantities $\calU_1$ and $\calU_2$ are given by
-\begin{equation*} \begin{aligned}
-    \calU_1 &:= \sum_{k: k\neq l} \frac{\vustart_k \vw_l}{\lambda_l / \lambdastar_k} \cdot \frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k} ~\text{ and } \\
-    \calU_2 &:= \sum_{k_1=1}^r \sum_{k_2 = 1}^r \sum_{s_1, s_2: s_1 + s_2 \geq 1} \frac{\vustart_{k_1} \vw_l}{\lambda_l / \lambdastar_{k_1}} \cdot \frac{\vustart_{k_2} \vu_l}{\lambda_l / \lambdastar_{k_2}} \cdot \frac{\vustart_{k_1} \mH^{s_1 + s_2} \vustar_{k_2}}{\lambda_l^{s_1 + s_2}}. 
-\end{aligned} \end{equation*}
+\begin{equation*}
+    \calU_1 := \sum_{k: k\neq l} \frac{\vustart_k \vw_l}{\lambda_l / \lambdastar_k} \cdot \frac{\vustart_k \vu_l}{\lambda_l / \lambdastar_k}, \quad \calU_2 := \sum_{k_1, k_2 = 1}^r \sum_{s_1, s_2: s_1 + s_2 \geq 1} \frac{\vustart_{k_1} \vw_l}{\lambda_l / \lambdastar_{k_1}} \cdot \frac{\vustart_{k_2} \vu_l}{\lambda_l / \lambdastar_{k_2}} \cdot \frac{\vustart_{k_1} \mH^{s_1 + s_2} \vustar_{k_2}}{\lambda_l^{s_1 + s_2}}. 
+\end{equation*}
 
 We will bound $\gamma_1$, $\gamma_2$ and $\gamma_3$ separately, and then combine the results to obtain the desired bound in Equation~\eqref{eq:improved:linear-form-bound}.
 
@@ -166,10 +165,9 @@ For $|\calU_1|$, it follows from Equation~\eqref{eq:inner:diff:over:ev} that wit
 \end{equation}
 For $|\calU_2|$, using Theorem~\ref{thm:eigenvalue:rank-r} and the naive bound that for all $k_1,k_2,l \in [r]$ the inner products $|\vustart_{k_1} \vw_l|$ and $|\vustart_{k_1} \vu_l|$ are upper bounded by $1$, with probability at least $1 - O(n^{-17})$,
 we have
-\begin{equation*} \begin{aligned}
-\left|\calU_2\right| 
-&\lesssim \sum_{k_1=1}^r \sum_{k_2=1}^r \sum_{s_1,s_2:s_1+s_2\geq 1} \frac{1}{\left|\lambdastar_l/\lambdastar_{k_1}\cdot \lambdastar_l / \lambdastar_{k_2}\right|} \left|\frac{\vustart_{k_1} \boldsymbol{H}^{s_1+s_2} \vustar_{k_2}}{\left(\lambda_l^{\star} / 2\right)^{s_1+s_2}}\right| .
-\end{aligned} \end{equation*}
+\begin{equation*}
+\left|\calU_2\right| \lesssim \sum_{k_1=1}^r \sum_{k_2=1}^r \sum_{s_1,s_2:s_1+s_2\geq 1} \frac{1}{\left|\lambdastar_l/\lambdastar_{k_1}\cdot \lambdastar_l / \lambdastar_{k_2}\right|} \left|\frac{\vustart_{k_1} \boldsymbol{H}^{s_1+s_2} \vustar_{k_2}}{\left(\lambda_l^{\star} / 2\right)^{s_1+s_2}}\right| .
+\end{equation*}
 Recalling the definition of $\kappa = \lambdastar_{\max} / \lambdastar_{\min}$, it follows that
 \begin{equation*} \begin{aligned}
 \left|\calU_2\right| 
@@ -236,7 +234,6 @@ Under the assumption $\kappa r = O(1)$, it follows that
 Taking the maximum over Equation~\eqref{eq:above-bound} and Equation~\eqref{eq:case-a-linear-form} to cover the two cases, we obtain the bound in Equation~\eqref{eq:improved:linear-form-bound}.
 \end{proof}
 
-%TODO: might want to reorganize the order of these next few results.
 
 \begin{lemma}\label{lem:inf:series:bound}
 For any unit vector $\va$, under the same assumptions as Theorem~\ref{thm:improved:linear-form-bound}, with probability at least $1 - O(n^{-17})$, for the asymmetric noise matrix $\mH$ given in Equation~\eqref{eq:M:asym}, we have
@@ -300,11 +297,11 @@ and, writing $\mUhat := (\vuhat_1,\ldots,\vuhat_r)$,
 The bound in Equation~\eqref{eq:improved:tti:eigenspace:bound} follows directly from Equation~\eqref{eq:improved:linear-form-bound}.
 To establish Equation~\eqref{eq:improved:infty:eigenvec:bound}, suppose that Equations~\eqref{eq:naive:linear-form} and~\eqref{eq:improved:linear-form-bound} hold for all $\va = \ve_1, \ve_2, \cdots, \ve_n$, which is the case with probability at least $1 - O(n^{-16})$ by Theorems~\ref{thm:eigenvec:l2} and~\ref{thm:improved:linear-form-bound}.
 Then, for each $l \in [r]$, we take $\va = \ve_i$ in Equation~\eqref{eq:naive:linear-form}, there is a binary sign $s \in \{\pm 1\}$ such that
-\begin{equation*} \begin{aligned}
+\begin{equation*}
 \left|u_{l,i} - s u^\star_{l,i}\right| 
-&\leq C \sigma \sqrt{\log^7 n} \left( \frac{1}{\lambdastar_{\min}} 
+\leq C \sigma \sqrt{\log^7 n} \left( \frac{1}{\lambdastar_{\min}} 
         + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right) + \frac{1}{2} \left|u^\star_{l,i}\right|. 
-\end{aligned} \end{equation*}
+\end{equation*}
 Define the index set
 \begin{equation*}
     \calA = \left\{i \in [n] : |u^\star_{l,i}| \leq C \sigma \sqrt{\log^7 n} \left(\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right) \right\}  .
@@ -317,10 +314,7 @@ Recalling the definition of $\uhat_{l,i}$ given in Equation~\eqref{eq:vuhat:def}
 \end{aligned} \end{equation*}
 Applying the definition of $\calA$ and Equation~\eqref{eq:improved:linear-form-bound}, it follows that
 \begin{equation} \label{eq:bound:I}
-\begin{aligned}
-    \max_{i \in \calA} \left|\uhat_{l,i} - s u^\star_{l,i}\right| 
-    &\leq C \sigma \sqrt{\log^7 n} \left\{\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right\}.
-\end{aligned}
+    \max_{i \in \calA} \left|\uhat_{l,i} - s u^\star_{l,i}\right| \leq C \sigma \sqrt{\log^7 n} \left\{\frac{1}{\lambdastar_{\min}} + \max_{k: k\neq l} \frac{\left|u^\star_{k,i}\right|}{|\lambdastar_l - \lambdastar_k|}\right\}.
 \end{equation}
 
 
@@ -361,13 +355,8 @@ By the triangle inequality and basic properties of the norm,
 \end{equation*}
 Applying Corollary~\ref{cor:single:eigenspace} and Theorem~\ref{thm:eigenvalue:rank-r} to the above diplay, it holds with probability at least $1 - O(n^{-16})$ that
 \begin{equation*}
-\begin{aligned}
-\left\|\mUhat \mLambda \mUhat^\top - \mUstar \mLambdastar \mUstart\right\|_{\infty} &\lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}} +  \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}} {\delta^\star_{\min}} \frac{\mub}{n} ,
-\end{aligned}
+\left\|\mUhat \mLambda \mUhat^\top - \mUstar \mLambdastar \mUstart\right\|_{\infty} \lesssim \sigma \sqrt{\frac{\mub \log^{7} n}{n}} +  \frac{\sigma \lambdastar_{\max} \sqrt{\log^7 n}} {\delta^\star_{\min}} \frac{\mub}{n} ,
 \end{equation*}
 as desired.
 \end{proof}
-
-
-
 
