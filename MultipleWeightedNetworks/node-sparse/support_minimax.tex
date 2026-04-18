@@ -104,96 +104,27 @@ For $i, j \in [n]$ distinct such that $\eta_i = \eta_j = 1$, set $B_{ij}$ to be 
 In this way, we are guaranteed that $I_{\mB}$ as well as $\veta$ are almost surely identifiable. 
  
 \noindent\emph{Step 2 (Bayes risk reduces to testing $n$ hypotheses).}
-To analyze the information available for estimating $\eta_i$, define the following subsets of observed entries:
+To isolate the information used for estimating $\eta_i$, partition the observations as
 \begin{equation*}
-    \mYtil_{\sim i} = \{\Ytil_{jk}: j\neq i, k\neq i\} \cup \{\Ytil_{ik}: \eta_k = 1, k\neq i\}, \quad \text{and} \quad \vytil_i = \{\Ytil_{ik}: \eta_{k} = 0\} \cup \{\Ytil_{ii}\}.
+    \mYtil_{\sim i} = \{\Ytil_{jk}: j\neq i, k\neq i\} \cup \{\Ytil_{ik}: \eta_k = 1, k\neq i\}, \quad \vytil_i = \{\Ytil_{ik}: \eta_{k} = 0\} \cup \{\Ytil_{ii}\}.
 \end{equation*}
-Denote 
-\begin{equation}\label{eq:geta:define}
-    g(\veta, \mYtil_{\sim i}) := \E \left[ \left. \left|\etahat_i(\mYtil) - \eta_i\right| \right| \veta, \widetilde{\mY}_{\sim i}\right].
-\end{equation}
-By additivity of the Hamming distance,
-\begin{equation} \label{eq:lower-risk-eq1-5}
-\begin{aligned}
-\inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH
-&\geq 
-\sum_{i=1}^n\inf_{\etahat_i\in [0,1]}
-	\E_{\pi} \E_{\veta} \left|\etahat_i(\mYtil) - \eta_i\right| \\
-&= \sum_{i=1}^n \inf_{\etahat_i\in [0,1]} \E_{\pi}
-	\E \left[\E \left. \left[ \left. \left|\etahat_i(\mYtil) - \eta_i\right| \right| \veta, \widetilde{\mY}_{\sim i}\right] \right| \veta \right]\\
-&= \sum_{i=1}^n \inf_{\etahat_i\in [0,1]} \E_{\pi}
-	\E \left[\left. g(\veta, \mYtil_{\sim i}) \right| \veta \right]. 
-\end{aligned} \end{equation}
-Recall that under the product measure $\pi$, $\eta_i$ is independent of $\mYtil_{\sim i}$ and $\veta_{\sim i}$,
-and follows a Bernoulli distribution with parameter $m'/n$, denoted $\pi_0$. 
-Rewrite Equation~\eqref{eq:lower-risk-eq1-5} as
-\begin{equation*}
-\begin{aligned}
-    \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH
-&\geq \sum_{i=1}^n \inf_{\etahat_i\in [0,1]} \E_{\pi_0^{n-1}} \E_{\pi_0} \left[
-	\E \left[\left. g(\veta, \mYtil_{\sim i}) \right| \veta \right] \veta_{\sim i}\right]\\
-    &= \sum_{i=1}^n \inf_{\etahat_i\in [0,1]} \E_{\pi_0^{n-1}} \E \left[ \left.
-	\E_{\pi_0} \left[\left. g(\veta, \mYtil_{\sim i}) \right| \veta_{\sim i}, \mYtil_{\sim i} \right] \right|\veta_{\sim i}  \right].
-\end{aligned}
-\end{equation*}
-    Interchanging the order of infimum and $\E_{\pi_0^{n-1}} \E$ in the above display and using the definition of $g$ in Equation~\eqref{eq:geta:define} yields that 
-\begin{equation} \label{eq:lower-risk-eq2}
-\begin{aligned}
-    &\inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH \\
-    &~~\geq 
-    \sum_{i=1}^n  \E_{\pi_0^{n-1}} \E \left[\left. \inf_{\etahat_i\in [0,1]} \E_{\pi_0} \left\{ \E \left[ \left. \left|\etahat_i(\mYtil) - \eta_i\right| | \veta, \widetilde{\mY}_{\sim i}\right] \right| \veta_{\sim i}, \widetilde{\mY}_{\sim i} \right\} \right|\veta_{\sim i} \right].
-\end{aligned}
-\end{equation}
-Now, since $\eta_i$ is independent of $\veta_{\sim i}$ and $\mYtil_{\sim i}$, 
-and since the only part of $\mYtil$ that depends on $\eta_i$ is $\vytil_i$,
-the inner expectation of Equation~\eqref{eq:lower-risk-eq2} reduces to 
-\begin{equation} \label{eq:lower-risk-eq2.5}
-\begin{aligned}
-    \inf_{\etahat_i\in [0,1]} \!\!\!\E_{\pi_0} \!\left[ \left. \!\E \!\left[ \left|\etahat_i(\widetilde{\vy}_i, \!\widetilde{\mY}_{\!\!\sim i}) \!-\! \eta_i\right| \!| \veta, \!\widetilde{\mY}_{\!\!\sim i}\right] \right| \veta_{\sim i}, \!\widetilde{\mY}_{\!\!\sim i}\right]
-    \!\!=\!\!\! \inf_{T_i( \widetilde{\vy}_i ) \in [0,1]} \!\!\!\!\E_{\pi_0} \!\left[\E \left[ \left|T_i(\widetilde{\vy}_i) \!-\! \eta_i\right| | \veta \right]\!| \veta_{\sim i}\right],
-\end{aligned} 
-\end{equation}
-where the infimum on the right hand side is taken over all test functions $T_i( \widetilde{\vy}_i ) \in [0,1]$ that is a measurable function of $\widetilde{\vy}_{i}$.
-Taking Equation~\eqref{eq:lower-risk-eq2.5} into Equation~\eqref{eq:lower-risk-eq2}, we have
+Under the product measure $\pi$, $\eta_i$ is independent of $\veta_{\sim i}$ and $\mYtil_{\sim i}$, and only $\vytil_i$ in $\mYtil$ depends on $\eta_i$.
+Combining additivity of the Hamming distance, repeated conditioning on $(\veta_{\sim i}, \mYtil_{\sim i})$, and interchanging the infimum with the outer expectation, we obtain
 \begin{equation} \label{eq:lower-risk-eq2.6}
-\begin{aligned}
-    &\inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH \geq 
-    \sum_{i=1}^n  \E_{\pi_0^{n-1}} \left[\inf_{T_i( \widetilde{\vy}_i ) \in [0,1]} \E_{\pi_0} \left[\E \left[ \left|T_i(\widetilde{\vy}_i) - \eta_i\right| | \veta \right]| \veta_{\sim i}\right] \right].
-\end{aligned}
+\inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH \geq 
+    \sum_{i=1}^n  \E_{\pi_0^{n-1}} \left[\inf_{T_i(\vytil_i) \in [0,1]} \E_{\pi_0} \left[\E \left[ \left|T_i(\vytil_i) - \eta_i\right| \mid \veta \right] \mid \veta_{\sim i}\right] \right],
 \end{equation}
+where the inner infimum is over all test functions $T_i(\vytil_i)\in[0,1]$ measurable in $\vytil_i$.
 
 \noindent\emph{Step 3 (Lower bound the expected test errors).}
-Recall the sampling scheme for $\veta$ and $\mB$ described in Step 1.
-For a given $\veta_{\sim i}$, the right hand side of Equation~\eqref{eq:lower-risk-eq2.5} corresponds to a hypothesis testing problem under a Gaussian mixture model.
-Let 
-\begin{equation}\label{eq:k:define}
-    k = n - \sum_{j\neq i} \eta_j.
-\end{equation}
-We consider a binary random variable $\eta \in \{0,1\}$ drawn from the prior distribution $\pi_0$, and define a random vector $\vy \in \R^k$ according to the following mixture model:
-\begin{equation*}
-\vy \eqdist
-    \begin{cases}
-        \vw & \mbox{ if } \eta = 0,\\
-        \vtheta + \vw & \mbox{ if } \eta = 1,
-    \end{cases}
-\end{equation*}
-where $\vtheta \sim \Unif(b\bbS^{k-1})$ and $\vw \sim \calN(0, \sigma^2 \mI_k)$ are independent.
-By construction, $\vytil_i$ has the same distribution as $\vy$ and we have 
-\begin{equation*}
-    \inf_{T_i(\vytil_i) \in [0,1]} \E_{\pi_0} [\E \left[ \left|T_i(\vytil_i) - \eta_i\right| \veta \right] | \veta_{\sim i}] = \inf_{T(\vy) \in [0,1]} \E_{\pi_0} \E_\eta \left[ \left|T(\vy) - \eta\right| \right],
-\end{equation*}
-where the infimum on the right hand side is taken over all test functions $T( \vy ) \in [0,1]$ that is a measurable function of $\vy$. 
-We also use the fact that $\eta$ is independent of $\veta_{\sim i}$ under the product measure $\pi$ to obtain the above equality. 
-
-Combining the above display with Lemma \ref{lem:minimax:risk}, when we choose a sufficiently small $b$, it follows that 
+Set $k = n - \sum_{j\neq i}\eta_j$.
+For a given $\veta_{\sim i}$, the inner problem in Equation~\eqref{eq:lower-risk-eq2.6} is the Gaussian mixture test
+$H_0:\vy\sim\calN(0,\sigma^2\mI_k)$ versus $H_1:\vy\eqdist\vtheta+\vw$ with $\vtheta\sim\Unif(b\bbS^{k-1})$ and $\vw\sim\calN(0,\sigma^2\mI_k)$.
+Lemma~\ref{lem:minimax:risk} gives, for $b$ small enough,
 \begin{equation} \label{eq:lower-risk-eq3}
-\begin{aligned}
-    \inf_{T_i(\vytil_i) \in [0,1]} \E_{\pi_0} [\E \left[ \left|T_i(\vytil_i) - \eta_i\right| \veta \right] | \veta_{\sim i}] &= \inf_{T(\vy) \in [0,1]} \E_{\pi_0} \E_\eta \left[ \left|T(\vy) - \eta\right| \right]\\
-    &\geq \frac{m^{\prime}}{n}-\frac{m^{\prime 2}}{4 n^2} \exp \left(\frac{b^4 C}{k \sigma^4}\right)-\frac{3 m^{\prime 2}}{4 n^2},\\
-\end{aligned}
+\inf_{T_i(\vytil_i) \in [0,1]} \E_{\pi_0}\!\left[\E[|T_i(\vytil_i)-\eta_i|\mid\veta]\mid\veta_{\sim i}\right]
+\ge \frac{m'}{n}-\frac{{m'}^2}{4n^2}\exp\!\left(\frac{b^4 C}{k\sigma^4}\right)-\frac{3{m'}^2}{4n^2}.
 \end{equation}
-where $C > 0$ is a universal constant. 
-As a reminder, $k$ in Equation~\eqref{eq:lower-risk-eq3} is a random quantity defined in Equation~\eqref{eq:k:define}. 
 
 \noindent\emph{Step 4 (Combining the results).}
 Combining Equations~\eqref{eq:lower-risk-eq2.6} and~\eqref{eq:lower-risk-eq3},
@@ -304,53 +235,9 @@ The proof of Theorem~\ref{thm:multiple:minimax-recoverable} is similar to that o
 \end{theorem}
 
 \begin{proof}
-    Following the same argument as in the proof of Theorem~\ref{thm:symmetric:minimax}, we can construct a prior over $\calB_S(b, n, m)$ and then replace it with a more tractable product prior via Lemma~\ref{lem:minimax:technical}.
-    We use the same priors for $\veta$ and $\mB$ in the proof of Theorem~\ref{thm:symmetric:minimax}, but we must consider different observed data.
-    Thus, as counterparts to $\mYtil_{\sim i}$ and $\vytil_{i}$ in the proof of Theorem~\ref{thm:symmetric:minimax}, consider
-    \begin{equation*}
-        \mYtil^{(1:N)}_{\sim i} = \bigcup_{\ell \in [N]} \left\{\Ytil_{\ell, jk}, j\neq i, k \neq i \right\} \cup \left\{\Ytil_{\ell,ik}, : \eta_k = 1, k \neq i\right\}
-    \end{equation*}
-    and 
-    \begin{equation*}
-        \vytil^{(1:N)}_{i} = \bigcup_{\ell \in [N]} \left\{\Ytil_{\ell, ik}: \eta_k = 0\right\} \cup \left\{\Ytil_{\ell, ii}\right\},
-    \end{equation*}
-    respectively. 
-    Following the same argument as Step 2 in the proof of Theorem~\ref{thm:symmetric:minimax}, we can show that
-    \begin{equation*}
-        \inf_{\vetahat \in [0,1]^n} \E_{\pi} \E_{\veta} \|\vetahat - \veta\|_\rmH \geq \sum_{i=1}^n \inf_{\etahat_i\in [0,1]} \E_{\pi} \E_{\veta} \left[\left|\etahat_i(\mYtil_1, \mYtil_2, \cdots, \mYtil_N) - \eta_i\right| \mid \veta_{\sim i}, \mYtil^{(1:N)}_{\sim i} \right]. 
-    \end{equation*}
-    By arguments similar to those yielding Equations~\eqref{eq:lower-risk-eq2} and~\eqref{eq:lower-risk-eq2.5}, we can once again reduce the Bayes risk to the sum of expected errors in a sequence of $n$ binary hypothesis testing problems, one for each node.
-    To specify the hypotheses, for any $i \in [n]$, given $\veta_{\sim i}$, we let $k = n - \sum_{j\neq i} \eta_j$ and 
-    \begin{equation*}
-        \vy^{(\ell)} = \vtheta + \vw^{(\ell)}, \quad \ell \in [N],
-    \end{equation*}
-    where $\vw^{(\ell)} \stackrel{i.i.d.}{\sim} \calN(0, \sigma^2 \mI_k)$ for all $\ell \in [N]$.
-    Under the null hypothesis, we have $\vtheta = \vo$, while under the alternative hypothesis, $\vtheta \sim \Unif(b\bbS^{k-1})$.
-    Then the binary hypothesis testing risk associated with the $i$-th node is
-    \begin{equation*}
-    \inf_{T \in [0,1]} \E_{\pi_0} \E_{\eta}\left[ 
-	\left|T(\vy^{(1)},\vy^{(2)}, \dots, \vy^{(N)}) - \eta\right|\right],
-    \end{equation*}
-    where $\eta \in \{0,1\}$ is a binary selector drawn from a Bernoulli distribution with parameter $m'/n$, denoted as $\pi_0$.
-    
-    As seen in the proof of Lemma~\ref{lem:minimax:risk}, the testing risk above can be bounded by the expectation of the likelihood ratio under the null hypothesis.
-    This likelihood ratio is given by
-    \begin{equation} \label{eq:likelihood:ratio:multiple}
-    \begin{aligned}
-        L &= \frac{f_1\left(\vy^{(1)}, \vy^{(2)}, \cdots, \vy^{(N)}\right)}{\prod_{\ell=1}^N f_0\left(\vy^{(\ell)}\right)}
-        = \frac{\E_{\vtheta \sim \Unif(b\mathbb{S}^{k-1})} \prod_{\ell=1}^N \exp\left\{-\frac{1}{2\sigma^2} \left\|\vy^{(\ell)} - \vtheta\right\|^2_2\right\}}{\prod_{\ell=1}^N \exp\left\{-\frac{1}{2\sigma^2} \left\|\vy^{(\ell)}\right\|_2^2\right\}}\\
-        &= \E_{\vtheta \sim \Unif(b\mathbb{S}^{k-1})} \exp\left\{-\frac{N}{2\sigma^2} \left\|\vtheta\right\|_2^2 + \frac{1}{\sigma^2} \sum_{\ell=1}^N \vy^{(\ell)\top} \vtheta\right\}.
-    \end{aligned}
-    \end{equation}
-    Setting $\vybar := \frac{1}{N} \sum_{\ell=1}^N \vy^{(\ell)}$, we have
-    \begin{equation*}
-        L = \E_{\vtheta \sim \Unif(b\mathbb{S}^{k-1})} \exp\left\{-\frac{N}{2\sigma^2} \left\|\vtheta\right\|_2^2 + \frac{N}{\sigma^2} \vybar^\top \vtheta\right\}.
-    \end{equation*}
-    Thus, replacing $\sigma^2$ with $\sigma^2/N$ and $\vy$ with $\vybar$ in the proof of Lemma~\ref{lem:likelihood:second-moment}, we obtain that
-    \begin{equation*}
-        \E_0 L^2 \leq \exp\left\{\frac{C b^4}{k(\sigma/\sqrt{N})^4}\right\}. 
-    \end{equation*}
-    The remainder of the proof directly follows the same argument as in the proof of Theorem~\ref{thm:symmetric:minimax}.
+The argument follows that of Theorem~\ref{thm:symmetric:minimax} with the same priors on $\veta$ and $\mB$ but with the observation set extended to all $N$ samples.
+Setting $\vybar = N^{-1}\sum_{\ell=1}^N\vy^{(\ell)}$, the per-node likelihood ratio reduces to $L = \E_{\vtheta\sim\Unif(b\bbS^{k-1})}\exp\{-N\|\vtheta\|^2/(2\sigma^2) + N\vybar^\top\vtheta/\sigma^2\}$, which matches the single-sample case after replacing $\sigma^2$ with $\sigma^2/N$.
+Lemma~\ref{lem:likelihood:second-moment} then gives $\E_0 L^2 \le \exp\{Cb^4/(k(\sigma/\sqrt N)^4)\}$, and the remainder is identical to the proof of Theorem~\ref{thm:symmetric:minimax}.
 \end{proof}
 
 \begin{remark}\label{rem:mle-snr}

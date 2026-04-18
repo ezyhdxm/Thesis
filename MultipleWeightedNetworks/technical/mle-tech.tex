@@ -74,65 +74,22 @@ and, for each $k \in [m]$, define
 which is precisely the cardinality of the set $\calS_{I} \setminus \calS_{\Istar}$ when $|I\cap \Istar| = m-k$.
 Under the assumption that $n \geq 3m$, we have that $N_k = \Omega(kn)$ for all $k \in [m]$. 
 
-    We first fix a $k \in [m]$.
-     With index set $I$ fixed, we proceed to bound the sum of squares for $W_{ij}$ in the purple shaded region shown in Figure~\ref{fig:mle}, which has $N_k$ entries in total.
-It follows from Lemma~\ref{lem:bern-ineq} that for $t_k > 0$, 
-\begin{equation*} \begin{aligned}
-\Pr\left[\left|%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
-\sum_{(i,j) \in \calS_I - \calS_{\Istar}} (W_{ij}^2 - \E W_{ij}^2)\right|
-    \geq t_k \right]
-\leq 2 \exp\left( -\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2},
-			\frac{t_k}{L^2} \right\} \right) .
-\end{aligned} \end{equation*}
-Since there are $\binom{n-m}{k}$ choices for $I \cap {\Istar}^c$, an application of the union bound yields 
-\begin{equation*} \begin{aligned}
-\Pr \left[ \max_{\substack{I \subset [n] \\ I \cap [m]^c = k}} \left|%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
-    \sum_{(i,j) \in \calS_I \setminus \calS_{\Istar}} \!\!\!\! (W_{ij}^2 - \E W_{ij}^2)\right| \geq t_k \right] 
-    &\leq 2 \binom{n-m}{k} \exp\!\left(-\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2}, \frac{t_k}{L^2} \right\}\right)\\
-    &\leq 2\left(\frac{en}{k}\right)^k \exp\!\left(-\frac{1}{2} \min\left\{ \frac{t_k^2}{N_k L^2 \sigma^2}, \frac{t_k}{L^2} \right\}\right)\\
-    &\leq 2\exp \! \left( 2k \log \left(\frac{n}{k}\right)
-	- \frac{1}{2} \min\!\left\{ \frac{t_k^2}{N_k L^2 \sigma^2},
-				\frac{t_k}{L^2} \right\}\right) ,
-\end{aligned} \end{equation*}
-where the last inequality holds from the fact that $k \le m$ and our assumption that $n > 3m$.
-Setting 
+Fix $k\in[m]$ and an index set $I$ with $|I\cap\Istar|=m-k$.
+Lemma~\ref{lem:bern-ineq} applied to the $N_k$-term sum over the purple region of Figure~\ref{fig:mle}, together with a union bound over the $\binom{n-m}{k}\le(en/k)^k$ choices of $I\cap\Istar^c$, gives
 \begin{equation*}
-    t_k = C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)}, L^2 k \log \left(\frac{n}{k} \right)\right\},
+\Pr\!\left[\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}(W_{ij}^2-\E W_{ij}^2)\right|\ge t_k\right]
+\le 2\exp\!\left(2k\log(n/k) - \tfrac{1}{2}\min\{t_k^2/(N_k L^2\sigma^2),\, t_k/L^2\}\right).
 \end{equation*}
-for a suitably large constant $C > 0$, it holds for for any $k \in [m]$ that
-\begin{equation} \label{eq:mle:maxbound}
-\max_{\substack{I \subset [n] \\ I \cap [m]^c = k}}
-	\left|
-    	\sum_{(i,j) \in \calS_{I}-\calS_{\Istar}} (W_{ij}^2 - \E W_{ij}^2)
-		\right|
-	\geq C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)}, L^2 k \log \left(\frac{n}{k} \right)\right\} 
-\end{equation}
-holds with probability at most $O(\left(k/n\right)^{7k})$, where we have used Equation~\eqref{eq:def:N} to bound the probability that Equation~\eqref{eq:mle:maxbound} fails to hold.
-
-Observing that
-\begin{equation*}
-    \sum_{k=1}^m \left(\frac{k}{n}\right)^{7k} = O(n^{-7}),
-\end{equation*}
-a second union bound over all $k \in [m]$ yields that for all suitably large $n$, with probability at least $1 - O(n^{-7})$, it holds for all $k \in [m]$ that
+Setting $t_k = C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\}$ with $C$ large makes the right-hand side $O((k/n)^{7k})$, and a further union bound over $k$ (using $\sum_{k\ge 1}(k/n)^{7k} = O(n^{-7})$) yields, with probability at least $1 - O(n^{-7})$,
 \begin{equation}\label{eq:chi-sq-upper1}
-\begin{aligned}
-\max_{I \subset [n], I\cap [m]^c = k}
-    \left|%\sum_{i=m+1}^{m+k} W_{\pi_I^{-1}(i)\pi_I^{-1}(j)}^2 + 
-    \sum_{(i,j) \in \calS_{I}-\calS_{\Istar}} (W_{ij}^2 - \E W_{ij}^2)\right|
-    \leq C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)},
-			L^2 k \log \left(\frac{n}{k} \right)\right\}. 
-\end{aligned} \end{equation}
-%% Commenting out essentially the same argument for the orange region.
-%%By setting 
-%%\begin{equation*}
-%%    t = 2\sqrt{\frac{2k\log \left(\frac{em}{k}\right)+16\log n}{N}}
-%%\end{equation*}
-By the same argument, this time applied to the sum of squares of $W_{ij}$ in the orange shaded region in Figure~\ref{fig:mle}, it holds with probability at least $1-O(n^{-7})$ that for all $k \in [m]$,
-\begin{equation}\label{eq:chi-sq-upper2} \begin{aligned}
-\max_{I \subset [n], I\cap [m]^c = k}
-& \left|\sum_{(i,j) \in \calS_{\Istar}-\calS_{I}} (W_{ij}^2 - \E W_{ij}^2)\right|
-\leq C \max\left\{L \sigma k \sqrt{n\log\left(\frac{n}{k}\right)}, L^2 k \log \left(\frac{n}{k} \right)\right\}.
-\end{aligned} \end{equation}
+\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}(W_{ij}^2-\E W_{ij}^2)\right|
+\le C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\} \quad \forall k\in[m].
+\end{equation}
+The same argument applied to the orange region of Figure~\ref{fig:mle} gives, with the same probability,
+\begin{equation}\label{eq:chi-sq-upper2}
+\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I}(W_{ij}^2-\E W_{ij}^2)\right|
+\le C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\}.
+\end{equation}
  
 We now bound the sum of $W_{ij}B^\star_{ij}$ terms corresponding to entries in the orange shaded region shown in Figure~\ref{fig:mle}.
 Under the condition in Equation~\eqref{eq:b-MLE-partial-sufficient}, we have 
@@ -141,28 +98,12 @@ Under the condition in Equation~\eqref{eq:b-MLE-partial-sufficient}, we have
   {\left(\sum_{i,j \in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2}}
 = O\left( k^{-1/2} \log^{-1/2} \left(\frac{n}{k}\right) \right). 
 \end{equation}
-Applying standard sub-exponential tail bounds \citep{vershynin2018HDP}, it holds for any $I \subset [n]$ with $|I \cap \Istar| = k \in [m]$ that 
-\begin{equation*} \begin{aligned} 
-&\Pr (
-	|\!\sum_{(i,j) \in \calS_{\Istar} \!-\! \calS_I} \!\!
-		\!B^{\star}_{ij} W_{ij} | \geq t )
-    \leq 2 \exp\left(\!-\frac{1}{2} \min\left\{\frac{t^2}{\sigma^2 \sum_{(i,j)\in \calS_{\Istar} \!-\! \calS_I} \!B^{\star 2}_{ij}}, \frac{t}{L \max_{(i,j) \in \calS_{\Istar} \!-\! \calS_I} \!|\Bstar_{ij}|}\right\}\right).
-\end{aligned} \end{equation*}
-%%% Old version of the equation, before defining sigma_I separately.
-Taking 
-\begin{equation*}
-t = C\max\left\{\sigma \left(\sum_{(i,j)\in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2} \sqrt{k\log \left(\frac{n}{k}\right)}, L \max_{i,j \in \calS_{\Istar} - \calS_I} |\Bstar_{ij}| \cdot k \log\left(\frac{n}{k}\right)\right\}
-\end{equation*}
-and applying a union bound over $k \in [m]$ and $I \subset [n]$ such that $|I \cap \Istar| = k \in [m]$, it holds with probability at least $1 - O(n^{-7})$, for all $k \in [m]$ and $I \subseteq [n]$ with $|I \cap \Istar| = k$ that,
-\begin{equation}\label{eq:normal-upper} \begin{aligned}
-&
-\left|
-	\sum_{(i,j) \in \calS_{\Istar} - \calS_I} B^{\star}_{ij} W_{ij} 
-	 \right|  \\
-    &~~\leq C \max\left\{\sigma \left(\sum_{(i,j)\in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2} \sqrt{k\log \left(\frac{n}{k}\right)}, L \max_{(i,j) \in \calS_{\Istar} - \calS_I} |\Bstar_{ij}| \cdot k \log\left(\frac{n}{k}\right)\right\}\\
-    &~~\leq C \max\left\{\sigma \left(\sum_{(i,j)\in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2} \sqrt{k\log \left(\frac{n}{k}\right)}, o\left(L \sigma k \sqrt{n \log\left(\frac{n}{k}\right)}\right) \right\}\\
-\end{aligned} \end{equation}
-where the last inequality follows from the condition in Equation~\eqref{eq:max-bstar}. 
+Applying the sub-exponential Bernstein bound \citep{vershynin2018HDP} to $\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I} B^\star_{ij}W_{ij}$ with $t = C\max\{\sigma(\sum B^{\star 2}_{ij})^{1/2}\sqrt{k\log(n/k)},\, L\max|\Bstar_{ij}|\cdot k\log(n/k)\}$ and a union bound over $I$ with $|I\cap\Istar|=k$, with probability at least $1-O(n^{-7})$,
+\begin{equation}\label{eq:normal-upper}
+\left|\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I} B^{\star}_{ij}W_{ij}\right|
+\le C\max\{\sigma(\textstyle\sum B^{\star 2}_{ij})^{1/2}\sqrt{k\log(n/k)},\, o(L\sigma k\sqrt{n\log(n/k)})\},
+\end{equation}
+where the second branch uses the condition in Equation~\eqref{eq:max-bstar}.
 
 %%%% Old version of the bound before tidying.
 For a matrix $\mB$ and a set $I \subseteq [n]$, define $\mB_I = (B_{I,ij})_{1 \leq i,j \leq n} \in \R^{n \times n}$ as
@@ -181,34 +122,13 @@ Expanding the squared Frobenius norm and rearranging terms,
     \|\calM(\mB^\star_{\hat{I}^c})\|_\F^2 + 2\langle \calM(\mB^\star_{\hat{I}^c}), \calM(\mW_{\hat{I}^c})\rangle \leq \|\calM(\mW_{I_\star^c})\|_{\F}^2 - \|\calM(\mW_{\hat{I}^c})\|_{\F}^2.
 \end{aligned} \end{equation}
 
-We will now show that in order for Equation~\eqref{eq:mle-basic-ineq} to hold, we must have $|\hat{I} \cap \Istar|=m$ with high probability under the condition given in Equation~\eqref{eq:b-MLE-sufficient}.
-If for some $k \in [m]$, 
-$|\hat{I} \cap \Istar| = m-k$, combining Equations~\eqref{eq:chi-sq-upper1}-\eqref{eq:normal-upper} into Equation~\eqref{eq:mle-basic-ineq} yields that with probability at least $1 - O(n^{-7})$, we have 
-\begin{equation*} \begin{aligned}
-    \|\calM(\mB^\star_{\hat{I}^c})\|_\F^2 &\leq C \sigma \|\calM(\mB^\star_{\hat{I}^c})\|_\F \sqrt{k\log \left(\frac{n}{k}\right)} + C L \sigma k \sqrt{n \log \left(\frac{n}{k}\right)}\\
-\end{aligned} \end{equation*}
-where the second inequality follows from Equation~\eqref{eq:def:N}. %
-Taking square roots, it follows that
-\begin{equation*} \begin{aligned}
-\|\calM(\mB^\star_{\hat{I}^c})\|_F
-&\leq C (L \sigma k)^{1/2} n^{1/4} \log^{1/4} \left(\frac{n}{k}\right).
-\end{aligned} \end{equation*}
-Noting that by the condition in Equation~\eqref{eq:b-MLE-sufficient},
-$
-    \|\calM(\mB^\star_{\hat{I}^c})\|_\F \geq \sqrt{k} b
-$
-where $b$ is defined in Equation~\eqref{eq:def:b}, we have 
-\begin{equation*} \begin{aligned}
-    b &\leq %16 \sigma \sqrt{\frac{\log n}{k} + \log \left(\frac{e n}{k}\right)} + 4 \sigma \left(\frac{N \log n}{k^2} + \frac{N \log \left(\frac{e n}{k}\right)}{k} \right)^{1/4}\\
-    C (L \sigma)^{1/2} n^{1/4} \log^{1/4} \left(\frac{n}{k}\right)
-\end{aligned} \end{equation*}
-Hence, if for some $k_0 > 0$ and a sufficiently large constant $c_0 > 0$,
+If $|\hat I\cap\Istar| = m-k$ for some $k\in[m]$, substituting Equations~\eqref{eq:chi-sq-upper1}--\eqref{eq:normal-upper} into Equation~\eqref{eq:mle-basic-ineq} yields, with probability at least $1-O(n^{-7})$,
 \begin{equation*}
-    b \geq c_0 (L \sigma)^{1/2} n^{1/4} \log^{1/4} \left(\frac{n}{k_0}\right) %\sigma \left(n \log \left(\frac{n}{k_0}\right)\right)^{1/4}, 
+\|\calM(\mB^\star_{\hat I^c})\|_\F^2 \le C\sigma\|\calM(\mB^\star_{\hat I^c})\|_\F\sqrt{k\log(n/k)} + CL\sigma k\sqrt{n\log(n/k)},
 \end{equation*}
-the inequality in Equation~\eqref{eq:mle-basic-ineq} 
-cannot hold for $k \geq k_0$ with probability at least $1 - O(n^{-7})$, and thus we must have $|\hat{I}\cap \Istar| \geq m - k_0$. 
-Taking $k_0 = 1$ yields exact recovery. 
+which (after solving the resulting quadratic and using $\|\calM(\mB^\star_{\hat I^c})\|_\F\ge\sqrt{k}\,b$ from Equation~\eqref{eq:def:b}) implies $b \le C(L\sigma)^{1/2} n^{1/4}\log^{1/4}(n/k)$.
+Thus if $b \ge c_0(L\sigma)^{1/2} n^{1/4}\log^{1/4}(n/k_0)$ for some $k_0$ and a large constant $c_0$, the basic inequality cannot hold for $k\ge k_0$, so $|\hat I\cap\Istar|\ge m-k_0$.
+Taking $k_0 = 1$ yields exact recovery.
 
 \end{proof}
 

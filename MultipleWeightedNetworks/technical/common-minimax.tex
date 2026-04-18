@@ -66,37 +66,22 @@ and
 \end{equation} 
 where $u_0 = \sqrt{\mu / n}$, $c_1, c_2 > 0$ are normalization factors to be specified later so that $\left\|\vuomega\right\|_2 = 1$. 
 For notational simplicity, we let $q := \lfloor n/2 \rfloor$. 
-For each $\vomega \in \Omega_d^{(p)}$, we set 
-\begin{equation} \label{eq:Momega:def}
-    \mMomega := \lambdastar \vuomega \vuomegat = \lambdastar 
-    \begin{pmatrix}
-        u_0^2 & u_0 \vvomegat & \frac{c_2 u_0}{\sqrt{q}} \vone_{q}^\top \\
-        u_0 \vvomega & \vvomega \vvomegat & \frac{c_2}{\sqrt{q}} \vvomega \vone_q^\top \\
-        \frac{c_2 u_0}{\sqrt{q}} \vone_q & \frac{c_2}{\sqrt{q}} \vone_q \vvomegat & \frac{c_2^2}{q} \vone_q \vone_q^\top
-    \end{pmatrix}.
-\end{equation}
-and for distinct pairs of $\omega$ and $\omega'$, we have
-\begin{equation} \label{eq:diff:Momega} \begin{aligned}
+For each $\vomega \in \Omega_d^{(p)}$, set $\mMomega := \lambdastar \vuomega \vuomegat$.
+For distinct $\vomega,\vomega'$, the first-row block bound combined with Equation~\eqref{eq:vvomega:def} and Lemma~\ref{lem:varshamov-gilbert} yields
+\begin{equation} \label{eq:diff:Momega}
 \left\|\mMomega - \mMomegap\right\|_{2,\infty}
-&\geq \left\|\mMomega_{1,\cdot} - \mMomegap_{1,\cdot}\right\|_{2} = \lambdastar u_0 \left\|\vvomega - \vvomegap\right\|_2 \\
-&\stackrel{(i)}{=} \lambdastar \frac{2u_0 c_1}{\sqrt{N}\lambdastar} \left\|\vomega - \vomega'\right\|_2 \stackrel{(ii)}{\geq} c_1 u_0 \sqrt{\frac{2d}{N}},
-\end{aligned} \end{equation}
-where equality $(i)$ follows from the definition of $\vvomega$ in Equation~\eqref{eq:vvomega:def}, and inequality $(ii)$ follows from the fact that $\|\vomega - \vomega'\|_2^2 = \|\vomega - \vomega\|_0 \geq \frac{d}{2}$ by Lemma~\ref{lem:varshamov-gilbert}.
-Let $\Promega_N$ be the probability measure over $\Sym(n)$ associated with 
+\geq \lambdastar u_0 \|\vvomega-\vvomegap\|_2
+= \frac{2u_0 c_1}{\sqrt N}\|\vomega-\vomega'\|_2
+\geq c_1 u_0 \sqrt{2d/N}.
+\end{equation}
+Let $\Promega_N$ be the law of $\{\mM_l = \mMomega + \mW_l\}_{l\in[N]}$.
+By the Gaussian KLD decomposition and the same definitions,
 \begin{equation*}
-    \mM_l = \mMomega + \mW_l, \quad \text{for } l \in [N], 
+\KLD{\Promega_N}{\Promegap_N} \le \frac{N\|\mMomega-\mMomegap\|_\F^2}{\sigma_{\min}^2}
+\le \frac{N(\lambdastar)^2 \|\vuomega-\vuomegap\|_2^2}{\sigma_{\min}^2}
+= \frac{4c_1^2\|\vomega-\vomega'\|_0}{\sigma_{\min}^2}
+\le \frac{8c_1^2 d}{\sigma_{\min}^2}.
 \end{equation*}
-where $\{\mW_l\}_{l \in [N]}$ are symmetric noise matrices with independent entries $W_{l,ij}\sim \calN(0, \sigma^2_{l,ij})$ on and above diagonal. 
-It follows that 
-\begin{equation*}
-\begin{aligned}
-    \KLD{\Promega_N}{\Promegap_N} &= \sum_{l=1}^N \sum_{1\leq i\leq j\leq n} \KLD{\Promega_{N,ij}}{\Promegap_{N,ij}} \leq \frac{N\left\|\mMomega - \mMomegap\right\|^2_{\F}}{\sigma^2_{\min}} \\
-    &\stackrel{(i)}{\leq} \frac{N(\lambdastar)^2}{\sigma_{\min}^2} \left\|\vuomega - \vuomegap\right\|_2^2 \stackrel{(ii)}{=} \frac{N(\lambdastar)^2}{\sigma^2_{\min}} \cdot \frac{4c^2_1}{N \left(\lambdastar\right)^2}\left\|\vomega-\vomega'\right\|_2^2\\
-    &= \frac{4 c_1^2}{\sigma^2_{\min}} \left\|\vomega - \vomega'\right\|_{0}
-    \stackrel{(iii)}{\leq} \frac{8 c_1^2 d}{\sigma^2_{\min}}
-\end{aligned}
-\end{equation*}
-where inequality $(i)$ follows from Equation~\eqref{eq:Momega:def} using the definition of $\mMomega$ and $\mMomegap$, equality $(ii)$ follows from the definition of $\vuomega$ and $\vuomegap$ in Equation~\eqref{eq:vuomega:def}, equality $(iii)$ follows from Lemma~\ref{lem:varshamov-gilbert}. 
 Thus, combining the above display with Equation~\eqref{eq:diff:Momega}, by Lemma~\ref{lem:gFano}, we have 
 \begin{equation*} \begin{aligned}
 \max_{\vomega \in \Omega_d} \E_{\mMomega} \left\|\mMhat - \mMomega\right\|_{2,\infty}
@@ -148,29 +133,13 @@ where $\mM^{(0)} = \lambdastar \vu^{(0)} \vu^{(0)\top}$ and  $\mM^{(1)} = \lambd
 Let $\Pr_{k,i,j}$ stand for the distribution of $\mM^{(k)}_{ij}$ for $k = 0, 1$ and $\Pr_k$ denote the product measure obtained from $\Pr_{k,i,j}$, i.e., $\Pr_k = \prod_{1\leq i,j \leq n} \Pr_{k,i,j}$ for $k = 0, 1$.
 We show how to obtain a lower bound for $\|\mMstar-\mMhat\|_{\infty}$ by choosing suitable $\vu^{(0)}$ and $\vu^{(1)}$ such that the KL divergence $\KLD{\Pr_1}{\Pr_0}$ is small, while  $\|\mM^{(1)}-\mM^{(0)}\|_{\infty}$ is large, and then applying standard tools from \cite{tsybakov2008introduction} to get the minimax rate.
 \noindent\emph{Step 1 (Calculation of KL divergence).}
-We first calculate the KL divergence of $\Pr_0$ from $\Pr_1$ 
-as follows 
-\begin{equation*}
-    \KLD{\Pr_1}{\Pr_0} 
-=
-\sum_{1\leq i,j \leq n} \KLD{\Pr_{1,i,j}}{\Pr_{0,i,j}} 
-=
-\sum_{1\leq i,j \leq n} \frac{\left(M^{(0)}_{ij} - M^{(1)}_{ij}\right)^2}{2\sigma_{ij}^2} 
-\leq \frac{\left\|\mM^{(0)} - \mM^{(1)}\right\|^2_{\F}}{2\sigma^2_{\min}},
-\end{equation*}
-where the first equality  holds by the decoupling property of the KL divergence \citep[see Equation (15.11a) in][]{wainwright2019high} and the second equality fllows from properties of Gaussian KL divergence \citep[see Example 15.13 in][]{wainwright2019high}.
-
-By definition of $\mM^{(0)}$ and $\mM^{(1)}$, 
+By the decoupling property of the KL divergence \citep[Equation~(15.11a)]{wainwright2019high} and the Gaussian KL formula \citep[Example~15.13]{wainwright2019high},
+$\KLD{\Pr_1}{\Pr_0} \le \|\mM^{(0)}-\mM^{(1)}\|_\F^2/(2\sigma_{\min}^2)$.
+Combined with the identity $\|\vu\vu^\top-\vv\vv^\top\|_\F^2 = \tfrac{1}{2}\|\vu-\vv\|_2^2\|\vu+\vv\|_2^2 \le 2\|\vu-\vv\|_2^2$ for unit vectors \citep[Equation~(179)]{cheng2021tackling},
 \begin{equation} \label{eq:KLD:bound}
-    \KLD{\Pr_1}{\Pr_0} = \frac{(\lambdastar)^2 \left\|\vu^{(0)}\vu^{(0)\top} - \vu^{(1)}\vu^{(1)\top}\right\|^2_{\F}}{2\sigma^2_{\min}} \leq \frac{(\lambdastar)^2 \left\|\vu^{(0)} - \vu^{(1)}\right\|_2^2}{\sigma^2_{\min}},
+\KLD{\Pr_1}{\Pr_0}
+\le \frac{(\lambdastar)^2 \|\vu^{(0)}-\vu^{(1)}\|_2^2}{\sigma_{\min}^2}.
 \end{equation}
-where the last inequality holds due to the fact that for any unit vectors $\vu$ and $\vv$ \citep[here we repeat Equation (179) in][]{cheng2021tackling},
-\begin{equation*} \begin{aligned}
-\left\|\boldsymbol{u} \boldsymbol{u}^{\top}-\boldsymbol{v} \boldsymbol{v}^{\top}\right\|_{\F}^2 
-&=\|\boldsymbol{u}\|_2^4+\|\boldsymbol{v}\|_2^4-2\left\langle\boldsymbol{u} \boldsymbol{u}^{\top}, \boldsymbol{v} \boldsymbol{v}^{\top}\right\rangle=2-2\left(\boldsymbol{u}^{\top} \boldsymbol{v}\right)^2 \\
-&=\left(2-2 \boldsymbol{u}^{\top} \boldsymbol{v}\right)\left(1+\boldsymbol{u}^{\top} \boldsymbol{v}\right)=\frac{1}{2}\|\boldsymbol{u}-\boldsymbol{v}\|_2^2 \cdot\|\boldsymbol{u}+\boldsymbol{v}\|_2^2 \\
-&\leq 2\|\vu-\vv \|_2^2.
-\end{aligned} \end{equation*}
 
 \noindent\emph{Step 2 (Bounding minimax probability of error).}
 Define the minimax probability of errors as 
@@ -263,29 +232,7 @@ where the infimum is over all estimators of $\mMstar$ that take as input the obs
 \end{corollary}
 
 \begin{proof}
-Consider the following collection of hypothesis tests:
-\begin{equation*}
-    \calH_0: \mM^{(l)} = \mMtil^{(0)} + \mW^{(l)}
- \quad \text{ versus} \quad
- \calH_1: \mM^{(l)} = \mMtil^{(1)} + \mW^{(l)}, \quad \text{for } l \in [N]. 
-\end{equation*}
-Let $\Pr^{(l)}_{k,i,j}$ stand for the distribution of $M^{(l)}_{ij}$ under $\calH_k$ for $k = 0,1$, $l \in [N]$ and $1\leq i,j \leq n$. 
-We have 
-\begin{equation*}
-\begin{aligned}
-    \KLD{\prod_{l=1}^N \Pr^{(l)}}{\prod_{l=1}^N \Pr^{(l)}_0} 
-&\leq \sum_{l=1}^N \sum_{1\leq i,j \leq n} \KLD{\Pr_{1,i,j}}{\Pr_{0,i,j}}  \\
-&\leq \frac{N}{2\sigma^2_{\min}} \left\|\mM^{(0)} - \mM^{(1)}\right\|^2_{\F}. 
-\end{aligned}
-\end{equation*}
-Following the same proof and construction as Theorem~\ref{thm:rank1:linfty:minimax} with $\sigma_{\min}/\sqrt{N}$ in place of $\sigma_{\min}$, we have 
-\begin{equation*}
-    \KLD{\prod_{l=1}^N \Pr^{(l)}}{\prod_{l=1}^N \Pr^{(l)}_0} \leq \frac{N \left(\lambdastar\right)^2}{2\sigma^2_{\min}} \left\|\vu^{(0)} - \vu^{(1)}\right\|_2^2 \leq \frac{1}{8} 
-\end{equation*}
-and 
-\begin{equation*}
-    \left\|\mMtil^{(0)} - \mMtil^{(1)}\right\|_{\infty} \geq \frac{\sigma_{\min}}{8} \sqrt{\frac{3\mu}{n N}}.
-\end{equation*}
-Combining the above two dislay equations and applying Theorem 2.2 in \cite{tsybakov2008introduction} again yields the desired minimax lower bound.
+The argument is identical to that of Theorem~\ref{thm:rank1:linfty:minimax} with $\sigma_{\min}/\sqrt N$ in place of $\sigma_{\min}$: the joint KL divergence inflates by a factor of $N$ (by independence of the $\mW^{(l)}$), so the construction of $\vu^{(0)},\vu^{(1)}$ used there gives $\KLD{\prod_l\Pr_1^{(l)}}{\prod_l\Pr_0^{(l)}}\le 1/8$ and $\|\mMtil^{(0)}-\mMtil^{(1)}\|_\infty \ge (\sigma_{\min}/8)\sqrt{3\mu/(nN)}$.
+Applying Theorem~2.2 of \cite{tsybakov2008introduction} completes the proof.
 \end{proof}
 

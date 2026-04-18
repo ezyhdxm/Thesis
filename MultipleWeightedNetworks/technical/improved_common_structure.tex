@@ -41,77 +41,32 @@ In Step 4, we obtain the bound in Equation~\eqref{eq:eigenspace:l2infty}.
 Some technical details are left to the end of the proof, after these four steps.
 
 \noindent\emph{Step 1 (Bounding $\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\|$).}
-
-By the definition of $\mG$ in Equation~\eqref{eq:G:defin}, we have
-\begin{equation*} \begin{aligned}
-\mG^{-1}
-&= \mLambda^{-1} \mU^\top \mM^{(1)} \mM^{(2)\top} \mU \mLambda^{-1} \\
-&= \mLambda^{-1} \mU^\top \left[\mUstar \left(\mLambdastar\right)^2 \mUstart 
-	+ \mMstar \mW^{(2)} + \mW^{(1)} \mMstar 
-	+ \mW^{(1)} \mW^{(2)}\right] \mU \mLambda^{-1}\\
-&= \mQ^\top \mQ + \mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1} + \mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}, 
-\end{aligned} \end{equation*}
-where $\mQ$ is defined in Equation~\eqref{eq:Q:define}.
-Defining
+Expanding $\mG^{-1} = \mLambda^{-1}\mU^\top \mM^{(1)}\mM^{(2)\top}\mU\mLambda^{-1}$ via $\mM^{(\ell)} = \mMstar+\mW^{(\ell)}$ and using the SVD $\mQ = \mR\mSig\mGamma^\top$ (so $\mQ^\top\mQ = \mGamma\mSig^2\mGamma^\top$),
 \begin{equation*}
-\mE_1 = \mLambda^{-1} \mU^\top \left(\mW^{(1)} \mMstar + \mMstar \mW^{(2)}\right) \mU \mLambda^{-1}
-~\text{ and }~
-\mE_2 = \mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1},  
-\end{equation*} 
-and rearranging, we have
-\begin{equation*}
-\mG^{-1} - \mGamma \mSig^2 \mGamma^{\top} = \mE_1 + \mE_2,
+\mG^{-1} - \mGamma\mSig^2\mGamma^\top = \mE_1 + \mE_2,
 \end{equation*}
-where $\mQ^\top \mQ = \mGamma \mSig^2 \mGamma^{\top}$ follows from the SVD of $\mQ$ given by $\mQ = \mR \mSig \mGamma^\top$.  
-
-Thus, to bound $\| \mG^{-1} - \mGamma \mSig^2 \mGamma^{\top} \|$, it will suffice to control the operator norms of $\mE_1$ and $\mE_2$. 
-By the triangle inequality, 
+where $\mE_1 = \mLambda^{-1}\mU^\top(\mW^{(1)}\mMstar + \mMstar\mW^{(2)})\mU\mLambda^{-1}$ and $\mE_2 = \mLambda^{-1}\mU^\top\mW^{(1)}\mW^{(2)}\mU\mLambda^{-1}$.
+Submultiplicativity of the operator norm together with the spectral decomposition of $\mMstar$ gives
 \begin{equation*}
-\|\mE_1\| \leq \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mMstar \mU \mLambda^{-1}\right\| + \left\|\mLambda^{-1} \mU^\top  \mMstar \mW^{(2)} \mU \mLambda^{-1}\right\|.
+\|\mE_1\| \le 2\|\mLambda^{-1}\|^2\|\mLambdastar\|\|\mUstart\mU\|\cdot\max_{\ell\in\{1,2\}}\|\mU^\top\mW^{(\ell)}\mUstar\|,
+\quad
+\|\mE_2\|\le \|\mLambda^{-1}\|^2\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\|.
 \end{equation*}
-It suffices to control the first term in the above display, as we can handle the other term in exactly the same manner. 
-Taking the spectral decomposition of $\mMstar$, we have
-\begin{equation} \label{eq:LUHULUUL}
-\begin{aligned}
-     \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mMstar \mU \mLambda^{-1}\right\| &=
-    \left\|\mLambda^{-1}\mU^\top \mW^{(1)} \mUstar \mLambdastar \mUstart \mU\mLambda^{-1}\right\| \\
-    &\leq \left\|\mLambda^{-1}\right\|^2 \left\|\mU^\top \mW^{(1)} \mUstar\right\| \left\|\mLambdastar\right\| \left\|\mUstart \mU\right\|.
-\end{aligned}
-\end{equation}
-
-To bound $\| \mE_2 \|$, we note that by submultiplicativity of the norm,
-\begin{equation} \label{eq:LUH1H2UL}
-\| \mE_2 \|
-%\leq \left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2)} \mU \mLambda^{-1}\right\|
-\leq 
-\left\|\mLambda^{-1}\right\|^2 
-\left\|\mU^\top \mW^{(1)} \mW^{(2)} \mU \right\|.
-\end{equation}
 We show below that with probability at least $1 - O(n^{-17})$,
 \begin{equation}\label{eq:UH1Ustar}
-\left\|\mU^\top \mW^{(1)\top} \mUstar\right\| \lesssim \sigma \sqrt{r \log n}
+\left\|\mU^\top \mW^{(\ell)\top} \mUstar\right\| \lesssim \sigma \sqrt{r \log n}, \quad \ell\in\{1,2\},
 \end{equation}
 and 
 \begin{equation}\label{eq:UWWU}
-\left\|\mU^\top \mW^{(1)} \mW^{(2)\top} \mU\right\| \lesssim \sigma^2 \sqrt{r n \log n} .
+\left\|\mU^\top \mW^{(1)} \mW^{(2)\top} \mU\right\| \lesssim \sigma^2 \sqrt{r n \log n}.
 \end{equation}
-Therefore, applying Equation~\eqref{eq:UH1Ustar} to Equation~\eqref{eq:LUHULUUL} yields
-\begin{equation*}
-\left\|\mLambda^{-1}\mU^\top \mW^{(1)\top} \mUstar \mLambdastar \mUstart \mU\mLambda^{-1}\right\| 
-\lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}} 
-\end{equation*}
-and applying Equation~\eqref{eq:UWWU} in Equation~\eqref{eq:LUH1H2UL} yields
-\begin{equation*}
-\left\|\mLambda^{-1} \mU^\top \mW^{(1)} \mW^{(2) \top} \mU \mLambda^{-1}\right\|
-\lesssim \frac{\sigma^2 \sqrt{r n \log n}}{\left(\lambdastar_{\min}\right)^2}. 
-\end{equation*}
-It follows from the above two displays that 
+Substituting and using $\|\mLambda^{-1}\|\lesssim 1/\lambdastar_{\min}$ yields
 \begin{equation}\label{eq:Ginv:op}
-    \left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\right\| \leq \|\mE_1\| + \|\mE_2\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\left\|\mG^{-1} - \mGamma \mSig^2 \mGamma^\top\right\| \lesssim \frac{\sigma\kappa\sqrt{r\log n}}{\lambdastar_{\min}}.
 \end{equation}
-Additionally, denote the singular values of $\mG^{-1}$ as $\mSighat^2$, we have by Weyl's inequality, 
+Letting $\mSighat^2$ denote the singular values of $\mG^{-1}$, Weyl's inequality gives
 \begin{equation}\label{eq:Sighat2:op}
-    \left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma \kappa \sqrt{r \log n}}{\lambdastar_{\min}}.
+\left\|\mSighat^2 - \mSig^2\right\| \lesssim \frac{\sigma\kappa\sqrt{r\log n}}{\lambdastar_{\min}}.
 \end{equation}
 
 \noindent\emph{Step 2 (Upper and lower bounds on singular values of $\mQ$).}
@@ -213,113 +168,19 @@ Noting that $\mR \mGamma^\top \in \bbO_{r}$, we conclude that
 obtaining the desired bound.
 
 \noindent\emph{Supporting technical bounds.}
-It remains for us to return to the bounds in Equations~\eqref{eq:UH1Ustar}  and~\eqref{eq:UWWU}. 
-To bound the term $\|\mU^\top \mW^{(1)\top} \mUstar\|$, we instead consider bounding $\|\mU^\top \mHtilde \mUstar\|$ for any $\mHtilde$ that satisfies the same assumptions as $\mH$. 
-The reason is that for any symmetric random matrix $\mW$, we can decompose $\mW = \mH_1 + \mH_2$, where $\mH_1$ contains the upper-triangular entries of $\mW$, and $\mH_2$ contains the strict lower-triangular entries of $\mW$. Both $\mH_1$ and $\mH_2$ satisfy the same set of assumptions as $\mH$ and one can use triangle inequality to control bounds involving $\mW$. 
-Thus, it suffices to bound $\mHtilde$. 
+It remains to establish Equations~\eqref{eq:UH1Ustar} and~\eqref{eq:UWWU}.
+By splitting any symmetric $\mW^{(\ell)}$ into upper- and lower-triangular halves $\mH_1+\mH_2$ (each having independent entries satisfying the same assumptions as $\mH$), it suffices to prove the bounds for any such $\mHtilde$ in place of $\mW^{(\ell)}$.
 
-To bound $\|\mU^\top \mHtilde \mUstar\|$, the idea here is to express $\mU^\top \mHtilde \mUstar$ as a sum of independent matrices and apply the matrix Bernstein inequality stated in Theorem~\ref{thm:matrix:bernstein}. 
-Noting that 
-\begin{equation*}
-    \mHtilde = \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \ve_i \ve_j^\top,
-\end{equation*}
-we have
-\begin{equation*}
-    \mU^\top \mHtilde \mUstar = \sum_{i=1}^n \sum_{j=1}^n \Htilde_{ij} \mU^\top_{i,\cdot} \mU^{\star}_{j,\cdot} =: \sum_{i=1}^n \sum_{j=1}^n \mZ_{ij}. 
-\end{equation*}
-Since
-\begin{equation*}
-    \E \left[\mZ_{ij} \mZ^\top_{ij} \right] = \sigma^2_{ij} \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mU^{\star}_{j,\cdot}\right\|_2^2, \quad \E \left[\mZ^\top_{ij} \mZ_{ij} \right] = \sigma^2_{ij} \mU^{\star\top}_{j,\cdot} \mU^\star_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2 ,
-\end{equation*}
-we have
-\begin{equation} \label{eq:ZZtop}
-\begin{aligned}
-    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right] &\preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mU^{\star}_{j,\cdot}\right\|_2^2 \\
-    &= \sigma^2 \sum_{i=1}^n \mU_{i,\cdot}^\top \mU_{i,\cdot} \sum_{j=1}^n \left\|\mU^{\star}_{j,\cdot}\right\|_2^2 = r \sigma^2 \mU^\top \mU 
-\end{aligned}
-\end{equation}
-and
-\begin{equation}\label{eq:ZtopZ} 
-\begin{aligned}
-    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right] &\preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^{\star\top}_{j,\cdot} \mU^{\star}_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2
-    = \sigma^2 \mUstart \mUstar \left\|\mU\right\|^2_{\F} = r \sigma^2 \mI,
-\end{aligned}
-\end{equation}
-where the last equality follows from the fact that $\mU$ has unit norm columns as $\vu_1, \vu_2, \cdots, \vu_r$ are unit eigenvectors of $\mM$ as given in Equation~\eqref{eq:left-right-eigenvc}. 
-Thus, combining Equations~\eqref{eq:ZZtop} and~\eqref{eq:ZtopZ},
-\begin{equation*}
-    v:= \max \left\{\left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right]\right\|, \left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right]\right\|\right\} \lesssim \sigma^2 r.
-\end{equation*}
-Additionally, we have
-\begin{equation*}
-    \max_{i,j} \left\|\mZ_{ij}\right\| \lesssim \frac{L \mub r}{n} =: L_0. 
-\end{equation*}
-By matrix Bernstein inequality given in Theorem~\ref{thm:matrix:bernstein}, it follows that 
-\begin{equation*}
-    \left\|\mU^\top \mHtilde \mUstar\right\| \lesssim \sigma \sqrt{r \log n} + L_0 \log n \lesssim \sigma \sqrt{r \log n},
-\end{equation*}
-holds with probability at least $1 - O(n^{-17})$ when choosing sufficiently large constants in the bound, completing the proof of Equation~\eqref{eq:UH1Ustar}. 
+For Equation~\eqref{eq:UH1Ustar}, write $\mU^\top\mHtilde\mUstar = \sum_{i,j}\Htilde_{ij}\mU_{i,\cdot}^\top\mU^\star_{j,\cdot}$.
+Direct computation using $\sum_j\|\mU^\star_{j,\cdot}\|_2^2 = \|\mUstar\|_\F^2 = r$ and $\sum_i\mU_{i,\cdot}^\top\mU_{i,\cdot}=\mU^\top\mU$ gives variance proxy $v\lesssim \sigma^2 r$ and entry magnitude $\max_{i,j}\|\Htilde_{ij}\mU_{i,\cdot}^\top\mU^\star_{j,\cdot}\|\lesssim L\mub r/n$.
+The matrix Bernstein inequality (Theorem~\ref{thm:matrix:bernstein}) then yields $\|\mU^\top\mHtilde\mUstar\|\lesssim \sigma\sqrt{r\log n}$ with probability at least $1-O(n^{-17})$.
 
-To control the other term $\|\mU^\top \mW^{(1)} \mW^{(2)} \mU\|$ in Equation~\eqref{eq:UWWU}, let us first fix 
-\begin{equation} \label{eq:W2U}
-    \mA := \mW^{(2)} \mU \in \R^{n \times r}.
-\end{equation}
-Similar to the previous case, we decompose $\mW^{(1)}$ into two copies with independent entries. Without loss of generality, we denote one copy to be $\mH^{(1)}$ and only bound $\|\mU^\top \mH^{(1)} \mA\|$.
-Set 
+For Equation~\eqref{eq:UWWU}, set $\mA = \mW^{(2)}\mU$ and apply the same triangular splitting to $\mW^{(1)}$.
+Conditional on $\mW^{(2)}$, the matrix Bernstein inequality applied to $\sum_{i,j} H^{(1)}_{ij}\mU_{i,\cdot}^\top\mA_{j,\cdot}$ (with $v\lesssim\sigma^2\max\{\|\mA\|_\F^2\|\mU\|^2,\|\mA\|^2\|\mU\|_\F^2\}$ and $\max_{i,j}\|\cdot\|\lesssim L\sqrt{\mub r/n}\|\mA\|_{2,\infty}$) gives, with probability at least $1-O(n^{-17})$,
 \begin{equation*}
-    \mZ_{ij} = H^{(1)}_{ij} \mU_{i,\cdot}^\top \mA_{j,\cdot}, \text{ for all } i,j \in [n]. 
+\|\mU^\top\mW^{(1)}\mW^{(2)\top}\mU\| \lesssim \sigma\sqrt{\log n}\,\max\{\|\mA\|_\F\|\mU\|, \|\mA\|\|\mU\|_\F\} + L\sqrt{\mub r/n}\|\mA\|_{2,\infty}\log n.
 \end{equation*}
-It follows that 
-\begin{equation*}
-    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right] \preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mU^\top_{i,\cdot} \mU_{i,\cdot} \left\|\mA_{j,\cdot}\right\|_2^2 = \sigma^2 \|\mA\|_{\F}^2 \mU^\top \mU 
-\end{equation*}
-and
-\begin{equation*}
-    \sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right] \preceq \sum_{i=1}^n \sum_{j=1}^n \sigma^2 \mA^{\top}_{j,\cdot} \mA_{j,\cdot} \left\|\mU_{i,\cdot}\right\|_2^2 = \sigma^2 \left\|\mU\right\|^2_{\F} \mA^\top \mA.
-\end{equation*}
-Therefore, we have
-\begin{equation*}
-\begin{aligned}
-    v &:= \max \left\{\left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij} \mZ^\top_{ij} \right]\right\|, \left\|\sum_{i=1}^n \sum_{j=1}^n \E \left[\mZ_{ij}^\top \mZ_{ij} \right]\right\|\right\} \\
-    &\leq \sigma^2 \max\left\{\|\mA\|_{\F}^2 \|\mU\|^2, \|\mA\|^2 \|\mU\|_{\F}^2\right\}
-\end{aligned}
-\end{equation*}
-and 
-\begin{equation*}
-    \max_{i,j} \|\mZ_{ij}\| \leq L \sqrt{\frac{\mub r}{n}} \left\|\mA\right\|_{2,\infty}
-\end{equation*}
-Thus, conditioned on $\mW^{(2)}$, it follows from the matrix Bernstein inequality given in Theorem~\ref{thm:matrix:bernstein} that 
-\begin{equation*}
-    \left\|\mU^\top \mW^{(1)} \mW^{(2) \top} \mU\right\| \lesssim \sigma \sqrt{\log n} \max\left\{\|\mA\|_{\F} \|\mU\|, \|\mA\| \|\mU\|_{\F}\right\} + L \sqrt{\frac{\mub r}{n}} \left\|\mA\right\|_{2,\infty} \log n .
-\end{equation*}
-holds with probability at least $1 - O(n^{-17})$. 
-Now turning our attention to controlling $\mA$ as given in Equation~\eqref{eq:W2U}, we have
-\begin{equation*}
-    \left\|\mA\right\| \leq \|\mW^{(2)}\|\|\mU\| \lesssim \sigma \sqrt{n}, \quad \|\mA\|_{\F} \leq \sqrt{r} \|\mA\| \lesssim \sigma \sqrt{r n}.
-\end{equation*}
-For $\|\mA\|_{2,\infty}$, 
-\begin{equation*}
-    \|\mA\|_{2,\infty} = \max_{\ell \in [n]} \|\mW^{(2)}_{\ell, \cdot} \mU \|_2 \leq \sqrt{r} \max_{\ell \in [n]} \max_{k \in [r]} |\mW^{(2)}_{\ell, \cdot} \vu_{k}|.
-\end{equation*}
-Since
-\begin{equation*}
-    \sum_{i=1}^n \E \left(W_{\ell i} U_{i k}\right)^2 \leq \sum_{i=1}^n U_{i \ell}^2 \sigma^2 = \|\vu_{\ell}\|^2 \sigma^2 = \sigma^2
- \quad \text{and} \quad
- \left|W_{\ell i} U_{i k}\right| \leq |U_{i k}| L \lesssim L\sqrt{\frac{\mub r}{n}}, 
-\end{equation*}
-applying Bernstein's inequality as in Lemma~\ref{lem:bern-ineq} yields for all $\ell \in [n]$
-\begin{equation*}
-    \left\|\mW^{(2)}_{\ell, \cdot} \mU \right\|_2 \lesssim \sigma \sqrt{r \log n} + L r\sqrt{\frac{\mub}{n}} \lesssim \sigma r \sqrt{r \log n},
-\end{equation*}
-holds with probability at least $1 - O(n^{-17})$ and it follows that 
-\begin{equation*}
-    \|\mA\|_{2,\infty} \lesssim \sigma r \sqrt{r \log n}.
-\end{equation*}
-Hence, we obtain
-\begin{equation*}
-    \|\mU^\top \mW^{(1)} \mW^{(2) \top} \mU\| \lesssim \sigma^2 \sqrt{r n \log n},
-\end{equation*}
-holds with probability at least $1 - O(n^{-17})$,
-which establishes Equation~\eqref{eq:UWWU} and completes the proof.
+Standard concentration bounds for $\mA = \mW^{(2)}\mU$ (using $\|\mW^{(2)}\|\lesssim\sigma\sqrt n$ and a row-wise Bernstein bound on $\|\mW^{(2)}_{\ell,\cdot}\vu_k\|$ exploiting $|U_{ik}|\le \sqrt{\mub r/n}$) yield $\|\mA\|\lesssim\sigma\sqrt n$, $\|\mA\|_\F\lesssim\sigma\sqrt{rn}$, and $\|\mA\|_{2,\infty}\lesssim \sigma r\sqrt{r\log n}$.
+Substituting establishes Equation~\eqref{eq:UWWU}.
 \end{proof}
 

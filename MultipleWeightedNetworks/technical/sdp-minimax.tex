@@ -29,8 +29,7 @@ then
 \begin{proof}
 The result follows by an adaptation of the proof techniques from Theorems~\ref{thm:symmetric:minimax} and~\ref{thm:multiple:minimax-recoverable}, with the key modification being that we apply Lemma~\ref{lem:likelihood:second-moment:beta} in place of Lemma~\ref{lem:likelihood:second-moment}, and Lemma~\ref{lem:minimax:risk:beta} in place of Lemma~\ref{lem:minimax:risk}.
 The essential change occurs in the construction of the prior over $\mB$.
-Specifically, in the computation of the likelihood ratio as in Equation~\eqref{eq:likelihood:ratio:multiple}, 
-we replace the uniform distribution on the sphere $\Unif(b\bbS^{k-1})$ with the uniform distribution over the discrete hypercube $\Unif(\beta\{\pm 1\}^{k})$, 
+Specifically, in the per-node likelihood ratio computation, we replace the uniform distribution on the sphere $\Unif(b\bbS^{k-1})$ with the uniform distribution over the discrete hypercube $\Unif(\beta\{\pm 1\}^{k})$, 
 reflecting the entrywise lower-bound condition in $\calB'_S(\beta, n, m)$.
 The remainder of the argument proceeds identically, and thus details are omitted.
 \end{proof}
