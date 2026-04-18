@@ -203,6 +203,15 @@ Complete proofs are in Appendix~\ref{app:ch4}.
 \label{sec:ch4:model}
 
 %TODO: write a sentence or two of segue/intro to set up the section!
+% HY: added a one-paragraph roadmap below that introduces the four subsections (observation model, noise, node-sparse structure, and algorithm overview) and links them to the analyses that follow.
+This section formalizes the two-group observation model
+(Section~\ref{subsec:ch4:model}), states the noise assumptions
+(Section~\ref{subsec:ch4:noise}) and the structural conditions on the
+node-sparse perturbations (Section~\ref{subsec:ch4:sparsity}), and
+presents an overview of the three-stage estimation procedure
+(Section~\ref{subsec:ch4:alg}) that ties these ingredients together.
+%The components of the procedure are then analyzed in
+%Sections~\ref{sec:ch4:spectral}--\ref{sec:ch4:refine}.
 
 \subsection{Observation Model}
 \label{subsec:ch4:model}
@@ -225,7 +234,8 @@ The condition number is $\kappa = |\lambdastar_1|/|\lambdastar_r|$,
 assumed $O(1)$ throughout.
 
 \begin{remark}[Notation for this chapter]
-Unlike Chapters~2 and~3, %TODO: if possible, change these to \ref commands, both so that there are clickable links (if pdf reader supports it) but also so that these get updated automatically in case there are any last-minute changes to chapter order or numbering!
+Unlike Chapters~\ref{ch:neurips} and~\ref{ch:aistats}, %TODO: if possible, change these to \ref commands, both so that there are clickable links (if pdf reader supports it) but also so that these get updated automatically in case there are any last-minute changes to chapter order or numbering!
+% HY: replaced "Chapters~2 and~3" with \ref{ch:neurips} and \ref{ch:aistats}; labels added in thesis.tex.
 where a single observed matrix $\mM = \mMstar + \mW$
 sufficed, this chapter requires group-indexed observations $\mYz_s$ and
 $\mYo_s$.
@@ -238,7 +248,8 @@ perturbation.
 The coherence in this chapter uses the rowwise definition
 $\mu = (n/r)\|\mUstar\|_{2,\infty}^2$, consistent with Chapter~2.
 The noise magnitude bound is $L = \sup_{i,j}|W_{ij}|$, consistent
-with the notation introduced in Section~1.3. %TODO: again, update these chapter and section numbers to be \ref commands so that numbering gets updated automatically.
+with the notation introduced in Section~\ref{sec:notation}. %TODO: again, update these chapter and section numbers to be \ref commands so that numbering gets updated automatically.
+% HY: replaced "Section~1.3" with \ref{sec:notation} (label added to "Shared Notation and Setup" in 01-introduction.tex); also corrected the section number, which is actually 1.4, not 1.3.
 \end{remark}
 
 \subsection{Noise Assumptions}
@@ -299,8 +310,9 @@ The rowwise coherence of $\mUstar$ is
 \begin{equation}\label{eq:ch4:coherence}
   \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in \left[1,\frac{n}{r}\right],
 \end{equation}
-consistent with the definition in Section~1.3 and Chapter~2
+consistent with the definition in Section~\ref{sec:notation} and Chapter~\ref{ch:neurips}
 (see also the notation remark above). %TODO: again, use \ref 
+% HY: replaced "Section~1.3 and Chapter~2" with \ref{sec:notation} and \ref{ch:neurips}; same 1.3 -> 1.4 correction as above.
 
 We impose the following $L$-$\sigma$ condition throughout: for a universal constant $C > 0$,
 \begin{equation}\label{eq:ch4:L-sigma}
@@ -308,7 +320,8 @@ We impose the following $L$-$\sigma$ condition throughout: for a universal const
 \end{equation}
 We focus on $L \asymp \sigma$ up to logarithmic factors, but extend to
 $L \gg \sigma$ where possible.
-Unlike the analogous condition in Chapter~3 %TODO: again, use \ref if possible 
+Unlike the analogous condition in Chapter~\ref{ch:aistats} %TODO: again, use \ref if possible 
+% HY: replaced "Chapter~3" with \ref{ch:aistats}.
 (see Equation~\eqref{eq:ch3:Lsigma}), here the upper bound on $L$ decreases
 as $\mu$ grows: higher coherence demands a tighter ratio $L/\sigma$ for
 the row-wise localization in Theorem~\ref{thm:ch4:spectral} to go through.
@@ -599,9 +612,14 @@ $\calU^c = (\calUstar)^c$ holds with high probability.
 Thus, for simplicity, we assume $\calUstar = [n]$ 
 in Sections~\ref{sec:ch4:sdp} and~\ref{sec:ch4:refine}.
 
-An alternative %TODO: an alternative to what? the paragraph break makes it unclear if you are still talking about the same thing. rewrite for clarity?
-is direct differencing $\mYo_s - \mYz_k$, which cancels
-the shared component but doubles the noise and requires
+%TODO: an alternative to what? the paragraph break makes it unclear if you are still talking about the same thing. rewrite for clarity?
+% HY: added an explicit segue ("Before turning to...we note that explicit estimation of $\mMstar$ is not strictly required") that mirrors the framing in the original paper (MultipleWeightedNetworks/spectral_init.tex, L121-140), and rewrote the paragraph so the antecedent of "alternative" is unambiguous (the residual-based subtraction in Step~\ref{alg:ch4:step:residual}).
+Before turning to the recovery of $\mBstar_s$ in
+Section~\ref{sec:ch4:sdp}, we note that explicit estimation of
+$\mMstar$ is not strictly required.
+An alternative to forming residuals against the spectral estimate
+$\mMz$ in Step~\ref{alg:ch4:step:residual} would be to directly difference paired observations $\mYo_s - \mYz_k$.
+Such direct differencing also cancels the shared component, but doubles the noise and additionally requires
 Assumption~\ref{assump:ch4:homoscedastic} for the control group.
 The residual-based approach avoids both drawbacks.
 
@@ -738,7 +756,7 @@ The SDP subroutine $\calA_1$ solves
 \end{equation}
 This formulation is related to the SDP of \citet{hajek2016achieving}
 for community detection.
-The estimated support is $\Ihat$, the $m$ indices with largest
+The estimated support is $\Ihat$, the $m$ indices with smallest
 row-sum in $\mZhat_{\mathrm{SDP}}$.
 
 To analyze the SDP, we consider two structured signal classes.
@@ -783,7 +801,7 @@ requiring additionally a monotone noise density condition:
 When $L \asymp \sigma$ and $\beta = C\sigma n^{-1/4}\log^{1/4} n$,
 the bound in Equation~\eqref{eq:ch4:sdp:L1:bound} is of order $cn$,
 which guarantees exact recovery of $\Istar$ by selecting the $m$
-indices with largest row-sum.
+indices with smallest row-sum.
 Note that the SDP analysis requires a uniform lower bound $\beta$ on
 the signal entries, in contrast to the minimax lower bounds in
 Section~\ref{subsec:ch4:minimax}, which are stated in terms of the
@@ -1039,7 +1057,8 @@ in~\eqref{eq:ch4:first-order-approx} precise.
          + \sigma\kappa^2 r\log^{7/2}n\,/\,\deltastar_l$.
     \item \textbf{(Perturbation of linear forms.)}
       For any fixed $\va$ with $\|\va\|_2=1$,
-      \begin{align*}
+      \begin{equation}\label{eq:ch4:eigenvec:linear}
+      \begin{aligned}
         \min\left|\va^\top\!(\vu_l \pm \vustar_l)\right|
         &\lesssim
           \sigma\sqrt{\kappa^2 r\log^7 n}
@@ -1053,7 +1072,8 @@ in~\eqref{eq:ch4:first-order-approx} precise.
             \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
             + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastar_{\min})^2}
           \right)|\va^\top\vustar_l|.
-      \end{align*}
+      \end{aligned}
+      \end{equation}
     \item \textbf{($\ell_\infty$-perturbation.)}
       \[
         \min\|\vu_l \pm \vustar_l\|_\infty
@@ -1129,13 +1149,20 @@ bias cancelled, enabling entry-level accuracy at the optimal rate.
   with probability at least $1 - O(n^{-17})$.
 \end{theorem}
 
-Comparing with Theorem~\ref{thm:ch4:eigenvec}(2), %TODO: this theorem(2) numbering is a bit ambiguous. Maybe just write a bit more to say precisely which of the bounds in this theorem you want to talk about?
-the improved
-estimator removes the factor $\sqrt{\kappa^2 r}$ from the leading term
-and the coherence-dependent bias from the last term.
+%TODO: this theorem(2) numbering is a bit ambiguous. Maybe just write a bit more to say precisely which of the bounds in this theorem you want to talk about?
+% HY: labelled the linear-form perturbation bound as Equation~\eqref{eq:ch4:eigenvec:linear} and now reference it by equation number; also identified the specific coherence-dependent term that the improved estimator eliminates.
+The improved estimator in Equation~\eqref{eq:ch4:linear-form:est}
+sharpens the naive linear-form bound of
+Equation~\eqref{eq:ch4:eigenvec:linear} in two ways: the factor
+$\sqrt{\kappa^2 r}$ disappears from the leading term, and so does the
+coherence-dependent term
+$\kappa^2 \sigma^2 n \log n / (\lambdastar_{\min})^2$ multiplying
+$|\va^\top \vustar_l|$ in the last summand.
 The following minimax lower bound, adapted from
 \citet[Theorem~3]{cheng2021tackling}, shows that
-Theorem~\ref{thm:ch4:linear-form} is rate-optimal.
+Theorem~\ref{thm:ch4:linear-form} is rate-optimal up to logarithmic
+factors, and that the only benefit conferred by additional asymmetric
+copies is the standard $1/\sqrt{N}$ variance-reduction factor.
 
 \begin{theorem}[Minimax lower bound for linear forms]
 \label{thm:ch4:linear-form:minimax}
@@ -1159,9 +1186,8 @@ Theorem~\ref{thm:ch4:linear-form} is rate-optimal.
   \]
 \end{theorem}
 
-The $N$-dependence enters only through the standard variance-reduction
-factor $1/\sqrt{N}$; comparing with Theorem~\ref{thm:ch4:linear-form},
-the upper and lower bounds match up to logarithmic factors. %TODO: this remark feels kind of orphaned here. Is there a natural place to move it where it would be part of a broader flow of ideas?
+%TODO: this remark feels kind of orphaned here. Is there a natural place to move it where it would be part of a broader flow of ideas?
+% HY: removed the orphaned sentence and folded its content (matching of upper/lower bounds and the $1/\sqrt{N}$ variance-reduction interpretation) into the lead-in paragraph above Theorem~\ref{thm:ch4:linear-form:minimax}, so the optimality discussion now flows directly into the next corollary.
 
 Taking $\va = \ve_1,\ldots,\ve_n$ in Theorem~\ref{thm:ch4:linear-form}
 yields the following eigenspace estimate from a single asymmetric copy.
@@ -1285,13 +1311,13 @@ entrywise rate from a single asymmetric copy.
   \]
 \end{corollary}
 
-The $\mub$-dependence improves from $\mub^1$
+The $\mub$-dependence improves from $\mub$
   (Equation~\eqref{eq:ch4:Mstar:spec}) to $\mub^{1/2}$, a non-trivial
   gain from the linear-form estimator.
   With multiple copies, the bias-corrected estimator
-  \[
+  $
     \mMhat_2 := \mU\mPsihat\mLambda\mPsihat^\top\mU^\top
-  \]
+  $
   achieves an even sharper rate.
 
 \begin{theorem}[Entrywise estimation, multiple copies]
@@ -1326,8 +1352,7 @@ possible in terms of the dependence on $\mub$, $n$, or $\sigma$
   Equation~\eqref{eq:ch4:Mstar:spec}.
   The single-copy estimator $\mMhat_1$
   (Corollary~\ref{cor:ch4:entrywise:single}) already improves the
-  $\mub$-dependence from $\mub^1$ to $\mub^{1/2}$, but requires a
-  sufficiently large eigengap.
+  $\mub$-dependence from $\mub$ to $\mub^{1/2}$, but requires a sufficiently large eigengap.
   Debiasing with additional copies
   (Theorem~\ref{thm:ch4:entrywise}) achieves the same
   $\mub^{1/2}$ rate under weaker eigengap conditions---a qualitative
@@ -1373,7 +1398,7 @@ $\FNR = 1 - |\Ihat \cap \Istar|/|\Istar|$ over 30 trials.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.70\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}%
+  \imgalt[width=0.65\textwidth]{MultipleWeightedNetworks/code/exp7plot_modified.png}%
     {Line plot of false negative rate versus sample size n on log scale, with five curves for signal strength constants C from 0.8 to 2.4. A clear phase transition appears near C equals 1.6: curves for C at or below 1.2 increase with n, while curves for C at or above 2.0 decrease toward zero. Shaded bands show 95 percent bootstrap confidence intervals.}
   \caption{%
     False negative rate (FNR) for recovering $\Istar$ via SDP

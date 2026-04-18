@@ -123,16 +123,24 @@ Section~\ref{subsec:ch4:sdp:single}.
 
 \begin{theorem}[Support recovery lower bound over $\calB'_S$]
 \label{thm:ch4:support:minimax}
+  Suppose we observe $N \geq 1$ independent samples
+  $\mYtil_\ell = \mBstar + \mW_\ell$, $\ell = 1,\ldots,N$, where
+  $\mW_\ell$ are independent symmetric noise matrices with i.i.d.\ entries
+  $W_{\ell,ij} \sim \mathcal{N}(0,\sigma^2)$, and recall
+  $\SNR_\beta = \sqrt{N}\min_{i\in\Istar,\,j\in\Istarcomp}
+  |B^\star_{ij}|/\sigma$.
   There exists a universal constant $c > 0$ such that for all
   sufficiently large $n$ and any $m' \in [1,m]$ with $m < n/3$,
-  if $\SNR_\beta < cn^{-1/4}\log^{1/4}n$, then
+  if $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/(3m'))$, then
   \[
     \inf_{\hat{\veta}} \sup_{\mBstar \in \calB'_S(\beta,n,m)}
     \E_{\mBstar}\|\veta^\star - \hat{\veta}\|_1 \geq 4m'
     \left[\tfrac{1}{8} - \exp\!\left(-\tfrac{(m-m')^2}{2m}\right)
     \right].
   \]
-  Similarly, partial recovery fails when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
+  In particular, taking $m' = 1$ rules out exact recovery whenever
+  $\SNR_\beta < cn^{-1/4}\log^{1/4} n$, and taking $m' = m/2$ shows that
+  partial recovery fails when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
 \end{theorem}
 
 \input{MultipleWeightedNetworks/node-sparse/support_minimax}
@@ -153,10 +161,12 @@ $\mathcal{M}(\mu,\sigma_{\min}) := \{\mMstar = \lambdastar\vustar{\vustar}^\top:
 
 \begin{theorem}[Entrywise minimax lower bound]
 \label{thm:ch4:entrywise:minimax}
-  Suppose $N \geq 1$ independent observations from
-  $\mMasym = \mMstar + \mH^{(l)}$ with independent Gaussian noise
-  entries $H^{(l)}_{ij} \sim \mathcal{N}(0,\sigma_{ij}^2)$ and
-  $0 < \sigma_{\min} \leq \sigma_{ij} \leq \sigma$.
+  Suppose we observe $N \geq 1$ independent asymmetrically arranged
+  matrices $\mM^{(l)} = \mMstar + \mH^{(l)}$, $l \in [N]$, each from the
+  model in Equation~\eqref{eq:ch4:Masym}, with independent Gaussian noise
+  entries $H^{(l)}_{ij} \sim \mathcal{N}(0,(\sigma^{(l)}_{ij})^2)$ and
+  $0 < \sigma_{\min} \leq \sigma^{(l)}_{ij} \leq \sigma$ for all $i,j \in [n]$
+  and $l \in [N]$.
   Then
   \[
     \inf_{\mMhat}

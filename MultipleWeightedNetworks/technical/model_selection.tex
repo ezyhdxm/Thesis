@@ -24,11 +24,7 @@ A practical selection strategy is as follows.
     \State Let $\Ihat$ be the set of indices corresponding to the $m$ smallest row sums of $\mZhat$
     \State Compute the maximum row sum in $\Ihat^c$: $s_{\max} \gets \max_{i \in \Ihat^c} \sum_{j\in \Ihat^c} \Ytil^2_{ij}$
     \State Compute heuristic threshold $t \gets c \widehat{\sigma}^2 \sqrt{(n-m)\log n}$ for some constant $c > 0$
-    \If{$|s_{\max} - \widehat{\sigma}^2(n-m)| > t$}
-        \State $m \gets m + 1$ % Increase m
-    \Else
-        \State $m \gets m - 1$ %Decrease m
-    \EndIf
+    \State $m \gets m + 1$ \textbf{if} $|s_{\max} - \widehat{\sigma}^2(n-m)| > t$, \textbf{else} $m \gets m - 1$
 \Until{ $s_{\max} > t$ and the maximum row sum drops below $t$ if $m$ is decreased by one}
 \State \Return $m$
 \end{algorithmic}

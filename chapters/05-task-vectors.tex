@@ -336,8 +336,12 @@ convergence is slower than that of \texttt{M1}.
 Define the conditional variance
 $\sigma_t^2 :=
   \E\bigl[\operatorname{tr}\operatorname{Cov}(\vh_t \mid z, s_t)\bigr]$.
-Under regularity conditions, $\sigma_t^2$ can decay exponentially under
-\texttt{M1} but satisfies $\sigma_t^2 = \Omega(1/t)$ under \texttt{M2}.
+Under standard identifiability conditions, $\sigma_t^2$ can decay exponentially
+under \texttt{M1}.
+Under \texttt{M2}, the analogous quantity for the Bayes-optimal output satisfies
+an $\Omega(1/t)$ lower bound, and this bound transfers to $\sigma_t^2$ whenever
+the decoder mapping hidden states to outputs is regular (Lipschitz on the range
+of $\vh_t$); see Section~\ref{app:ch5:variance-rate}.
 \end{theorem}
 
 \noindent
@@ -764,6 +768,7 @@ substantially degrades major-task performance while leaving out-of-distribution
 losses near zero or slightly decreased (Table~\ref{tab:ch5:interventions}, left),
 confirming that $\operatorname{col}(\hat{\mTheta})$ is causally responsible for
 Bayesian task retrieval.
+Per-layer breakdowns are in Section~\ref{app:ch5:perlayer-interventions}.
 
 \paragraph{Orthogonal subspace intervention.}
 Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace
@@ -777,9 +782,10 @@ $g_{\mathrm{ood}}$, while major-task loss and a random same-rank baseline both
 remain near zero.
 This double dissociation establishes that extrapolative task learning is driven
 by a distinct orthogonal mechanism.
-Sections~\ref{app:ch5:ortho-ablation} provides implementation details and
-shows that $\hat{\mV}_{\mathrm{opt}}^\top\vh$ linearly encodes running context
-statistics with high held-out $R^2$.
+Section~\ref{app:ch5:ortho-ablation} provides implementation details, and
+Section~\ref{app:ch5:ortho-decomp} shows that
+$\hat{\mV}_{\mathrm{opt}}^\top\vh$ linearly encodes running context statistics
+with high held-out $R^2$.
 
 \paragraph{Double dissociation.}
 Together, the two experiments reveal a clean double dissociation:
