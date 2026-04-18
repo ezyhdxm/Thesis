@@ -28,9 +28,7 @@ and we measure the residual variance ratio $ \mathrm{SS}_{\mathrm{within}} / \ma
 \textit{(b)} Interaction proportion $\eta^2_{\mathrm{interaction}}$: share of $\mathrm{SS}_{\mathrm{between}}$ from task--token interaction; lower supports additivity.}
 \begin{tabular}{@{}lcccccc@{\hspace{10pt}}lcccccc@{}}
 \toprule
-& \multicolumn{6}{c}{\textbf{Layer}} && \multicolumn{6}{c}{\textbf{Layer}} \\
-\cmidrule(lr){2-7} \cmidrule(lr){9-14}
-& 0 & 1 & 2 & 3 & 4 & 5 && 4 & 6 & 8 & 10 & 12 & 14 \\
+\textbf{Layer} & 0 & 1 & 2 & 3 & 4 & 5 & \textbf{Layer} & 4 & 6 & 8 & 10 & 12 & 14 \\
 \midrule
 \multicolumn{14}{l}{\textit{(a) Residual variance ratio $\mathrm{SS}_{\mathrm{within}} / \mathrm{SS}_{\mathrm{total}}$}} \\[2pt]
 \texttt{E1} (Dice)
@@ -52,6 +50,7 @@ and we measure the residual variance ratio $ \mathrm{SS}_{\mathrm{within}} / \ma
 \bottomrule
 \end{tabular}
 \label{tab:p0_p1_combined}
+\vspace{-10pt}
 \end{table}
 
 Table~\ref{tab:p0_p1_combined}(a) confirms that at the last context position the residual variance ratio is small across all layers and all three experiments, so latents and last tokens together account for most of the hidden-state variance at large $t$. Figure~\ref{fig:task_vector_r2} (Appendix~\ref{app:additive-separability}) shows the full residual-ratio curves across context positions: the ratio is larger at early positions where limited context hinders task inference, and smaller in later layers where depth aids it.
@@ -79,6 +78,7 @@ We next test \texttt{P2} at finite context by fitting the interpolation model in
 \includegraphics[width=0.7\linewidth]{Figs/beta_alpha_traj_c3_l9_t3_simplex.png}
 \caption{\textbf{Bayesian posterior alignment.} Simplex-projected coefficients $\beta_{t,k}$ (markers, 10--90\textsuperscript{th} percentile error bars) vs.\ ground-truth posterior $\alpha_{t,k}$ (dashed lines, shaded bands) for \texttt{E1, E2, E3}.
 }
+\vspace{-10pt}
 \label{fig:beta_alpha_trajectory}
 \end{figure}
 

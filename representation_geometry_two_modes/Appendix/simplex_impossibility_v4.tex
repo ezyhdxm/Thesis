@@ -2,47 +2,35 @@
 \label{sec:simplex-packing-obstruction}
 
 
-\paragraph{Standing notation for Appendices~\ref{sec:simplex-packing-obstruction} and~\ref{app:variance-capture-rate}.}
+\paragraph{Notation.}
 \label{par:standing-notation}
-We recall and consolidate notation from \Secref{sec:math}.
+We collect the notation used throughout this appendix, extending the conventions of \Secref{sec:math}.
 Let $\gZ$ denote the latent space with training set $\gZ_{\mathrm{train}}=[K]$.
 At a fixed layer, $\vh_t\in\R^d$ is the hidden state at position~$t$;
 $\{\vtheta_k\}_{k\le K}$ and $\{\vnu_a\}_{a\in\gV}$ are the task vectors and token-encoding vectors (Definition~\ref{def:task-vec});
 $\vmu_{t,k,a}:=\E[\vh_t\mid z{=}k,\,s_t{=}a]$ are the cell means (Eq.~\ref{eq:cell-means}).
-Sequences satisfy the first-order Markov property $\P(s_{t+1}\mid z,s_{\le t})=\P(s_{t+1}\mid z,s_t)$.
-For each $a\in\gV$ and $k\le K$, the conditional next-token distribution is
-$
-\vp_{k,a}
-:=
-\bigl(\P(s_{t+1}=b\mid z=k,s_t=a)\bigr)_{b\in\gV}
-\in\R^{V},
-$
-and the Bayesian posterior is
-$
-\alpha_{t,k}:=\P(z=k\mid s_{\le t}).
-$
-%We use the standing notation of Appendix~\ref{app:variance-capture-rate}, 
-
-Additionally, under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,\vz,a}\) is well-defined, and as \(t\to\infty\) the decoder must map \(\vmu(\vz,a)\) to the Bayes-optimal prediction \(\P(\cdot \mid \vz, a)\).
+Under assumption~\texttt{P0}, the limiting cell mean
+\(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,\vz,a}\)
+is well-defined, and the (long-context) decoder maps \(\vmu(\vz,a)\) to the Bayes-optimal next-token distribution \(\P(\cdot\mid \vz,a)\).
 
 \paragraph{Setup.}
-We recall and extend the notation of Sec.~\ref{sec:generalization-mode}. Fix a token \(a_\star\in\gV\) and write
+We now introduce the symbols specific to the simplex-confinement question, augmenting the notation of Sec.~\ref{sec:generalization-mode}. Fix an anchor token \(a_\star\in\gV\) and write
 \[
 \vp(\vz):=\P(\cdot \mid \vz,a_\star) \in \Delta^{V-1},
 \qquad
-\vmu_\star(\vz):=\vmu(\vz,a_\star)\in \R^d.
+\vmu_\star(\vz):=\vmu(\vz,a_\star)\in \R^d,
 \]
-Define the task-vector subspace and its shift
+for the conditional next-token distribution and the limiting cell mean at \(a_\star\). Let
 \[
 \calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1),
 \qquad
 \calS:=\vnu_{a_\star}+\calT,
 \]
-and set \(k_\star:=\dim(\calT)\le K-1\); we assume \(k_\star\ge 1\) (otherwise \(\calS\) is a singleton and the conclusions are trivial).
+denote the task-vector subspace and its affine translate at \(\vnu_{a_\star}\), and set \(k_\star:=\dim(\calT)\le K-1\). We assume \(k_\star\ge 1\), as otherwise \(\calS\) is a singleton and the conclusions are trivial.
 
 \begin{defn}[Local regularity setup]
 \label{def:local-regularity}
-Fix a base point \(\vz_0\in \operatorname{int}(\calZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Set
+Fix a base point \(\vz_0\in \operatorname{int}(\calZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Let
 \[
 \mJ_0:=\nabla_{\vz}\vp(\vz_0),
 \qquad
@@ -52,19 +40,22 @@ d_0:=\operatorname{rank}(\mJ_0)\ge 1,
 \qquad
 \mathcal E:=(\ker \mJ_0)^\perp,
 \]
-where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of~\(\mJ_0\).
-Choose \(r_0>0\) such that \(B(\vz_0,r_0)\subseteq \calZ\), and define
+where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of \(\mJ_0\). Choose a radius \(r_0>0\) with \(B(\vz_0,r_0)\subseteq \calZ\), and define
 \[
 U_{\mathcal E,0}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_0).
 \]
-The set \(U_{\mathcal E,0}\) is a \(d_0\)-dimensional ball in the affine subspace \(\vz_0+\mathcal E\) along which \(\vp\) has full local rank.
-The rank \(d_0\) formalizes the ``number of independent directions along which \(\vp(\vz)\) varies'' from Sec.~\ref{sec:generalization-mode}.
+Then \(U_{\mathcal E,0}\) is a \(d_0\)-dimensional ball in the affine subspace \(\vz_0+\mathcal E\) along which \(\vp\) has full local rank; the integer \(d_0\) makes precise the ``number of independent directions along which \(\vp(\vz)\) varies'' from Sec.~\ref{sec:generalization-mode}.
 \end{defn}
 
-The following theorem is the formal version of the informal result in Sec.~\ref{sec:generalization-mode}.
-Suppose there exist a neighborhood \(\mathcal U\subseteq \calZ\) of \(\vz_0\) and constants
-\(M<\infty\), \(L>0\), and \(\delta\ge 0\) such that, for all
-\(\vz,\vz'\in \mathcal U\),
+The next theorem formalizes the informal claim of Theorem~\ref{thm:task-distance-lower} in Sec.~\ref{sec:generalization-mode}. Throughout, we write
+\[
+\operatorname{dist}(\vx,\calS) := \inf_{\vc \in \calS} \|\vx - \vc\|_2
+\]
+for the Euclidean distance from a point \(\vx\in\R^d\) to the affine set \(\calS\), and we collect the regularity assumptions used in the theorem.
+
+\begin{defn}[Local decoder regularity]
+\label{def:local-decoder-regularity}
+Let \(\hat{\vp}(\vz)\) be the predictor obtained by passing \(\vmu_\star(\vz)\) through the model's decoder. We say the setup is \emph{\((M,L,\delta)\)-regular on a neighborhood} \(\mathcal U\subseteq\calZ\) of \(\vz_0\) if there exist constants \(M<\infty\), \(L>0\), and \(\delta\ge 0\) such that, for all \(\vz,\vz'\in \mathcal U\),
 \begin{align}
 \|\vmu_\star(\vz)-\vmu_\star(\vz')\|_2 &\le M,
 \label{eq:local-mu-diameter}\\
@@ -72,23 +63,21 @@ Suppose there exist a neighborhood \(\mathcal U\subseteq \calZ\) of \(\vz_0\) an
 &\le
 L\,\|\vmu_\star(\vz)-\vmu_\star(\vz')\|_2,
 \label{eq:local-decoder-lipschitz}\\
-\|\hat{\vp}(\vz)-\vp(\vz)\|_2 &\le \delta,
+\|\hat{\vp}(\vz)-\vp(\vz)\|_2 &\le \delta.
 \label{eq:local-prediction-error}
 \end{align}
-Let
+We further define the worst-case distance from \(\vmu_\star\) to the affine task subspace on \(\mathcal U\),
 \begin{equation}
  \varepsilon := \sup_{\vz\in\mathcal U}\operatorname{dist}\bigl(\vmu_\star(\vz),\calS\bigr).
 \label{eq:local-simplex-distance}
 \end{equation}
-where
-$
-\operatorname{dist}\bigl(\vmu_\star(\vz),\calS\bigr) := \inf_{\vc \in \calS} \|\vmu_\star(\vz) - \vc\|_2.
-$
+\end{defn}
 
 \begin{thm}[Finite-context packing obstruction]
 \label{thm:finite-context-packing-clean}
-Assume the setup of Definition~\ref{def:local-regularity} and
-\eqref{eq:local-mu-diameter}--\eqref{eq:local-simplex-distance}.
+Assume the setup of Definition~\ref{def:local-regularity} and that the
+\((M,L,\delta)\)-regularity of Definition~\ref{def:local-decoder-regularity}
+holds on a neighborhood \(\mathcal U\subseteq\calZ\) of \(\vz_0\).
 Then there exists \(r_{\mathrm{loc}}\in(0,r_0]\) such that
 \[
 U_{\mathcal E}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_{\mathrm{loc}})
@@ -206,15 +195,7 @@ U_{\mathcal E}
 \subseteq
 \bigcup_{i=1}^N \bigl((\vz_0+\mathcal E)\cap B(\vz_i,\rho)\bigr).
 \]
-Taking \(d_0\)-dimensional Euclidean volume inside the affine space \(\vz_0+\mathcal E\),
-\[
-\omega_{d_0} r_{\mathrm{loc}}^{d_0}
-=
-\operatorname{vol}_{d_0}(U_{\mathcal E})
-\le
-N\,\omega_{d_0}\rho^{d_0},
-\]
-where \(\omega_{d_0}\) is the volume of the unit ball in \(\R^{d_0}\). Hence
+Taking \(d_0\)-dimensional Euclidean volumes inside the affine space \(\vz_0+\mathcal E\), the standard ball-volume comparison (e.g.\ Corollary 4.2.13 in \cite{vershynin2018high}) yields
 \begin{equation}
 \label{eq:finite-direct-N-lb}
 N\ge \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}.
@@ -271,13 +252,10 @@ Setting \(\vc_0:=\Pi_{\calS}\vmu_\star(\vz_0)\), the \(1\)-Lipschitz property of
 \{\vy_1,\dots,\vy_N\}\subseteq \calS\cap B(\vc_0,M).
 \]
 
-Assume now that \(\lambda(\rho)>2\varepsilon\). The balls \(\calS\cap B(\vy_i,\Delta(\rho)/2)\), \(i=1,\dots,N\), are pairwise disjoint and contained in \(\calS\cap B(\vc_0,M+\Delta(\rho)/2)\). Comparing \(k_\star\)-dimensional volumes,
+Assume now that \(\lambda(\rho)>2\varepsilon\). The balls \(\calS\cap B(\vy_i,\Delta(\rho)/2)\), \(i=1,\dots,N\), are pairwise disjoint and contained in \(\calS\cap B(\vc_0,M+\Delta(\rho)/2)\). Comparing \(k_\star\)-dimensional Euclidean ball volumes once more (Corollary 4.2.13 in \cite{vershynin2018high}) gives
 \[
-N\,\omega_{k_\star}\left(\frac{\Delta(\rho)}{2}\right)^{k_\star}
-\le
-\omega_{k_\star}\left(M+\frac{\Delta(\rho)}{2}\right)^{k_\star},
+N\le\bigl(1+2M/\Delta(\rho)\bigr)^{k_\star}.
 \]
-so \(N\le(1+2M/\Delta(\rho))^{k_\star}\).
 Combining with \eqref{eq:finite-direct-N-lb} yields \eqref{eq:finite-direct-packing}, proving part~(b).
 
 Finally, fix \(0<\rho<r_{\mathrm{loc}}\) with \(\alpha\rho>2\delta\), and define
@@ -317,3 +295,62 @@ which contradicts \(4\varepsilon^2<\lambda(\rho)^2-A(\rho)^2\). Hence \(4\vareps
 \]
 which is \eqref{eq:finite-direct-eps-lower}. This proves part~(c).
 \end{proof}
+
+\paragraph{From Theorem~\ref{thm:finite-context-packing-clean} to the informal Theorem~\ref{thm:task-distance-lower}.}
+The informal bound stated in Sec.~\ref{sec:generalization-mode} is the special case
+of part~(c) obtained by fixing the inner radius to a constant fraction of the
+outer radius and discarding the squares.
+
+\begin{cor}[Distance-to-task-subspace lower bound; formal form of Theorem~\ref{thm:task-distance-lower}]
+\label{cor:task-distance-lower-formal}
+Under the hypotheses of Theorem~\ref{thm:finite-context-packing-clean}, choose
+\(\rho:=r_{\mathrm{loc}}/2\) and assume \(\alpha\rho>2\delta\), where
+\(\alpha=\sigma_0/2\) is the local co-Lipschitz constant from
+Theorem~\ref{thm:finite-context-packing-clean}. Then
+\begin{equation}
+\label{eq:informal-form-bound}
+\sup_{\vz\in \mathcal U}\operatorname{dist}\bigl(\vmu_\star(\vz),\calS\bigr)
+\;\ge\;
+\frac{c-\delta}{L}\;-\;\frac{C}{2^{d_0/k_\star}-1},
+\end{equation}
+with
+\(c:=\alpha r_{\mathrm{loc}}/4\) and \(C:=M\).
+\end{cor}
+
+\begin{proof}
+With \(\rho=r_{\mathrm{loc}}/2\) one has \((r_{\mathrm{loc}}/\rho)^{d_0/k_\star}=2^{d_0/k_\star}\), and part~(c) of Theorem~\ref{thm:finite-context-packing-clean} reduces to
+\[
+\varepsilon
+\;\ge\;
+\frac{1}{2}
+\Bigl[\,A^2-B^2\,\Bigr]_+^{1/2},
+\qquad
+A:=\frac{\alpha r_{\mathrm{loc}}/2-2\delta}{L},
+\quad
+B:=\frac{2M}{2^{d_0/k_\star}-1}.
+\]
+Since \(\sqrt{A^2-B^2}\ge A-B\) whenever \(A\ge B\ge 0\) (as \(A+B\ge A-B\)), we obtain
+\[
+\varepsilon
+\;\ge\;
+\tfrac12 [A-B]_+
+\;\ge\;
+\frac{\alpha r_{\mathrm{loc}}/4-\delta}{L}-\frac{M}{2^{d_0/k_\star}-1}.
+\]
+Identifying the right-hand side with \(\frac{c-\delta}{L}-\frac{C}{2^{d_0/k_\star}-1}\) yields \eqref{eq:informal-form-bound}.
+\end{proof}
+
+\noindent
+Corollary~\ref{cor:task-distance-lower-formal} thus instantiates the informal
+Theorem~\ref{thm:task-distance-lower} of the main text: the local constants
+\(c\) and \(C\) depend on the local co-Lipschitz constant \(\alpha\), the
+confinement radius \(r_{\mathrm{loc}}\), and the local diameter \(M\), but not
+on the latent dimensions \(d_0\) or \(k_\star\). The decay in
+\(2^{d_0/k_\star}\) is therefore the genuine source of the obstruction: when
+\(d_0\gg k_\star\), the second term in \eqref{eq:informal-form-bound} is
+negligible, leaving a distance-to-\(\calS\) lower bound of order
+\((c-\delta)/L\). Theorem~\ref{thm:finite-context-packing-clean} is strictly
+stronger, since it provides a packing inequality that holds at every scale
+\(\rho<r_{\mathrm{loc}}\) and quantifies the interaction between the prediction
+error \(\delta\), the decoder Lipschitz constant \(L\), and the confinement
+radius \(\varepsilon\).

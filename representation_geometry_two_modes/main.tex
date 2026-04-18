@@ -199,7 +199,36 @@ We then describe how the simplex-constrained projection coefficients $\beta_{t,k
 
 
 
-\section{Two Inference Modes}
+\section{Empirical Evidence for the Two Inference Modes}
+\label{app:two-modes-evidence}
+
+This appendix collects the empirical evidence supporting the two-mode picture
+introduced in \Secref{sec:two-modes}, complementing the KL-based transition of
+\Secref{sec:two-mode}, the orthogonality results of
+\Secref{sec:representation_geometry}, and the causal interventions of
+\Secref{sec:orth_ablation_main}.
+The material is organized as follows.
+\begin{itemize}
+\item \Secref{app:id-ood-loss}: training dynamics of in-distribution and
+out-of-distribution loss, providing a performance-based view of the same
+transition between \texttt{M1} and \texttt{M2}.
+\item \Secref{app:traj-simplex}: a complementary geometric view of the
+representation orthogonality, tracing simplex trajectories of hidden-state
+projections under low and high task diversity.
+\item \Secref{app:anova-major-minor}: an ANOVA decomposition contrasting
+major (memorized) and minor (unmemorized) tasks, which empirically confirms
+the variance-rate separation predicted by Theorem~\ref{thm:context-one-over-t}
+and Corollary~\ref{cor:hidden-state-one-over-t}.
+\item \Secref{app:intervention_perlayer}: full per-layer breakdowns of the
+two complementary causal interventions of Table~\ref{tab:interventions},
+with implementation details (\Secref{app:orth_ablation}) and a
+decomposition of the optimised orthogonal directions
+(\Secref{app:orth_decomp}) showing they encode running context statistics.
+\item \Secref{app:dyck}: a probing analysis of \texttt{E4} (planted Dyck
+language), demonstrating that the model memorizes the full Dyck prefix
+rather than a compressed statistic, in contrast to the compact task-vector
+representations seen in \texttt{E1}--\texttt{E3}.
+\end{itemize}
 
 \input{Appendix/id_ood_loss}
 
@@ -215,7 +244,7 @@ We then describe how the simplex-constrained projection coefficients $\beta_{t,k
 
 \input{Appendix/experiment_hyperparams}
 
-\input{Appendix/experiment_details}
+%\input{Appendix/experiment_details}
 
 \input{Appendix/training_distribution}
 
