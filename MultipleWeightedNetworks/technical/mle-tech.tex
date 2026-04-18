@@ -1,134 +1,80 @@
 
 \begin{theorem} \label{thm:mle-result}
-Let $\mYtil$ be as in Equation~\eqref{eq:mYtil:benchmark}, where $\mW$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, and $\mBstar$ satisfies Assumption~\ref{assump:B-identifiable}. %$\mBstar$ is given by Equation~\eqref{eq:simple-B}. 
+Let $\mYtil$ be as in Equation~\eqref{eq:mYtil:benchmark}, where $\mW$ satisfies Assumptions~\ref{assump:noise} and~\ref{assump:homoscedastic}, and $\mBstar$ satisfies Assumption~\ref{assump:B-identifiable}.
 Suppose that $n \geq 3m$ and that
 \begin{equation}\label{eq:max-bstar}
-\left\|\mBstar\right\|_{\infty} 
-= o\left(\sqrt{\frac{\sigma^2 n}{\log n}}\right).
+\left\|\mBstar\right\|_{\infty}
+= o\!\left(\sqrt{\sigma^2 n / \log n}\right).
 \end{equation}
 Further, with $b$ as defined in Equation~\eqref{eq:def:b},
-suppose that for some $k \in [m]$, we have
+suppose that for some $k \in [m]$,
 \begin{equation} \label{eq:b-MLE-partial-sufficient}
-b
-\geq c_0 (\sigma L)^{1/2} \left(n \log \frac{n}{k} \right)^{1/4}
+b \geq c_0 (\sigma L)^{1/2} \left(n \log (n/k) \right)^{1/4}
 \end{equation}
 for a sufficiently large universal constant $c_0$.
-Then with probability at least $1 - O(n^{-6})$, 
-the least square estimator $\Ihat$ %TODO: are max lik and least squares equivalent in this setting? %YH: rewritten
+Then with probability at least $1 - O(n^{-6})$,
+the least-squares estimator $\Ihat$
 satisfies $|\Ihat \cap \Istar| \geq m - k$.
-If instead we have the stronger
+If instead
 \begin{equation} \label{eq:b-MLE-sufficient}
     b \geq c_0 (\sigma L)^{1/2} \left(n \log n\right)^{1 / 4},
 \end{equation}
-then it holds with probability at least $1-O(n^{-6})$ that the maximum-likelihood estimator recovers $\Istar$ exactly (i.e., $\Ihat = \Istar$).
+then with probability at least $1-O(n^{-6})$ the LSE recovers $\Istar$ exactly (i.e., $\Ihat = \Istar$).
 \end{theorem}
 
-\begin{proof}
-To analyze the LSE, the high level idea is to make use of the optimality condition of the LSE that the $\Ihat$ is a solution to the optimization problem in Equation~\eqref{eq:least-square-B}.
-Combining with standard concentration inequalities yields the exact and partial recovery results for the LSE. 
-Below, we first prove a few concentration inequalities.  
-
-\begin{figure}[h]
-    \centering
-    \BeginAccSupp{ActualText={Schematic of the overlap pattern between index sets I and I-star when I-star equals the set {1,...,m} and the intersection I cap I-star has size m minus k. The diagram shows a large n-by-n square subdivided by nested rectangles whose row/column blocks have sizes m-k, k, and k. Two orange-hatched triangular and trapezoidal regions mark entries in S_I minus S_{I-star} that contribute to the first-order deviation, while a purple-hatched trapezoidal region marks entries contributing to the second-order deviation. Dashed lines indicate the shared diagonal.}}%
-    \begin{tikzpicture}
-        \def\s{4.5}
-        \def\d{0.5}
-        \def\o{0.2}
-
-        \draw (0,0) rectangle (\s,\s);  
-        \draw (\d+\o,\s-\d-\o) rectangle (\s,0);  
-        \draw (2*\d+\o,\s-2*\d-\o) rectangle (\s,0); 
-        \draw (3*\d+\o,\s-3*\d-\o) rectangle (\s,0); 
-        
-        \draw[dashed] (0,\s) -- (\s,0);  
-        \draw[dashed] (2*\d+\o,\s-\d-\o) -- (2*\d+\o,\s-2*\d-\o);
-        \draw[dashed] (3*\d+\o,\s-\d-\o) -- (3*\d+\o,\s-3*\d-\o);
-
-        \node at (\s+0.6,{\s-0.5*(\d+\o)}) {\small $m - k$};
-        \node at (\s+0.3,{\s-(\d+\o)-0.5*\d}) {\small $k$};
-        \node at (\s+0.3,{\s-(2*\d+\o)-0.5*\d}) {\small $k$};
-        \node at (\d+\o+0.3,{\s-(\d+\o)+0.5*\d}) {\small $k$};
-
-        \fill[pattern=north east lines, pattern color = orange!50] (\d+\o,{\s-(\d+\o)}) -- (2*\d+\o,\s-\d-\o) -- (2*\d+\o,\s-2*\d-\o) -- cycle;
-        \fill[pattern=north east lines, pattern color = orange!50] (3*\d+\o,{\s-(\d+\o)}) -- (\s,\s-\d-\o) -- (\s,\s-2*\d-\o) -- (3*\d+\o,\s-2*\d-\o) -- cycle;
-        \fill[pattern=north east lines, pattern color = purple!50] (2*\d+\o,{\s-(2*\d+\o)}) -- (\s,\s-2*\d-\o) -- (\s,\s-3*\d-\o) -- (3*\d+\o,\s-3*\d-\o) -- cycle;
-
-    \end{tikzpicture}%
-    \EndAccSupp{}
-    \caption{The overlap pattern of $I$ and $\Istar$ when $\Istar = [m]$ and $|I \cap \Istar| = m-k$.}
-    \label{fig:mle}
-\end{figure}
-
-Without loss of generality, we assume that $\Istar = [m]$.
-Let $I \subset [n]$ be any set of size $|I|=m$ and $|I\cap \Istar| = m-k$.
-A demonstration of the overlapping pattern of the rows and columns indexed by $I$ and $\Istar$ is shown in Figure \ref{fig:mle}. 
-Let 
+\begin{proof}[Proof sketch]
+A complete derivation is given in Appendix~B of \citet{yan2025estimating}; we outline only the key steps.
+Without loss of generality $\Istar = [m]$.
+For any $I\subset[n]$ with $|I|=m$ and $|I\cap\Istar|=m-k$, set
 \begin{equation*}
-    \calS_{I} := \left\{ (i,j)\in [n]\times[n] : i<j, i \in I \right\}
+\calS_I := \{(i,j)\in[n]\times[n]:\, i<j,\, i\in I\},
+\qquad
+N_k := |\calS_I\setminus\calS_{\Istar}| = k(n-m) + k(1-k)/2,
 \end{equation*}
-and, for each $k \in [m]$, define
-\begin{equation} \label{eq:def:N}
-  N_k = k(n-m) + k/2 - k^2/2, 
-\end{equation}
-which is precisely the cardinality of the set $\calS_{I} \setminus \calS_{\Istar}$ when $|I\cap \Istar| = m-k$.
-Under the assumption that $n \geq 3m$, we have that $N_k = \Omega(kn)$ for all $k \in [m]$. 
+so that $N_k = \Omega(kn)$ under $n\ge 3m$.
+The proof combines the LSE optimality condition for the objective in Equation~\eqref{eq:least-square-B} with two concentration bounds.
 
-Fix $k\in[m]$ and an index set $I$ with $|I\cap\Istar|=m-k$.
-Lemma~\ref{lem:bern-ineq} applied to the $N_k$-term sum over the purple region of Figure~\ref{fig:mle}, together with a union bound over the $\binom{n-m}{k}\le(en/k)^k$ choices of $I\cap\Istar^c$, gives
-\begin{equation*}
-\Pr\!\left[\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}(W_{ij}^2-\E W_{ij}^2)\right|\ge t_k\right]
-\le 2\exp\!\left(2k\log(n/k) - \tfrac{1}{2}\min\{t_k^2/(N_k L^2\sigma^2),\, t_k/L^2\}\right).
-\end{equation*}
-Setting $t_k = C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\}$ with $C$ large makes the right-hand side $O((k/n)^{7k})$, and a further union bound over $k$ (using $\sum_{k\ge 1}(k/n)^{7k} = O(n^{-7})$) yields, with probability at least $1 - O(n^{-7})$,
+\noindent\emph{Step 1 (Concentration on regions of disagreement).}
+Bernstein's inequality (Lemma~\ref{lem:bern-ineq}) applied to the $N_k$-term sum $\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}(W_{ij}^2 - \E W_{ij}^2)$, together with a union bound over the $\binom{n-m}{k}\le(en/k)^k$ choices of $I\cap\Istar^c$, gives with probability at least $1-O(n^{-7})$
 \begin{equation}\label{eq:chi-sq-upper1}
-\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}(W_{ij}^2-\E W_{ij}^2)\right|
-\le C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\} \quad \forall k\in[m].
+\max_{|I\cap[m]^c|=k}\bigg|\!\sum_{(i,j)\in\calS_I\setminus\calS_{\Istar}}\!\!\!\!(W_{ij}^2 - \E W_{ij}^2)\bigg|
+\le C\max\!\left\{ L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\right\}
 \end{equation}
-The same argument applied to the orange region of Figure~\ref{fig:mle} gives, with the same probability,
-\begin{equation}\label{eq:chi-sq-upper2}
-\max_{|I\cap[m]^c|=k}\left|\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I}(W_{ij}^2-\E W_{ij}^2)\right|
-\le C\max\{L\sigma k\sqrt{n\log(n/k)},\, L^2 k\log(n/k)\}.
-\end{equation}
- 
-We now bound the sum of $W_{ij}B^\star_{ij}$ terms corresponding to entries in the orange shaded region shown in Figure~\ref{fig:mle}.
-Under the condition in Equation~\eqref{eq:b-MLE-partial-sufficient}, we have 
-\begin{equation}\label{eq:b:homo}
-\frac{\max_{i,j \in \calS_{\Istar} - \calS_I} |B^\star_{ij}|}
-  {\left(\sum_{i,j \in \calS_{\Istar} - \calS_I} B^{\star 2}_{ij}\right)^{1/2}}
-= O\left( k^{-1/2} \log^{-1/2} \left(\frac{n}{k}\right) \right). 
-\end{equation}
-Applying the sub-exponential Bernstein bound \citep{vershynin2018HDP} to $\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I} B^\star_{ij}W_{ij}$ with $t = C\max\{\sigma(\sum B^{\star 2}_{ij})^{1/2}\sqrt{k\log(n/k)},\, L\max|\Bstar_{ij}|\cdot k\log(n/k)\}$ and a union bound over $I$ with $|I\cap\Istar|=k$, with probability at least $1-O(n^{-7})$,
+for all $k\in[m]$.
+The same argument on $\calS_{\Istar}\setminus\calS_I$ yields an analogous bound.
+For the cross-term, the sub-exponential Bernstein bound \citep{vershynin2018HDP} applied to $\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I} B^\star_{ij} W_{ij}$, combined with Equation~\eqref{eq:max-bstar}, gives with the same probability
 \begin{equation}\label{eq:normal-upper}
-\left|\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I} B^{\star}_{ij}W_{ij}\right|
-\le C\max\{\sigma(\textstyle\sum B^{\star 2}_{ij})^{1/2}\sqrt{k\log(n/k)},\, o(L\sigma k\sqrt{n\log(n/k)})\},
+\bigg|\!\sum_{(i,j)\in\calS_{\Istar}\setminus\calS_I}\!\!\!\! B^{\star}_{ij} W_{ij}\bigg|
+\le C\,\sigma\,\big\|\Bstar_{\calS_{\Istar}\setminus\calS_I}\big\|_\F\sqrt{k\log(n/k)}
++ o\!\left(L\sigma k\sqrt{n\log(n/k)}\right).
 \end{equation}
-where the second branch uses the condition in Equation~\eqref{eq:max-bstar}.
 
-%%%% Old version of the bound before tidying.
-For a matrix $\mB$ and a set $I \subseteq [n]$, define $\mB_I = (B_{I,ij})_{1 \leq i,j \leq n} \in \R^{n \times n}$ as
-\begin{equation} \label{eq:matrix-B-I}
-    B_{I,ij} = B_{ij} \mathbbm{1}\left\{(i,j) \in I \times I\right\}
-\end{equation}
-For a matrix $\mA$, let $\calM(\mA)$ denote the masked matrix whose upper triangle is filled with entries of $\mA$ and the lower triangle is all zero.
-To establish exact recovery for the LSE $\Ihat$, we start with the basic inequality.
-By the optimality of LSE,
+\noindent\emph{Step 2 (Basic inequality).}
+For any $I\subseteq[n]$, let $\mB_I = (B_{ij}\,\indic\{(i,j)\in I\times I\})$ and let $\calM(\mA)$ denote the upper-triangular mask of $\mA$.
+Optimality of the LSE gives
 \begin{equation*}
-    \|\calM(\mY_{\hat{I}^c})\|_{\F}^2 = \|\calM(\mB^\star_{\hat{I}^c} + \mW_{\hat{I}^c})\|_{\F}^2 \leq \|\calM(\mY_{I_\star^c})\|_{\F}^2 = \|\calM(\mW_{I_\star^c})\|_{\F}^2.
+\big\|\calM(\mY_{\hat I^c})\big\|_\F^2
+\le \big\|\calM(\mY_{\Istar^c})\big\|_\F^2,
 \end{equation*}
-Expanding the squared Frobenius norm and rearranging terms,
+which after expansion and rearrangement becomes
 \begin{equation} \label{eq:mle-basic-ineq}
-\begin{aligned}
-    \|\calM(\mB^\star_{\hat{I}^c})\|_\F^2 + 2\langle \calM(\mB^\star_{\hat{I}^c}), \calM(\mW_{\hat{I}^c})\rangle \leq \|\calM(\mW_{I_\star^c})\|_{\F}^2 - \|\calM(\mW_{\hat{I}^c})\|_{\F}^2.
-\end{aligned} \end{equation}
+\big\|\calM(\mB^\star_{\hat I^c})\big\|_\F^2
++ 2\big\langle\calM(\mB^\star_{\hat I^c}),\,\calM(\mW_{\hat I^c})\big\rangle
+\le \big\|\calM(\mW_{\Istar^c})\big\|_\F^2 - \big\|\calM(\mW_{\hat I^c})\big\|_\F^2.
+\end{equation}
 
-If $|\hat I\cap\Istar| = m-k$ for some $k\in[m]$, substituting Equations~\eqref{eq:chi-sq-upper1}--\eqref{eq:normal-upper} into Equation~\eqref{eq:mle-basic-ineq} yields, with probability at least $1-O(n^{-7})$,
+\noindent\emph{Step 3 (Conclusion).}
+Suppose $|\hat I\cap\Istar|=m-k$.
+Substituting Equations~\eqref{eq:chi-sq-upper1}--\eqref{eq:normal-upper} into Equation~\eqref{eq:mle-basic-ineq} reduces it to a quadratic in $\|\calM(\mB^\star_{\hat I^c})\|_\F$, which forces, with probability at least $1-O(n^{-7})$,
 \begin{equation*}
-\|\calM(\mB^\star_{\hat I^c})\|_\F^2 \le C\sigma\|\calM(\mB^\star_{\hat I^c})\|_\F\sqrt{k\log(n/k)} + CL\sigma k\sqrt{n\log(n/k)},
+\big\|\calM(\mB^\star_{\hat I^c})\big\|_\F^2
+\lesssim \sigma\,\big\|\calM(\mB^\star_{\hat I^c})\big\|_\F\sqrt{k\log(n/k)}
++ L\sigma k\sqrt{n\log(n/k)}.
 \end{equation*}
-which (after solving the resulting quadratic and using $\|\calM(\mB^\star_{\hat I^c})\|_\F\ge\sqrt{k}\,b$ from Equation~\eqref{eq:def:b}) implies $b \le C(L\sigma)^{1/2} n^{1/4}\log^{1/4}(n/k)$.
-Thus if $b \ge c_0(L\sigma)^{1/2} n^{1/4}\log^{1/4}(n/k_0)$ for some $k_0$ and a large constant $c_0$, the basic inequality cannot hold for $k\ge k_0$, so $|\hat I\cap\Istar|\ge m-k_0$.
-Taking $k_0 = 1$ yields exact recovery.
-
+Combined with the signal-strength bound $\|\calM(\mB^\star_{\hat I^c})\|_\F \ge \sqrt{k}\,b$ from Equation~\eqref{eq:def:b}, this yields
+\begin{equation*}
+    b \le C\,(L\sigma)^{1/2}\, n^{1/4}\,\log^{1/4}(n/k).
+\end{equation*}
+Hence if Equation~\eqref{eq:b-MLE-partial-sufficient} holds with $k_0$ in place of $k$ and $c_0$ sufficiently large, the basic inequality fails for every $k\ge k_0$, giving $|\hat I\cap\Istar|\ge m-k_0$.
+Taking $k_0 = 1$ yields exact recovery under Equation~\eqref{eq:b-MLE-sufficient}.
 \end{proof}
-

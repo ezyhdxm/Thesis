@@ -371,6 +371,11 @@
   % --- Minimax labels (paper -> thesis) ---
   \labelcopy{cor:minimax-recoverable}{cor:ch4:minimax:recoverable}%
   \labelcopy{thm:multiple:minimax-recoverable}{cor:ch4:minimax:recoverable}%
+  % Aliases for the previously-duplicated minimax stub theorems in
+  % the appendix; the canonical statements/proofs live in sdp-minimax.tex
+  % and common-minimax.tex respectively.
+  \labelcopy{thm:ch4:support:minimax}{thm:sdp-minimax}%
+  \labelcopy{thm:ch4:entrywise:minimax}{cor:more:linfty:minimax}%
   \labelcopy{rem:mle-snr}{rem:ch4:minimax:snr}%
   \labelcopy{eq:calBS:define}{eq:ch4:calBS:define}%
   %% eq:minimax-lower-bound lives only in the appendix now
@@ -404,8 +409,8 @@
   \labelcopy{eq:linear-form:est}{eq:ch4:linear-form:est}%
   \labelcopy{eq:B-more-general}{eq:ch4:model:calG0}%
   \labelcopy{eq:B-more-and-more-general}{eq:ch4:model:calG1}%
-  \labelcopy{eq:def:mZstar}{eq:ch4:mDelta:define}%
-  \labelcopy{eq:selector:star}{eq:ch4:sdp:L1:bound}%
+  \labelcopy{eq:def:mZstar}{eq:ch4:def:mZstar}%
+  \labelcopy{eq:selector:star}{eq:ch4:def:mZstar}%
   \labelcopy{eq:tau-bound}{eq:ch4:sdp:L1:bound}%
   \labelcopy{eq:group-sparsity}{def:ch4:nodesparse}%
   \labelcopy{eq:ch4:tau:bounds}{eq:tau-lower-upper-bound}%
@@ -419,6 +424,13 @@
   \labelcopy{sec:common-structure}{sec:ch4:refine}%
   \labelcopy{sec:one-step-recovery}{sec:ch4:sdp}%
   \labelcopy{sec:improved}{sec:ch4:refine}%
+  % --- Aliases for results from Chapter 3 (paper-style labels in
+  %     MultipleWeightedNetworks/technical/improved_technical.tex,
+  %     no longer included in the thesis appendix). ---
+  \labelcopy{lem:neumann}{thm:ch3:neumann}%
+  \labelcopy{thm:yan:main}{thm:ch3:main}%
+  \labelcopy{thm:linear-form-rank-r}{thm:ch3:rankr}%
+  \labelcopy{thm:eigenvalue:rank-r}{thm:ch3:rankr-ev}%
   \labelcopy{sec:proof:thm:improved:entrywise}{app:ch4:entrywise}%
   \labelcopy{apx:subsec:common:linform}{app:ch4:linearform}%
   \labelcopy{apx:subsec:common:linform:minimax}{app:ch4:entrywise:minimax}%
@@ -434,8 +446,9 @@
   \labelcopy{alg:general:step:residual}{alg:ch4:step:residual}%
   \labelcopy{alg:general:step:A1}{alg:ch4:step:A1}%
   \labelcopy{alg:general:step:A2}{alg:ch4:step:A2}%
-  % --- Equation from low-rank/new-leave-one-out.tex (not included) ---
-  \labelcopy{eq:improved:tti:eigenspace:bound}{eq:ch4:Uspec:tti}%
+  % --- Equation from low-rank/new-leave-one-out.tex (not included; the
+  %     local label in common-linearform.tex provides the correct number) ---
+  %\labelcopy{eq:improved:tti:eigenspace:bound}{eq:ch4:Uspec:tti}%
   % --- Algorithm labels ---
   \labelcopy{alg:general}{alg:ch4:general}%
   \labelcopy{alg:general:step:A1}{alg:ch4:step:A1}%

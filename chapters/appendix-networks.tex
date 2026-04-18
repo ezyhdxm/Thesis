@@ -1,6 +1,6 @@
 % !TEX root = ../thesis.tex
 % ============================================================
-%  Appendix C — Multiple Weighted Networks (Chapter 4)
+%  Appendix B — Multiple Weighted Networks (Chapter 4)
 %  Full proofs sourced from MultipleWeightedNetworks/ paper directory.
 %  Local macros from 05-multiple-networks.tex remain in scope.
 % ============================================================
@@ -24,8 +24,7 @@
 This appendix contains complete proofs for all results in Chapter~4.
 
 % ------------------------------------------------------------
-\section{Proof of Theorem~\ref{thm:ch4:spectral}
-         (Spectral Initialization, Row-Wise Bound)}
+\section{Proof of Theorem~\ref{thm:ch4:spectral} (Row-Wise Bound)}
 \label{app:ch4:spectral}
 % ------------------------------------------------------------
 
@@ -81,6 +80,22 @@ This section contains the complete proofs.
 \input{MultipleWeightedNetworks/technical/mle-tech}
 
 % ------------------------------------------------------------
+\section{Proofs of Eigenvector Perturbation and Linear-Form Bounds
+         (Theorems~\ref{thm:ch4:eigenvec} and~\ref{thm:ch4:linear-form})}
+\label{app:ch4:linearform}
+% ------------------------------------------------------------
+
+This section establishes the eigenvector perturbation bounds in
+Theorem~\ref{thm:ch4:eigenvec} and the improved linear-form estimate in
+Theorem~\ref{thm:ch4:linear-form}, together with their immediate
+Corollaries~\ref{cor:ch4:eigenspace:single} and~\ref{cor:ch4:entrywise:single}.
+These results are the foundation for the $\ell_{2,\infty}$ eigenspace
+and entrywise matrix estimates proved in
+Appendices~\ref{app:ch4:eigenspace} and~\ref{app:ch4:entrywise} below.
+
+\input{MultipleWeightedNetworks/technical/common-linearform}
+
+% ------------------------------------------------------------
 \section{Proof of Theorem~\ref{thm:ch4:eigenspace}
          ($\ell_{2,\infty}$ Eigenspace Estimate)}
 \label{app:ch4:eigenspace}
@@ -97,13 +112,6 @@ This section contains the complete proofs.
 \input{MultipleWeightedNetworks/technical/improved_entrywise}
 
 % ------------------------------------------------------------
-\section{Linear Form of Eigenvectors}
-\label{app:ch4:linearform}
-% ------------------------------------------------------------
-
-\input{MultipleWeightedNetworks/technical/common-linearform}
-
-% ------------------------------------------------------------
 \section{Proofs of Minimax Lower Bounds for Support Recovery}
 \label{app:ch4:support:minimax}
 % ------------------------------------------------------------
@@ -116,29 +124,9 @@ Theorem~\ref{cor:ch4:minimax:recoverable}
 (stated in Section~\ref{subsec:ch4:minimax}) follows as a corollary.
 We also establish a minimax lower bound for the SDP-specific
 restricted class $\calB'_S(\beta,n,m)$ introduced in
-Section~\ref{subsec:ch4:sdp:single}.
-
-\begin{theorem}[Support recovery lower bound over $\calB'_S$]
-\label{thm:ch4:support:minimax}
-  Suppose we observe $N \geq 1$ independent samples
-  $\mYtil_\ell = \mBstar + \mW_\ell$, $\ell = 1,\ldots,N$, where
-  $\mW_\ell$ are independent symmetric noise matrices with i.i.d.\ entries
-  $W_{\ell,ij} \sim \mathcal{N}(0,\sigma^2)$, and recall
-  $\SNR_\beta = \sqrt{N}\min_{i\in\Istar,\,j\in\Istarcomp}
-  |B^\star_{ij}|/\sigma$.
-  There exists a universal constant $c > 0$ such that for all
-  sufficiently large $n$ and any $m' \in [1,m]$ with $m < n/3$,
-  if $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/(3m'))$, then
-  \[
-    \inf_{\hat{\veta}} \sup_{\mBstar \in \calB'_S(\beta,n,m)}
-    \E_{\mBstar}\|\veta^\star - \hat{\veta}\|_1 \geq 4m'
-    \left[\tfrac{1}{8} - \exp\!\left(-\tfrac{(m-m')^2}{2m}\right)
-    \right].
-  \]
-  In particular, taking $m' = 1$ rules out exact recovery whenever
-  $\SNR_\beta < cn^{-1/4}\log^{1/4} n$, and taking $m' = m/2$ shows that
-  partial recovery fails when $\SNR_\beta < cn^{-1/4}\log^{1/4}(n/m)$.
-\end{theorem}
+Section~\ref{subsec:ch4:sdp:single}; this is
+Theorem~\ref{thm:ch4:support:minimax} below
+(=~Theorem~\ref{thm:sdp-minimax}).
 
 \input{MultipleWeightedNetworks/node-sparse/support_minimax}
 
@@ -147,49 +135,28 @@ Section~\ref{subsec:ch4:sdp:single}.
 \input{MultipleWeightedNetworks/technical/minimax-tech}
 
 % ------------------------------------------------------------
-\section{Minimax Lower Bounds for Common-Structure Estimation}
+\section{Minimax Lower Bounds for Common Structure}
 \label{app:ch4:entrywise:minimax}
 % ------------------------------------------------------------
 
-For $1 \leq \mu \leq n$, define the signal class
-$\mathcal{M}(\mu,\sigma_{\min}) := \{\mMstar = \lambdastar\vustar{\vustar}^\top:
-\frac{1}{2}\sqrt{\mu/n} \leq \|\vustar\|_\infty \leq 2\sqrt{\mu/n},\,
-|\lambdastar| \geq \sigma_{\min}\sqrt{n}\}$.
-
-\begin{theorem}[Entrywise minimax lower bound]
-\label{thm:ch4:entrywise:minimax}
-  Suppose we observe $N \geq 1$ independent asymmetrically arranged
-  matrices $\mM^{(l)} = \mMstar + \mH^{(l)}$, $l \in [N]$, each from the
-  model in Equation~\eqref{eq:ch4:Masym}, with independent Gaussian noise
-  entries $H^{(l)}_{ij} \sim \mathcal{N}(0,(\sigma^{(l)}_{ij})^2)$ and
-  $0 < \sigma_{\min} \leq \sigma^{(l)}_{ij} \leq \sigma$ for all $i,j \in [n]$
-  and $l \in [N]$.
-  Then
-  \[
-    \inf_{\mMhat}
-    \sup_{\mMstar \in \mathcal{M}(\mu,\sigma_{\min})}
-    \E\|\mMhat - \mMstar\|_\infty
-    \geq \frac{\sigma_{\min}}{8\sqrt{N}}\sqrt{\frac{3\mu}{n}}.
-  \]
-\end{theorem}
+This section establishes the minimax lower bounds for estimating the
+shared low-rank component $\mMstar$ summarized in
+Section~\ref{subsec:ch4:minimax}: a row-wise
+($(2,\infty)$-norm) bound for multiple observations
+(Theorem~\ref{thm:Mstar:2-infty:minimax}), an entrywise
+($\ell_\infty$-norm) bound for a single observation
+(Theorem~\ref{thm:rank1:linfty:minimax}), and the corresponding entrywise
+bound for $N$ independent observations stated in
+Theorem~\ref{thm:ch4:entrywise:minimax}
+(=~Corollary~\ref{cor:more:linfty:minimax}).
+A separate lower bound for linear-form estimation is given afterwards.
 
 \input{MultipleWeightedNetworks/technical/common-minimax}
 
 \input{MultipleWeightedNetworks/technical/linform-minimax}
 
 % ------------------------------------------------------------
-\section{Technical Results from Chapter~3}
-\label{app:ch4:tech:from:ch3}
-% ------------------------------------------------------------
-
-The following results from Chapter~3 are restated here, as they are
-invoked repeatedly in the eigenspace and entrywise estimation proofs
-above.
-
-\input{MultipleWeightedNetworks/technical/improved_technical}
-
-% ------------------------------------------------------------
-\section{Auxiliary Lemmas: Concentration Inequalities and Linear Algebra}
+\section{Auxiliary Concentration and Linear Algebra}
 \label{app:ch4:auxiliary}
 % ------------------------------------------------------------
 

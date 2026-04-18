@@ -20,9 +20,9 @@ Define the events $\calE_1$ to be
 \end{equation*}
 and
 $
-    \calE_2 = \left\{\|\mDelta\| \!\leq\! C\sigma \sqrt{n}\right\}.
+    \calE_2 = \left\{\|\mDelta\| \!\leq\! C\sigma \sqrt{n}\right\}, \qquad \calE := \calE_1 \cap \calE_2.
 $
-We first condition on the event $\calE_1 \cap \calE_2$. 
+We first condition on the event $\calE$. 
 Let $\varepsilon_0 := \|\mZhat - \mZstar\|_1$ and recall the definitions of $S_1$ and $S_2$ from Equations~\eqref{eq:S1:define} and~\eqref{eq:S2:define}, respectively.
 Combining Lemmas \ref{lem:key-lower}, \ref{lem:S2:bound} and \ref{lem:S1:bound}, 
 \begin{equation*} \begin{aligned}
@@ -45,6 +45,6 @@ $
 for a sufficiently small constant $c$, which is implied by the assumption $\mut r^{3/2} \leq c n \beta^2 / \sigma^2$.
 Applying these bounds to Equation~\eqref{eq:tau-bound0} and solving for $\varepsilon_0$ yields the claimed exponential bound in Equation~\eqref{eq:tau-bound}.
 Standard low-rank perturbation arguments imply that
-$\Pr(\calE_1 \cap \calE_2) \ge 1 - O(n^{-6})$ for $C$ sufficiently large. 
+$\Pr(\calE) \ge 1 - O(n^{-6})$ for $C$ sufficiently large. 
 Combining this with the high-probability bounds in Lemmas~\ref{lem:S1:bound} and~\ref{lem:S2:bound} completes the proof.
 \end{proof}

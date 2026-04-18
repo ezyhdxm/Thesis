@@ -2,7 +2,10 @@ The proof of Theorem~\ref{thm:delta_row} adapts the leave-one-out analysis of Th
 A complete derivation in this setting is given in Appendix~B of \citet{yan2025estimating}; here we record only the structure of the argument and the key intermediate bounds invoked in later sections.
 
 The argument proceeds in two steps.
-First, an intermediate row-wise bound on $\mUz \sgn{\mOfrak} - \mUstar$, where $\mOfrak := \mUzt \mUstar$, is obtained as in \cite[Theorem~4.2]{chen2021spectral}: with probability at least $1 - O(n^{-6})$, uniformly in $\ell \in [n]$,
+Set $\mOfrak := \mUzt \mUstar$.
+First, an intermediate row-wise bound on $\mUz \sgn{\mOfrak} - \mUstar$
+is obtained as in \cite[Theorem~4.2]{chen2021spectral}:
+with probability at least $1 - O(n^{-6})$, uniformly in $\ell \in [n]$,
 \begin{equation*}
     \big\|\mUz_{\ell,\cdot}\sgn{\mOfrak} - \mU^\star_{\ell,\cdot}\big\|_2 \lesssim \frac{\sigma \kappa \sqrt{n}\, \|\mU^\star_{\ell,\cdot}\|_2}{|\lambdastar_r|} + \frac{\sigma \sqrt{r \log n}}{|\lambdastar_r|}.
 \end{equation*}

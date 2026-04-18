@@ -18,64 +18,20 @@ Here we collect auxiliary technical results related to concentration inequalitie
     where $c_u > 0$ is a sufficiently small constant. 
 \end{lemma}
 \begin{proof}
-For any $u \geq 0$, consider an integer $0 < T < n$ and any integers $1\leq k_1 < k_2 < \cdots < k_T \leq n$.
-For any $\vs \in \{-1, +1\}^T$, by Bernstein's inequality as stated in Lemma~\ref{lem:bern-ineq}, we have 
+Fix integers $T\in[1,n]$ and indices $1\le k_1<\cdots<k_T\le n$.
+By Bernstein's inequality (Lemma~\ref{lem:bern-ineq}), for any $\vs\in\{\pm 1\}^T$,
 \begin{equation*}
-\Pr\left[\sum_{i=1}^K \sum_{j=1}^T  \xi_{i k_j} s_j > u\right]
-\leq \exp\left(-c \min \left\{ \frac{u^2}{T \nu_{\xi}}, \frac{u}{L_\xi}\right\} \right).
+\Pr\!\left[\sum_{i=1}^K\sum_{j=1}^T \xi_{ik_j} s_j > u\right]
+\le \exp\!\left(-c\min\{u^2/(T\nu_\xi),\, u/L_\xi\}\right).
 \end{equation*}
-Taking 
+Setting $u_T = C_0 T\max\{\sqrt{\nu_\xi\log(K/T)},\, L_\xi\log(K/T)\}$ with $C_0 = (C/c)^{1/2}$ and $C$ large, this is at most $(2T/n)^{CT}$.
+Union-bounding over the $\binom{n}{T}\le (en/T)^T$ index choices and the $2^T$ sign vectors $\vs$ gives, after simplification,
 \begin{equation*}
-u = u_T
-= C_0 T \max\left[\sqrt{\nu_{\xi} \log(K/T)}, L_{\xi} \log (K/T) \right],
+\Pr\!\left[\sum_{j=1}^T X_{(j)} > u_T\right]
+\le \exp\{-(C-1)T\log(n/T) + (C+2)T\} \le (T/n)^{7T},
 \end{equation*}
-where $C_0 = (C/c)^{1/2}$ for $C$ sufficiently large, it follows that for sufficiently large $n$,
-\begin{equation} \label{eq:orderstat:probbound:single}
-\Pr\left[\sum_{i=1}^K \sum_{j=1}^T  \xi_{i k_j} s_j > u_T \right]
-\leq \left(\frac{T}{K}\right)^{CT} \leq \left(\frac{2T}{n}\right)^{CT}.
-\end{equation}
-Hence, taking a union bound over all $1 \leq k_1 < k_2 < \cdots < k_T \leq n$, we have 
-\begin{equation*} \begin{aligned}
-\Pr \left[ \sum_{j=1}^T X_{(j)} > u_T\right]
-&= \Pr\left[ \bigcup_{k_1<\cdots<k_T} \left\{\sum_{j=1}^T X_{k_j} > u_T\right\}
-	\right]
-\leq \sum_{k_1<\cdots<k_T} \Pr \left[ \sum_{j=1}^T X_{k_j} > u_T\right] \\
-&= \sum_{k_1<\cdots<k_T}
-\Pr\left[ \max_{\vs \in \{\pm 1\}^T} 
-		\sum_{j=1}^T \sum_{i=1}^K \xi_{i k_j} s_j  > u_T\right] \\
-&\leq \sum_{k_1<\cdots<k_T} \sum_{\vs \in \{\pm 1\}^{T}} 
-	\Pr\left[ \sum_{j=1}^T  \sum_{i=1}^K \xi_{i k_j} s_j  > u_T\right] .
-\end{aligned} \end{equation*}
-Applying Equation~\eqref{eq:orderstat:probbound:single} to the summands,
-\begin{equation*} \begin{aligned}
-\Pr \left[\sum_{j=1}^T X_{(j)} > u_T\right]
-&\leq 2^T  \binom{n}{T} \left(\frac{2T}{n}\right)^{CT}
-\leq \left(\frac{n e}{T}\right)^T e^{(C+1)T} \left(\frac{T}{n}\right)^{CT} \\
-&\leq e^{(C+2)T}\left(\frac{T}{n}\right)^{(C-1)T}
-= \exp\left\{ -(C-1)T \log \frac{n}{T} + (C+2)T\right\}. 
-\end{aligned} \end{equation*}
-For $T \leq c_u n$ where $c_u = \exp\{-(C+2)/(C-41)\}$, we have 
-\begin{equation*}
-(C+2)T - (C-1)T \log \frac{n}{T} \leq -40T\log \frac{n}{T},
-\end{equation*}
-and it follows that
-\begin{equation*}
-\Pr \left[ \sum_{j=1}^T X_{(j)} > u_T\right]
-\leq \left(\frac{T}{n}\right)^{7T}. 
-\end{equation*}
-Hence, taking a union bound over $\lceil \rho \rceil \in [1, \lceil c_u n \rceil]$ yields
-\begin{equation*} \begin{aligned}
-&\Pr\left[ \exists \rho \in [1, \lceil c_u n\rceil]: 
-	\sum_{j=1}^{\lceil \rho \rceil} X_{(j)} > C_0 \lceil \rho \rceil 
-	\max\left\{ \sqrt{\nu_{\xi} \log(K/\lceil \rho \rceil)}, 
-	L_{\xi} \log (K/\lceil \rho \rceil) \right\} \right] \\
-&~~~\leq
-\sum_{T=1}^{\lceil c_u n\rceil}\left(\frac{T}{n}\right)^{40T}
-= \sum_{t=1}^{41} \left(\frac{T}{n}\right)^{40T}
-	+ \sum_{T=42}^{\lceil c_u n\rceil}\left(\frac{T}{n}\right)^{40T} \\
-&~~~=  O(n^{-40}) ,
-\end{aligned} \end{equation*}
-as we set out to show.
+provided $T\le c_u n$ with $c_u = \exp\{-(C+2)/(C-41)\}$.
+A final union bound over $\lceil\rho\rceil\in[1,\lceil c_u n\rceil]$ yields probability at most $\sum_T (T/n)^{40T} = O(n^{-40})$.
 \end{proof}
 
 \begin{lemma} \label{lem:A-circ-W-op}
@@ -181,13 +137,12 @@ For a square matrix $\mA \in \R^{r\times r}$, if $\mA$ is diagonally dominant bo
 \end{equation*}
 \end{lemma}
 \begin{proof}
-We have
-\begin{equation*}
-\|\mA\| \leq \sqrt{\max_{1\leq j \leq r} \sum_{i=1}^r |A_{ij}|} \sqrt{\max_{1\leq i \leq r} \sum_{j=1}^r |A_{ij}|} 
-\leq \max_{j \in [r]}\sqrt{2|A_{jj}|} \max_{i \in [r]}\sqrt{2|A_{ii}|} 
-= 2 \max_{i\in[r]} \left\{|A_{ii}|\right\},
-\end{equation*}
-where the first inequality follows from Corollary 2 in \cite{Varah1975lower} and the second inequality follows from the fact that $\mA$ is diagonally dominant both by rows and by columns. 
+By Corollary 2 in \cite{Varah1975lower} and diagonal dominance of $\mA$ by both rows and columns,
+$
+\|\mA\| \le \sqrt{\max_{j} \sum_{i} |A_{ij}|}\,\sqrt{\max_{i} \sum_{j} |A_{ij}|}
+\le \max_{j\in[r]}\sqrt{2|A_{jj}|}\,\max_{i\in[r]}\sqrt{2|A_{ii}|}
+= 2\max_{i\in[r]} |A_{ii}|.
+$
 \end{proof}
 
 \begin{lemma}\label{lem:square-root-lipschitz}
@@ -197,17 +152,12 @@ For symmetric positive definite matrices $\mA, \mB \in \R^{n\times n}$, suppose 
 \end{equation*}
 \end{lemma}
 \begin{proof}
-For any unit eigenvector $\vx$ of $\mA^{1/2}-\mB^{1/2}$ with eigenvalue $\lambda$, we have
-\begin{equation*} \begin{aligned}
-\vx^\top \left(\mA - \mB\right) \vx 
-&= \vx^\top \mA^{1/2} \left(\mA^{1/2} - \mB^{1/2}\right) \vx + \vx^\top \mB^{1/2} \left(\mA^{1/2} - \mB^{1/2}\right) \vx \\
-&= \lambda \vx^\top \left(\mA^{1/2} + \mB^{1/2}\right) \vx.
-\end{aligned} \end{equation*}
-Thus, it follows that 
-\begin{equation*}
-\left|\lambda\right| 
-\leq \frac{\left\|\mA - \mB\right\|}{\min_{\vx: \|\vx\|_2=1} \vx^\top \mA^{1/2} \vx + \min_{\vy: \|\vy\|_2=1} \vy^\top \mB^{1/2} \vy} 
-\leq \frac{1}{2\sqrt{\lambda_{\min}}} \left\|\mA - \mB\right\|.
-\end{equation*}
-Taking the maximum on the left hand side over all eigenvalues of $\mA^{1/2} - \mB^{1/2}$ yields the desired bound. 
+For any unit eigenvector $\vx$ of $\mA^{1/2}-\mB^{1/2}$ with eigenvalue $\lambda$,
+$
+\vx^\top(\mA-\mB)\vx
+= \vx^\top\mA^{1/2}(\mA^{1/2}-\mB^{1/2})\vx + \vx^\top\mB^{1/2}(\mA^{1/2}-\mB^{1/2})\vx
+= \lambda\, \vx^\top(\mA^{1/2}+\mB^{1/2})\vx,
+$
+so $|\lambda| \le \|\mA-\mB\|/\bigl(\min_{\|\vx\|_2=1}\vx^\top\mA^{1/2}\vx + \min_{\|\vy\|_2=1}\vy^\top\mB^{1/2}\vy\bigr) \le \|\mA-\mB\|/(2\sqrt{\lambda_{\min}})$.
+Maximizing over eigenvalues of $\mA^{1/2}-\mB^{1/2}$ yields the bound.
 \end{proof}

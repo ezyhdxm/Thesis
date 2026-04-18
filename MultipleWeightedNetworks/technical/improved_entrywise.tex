@@ -25,96 +25,24 @@ Combining results in Theorems~\ref{thm:eigenspace:l2infty} and~\ref{thm:eigenval
 \end{equation}
 where the second inequality holds since $\lambdastar_{\min}$ satisfies Assumption~\ref{assump:ev:lower}. 
 
-By basic properties of the norm,
+Denote $\mO := \mR\mGamma^\top$, the unitary polar factor of $\mQ = \mLambdastar\mUstart\mU\mLambda^{-1}$, so that $\mR\mGamma^\top\mLambdastar\mGamma\mR^\top - \mLambdastar = \mO\mLambdastar\mO^\top - \mLambdastar$ and
 \begin{equation}\label{eq:last:infty:polar}
-    \left\|\mUstar \left(\mR \mGamma^\top \mLambdastar \mGamma \mR^\top - \mLambdastar\right) \mUstart \right\|_{\infty} 
-    \leq \left\|\mUstar\right\|_{2,\infty}^2 \left\|\mR \mGamma^\top \mLambdastar \mGamma \mR^\top - \mLambdastar\right\|.
+\|\mUstar(\mR\mGamma^\top\mLambdastar\mGamma\mR^\top - \mLambdastar)\mUstart\|_\infty
+\le \|\mUstar\|_{2,\infty}^2\|\mO\mLambdastar\mO^\top - \mLambdastar\|.
 \end{equation}
-For ease of notation,
-Denote $\mO := \mR\mGamma^\top$ 
-\begin{equation} \label{eq:relate:OQ-to-orig}
-\mR \mGamma^\top \mLambdastar \mGamma \mR^\top - \mLambdastar
-= \mO \mLambdastar \mO^\top - \mLambdastar.
+The triangle inequality applied to $\mQ - \diag(\mUstart\mU)$, together with Theorem~\ref{thm:eigenvalue:rank-r} (giving the bound $\|\mLambdastar\mUstart\mU(\mLambda^{-1}-{\mLambdastar}^{-1})\| \lesssim \kappa\sigma r^2\sqrt{\log^7 n}/\lambdastar_{\min}$) and Equation~\eqref{eq:l2:perturb:inner:diff} (giving $\|\mLambdastar\mUstart\mU{\mLambdastar}^{-1}-\diag(\mUstart\mU)\| \lesssim \sigma\kappa^3 r\sqrt{r\log^7 n}/\deltastar_{\min}$), yields with probability at least $1-O(n^{-17})$,
+\begin{equation}\label{eq:Q:finalbound}
+\|\mQ - \diag(\mUstart\mU)\| \lesssim \frac{\sigma\kappa^3 r\sqrt{r\log^7 n}}{\deltastar_{\min}}.
 \end{equation}
-Define $\mQ := \mLambdastar \mUstart \mU \mLambda^{-1}$ and observe that by construction, $\mO$ is the unitary polar factor of $\mQ$.
-
-Plugging in the definition of $\mQ$ and applying the triangle inequality,
-\begin{equation} \label{eq:Q:triangle} 
-\begin{aligned}
-    &\left\|\mQ - \diag\left(\mUstart \mU\right)\right\| \leq \\
-    &\quad \left\|\mLambdastar \mUstart \mU \left(\mLambda^{-1} - 
-    \left(\mLambdastar\right)^{-1}\right) \right\| + \left\|\mLambdastar \mUstart \mU \left(\mLambdastar\right)^{-1} - \diag\left(\mUstart \mU\right)\right\|,
-\end{aligned}
-\end{equation} 
-where for a matrix $A$, we use $\diag A$ to denote the matrix obtained by setting all elements of $A$ to zero aside from the diagonal.
-Using Theorem~\ref{thm:eigenvalue:rank-r} with Equation~\eqref{eq:L-sigma:weaker}, it is straightforward to show that with probability at least $1 - O(n^{-17})$,
-\begin{equation*}
-    \left\|\mLambdastar \mUstart \mU \left(\mLambda^{-1} - \left(\mLambdastar\right)^{-1}\right) \right\| \lesssim \frac{\kappa\sigma r^2 \sqrt{\log^7 n}}{\lambdastar_{\min}} .
-\end{equation*}
-By Equation~\eqref{eq:l2:perturb:inner:diff} in Theorem~\ref{thm:eigenvec:l2}, since we assume the same assumptions as Theorem~\ref{thm:eigenvec:l2}, 
-it holds with probability at least $1 - O(n^{-17})$ that
-\begin{equation*} \begin{aligned}
-\left\|\mLambdastar \mUstart \mU \left(\mLambdastar\right)^{-1} - \diag\left(\mUstart \mU\right)\right\|
-&\leq \kappa \left\|\mUstart \mU - \diag\left(\mUstart \mU\right)\right\|_{\F} \\
-&\lesssim \frac{\sigma \kappa^3 r\sqrt{r \log ^7 n}}{\delta_{\min}^{\star}} .
-\end{aligned}
-\end{equation*}
-Applying the above two displays to Equation~\eqref{eq:Q:triangle} and using the fact that $\lambdastar_{\min} \geq \deltastar_{\min}$,
-\begin{equation} \label{eq:Q:finalbound}
-\left\|\mQ - \diag\left(\mUstart \mU\right)\right\|
-\lesssim \frac{\sigma \kappa^3 r\sqrt{r \log ^7 n}}{\deltastar_{\min}} .
-\end{equation}
-
-Let $\mS$ be a diagonal matrix whose diagonal entries are given by the signs of $\diag\left(\mUstart \mU\right)$.
-Recall that for any real matrix $\mA$, its unitary polar factor is given by
-$
-    \mA (\mA^\top \mA)^{-1/2}.
-$
-Thus, the polar factor of $\diag\left(\mUstart \mU\right)$ is given by 
-\begin{equation*}
-    \mS \left|\diag\left(\mUstart \mU\right)\right| \left(\diag\left(\mUstart \mU\right) \diag\left(\mUstart \mU\right)\right)^{-1/2} = \mS. 
-\end{equation*}
-As observed above, $\mO$ is the unitary polar factor of $\mQ$.
-Thus, by perturbation bounds of unitary polar factors \citep[see Theorem VII.5.1 in][]{bhatia2013matrix},
+Let $\mS$ be the diagonal sign matrix of $\diag(\mUstart\mU)$, which is itself the unitary polar factor of $\diag(\mUstart\mU)$.
+Perturbation bounds for unitary polar factors \citep[Theorem~VII.5.1]{bhatia2013matrix}, combined with the lower bounds $\|\mQ^{-1}\|^{-1}\ge 1/2$ from Equation~\eqref{eq:lower:srQ} and $\|\diag(\mUstart\mU)^{-1}\|^{-1}\gtrsim 1$ from Equation~\eqref{eq:l2:perturb:inner:same}, give
 \begin{equation}\label{eq:polar:perturb}
-\begin{aligned}
-    \left\|\mO - \mS\right\| &\leq \frac{2}{\left\|\mQ^{-1}\right\|^{-1} + \left\|\diag\left(\mUstart \mU\right)^{-1}\right\|^{-1}} \left\|\mQ - \diag\left(\mUstart \mU\right)\right\| \\
-    &\lesssim \left\|\mQ - \diag\left(\mUstart \mU\right)\right\|
-    \lesssim \frac{\sigma \kappa^3 r\sqrt{r \log ^7 n}}{\delta_{\min}^{\star}},
-\end{aligned}
+\|\mO - \mS\| \lesssim \|\mQ-\diag(\mUstart\mU)\| \lesssim \frac{\sigma\kappa^3 r\sqrt{r\log^7 n}}{\deltastar_{\min}}.
 \end{equation}
-where the second inequality holds since $\|\mQ^{-1}\|^{-1}$ is lower bounded by $1/2$ as shown in Equation~\eqref{eq:lower:srQ} and $\|\diag(\mUstart \mU)^{-1}\|^{-1}$ is lower bounded by some constant by Equation~\eqref{eq:l2:perturb:inner:same} in Theorem~\ref{thm:eigenvec:l2} under the growth rate assumption on $\deltastar_l$ and $\lambdastar_{\min}$, the last inequality follows from Equation~\eqref{eq:Q:finalbound}.
-
-Noting that for all $i,j \in [r]$,
+Since $(\mO\mLambdastar-\mLambdastar\mO)_{ij} = O_{ij}(\lambdastar_i-\lambdastar_j)$ vanishes on the diagonal,
 \begin{equation*}
-    \left(\mO \mLambdastar - \mLambdastar \mO\right)_{ij} = O_{ij} \left(\lambdastar_i - \lambdastar_j\right) %=: O_{ij} \deltastar_{ij},
+\|\mO\mLambdastar\mO^\top - \mLambdastar\| = \|\mO\mLambdastar - \mLambdastar\mO\| \le \sqrt{r}\,\deltastar_{\max}\|\mO-\mS\| \lesssim \frac{\deltastar_{\max}}{\deltastar_{\min}}\sigma\kappa^3 r^2\sqrt{\log^7 n}.
 \end{equation*}
-and thus by basic properties of the norm,
-\begin{equation} \label{eq:OL:spectral}
-\left\| \mO \mLambdastar - \mLambdastar \mO \right\| 
-\le \deltastar_{\max} \left( \sum_{1\leq i \neq j \leq r} O_{ij}^2 \right)^{1/2}
-\le \sqrt{r} \deltastar_{\max} \left\| \mO - \mS \right\|
-\end{equation}
-where the first inequality holds since $\left(\mO \mLambdastar - \mLambdastar \mO\right)_{ii} = 0$ for all $i \in [r]$. 
-Applying Equation~\eqref{eq:polar:perturb},
-\begin{equation*}
-\left\| \mO \mLambdastar - \mLambdastar \mO \right\|
-\lesssim \frac{ \deltastar_{\max} }{ \deltastar_{\min} }
-	\sigma \kappa^3 r^2 \sqrt{\log ^7 n} .
-\end{equation*}
-Since the operator norm is unitarily invariant, we have
-\begin{equation*}
-\left\|\mO \mLambdastar \mO^\top - \mLambdastar\right\|
-= \left\|\mO \mLambdastar - \mLambdastar \mO\right\|
-\lesssim \frac{ \deltastar_{\max} }{ \deltastar_{\min} }
-	\sigma \kappa^3 r^2 \sqrt{\log ^7 n} .
-\end{equation*}
-Recalling the equality in Equation~\eqref{eq:relate:OQ-to-orig}, we further bound Equation~\eqref{eq:last:infty:polar} as
-\begin{equation*}
- \left\|\mUstar \left(\mR \mGamma^\top \mLambdastar \mGamma \mR^\top - \mLambdastar\right) \mUstart \right\|_{\infty}
-\lesssim \frac{ \deltastar_{\max} }{ \deltastar_{\min} }
-        \frac{ \mub }{ n } \sigma \kappa^3 r^2 \sqrt{\log ^7 n} .
-\end{equation*}
-Applying this and Equation~\eqref{eq:eta:bound:infty} to Equation~\eqref{eq:UpsiM:infty} completes the proof.
+Substituting into Equation~\eqref{eq:last:infty:polar} and combining with Equation~\eqref{eq:eta:bound:infty} via Equation~\eqref{eq:UpsiM:infty} completes the proof.
 \end{proof}
 

@@ -739,7 +739,10 @@ The goal of subroutine $\calA_1$ is to recover the node-level support
 $\Istar$.
 Define indicator $\eta^\star_i = \indic\{i \in \Istar\}$, the
 complement indicator $\vnu_\star = \vone_n - \veta^\star$, and the
-rank-one reference matrix $\mZstar = \vnu_\star\vnu_\star^{\top}$.
+rank-one reference matrix
+\begin{equation}\label{eq:ch4:def:mZstar}
+  \mZstar = \vnu_\star\vnu_\star^{\top}.
+\end{equation}
 Let $\mCsdp = \mYtil \circ \mYtil$ be the entrywise square of $\mYtil$.
 The SDP subroutine $\calA_1$ solves
 \begin{equation}\label{eq:ch4:prime:sdp}
@@ -1315,9 +1318,9 @@ The $\mub$-dependence improves from $\mub$
   (Equation~\eqref{eq:ch4:Mstar:spec}) to $\mub^{1/2}$, a non-trivial
   gain from the linear-form estimator.
   With multiple copies, the bias-corrected estimator
-  $
+  \[
     \mMhat_2 := \mU\mPsihat\mLambda\mPsihat^\top\mU^\top
-  $
+  \]
   achieves an even sharper rate.
 
 \begin{theorem}[Entrywise estimation, multiple copies]

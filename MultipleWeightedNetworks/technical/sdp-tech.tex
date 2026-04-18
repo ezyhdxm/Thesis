@@ -5,7 +5,7 @@
 \begin{proof}
 Recall that $\mC = \mYtil \circ \mYtil$ and that $\mCo$ in Equation~\eqref{eq:mCo:define} removes $\mDeltatil$ from $\mC$.
 Optimality of $\mZhat$ gives $\langle \mZhat-\mZstar, \mC \rangle \leq 0$.
-Without loss of generality relabel indices so that $\Istar=[m]$; then $\mBstar = \beta^2[\mJ - \diag(\mJ_1, \mJ_2)]$ with $\mJ_1\in\R^{m\times m}$ and $\mJ_2\in\R^{K\times K}$ all-ones, so that $\E\mC^{(1)} = (\sigma_0^2+\beta^2)\mJ - \beta^2\diag(\mJ_1,\mJ_2) + (\mSig-\sigma_0^2\mJ)$.
+Without loss of generality relabel indices so that $\Istar=[m]$; then $\mBstar\circ\mBstar = \beta^2[\mJ - \diag(\mJ_1, \mJ_2)]$ with $\mJ_1\in\R^{m\times m}$ and $\mJ_2\in\R^{K\times K}$ all-ones, so that $\E\mC^{(1)} = (\sigma_0^2+\beta^2)\mJ - \beta^2\diag(\mJ_1,\mJ_2) + (\mSig-\sigma_0^2\mJ)$.
 Combining the optimality bound with $\langle\mJ,\mZhat\rangle = \langle\mJ,\mZstar\rangle = K^2$ and $\langle\mZstar,\diag(\mJ_1,\mJ_2)-\mJ\rangle=0$ yields
 \begin{equation} \label{eq:sdp-key-upper-mid}
 2\sum_{i=1}^m\sum_{j=m+1}^n \Zhat_{ij}
@@ -15,9 +15,11 @@ Combining the optimality bound with $\langle\mJ,\mZhat\rangle = \langle\mJ,\mZst
 Applying Lemma~\ref{lem:Zhat-l1} to the left-hand side gives Equation~\eqref{eq:sdp-key-upper2}.
 Expanding $\mC-\E\mCo+\mSig-\sigma_0^2\mJ = (\mCo-\E\mCo) + 2\mDeltatil\circ\mWtilo + 2\mDeltatil\circ\mBstar + \mDeltatil\circ\mDeltatil + (\mSig-\sigma_0^2\mJ)$ and applying H\"older's inequality with $\|\mZhat-\mZstar\|_\infty\le 1$,
 \begin{equation} \label{eq:l1-bound-mid}
-\|\mZhat - \mZstar\|_1 
-\leq \frac{5}{2\beta^2} \left| \left\langle\mZstar-\mZhat, \mCo - \E \mCo + 2\mDeltatil \circ \mWtilo \right\rangle \right|
-+ \frac{10}{\beta^2}\left\| \mDeltatil\circ \mBstar + \mDeltatil\circ \mDeltatil + \mSig-\sigma^2_0\mJ\right\|_{1}.
+\begin{aligned}
+\|\mZhat - \mZstar\|_1
+&\leq \frac{5}{2\beta^2} \left| \left\langle\mZstar-\mZhat,\; \mCo - \E \mCo + 2\mDeltatil \circ \mWtilo \right\rangle \right| \\
+&\quad + \frac{10}{\beta^2}\left\| \mDeltatil\circ \mBstar + \mDeltatil\circ \mDeltatil + \mSig-\sigma^2_0\mJ\right\|_{1}.
+\end{aligned}
 \end{equation}
 By construction of $\mBstar$, the conditioning $\|\mDeltatil\|_\F\le C\sigma\sqrt{rn}$ and Assumption~\ref{assump:homoscedastic},
 \begin{equation*}
@@ -56,7 +58,8 @@ Substituting Equations~\eqref{eq:W-C1-groth}--\eqref{eq:BW-C1-groth} into Equati
 \alpha_1 \lesssim \sigma n^{3/2} L.
 \end{equation}
 
-For $\alpha_2$, applying Grothendieck's inequality once more, then Bernstein's inequality with $|\Deltatil_{ij}\Wtilo_{ij}|\le L\|\mDeltatil\|_\infty$ and variance bound $\sigma^2\|\mDeltatil\|_\F^2$ under the conditioning $\{\|\mDeltatil\|_\F\le C\sigma\sqrt{rn}\}\cap\{\|\mDeltatil\|_\infty\le C\sigma\}$, we obtain with probability at least $1-O(n^{-40})$ that
+For $\alpha_2$, we apply Grothendieck's inequality once more, then Bernstein's inequality with summand bound $|\Deltatil_{ij}\Wtilo_{ij}|\le L\|\mDeltatil\|_\infty$ and variance bound $\sigma^2\|\mDeltatil\|_\F^2$ under the conditioning event $\{\|\mDeltatil\|_\F\le C\sigma\sqrt{rn}\}\cap\{\|\mDeltatil\|_\infty\le C\sigma\}$.
+With probability at least $1-O(n^{-40})$,
 \begin{equation}\label{eq:alpha2:bound}
 \alpha_2 \lesssim \max\{\sigma L n,\,\sigma^2 r^{1/2} n\} \lesssim \sigma^2 n^{3/2},
 \end{equation}

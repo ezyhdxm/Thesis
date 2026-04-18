@@ -2,7 +2,7 @@
 \subsection{Analysis of Truncation Threshold: Proof of Theorem~\ref{thm:tauhat}} \label{sec:proof:thm:tauhat}
 
 \begin{proof} 
-By Theorem~\ref{thm:delta_row}, when $\kappa r = O(1)$, $\|\mDelta_\calS\|_\infty \lesssim \sigma\log n/\sqrt n$, hence $\|\mDelta_\calS\|_\F \lesssim \sigma\sqrt n\log n$.
+By Theorem~\ref{thm:delta_row}, when $\kappa r = O(1)$ we have $\|\mDelta_\calS\|_\infty \lesssim \sigma\log n/\sqrt n$, hence $\|\mDelta_\calS\|_\F \lesssim \sigma\sqrt n\log n$.
 The triangle inequality applied to $\mWcheck$ in Equation~\eqref{eq:mWcheck:define} gives
 \begin{equation}\label{eq:WcalS:tri}
 \left\|\mW_\calS\right\|_\F - \sigma\sqrt n\log n \lesssim \|\mWcheck\|_\F \lesssim \|\mW_\calS\|_\F + \sigma\sqrt n\log n.
@@ -29,15 +29,15 @@ We condition our argument on the event $\calE$ defined as
 \right\}
 \cap \left\{c_0 \sigma \!\leq\! \tau \!\leq\! C_0 \sigma\right\}
 \end{equation*}
-which holds with probability at least $1-O(n^{-6})$ by Theorem~\ref{thm:tauhat}.
+which holds with probability at least $1-O(n^{-6})$ by Theorem~\ref{thm:delta_row} (first three conjuncts) and Theorem~\ref{thm:tauhat} (last conjunct).
 
 \noindent\emph{Step 1 (Basic Inequality and Grothendieck's Inequality).}
-For the homogeneous model~\eqref{eq:B-more-general} with $\beta = o(\sigma)$, Lemmas~\ref{lem:truncated-upper} and~\ref{lem:truncated-lower} (the latter applicable since $|\Bstar_{ij}+\Deltatil_{ij}| = o(\sigma) \le \tau$ when $\mutil r^{3/2}=O(\sqrt n)$) give
+For the homogeneous model~\eqref{eq:B-more-general} with $\beta = o(\sigma)$, Lemmas~\ref{lem:truncated-upper} and~\ref{lem:truncated-lower} (the latter applicable since $|\Bstar_{ij}+\Deltatil_{ij}| = o(\sigma) \le \tau$ when $\mut r^{3/2}=O(\sqrt n)$) give
 \begin{equation*}
 \E\Cbar_{ij} \le C_1\Deltatil_{ij}^2 + \E\Wbar_{ij}^2, \quad
 \E\Cbar_{ij}\ge \alpha^2(\Bstar_{ij}+\Deltatil_{ij})^2 + \E\Wbar_{ij}^2 \text{ for } i\in\Istar,
 \end{equation*}
-for some $C_1>0$ and $0<\alpha\le 1/2$.
+for some $C_1>0$ and $\alpha\ge 1/2$.
 Define $\Theta_{ij}=C_1\Deltatil_{ij}^2$ for $i,j\in I_\star^c$ and $\Theta_{ij}=\alpha^2\Deltatil_{ij}^2$ otherwise.
 Following the proof of Lemma~\ref{lem:key-lower} with Assumption~\ref{assump:strong:homoscedastic} in place of Assumption~\ref{assump:homoscedastic}, optimality of $\mZhat$ yields
 \begin{equation} \label{eq:l1-bound:truncated}
@@ -47,47 +47,23 @@ By Grothendieck's inequality and Lemma~\ref{lem:Cbar-bern}, the first term is $\
 Together these imply $n^{-2}\|\mZhat-\mZstar\|_1 = o_\Pr(1)$ when either $\beta=\omega(\sigma n^{-1/4})$ or $m=o(n)$.
 
 \noindent\emph{Step 2 (Control of $\calP_T$).}
-Similar to Lemmma~\ref{lem:S1:bound}, we define $\Sbar_1$ analogously
-\begin{equation} \label{eq:def:Sbar1}
-\Sbar_1
-= \left\langle \calP_{T} \left(\mZstar - \mZhat\right),
-	\mCbar - \E \mCbar + 2\alpha^2 \mBstar \circ \mDeltatil 
-	+ \mTheta + \E \mWbar \circ \mWbar - \sigbar^2 \mJ\right\rangle. 
+Defining $\Sbar_1$ analogously to $S_1$ in Equation~\eqref{eq:S1:define} (with $\mCbar,\E\mCbar$ in place of $\mC,\E\mCo$ and the additional summands $2\alpha^2\mBstar\circ\mDeltatil + \mTheta$), the same order-statistic argument as in Lemma~\ref{lem:S1:bound}, applied to $X_j = \sum_{i=m+1}^n(\Cbar_{ij}-\E\Cbar_{ij})$ via Lemma~\ref{lem:order-statistics-bound}, yields
+\begin{equation}\label{eq:Sbar1:bound}
+|\Sbar_1| \lesssim \|\mZhat-\mZstar\|_1 (\beta\vee\sigma)\,\frac{\sigma\log^{1/2}(n^2/\varepsilon_0)}{\sqrt n},
 \end{equation}
-Following the same proof as Lemma~\ref{lem:S1:bound}, we let
-\begin{equation*}
-    X_j = \sum_{i=m+1}^n \left( \Cbar_{ij} - \E \Cbar_{ij} \right), \quad \text{for all } j \in [n].
-\end{equation*}
-By Lemma~\ref{lem:order-statistics-bound}, 
-it holds with probability at least $1 - O(n^{-40})$ that
-\begin{equation*} 
-\sum_{j=1}^{\lceil \varepsilon_0 / K \rceil} X_{(j)} 
-\leq \left(\frac{\varepsilon_0}{n}\right) \sigma^2
-	\sqrt{n \log \left(\frac{n^2}{\varepsilon_0}\right)} ,
-\end{equation*}
-where $\varepsilon_0 := \|\mZhat - \mZstar\|_1$ and $X_{(j)}$ is the $j$-th order statistic of the random variables $\{X_k: k \in [n]\}$. 
-The following the same argument as Lemma~\ref{lem:S1:bound} and we bound $\Sbar_1$ in Equation~\eqref{eq:def:Sbar1} as
-\begin{equation} 
-\label{eq:Sbar1:bound}
-|\Sbar_1|
-\lesssim
-\left\| \mZhat - \mZstar \right\|_1
-\left(\beta \vee \sigma\right) 
-\frac{\sigma\log^{1/2}\left(\frac{n^2}{\varepsilon_0}\right)}{\sqrt{n}}. 
-\end{equation}
+with probability at least $1-O(n^{-40})$, where $\varepsilon_0 := \|\mZhat-\mZstar\|_1$.
 
 \noindent\emph{Step 3 (Control of $\calP_{T^\perp}$).}
 Define $\Sbar_2$ by mirroring $S_2$ in Equation~\eqref{eq:S2:define} with $\mC,\E\mCo$ replaced by $\mCbar,\E\mCbar$ and the additional terms $2\alpha^2\mBstar\circ\mDeltatil + \mTheta$ included.
-Following the proof of Lemma~\ref{lem:S2:bound}, the truncation bound $|\Cbar_{ij}-\E\Cbar_{ij}|\le 2\tau^2$ together with $\sum_j\E\Cbar_{ij}^2\le \tau^4 n$ and the matrix Bernstein inequality (Theorem~\ref{thm:matrix:bernstein}) gives $\|\mCbar-\E\mCbar\|\lesssim \tau^2\sqrt n\lesssim \sigma^2\sqrt n$ with probability at least $1-O(n^{-7})$; the remaining summands obey $\|2\alpha^2\mBstar\circ\mDeltatil\|\le 2\alpha^2\beta\sigma\sqrt n$, $\|\mTheta\|\lesssim \sigma^2\mut^{1/2}r^{3/2}(\mut\wedge\log n)^{1/2}$, and $\|\E\mWbar\circ\mWbar-\sigbar^2\mJ\|\lesssim\sigma^2\sqrt n$ by Assumption~\ref{assump:strong:homoscedastic}.
+Following the proof of Lemma~\ref{lem:S2:bound}, the truncation bound $|\Cbar_{ij}-\E\Cbar_{ij}|\le 2\tau^2$ together with $\sum_j\E\Cbar_{ij}^2\le \tau^4 n$ and the matrix Bernstein inequality (Theorem~\ref{thm:matrix:bernstein}) gives $\|\mCbar-\E\mCbar\|\lesssim \tau^2\sqrt n\lesssim \sigma^2\sqrt n$ with probability at least $1-O(n^{-7})$; the remaining summands obey $\|2\alpha^2\mBstar\circ\mDeltatil\|\le 2\alpha^2\beta\sigma\sqrt n$, $\|\mTheta\|\lesssim \sigma^2\mut^{1/2}r^{3/2}(\mut\vee\log n)^{1/2}$, and $\|\E\mWbar\circ\mWbar-\sigbar^2\mJ\|\lesssim\sigma^2\sqrt n$ by Assumption~\ref{assump:strong:homoscedastic}.
 Combining via H\"older's inequality (and Lemma~\ref{lem:S2-aux}) yields
 \begin{equation} \label{eq:Sbar2:bound}
-|\Sbar_2| \lesssim \left[\frac{\sigma^2\mut^{1/2}r^{3/2}(\mut\wedge\log n)^{1/2}}{n} + \frac{\sigma^2}{\sqrt n}\right]\|\mZhat-\mZstar\|_1.
+|\Sbar_2| \lesssim \left[\frac{\sigma^2\mut^{1/2}r^{3/2}(\mut\vee\log n)^{1/2}}{n} + \frac{\sigma^2}{\sqrt n}\right]\|\mZhat-\mZstar\|_1.
 \end{equation}
 Combining Equations~\eqref{eq:Sbar1:bound} and~\eqref{eq:Sbar2:bound} yields a bound matching Theorem~\ref{thm:sdp:L1-bound} for the truncated SDP.
 
 \noindent\emph{Step 4 (Heterogeneous Signals).}
 Repeating the stochastic-dominance/Strassen coupling argument from Appendix~\ref{subsec:proof:cor:sdp-more-general} applied entrywise to $\Cbar = C\wedge\tau^2$ (truncation is monotone, so the coupling $C'_{ij}\le C_{ij}$ a.s.\ extends to $\Cbar'_{ij}\le \Cbar_{ij}$) reduces the heterogeneous case to the homogeneous one, completing the proof.
-The event $\calE$ holds with probability at least $1-O(n^{-6})$ by standard low-rank perturbation theory and Theorem~\ref{thm:tauhat}.
 \end{proof}
 
 \subsection{Technical Lemmas for Truncated SDP}
@@ -103,35 +79,17 @@ Then, the deviation of $\mCbar$ obeys, with probability at least $1-O(n^{-10})$,
 \end{equation*}
 \end{lemma}
 \begin{proof}
-We largely follow the proof of Lemma~\ref{lem:Grothendieck:bound}.
-Since each entry of $\mCbar$ is truncated at $\tau^2$, we immediately have the pointwise bounds
-\begin{equation*}
-\left|\Cbar_{ij} - \E \Cbar_{ij}\right| \leq \tau^2
-\qquad \text{ and } \qquad
-\E\left(\Cbar_{ij} - \E \Cbar_{ij}\right)^2
-\leq \E \Cbar_{ij}^2 \leq \tau^4. 
-\end{equation*}
-Moreover, because the entries $\Cbar_{ij}$ are functions of independent random variables, we can apply Bernstein's inequality to write that for any $t > 0$, 
-\begin{equation*}
-\Pr\left[ \left|\sum_{1\leq i \leq j \leq n} 
-	\left(\Cbar_{ij} - \E \Cbar_{ij}\right) x_i y_j \right| \geq t \right]
-\leq 2 \exp\left(-c \min\left\{\frac{t^2}{n^2 \tau^4}, 
-			\frac{t}{\tau^2}\right\}\right).
-\end{equation*}
-Combined with the union bound over all $\vx, \vy \in \{\pm 1\}^n$, it is straightforward to show that 
-\begin{equation*}
-    \max_{\substack{\vx, \vy \in \{\pm 1\}}} \left|\sum_{1\leq i \leq j \leq n} \left(\Cbar_{ij} - \E \Cbar_{ij}\right) x_i y_j\right| \lesssim \tau^2 n^{3/2}. 
-\end{equation*}
-Choosing suitable constants in the bounds above yields the desired probability of failure.
+The truncation gives $|\Cbar_{ij}-\E\Cbar_{ij}|\le \tau^2$ and $\E(\Cbar_{ij}-\E\Cbar_{ij})^2\le \tau^4$.
+Bernstein's inequality (Lemma~\ref{lem:bern-ineq}) followed by a union bound over the $4^n$ sign vectors $(\vx,\vy)$ yields the claim, as in the proof of Lemma~\ref{lem:Grothendieck:bound}.
 \end{proof}
 
 \begin{lemma}\label{lem:truncated-lower}
-Under the same setting as Theorem~\ref{thm:trunc:sdp}, suppose that 
+Under the same setting as Theorem~\ref{thm:trunc:sdp}, suppose that
 \begin{equation}
 \label{eq:trunc:assump}
-    \left|\Bstar_{ij} + \Deltatil_{ij}\right| = o(\tau)
+    \left|\Bstar_{ij} + \Deltatil_{ij}\right| = o(\tau).
 \end{equation}
-there exists a constant $\alpha \geq 1/2$ such that for all $i,j \in [n]$,
+Then there exists a constant $\alpha \geq 1/2$ such that for all $i,j \in [n]$,
 \begin{equation*}
 \E \Cbar_{ij}
 \geq \alpha^2 \left(\Bstar_{ij} + \Deltatil_{ij}\right)^2 + \E \Wbar^2_{ij} .
@@ -162,6 +120,6 @@ Decomposing
 \begin{equation*}
 \E\Cbar_{ij} - \E\Wbar_{ij}^2 = \int_{-\tau-\theta}^{\tau-\theta}(u+\theta)^2 f(u)\,du - \int_{-\tau}^\tau u^2 f(u)\,du + \tau^2 [2F(\tau)-F(\tau+\theta)-F(\tau-\theta)],
 \end{equation*}
-and bounding each piece via Assumptions~\ref{assump:mono}--\ref{assump:lipschitz} (the tail-probability term is at most $2\theta^2\gamma$; the shifted integral is at most $\theta^2(1+4\tau f(\tau))$; and $\tau f(\tau)\lesssim 1$, $\tau^2\gamma\lesssim 1$ under $\tau\ge c_0\sigma$), we obtain $\E\Cbar_{ij}-\E\Wbar_{ij}^2 \le C_1\theta^2$ for some $C_1>0$.
+and bounding each piece via Assumptions~\ref{assump:mono}--\ref{assump:lipschitz} (the bracketed CDF-difference factor is at most $2\theta^2\gamma$, contributing $2\tau^2\theta^2\gamma$; the shifted integral is at most $\theta^2(1+4\tau f(\tau))$; and $\tau f(\tau)\lesssim 1$, $\tau^2\gamma\lesssim 1$ under $\tau\ge c_0\sigma$), we obtain $\E\Cbar_{ij}-\E\Wbar_{ij}^2 \le C_1\theta^2$ for some $C_1>0$.
 \end{proof}
 

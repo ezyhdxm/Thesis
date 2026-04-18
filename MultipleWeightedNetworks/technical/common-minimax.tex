@@ -54,7 +54,7 @@ See Lemma 4.10 in \cite{massart2007concentration}.
 With the above lemmas, we are  equipped to prove the minimax lower bound in Theorem~\ref{thm:Mstar:2-infty:minimax}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:Mstar:2-infty:minimax}]
-We will make use of the generalized Fano method stated in Lemma~\ref{lem:gFano}.
+The proof uses the generalized Fano method (Lemma~\ref{lem:gFano}).
 Let $p = \lceil n/2 \rceil-1$, $d = \lfloor p/4 \rfloor$ and $\Omega^{(p)}_d$ be the set defined in Lemma~\ref{lem:varshamov-gilbert}.
 For a pair of given $\lambdastar$ and $N$, and for each $\vomega \in \Omega^{(p)}_d$, we associate them with the vectors
 \begin{equation}\label{eq:vvomega:def}
@@ -123,101 +123,30 @@ We have
 \end{theorem}
 
 \begin{proof}
-Consider testing the following two hypotheses
-\begin{equation*}
-    \calH_0: \mM = \mM^{(0)} + \mW 
-\quad \text{ versus } \quad
- \calH_1: \mM = \mM^{(1)} + \mW,
-\end{equation*}
-where $\mM^{(0)} = \lambdastar \vu^{(0)} \vu^{(0)\top}$ and  $\mM^{(1)} = \lambdastar \vu^{(1)} \vu^{(1)\top}$ are rank-one matrices and, observed subject to additive noise $\mW$, where $\mW$ is an independent mean-zero Gaussian matrix with $\E W_{ij}^2 = \sigma^2_{ij} \geq \sigma^2_{\min}$.
-Let $\Pr_{k,i,j}$ stand for the distribution of $\mM^{(k)}_{ij}$ for $k = 0, 1$ and $\Pr_k$ denote the product measure obtained from $\Pr_{k,i,j}$, i.e., $\Pr_k = \prod_{1\leq i,j \leq n} \Pr_{k,i,j}$ for $k = 0, 1$.
-We show how to obtain a lower bound for $\|\mMstar-\mMhat\|_{\infty}$ by choosing suitable $\vu^{(0)}$ and $\vu^{(1)}$ such that the KL divergence $\KLD{\Pr_1}{\Pr_0}$ is small, while  $\|\mM^{(1)}-\mM^{(0)}\|_{\infty}$ is large, and then applying standard tools from \cite{tsybakov2008introduction} to get the minimax rate.
-\noindent\emph{Step 1 (Calculation of KL divergence).}
-By the decoupling property of the KL divergence \citep[Equation~(15.11a)]{wainwright2019high} and the Gaussian KL formula \citep[Example~15.13]{wainwright2019high},
-$\KLD{\Pr_1}{\Pr_0} \le \|\mM^{(0)}-\mM^{(1)}\|_\F^2/(2\sigma_{\min}^2)$.
-Combined with the identity $\|\vu\vu^\top-\vv\vv^\top\|_\F^2 = \tfrac{1}{2}\|\vu-\vv\|_2^2\|\vu+\vv\|_2^2 \le 2\|\vu-\vv\|_2^2$ for unit vectors \citep[Equation~(179)]{cheng2021tackling},
+We test $\calH_k: \mM = \lambdastar\vu^{(k)}\vu^{(k)\top} + \mW$ for $k\in\{0,1\}$, where $\mW$ has independent Gaussian entries with $\E W_{ij}^2\ge\sigma_{\min}^2$.
+By the Gaussian KL formula together with the identity $\|\vu\vu^\top-\vv\vv^\top\|_\F^2 \le 2\|\vu-\vv\|_2^2$ for unit vectors \citep[Eq.~(179)]{cheng2021tackling},
 \begin{equation} \label{eq:KLD:bound}
-\KLD{\Pr_1}{\Pr_0}
-\le \frac{(\lambdastar)^2 \|\vu^{(0)}-\vu^{(1)}\|_2^2}{\sigma_{\min}^2}.
+\KLD{\Pr_1}{\Pr_0} \le \frac{(\lambdastar)^2\|\vu^{(0)}-\vu^{(1)}\|_2^2}{\sigma_{\min}^2}.
 \end{equation}
-
-\noindent\emph{Step 2 (Bounding minimax probability of error).}
-Define the minimax probability of errors as 
+By Theorem~2.2 in \cite{tsybakov2008introduction}, $\KLD{\Pr_1}{\Pr_0}\le 1/8$ implies the minimax probability of error is at least $3/8$.
+We construct $\vu^{(0)}$ and $\vu^{(1)}$ that agree on coordinates $i\ge 3$ and satisfy
 \begin{equation*}
-    p_{e,1} := \inf_{\psi} \max \left\{ ~\Pr\left(\psi \text{ rejects } \calH_0 \mid \calH_0\right), \quad \Pr\left(\psi \text{ rejects } \calH_1 \mid \calH_1\right) ~\right\},
+u_1^{(k)} = \sqrt{\tfrac{\mu}{n}}\cos\theta_k, \quad u_2^{(k)} = \sqrt{\tfrac{\mu}{n}}\sin\theta_k,
 \end{equation*}
-where the infimum is over all tests.
-By Theorem 2.2 in \cite{tsybakov2008introduction}, if $\KLD{\Pr_1}{\Pr_0} \leq \alpha$, then 
+with $\theta_0+\theta_1 = \pi/2$ and $\cos(\theta_1-\theta_0) = 1 - n\sigma_{\min}^2/(32\mu(\lambdastar)^2)$.
+Then $\|\vu^{(0)}-\vu^{(1)}\|_2^2 = (2\mu/n)(1-\cos(\theta_1-\theta_0))$ gives Equation~\eqref{eq:KLD:bound} $\le 1/8$, while $\lambdastar\ge\sigma_{\min}\sqrt{n/\mu}$ ensures $\cos\theta_k\ge 1/2$ so $\mM^{(k)}\in\calM(\mu,\sigma_{\min})$.
+Direct computation yields
 \begin{equation*}
-p_{e,1} 
-\geq \max\left(\frac{1}{4}\exp(-\alpha), \frac{1-\sqrt{\alpha/2}}{2}\right). 
+\|\mM^{(0)}-\mM^{(1)}\|_\infty \ge \lambdastar|u_1^{(0)}-u_1^{(1)}|\cdot|u_1^{(0)}+u_1^{(1)}| \ge \tfrac{\sigma_{\min}}{8}\sqrt{\tfrac{3\mu}{n}},
 \end{equation*}
-Taking $\alpha = 1/16$, it implies that when 
-\begin{equation} \label{eq:KL-target}
-    \KLD{\Pr_1}{\Pr_0} \leq 1/8
-\end{equation}
-we have $p_{e,1} \geq 3/8$. 
-Therefore, we will construct $\vu^{(0)}$ and $\vu^{(1)}$ such that 
-\begin{equation} \label{eq:vu0u1diff}
-\left\|\vu^{(0)} - \vu^{(1)}\right\|_2 \leq \frac{\sigma_{\min}}{4\lambdastar}
-\end{equation}
-so that by Equation~\eqref{eq:KLD:bound}, we have $\KLD{\Pr_1}{\Pr_0} \leq 1/8$.  
-Since 
-\begin{equation} \label{eq:MMinfty:bound}
-    \left\|\mM^{(0)} - \mM^{(1)}\right\|_{\infty} \geq \max_{i \in [n]}\lambdastar \left|u^{(0)}_i - u^{(1)}_i\right| \left|u^{(0)}_i + u^{(1)}_i\right|,
-\end{equation}
-we consider 
-\begin{equation*}
-    u_1^{(k)} = \sqrt{\frac{\mu}{n}} \cos \theta_{k}, \quad u_2^{(k)} = \sqrt{\frac{\mu}{n}} \sin \theta_{k}
-\end{equation*}
-and $u^{(0)}_i = u^{(1)}_i$ for all $2 \leq i \leq n$. 
-It is straightforward to guarantee that the constructed $\vu^{(k)}$ satisfies that $\mM^{(k)} \in \calM(\mu, \sigma_{\min})$, where $\calM$ is defined in Equation~\eqref{eq:calM:def}. 
-By the construction, we have 
-\begin{equation*} \begin{aligned}
-\left\|\vu^{(0)} - \vu^{(1)}\right\|^2_{2} 
-&= \left(u_1^{(1)}-u_1^{(0)}\right)^2 + \left(u_2^{(1)}-u_2^{(0)}\right)^2 \\
-&= \frac{2\mu}{n} \left(1-\cos(\theta_1 - \theta_0)\right). 
-\end{aligned} \end{equation*}
-By Equation~\eqref{eq:calM:def}, we have 
-\begin{equation} \label{eq:lambdastar:lower:bound}
-    \lambdastar \geq \sigma_{\min} \sqrt{\frac{n}{\mu}}
-\end{equation}
-so that we can set 
-\begin{equation*}
-    \cos(\theta_1 - \theta_0) = 1 - \frac{n \sigma^2_{\min}}{32 \mu \left(\lambdastar\right)^2} \geq \frac{31}{32} 
-\end{equation*}
-and Equation~\eqref{eq:vu0u1diff} holds. 
-Additionally, we have
-\begin{equation*}
-\begin{aligned}
-    \left|u^{(0)}_1 - u^{(1)}_1\right| \left|u^{(0)}_1 + u^{(1)}_1\right| %&= \frac{\mu}{n} \left|\cos^2 \theta_1 - \cos^2 \theta_0\right|\\
-    &= \frac{\mu}{n} \left|\sin \left(\theta_1+\theta_0\right) \right| \cdot \sqrt{1 - \cos^2 \left(\theta_1-\theta_0\right)}.
-\end{aligned}
-\end{equation*}
-Taking $\theta_1 + \theta_0 = \pi/2$, so that 
-\begin{equation*}
-    \theta_0 = \frac{\pi}{4} - \frac{1}{2}\arccos\left(1 - \frac{n \sigma^2_{\min}}{32 \mu \left(\lambdastar\right)^2}\right), \quad \theta_1 = \frac{\pi}{4} + \frac{1}{2}\arccos\left(1 - \frac{n \sigma^2_{\min}}{32 \mu \left(\lambdastar\right)^2}\right).
-\end{equation*}
-One can verify that $\cos \theta_k \geq 1/2$ for $k = 0$ and $1$ under Equation~\eqref{eq:lambdastar:lower:bound}, implying that 
-\begin{equation*}
-\left\|\vu^{(k)}\right\|_{\infty} \geq \frac{1}{2}\sqrt{\frac{\mu}{n}}, \quad \text{for } k = 0, 1. 
-\end{equation*}
-It follows that 
-\begin{equation*}
-    \left|u^{(0)}_1 - u^{(1)}_1\right| \left|u^{(0)}_1 + u^{(1)}_1\right| \geq  \frac{\mu}{n} \sqrt{\frac{3}{2}} \cdot \sqrt{\frac{n \sigma^2_{\min}}{32 \mu \left(\lambdastar\right)^2}} = \frac{\sigma_{\min}}{8\lambdastar} \sqrt{\frac{3\mu}{n}}
-\end{equation*}
-and by Equation~\eqref{eq:MMinfty:bound}, we have
-\begin{equation*}
-    \left\|\mM^{(0)} - \mM^{(1)}\right\|_{\infty} \geq \frac{\sigma_{\min}}{8} \sqrt{\frac{3\mu}{n}} .
-\end{equation*}
-Thus, combining the above bound and Equation~\eqref{eq:KL-target} with Theorem 2.2 in \cite{tsybakov2008introduction} completes the proof.
+and Theorem~2.2 of \cite{tsybakov2008introduction} concludes.
 \end{proof}
 
 \subsection{Minimax Results for Entrywise Recovery with Multiple Observations}
 \label{subsec:Corollary:cor:more:linfty:minimax}
 
 \begin{corollary}\label{cor:more:linfty:minimax}
-Suppose that we observe $N \ge 1$ independent matrices $\mM^{(1)}, \mM^{(2)}, \dots, \mM^{(N)}$ from the model specified in Equation~\eqref{eq:M:asym}, where $\{\mH^{(l)}: l \in [N]\}$ has independent Gaussian entries, with 
+Suppose we observe $N \ge 1$ independent matrices $\{\mM^{(l)}\}_{l\in[N]}$ from the model in Equation~\eqref{eq:M:asym}, where $\{\mH^{(l)}: l \in [N]\}$ has independent Gaussian entries, with 
 $
 H^{(l)}_{ij} \sim \calN\left(0, \left(\sigma^{(l)}_{ij}\right)^2\right)
 $
