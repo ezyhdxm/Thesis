@@ -607,6 +607,19 @@ causal role of the task-vector subspace.}
 \label{sec:ch5:two-modes}
 % ---------------------------------------------------------------------------
 
+The previous section established that the task-vector subspace is causally
+tied to Bayesian retrieval among trained tasks. 
+Trained transformers, however, do not always operate in this mode: at high task diversity they
+extrapolate to unseen tasks rather than retrieve memorized ones. 
+The question is then how a single trained model accommodates both modes at
+once. 
+We find a phase transition between the two modes governed by training-task diversity
+(Section~\ref{sec:ch5:two-mode-emergence}); a near-orthogonal decomposition
+of the hidden state into a task-retrieval subspace and an extrapolation
+subspace (Section~\ref{sec:ch5:ortho-geometry}); and causal interventions
+confirming that each subspace independently controls its corresponding
+mode (Section~\ref{sec:ch5:causal}).
+
 \subsection{Emergence of two inference modes}\label{sec:ch5:two-mode-emergence}
 
 Sections~\ref{sec:ch5:bayes-realization} and~\ref{sec:ch5:generalization-mode}
