@@ -435,7 +435,7 @@ Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\s
 \column{0.50\textwidth}
 
 \begin{exampleblock}{What linear theory gives us}
-\begin{minipage}[t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\begin{minipage}[t][0.55\textheight][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 \vspace{0.3em}
 \begin{itemize}\setlength\itemsep{6pt}
   \item \textbf{Tractable structure $\Rightarrow$ fine-grained recovery:}
@@ -444,10 +444,10 @@ Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\s
   \item \textbf{Precise notions of optimality:} matching
     \textbf{minimax bounds} and sharp \textbf{phase transitions}
     (BBP, SNR thresholds) tell us when a problem is genuinely hard.
-  \item \textbf{Practical, coherence-aware methods} for heteroscedastic
-    noise and multi-network structure.
+  %\item \textbf{Practical, coherence-aware methods} for heteroscedastic
+  %  noise and multi-network structure.
 \end{itemize}
-\vspace{0.3em}
+\vfill
 \end{minipage}
 \end{exampleblock}
 
@@ -455,14 +455,14 @@ Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\s
 
 \pause
 \begin{alertblock}{Open questions}
-\begin{minipage}[t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\begin{minipage}[t][0.55\textheight][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 \vspace{0.3em}
 \begin{itemize}\setlength\itemsep{6pt}
   \item \textbf{Sub-BBP, high-coherence regime:} no estimator matches the lower bound; likely \emph{computationally hard}.
   \item \textbf{Sharper resolvent control:} bypass Neumann truncation $\Rightarrow$ tighter $\kappa$ and eigengap dependence.
   \item \textbf{Beyond independence:} extend to noise matrices with \textbf{dependent entries}.
 \end{itemize}
-\vspace{0.3em}
+\vfill
 \end{minipage}
 \end{alertblock}
 
@@ -538,7 +538,7 @@ Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\s
 \end{frame}
 
 % ------ Slide: Hidden Representations -----------------------------------------
-\begin{frame}<1-5>{Hidden Representations in Transformers}
+\begin{frame}<1-4>{Hidden Representations in Transformers}
 %TODO: explain this in more details
 
 \begin{columns}[T,onlytextwidth]
@@ -562,11 +562,11 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
 \onslide<1->
 
 % Overlay 4: gray-box approach paragraph
-\onslide<4->
-
+\onslide<4->{%
 \smallskip
 \textbf{Gray-box approach:} study model behavior through the
 \emph{geometry} of~$\vh_t^{(\ell)}$.
+}
 
 \column{0.06\textwidth}
 \mbox{}
@@ -603,7 +603,7 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
           inner xsep=6pt, inner ysep=8pt,
           fit=(b1)(b2)(dots)(bl)(dots2)(bL),
           visible on=<1->,
-          label={[font=\scriptsize\color{BlueTOL!80}, anchor=north east,
+          label={[font=\scriptsize\color{BlueTOL!80}, anchor=south east,
                   inner sep=2pt]north east:Transformer}] (stack) {};
   \end{scope}
 
@@ -898,16 +898,15 @@ structural condition.
   \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=5pt,
         inner xsep=6pt, inner ysep=5pt,
         text width=\dimexpr\textwidth-12pt\relax, font=\footnotesize] (def) {
-    A \textbf{\color{BrownTOL}task vector} $\vtheta_k$ is a direction in
-    $\vh_t$ that encodes \emph{which task} the model is performing.
-    Extracted by averaging hidden states over sequences sharing
-    task~$k$, then centering
+    \citet{hendel2023context, todd2024function} found that in-context
+    learning \emph{compresses} the demonstrations into a single
+    hidden-state vector $\vtheta_k$ that summarizes task~$k$ --- the
+    \textbf{\color{BrownTOL}task vector}. Estimated as the empirical
+    average of hidden states over sequences sharing task~$k$
     \citep{hendel2023context, todd2024function, yang2025task}:
     $\hat\vtheta_k
       =
-      \frac{1}{n_k}\sum_{i:\,z_i=k} \vh_{t,i}
-      -
-      \frac{1}{N}\sum_{i=1}^{N} \vh_{t,i}$.
+      \frac{1}{n_k}\sum_{i:\,z_i=k} \vh_{t,i}$.
   };
 }
 \end{center}
@@ -1410,14 +1409,14 @@ To investigate the relation between \Mone and \Mtwo, we design the following dat
 }
 
 \column{0.48\textwidth}
-\only<5->{
+\only<4->{
 \begin{alertblock}{Motivation for the training mixture}
 \begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-0.7em\relax}
 \vspace{0.5em}
 {\small
 \begin{itemize}\setlength\itemsep{4pt}
-  \item<5-> The majority tasks are frequent enough for the model to form a clear majority-task subspace and perform \textbf{Bayesian task retrieval} (\Mone).
-  \item<6-> As $m$ grows, the model increasingly relies on \textbf{extrapolative task learning} for minority tasks rather than Bayesian task retrieval for majority
+  \item<4-> The majority tasks are frequent enough for the model to form a clear majority-task subspace and perform \textbf{Bayesian task retrieval} (\Mone).
+  \item<5-> As $m$ grows, the model increasingly relies on \textbf{extrapolative task learning} for minority tasks rather than Bayesian task retrieval for majority
   tasks (\Mtwo).
 \end{itemize}
 }
@@ -1427,7 +1426,7 @@ To investigate the relation between \Mone and \Mtwo, we design the following dat
 
 \end{columns}
 
-\only<7->{
+\only<6->{
 \vspace{0.5em}
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
 \small
@@ -1492,7 +1491,7 @@ This setting lets us ask how these two inference modes are related geometrically
 {\scriptsize
 \textbf{3.\ What we see.}
 \begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item<3-> \textbf{Majority (\Mone).} Blue paths start near the centroid (uniform prior) and walk toward the true task vertex as $t$ grows, with $R^2\to 1$ --- mirroring Bayesian inference: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
+  \item<3-> \textbf{Majority (\Mone).} Blue paths start near the centroid (uniform prior) and walk toward the true task vertex as $t$ grows, with $R^2$ grows substantially (around 0.6) --- mirroring Bayesian inference: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
   \item<4-> \textbf{OOD (\Mtwo).} Red projections stay near the centroid with small $R^2$ (small markers) $\Rightarrow$ OOD hidden states live largely orthogonal to $S$ and cannot be represented in the task-vector basis. Qwen2.5-7B shows the same qualitative split.
 \end{itemize}
 }
