@@ -62,7 +62,7 @@ which is maintained throughout this chapter.
 \label{assump:ch2:gauss}
   The entries of $\mW$ on and above the diagonal are independent, symmetric
   about zero, with common variance $\sigma^2$ and sub-Gaussian parameter
-  $\sigma^2$. In particular, i.i.d.\ $N(0,\sigma^2)$ entries satisfy this
+  $\sigma^2$. In particular, i.i.d.\ $\mathcal{N}(0,\sigma^2)$ entries satisfy this
   assumption.
 \end{assumption}
 
@@ -160,19 +160,21 @@ achieving coherence-free rates.
 \end{remark}
 
 Equation~\eqref{eq:ch2:tight} shows that the spectral estimate $\vu$ has an
-intrinsic dependence on $\mu$, with especially poor performance when $\mu$ is
-large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$.
-Large $\mu$ corresponds to eigenvectors whose entries are concentrated on a
-small subset of coordinates, creating a row- and column-sparse signal in
-$\mMstar$ that spectral methods cannot exploit.
-The underlying reason is that the spectral estimator is orthogonally
-invariant: replacing $\mM$ with $\mO\mM\mO^\top$ for any $\mO \in \bbO_n$
-leaves its spectrum and subspace angles unchanged, so the estimator cannot
-distinguish a coherent signal from an incoherent rotation of it.
-Equivalently, in the standard basis the spectral decomposition weights all
-$n^2$ entries of $\mM$ on equal footing, ignoring the fact that the bulk of
-the signal in $\mMstar$ is supported on a small block of rows and columns.
+intrinsic dependence on $\mu$, which becomes especially pronounced when
+$\mu$ is large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$.
+Large $\mu$ means that $\vustar$ concentrates on a small subset of
+coordinates, so the bulk of the signal in $\mMstar$ is supported on a
+correspondingly small block of rows and columns---a structural property
+defined relative to the standard basis.
+The spectral estimator cannot leverage this structure because it is
+orthogonally invariant: replacing $\mM$ with $\mO\mM\mO^\top$ for any
+$\mO \in \bbO_n$ leaves its spectrum and subspace angles unchanged, so the
+estimator cannot distinguish a coherent signal from an incoherent rotation
+of it. Equivalently, in the standard basis the spectral decomposition
+weights all $n^2$ entries of $\mM$ on equal footing, blind to the fact
+that the signal is concentrated on a sparse block of them.
 %TODO: this is a bit of an odd way to describe the situation. I have always thought about the issue being that spectral methods are orthogonally invariant. Can you reconcile these two views?
+% HY: Reconciled above: orthogonal invariance is now framed as the *cause*, and the inability to exploit the row/column-sparse block (a property defined in the standard basis) as the *consequence*. The two views are presented as cause and equivalent reformulation rather than as separate diagnoses.
 This suggests that the $\mu$-dependence in
 Equation~\eqref{eq:ch2:spectral-upper} is a shortcoming of the spectral
 estimator rather than a fundamental limit.
@@ -327,7 +329,9 @@ consider $\vustar$ obtained by renormalizing a vector of i.i.d.\ Gaussians.
 This results in $\vustar$ being Haar-distributed on $\bbS^{n-1}$ and
 Assumption~\ref{assump:ch2:gap} is violated with high probability.
 To see this, note that $\vustar \approx \vg/\sqrt{n}$ 
-where $\vg \sim N(0,\mI_n)$. %TODO: make sure you are being consistent with using N vs calN for normals. I think elsewhere you have been using \mathcal{N}, no?
+where $\vg \sim \mathcal{N}(0,\mI_n)$.
+%TODO: make sure you are being consistent with using N vs calN for normals. I think elsewhere you have been using \mathcal{N}, no?
+%HY: Standardized to \mathcal{N} throughout this chapter.
 Since $\|\vg\|_\infty = O(\sqrt{\log n})$ with high probability,
 Equation~\eqref{eq:ch2:Ibound} holds only when $\alpha_0 \approx 1/\sqrt{n}$.
 For the gap condition to hold, there must be a gap of $\Theta(1)$ between the
@@ -523,7 +527,7 @@ $\mO\mMstar_{-k}\mO^\top$ as a noise matrix. By way of illustration, in the
 rank-$2$ case with $\mMstar_{-1} = \lambdastar_2\vustar_2{\vustar_2}^\top$,
 the vector $\mO\vustar_2$ behaves like a vector drawn uniformly from
 $\bbS^{n-1}$, so $\mO\vustar_2{\vustar_2}^\top\mO^\top$ behaves like
-$n^{-1}\vg\vg^\top$ with $\vg \sim N(0,\mI_n)$, which is ignorable relative
+$n^{-1}\vg\vg^\top$ with $\vg \sim \mathcal{N}(0,\mI_n)$, which is ignorable relative
 to the signal from $\lambdastar_1\vustar_1{\vustar_1}^\top$ on $I_{\alpha_0}$.
 
 \begin{algorithm}[t]
@@ -607,7 +611,8 @@ removing the $\sqrt{r/n}$ floor.
 \subsection{Metric entropy of the constrained Stiefel manifold}
 \label{subsec:ch2:packing}
 
-%TODO: possible collision between rho here and its usage elsewhere? Do we use rho for sparsity elsewhere? I guess maybe not? Worth a quick look, and worth changing to a different symbol if we do indeed use it elsewhere. Else, just ignore this comment.
+%TODO (addressed): possible collision between rho here and its usage elsewhere? Do we use rho for sparsity elsewhere? I guess maybe not? Worth a quick look, and worth changing to a different symbol if we do indeed use it elsewhere. Else, just ignore this comment.
+% HY: within Chapter 2, \rho appears only in this one recall sentence as a generic semi-metric and is never used again (the chapter's actual metric is \dtti{\cdot}{\cdot}). Other chapters (Ch 3 sparsity, task-vector appendix index/radius) reuse \rho with different meanings, but each chapter has self-contained notation, so no cross-chapter collision in practice.
 Recall that for a semi-metric $\rho$ on a parameter set $\Theta$, the packing
 $\delta$-entropy $\log\calM(\Theta, \rho, \delta)$ captures the complexity of
 $\Theta$, and a lower bound on the entropy translates into a lower bound on
