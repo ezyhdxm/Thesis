@@ -1,5 +1,40 @@
-%% Handout version — one page per slide, no overlays
-%% Compile with: latexmk -pdf handout.tex
+%% Handout version --- one slide per frame, all overlay content shown at once,
+%% backup slides excluded.
+%% Compile with: latexmk -pdf handout.tex   (or pdflatex handout.tex)
 
+% Tell beamer to produce one slide per frame.
 \PassOptionsToClass{handout}{beamer}
+
+% Flag picked up by main.tex to skip the backup section.
+\def\HandoutMode{1}
+
+% In beamer's handout mode the rendered slide of each frame defaults to the
+% LAST overlay, so anything wrapped in \only<n>{...} that doesn't include that
+% last overlay would be silently dropped. We override the standard overlay
+% commands so that *every* overlay's content is displayed unconditionally.
+% main.tex calls \HandoutOverlayPatches just before \begin{document}.
+\makeatletter
+\def\HandoutOverlayPatches{%
+  % \only<spec>{content}        -> content
+  \long\def\only{\@ifnextchar<\hd@only@s\@firstofone}%
+  \long\def\hd@only@s<##1>{\@firstofone}%
+  % \uncover<spec>{content}     -> content
+  \long\def\uncover{\@ifnextchar<\hd@uncov@s\@firstofone}%
+  \long\def\hd@uncov@s<##1>{\@firstofone}%
+  % \visible<spec>{content}     -> content
+  \long\def\visible{\@ifnextchar<\hd@vis@s\@firstofone}%
+  \long\def\hd@vis@s<##1>{\@firstofone}%
+  % \invisible<spec>{content}   -> content (still shown in handout)
+  \long\def\invisible{\@ifnextchar<\hd@inv@s\@firstofone}%
+  \long\def\hd@inv@s<##1>{\@firstofone}%
+  % \onslide<spec>{content}     -> content
+  % \onslide<spec>              -> (toggle form: just consume the spec)
+  \long\def\onslide{\@ifnextchar<\hd@os@s\relax}%
+  \long\def\hd@os@s<##1>{}%
+  % \alt<spec>{first}{second}   -> first
+  \long\def\alt{\@ifnextchar<\hd@alt@s\@firstoftwo}%
+  \long\def\hd@alt@s<##1>{\@firstoftwo}%
+}
+\makeatother
+
 \input{main.tex}

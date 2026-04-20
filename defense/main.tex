@@ -84,6 +84,10 @@
 \institute{Department of Statistics\\University of Wisconsin--Madison}
 \date{PhD Defense, 29/04/2026}
 
+% Hook for the handout build to override beamer's overlay commands
+% so that all overlay content is shown at once.
+\ifdefined\HandoutOverlayPatches\HandoutOverlayPatches\fi
+
 % ==============================================================================
 \begin{document}
 % ==============================================================================
@@ -95,7 +99,7 @@
 % ============================================================
 
 % ------ Slide: Embedding Methods — overlays for applications + two families ----
-\begin{frame}{Motivaton: Embedding Methods}
+\begin{frame}{Motivation: Embedding Methods}
 
 \begin{center}
 \tikz[baseline=(def.base)]{
@@ -165,39 +169,43 @@
 \end{center}
 
 \pause
-\vspace{-4pt}
+\vspace{-12pt}
 \begin{columns}[T]
 \column{0.49\textwidth}
-
 \begin{block}{Linear embeddings}
-\begin{minipage}[t][3.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\begin{itemize}\setlength\itemsep{3pt}
+\begin{minipage}[t][3.1cm][s]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{0.2em}
+  \begin{itemize}\setlength\itemsep{3pt}
   \item PCA / factor models
-  \item Network spectral embedding (ASE, Laplacian eigenmaps)
+  \item Network spectral embedding\\(ASE, Laplacian eigenmaps)
   \item Matrix completion
-  \item[$\Rightarrow$] {\small Unified view: eigen/singular subspace of\\
-    $\mM = \mMstar + \mH$ (signal + noise)}
 \end{itemize}
+\vfill
+{\vspace{-0.6em}\color{BlueTOL!40}\rule{\linewidth}{0.4pt}}\vspace{-0.6em}
+
+{\raggedright\noindent{\small\color{BlueTOL!85!black}$\Rightarrow$\,}\textit{\small Unified view: eigen/singular subspace of \mbox{$\mM = \mMstar + \mH$} (signal\,+\,noise)}\par}
 \end{minipage}
 \end{block}
 
 \column{0.49\textwidth}
-
 \begin{alertblock}{Nonlinear / learned embeddings}
-\begin{minipage}[t][3.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
+\begin{minipage}[t][3.1cm][s]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{0.2em}
 \begin{itemize}\setlength\itemsep{3pt}
-  \item Kernel PCA, t-SNE / UMAP
+  \item t-SNE / UMAP
+  \item Contrastive learning, VAEs
   \item word2vec, transformer hidden states
-  \item[$\Rightarrow$] {\small Learned via complicated optimization;
-    harder to analyze}
 \end{itemize}
+\vfill
+{\vspace{-0.6em}\color{BrownTOL!40}\rule{\linewidth}{0.4pt}}\vspace{-0.6em}
+
+{\raggedright\noindent{\small\color{BrownTOL!85!black}$\Rightarrow$\,}\textit{\small Learned via complex optimization; harder to analyze}\par}
 \end{minipage}
 \end{alertblock}
-
 \end{columns}
 
-\vspace{0.6em}
-{\small\itshape Central question: \textbf{how well does the embedding recover latent structure?}}
+%\pause
+%{\small\itshape Central question: \textbf{how well does the embedding recover latent structure?}}
 
 \end{frame}
 
@@ -260,209 +268,122 @@
 % ------ Slide: Setup ----------------------------------------------------------
 \begin{frame}{The Linear Embedding Setup}
 
-\begin{columns}[T]
-\column{0.50\textwidth}
-
-\textbf{Signal-plus-noise model}
-\[
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.8ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+\textbf{Signal-plus-noise model:}\quad
+$\displaystyle
   \mM = \underbrace{\mUstar \mLambdastar \mUstart}_{\mMstar,\ \text{rank-}r}
       + \underbrace{\mH}_{\text{noise}}
-\]
+$
+\end{beamercolorbox}
 
-\medskip
+\vspace{0.4em}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
 \begin{exampleblock}{Examples}
-\begin{itemize}\setlength\itemsep{2pt}
-  \item Network analysis: $\mM = \mA$, $\mMstar = \mP$
-  \item Matrix completion: partial observations of a low-rank matrix
-  \item Covariance estimation: sample covariance $=$ population $+$ noise
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Network analysis:} $\mM = \mA$, $\mMstar = \mP$
+  \item \textbf{Matrix completion:} partial observations of a low-rank matrix
+  \item \textbf{Covariance estimation:} sample covariance $=$ population $+$ noise
 \end{itemize}
 \end{exampleblock}
 
 \column{0.46\textwidth}
-
 \begin{block}{Inferential target}
 \textbf{Goal:} recover $\mUstar$ via the leading eigenvectors $\hat{\mU}$ of $\mM$.
 
-\medskip
-\textbf{Loss:} the $\ell_{2 \to \infty}$ norm
+\smallskip
+\textbf{Metric:} the $\ell_{2 \to \infty}$ norm
 \[
   \|\hat{\mU} \mW - \mUstar\|_{2\to\infty}
   = \max_{i} \|\ve_i^\top(\hat{\mU}\mW - \mUstar)\|_2
 \]
 \end{block}
-
-\medskip
-{\small \textbf{Why $\|\cdot\|_{2\to\infty}$?}
-Downstream tasks---perfect clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.}
-
 \end{columns}
-% TODO: Make example block wider
+
+\vspace{0.4em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\small\textbf{Why $\|\cdot\|_{2\to\infty}$?}\;
+Downstream tasks---perfect clustering, entrywise confidence intervals, multiple network comparison---all need row-level control.
+\end{beamercolorbox}
+
 \end{frame}
 
-% ------ Slide: Ch2 BBP --------------------------------------------------------
-\begin{frame}[shrink=5]{Homoscedastic Noise {\small\normalfont \citep{YanLev2024}}}
+% ------ Slide: Combined Homo + Hetero Noise ----------------------------------
+\begin{frame}{Coherence-aware Eigenvector Estimation}
 
-% ---- Top row: Setup (left) + Diagram (right) ----
-\begin{columns}[T]
-\column{0.50\textwidth}
+\vspace{0.4em}
+{\setbeamercolor{setupbanner}{fg=BlueTOL, bg=TealTOL!12}%
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.8ex,leftskip=1.0ex,rightskip=1.0ex]{setupbanner}
+{\small \textbf{Coherence} $\mu = \tfrac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1,\tfrac{n}{r}]$ measures row concentration of $\mUstar$\,---\,naive spectral pays a $\sqrt{\mu}$ penalty under $\ell_{2\to\infty}$ norm.\;\emph{Can we improve it?}}
+\end{beamercolorbox}}
 
-\begin{block}{Setup}
-$\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-one). \;
-$(\mH_{ij})_{1\leq i \leq j \leq n}$ independent, subgaussian, variance~$\sigma^2$.
-
-\smallskip
-\textbf{Coherence:}\;
-$\mu = n\|\vustar\|_\infty^2 \in [1,n].$\\
-{\footnotesize $\mu\!=\!O(1)$: signal spread (easy); \;
-$\mu\!=\!\omega(1)$: signal concentrated.}
-
-\smallskip
-\textbf{BBP threshold:}\; $|\lstar| \approx \sigma\sqrt{n}$.
-\end{block}
-
-\column{0.46\textwidth}
-
-\only<4>{%
-\vspace{0.3em}
-\centering
-\begin{tikzpicture}[font=\small,
-  cell/.style={minimum width=2.5cm, minimum height=1.1cm,
-               draw=BlueTOL!25, inner sep=3pt, outer sep=0pt},
-]
-  \node[cell, fill=GreenTOL!10] at (0,0)
-    {\parbox{2.1cm}{\centering\scriptsize\color{GreenTOL}
-      \textbf{spectral} optimal}};
-  \node[cell, fill=BrownTOL!6] at (2.7,0)
-    {\parbox{2.1cm}{\centering\scriptsize\color{BrownTOL}
-      trivial $\hat{\mU}\!=\!\mzero$}};
-  \node[cell, fill=BlueTOL!8] at (0,-1.3)
-    {\parbox{2.1cm}{\centering\scriptsize\color{BlueTOL}
-      \textbf{debiased} optimal}};
-  \node[cell, fill=BrownTOL!18] at (2.7,-1.3)
-    {\parbox{2.1cm}{\centering\scriptsize\color{BrownTOL!80!black}
-      \textbf{???}\; open}};
-
-  \node[font=\footnotesize, above=1pt] at (0, 0.55)
-    {$|\lstar| \!\gtrsim\! \sigma\!\sqrt{n}$};
-  \node[font=\footnotesize, above=1pt] at (2.7, 0.55)
-    {$|\lstar| \!\lesssim\! \sigma\!\sqrt{n}$};
-  \node[font=\scriptsize, BrownTOL, above=9pt] at (1.35,0.55) {BBP};
-
-  \node[font=\footnotesize, left=3pt] at (-1.25, 0) {$\mu\!=\!O(1)$};
-  \node[font=\footnotesize, left=3pt] at (-1.25,-1.3) {$\mu\!=\!\omega(1)$};
-
-  \draw[thick, dashed, BrownTOL] (1.35,0.75) -- (1.35,-1.95);
-  \draw[thick, dashed, BrownTOL] (-1.25,-0.65) -- (3.95,-0.65);
-
-  \draw[thick, BrownTOL!70, -{Stealth[length=3pt]}]
-    (2.7,-2.05) -- (2.7,-1.9);
-  \node[BrownTOL!80!black, font=\tiny, below=0pt] at (2.7,-2.05)
-    {open question};
-\end{tikzpicture}%
-}% end \only<4>
-
-\end{columns}
-
-% ---- Bottom row: Upper bound (left) + Lower bound (right) ----
-\begin{columns}[T]
-\column{0.50\textwidth}
-
-\onslide<2->{%
-\begin{exampleblock}{Upper bound ($|\lstar| \gtrsim \sigma\sqrt{n\log n}$)}
-\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-A debiased estimator achieves
+\pause 
 \vspace{-0.6em}
+\begin{columns}[T]
+\column{0.495\textwidth}
+
+\begin{block}{Homoscedastic noise {\scriptsize\citep{YanLev2024}}}
+\begin{minipage}[t][5.4cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+{\footnotesize
+\textbf{Signal:} $\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-1).\; \\
+\textbf{Noise:} $\mH_{ij}$ symmetric and ind subgaussian, var $\sigma^2$.\;\\
+\textbf{BBP:} $|\lstar|\!\approx\!\sigma\sqrt{n}$.}
+
+\smallskip
+\onslide<2->{%
+{\footnotesize\textcolor{GreenTOL}{$\blacktriangleright$ \textbf{Above BBP --- debiased estimator}}}
+\vspace{-0.3em}
 \[
   d_\infty(\vuhat, \vustar)
-  \lesssim \frac{\sigma\,\mathrm{polylog}(n)}{|\lstar|}
+  \;\lesssim\; \frac{\sigma\,\mathrm{polylog}(n)}{|\lstar|}.
 \]
-\vspace{-0.8em}
+\vspace{-1.1em}
 
-with \textbf{no $\mu$ dependence}; minimax-optimal up to logs.
+{\footnotesize \textbf{No $\mu$ dependence}; minimax-optimal up to logs.}}
 
 \smallskip
-{\footnotesize Na\"ive spectral: $d_\infty \!\lesssim\! \sigma(\sqrt{\log n} + \sqrt{\mu})/|\lstar|$ --- the $\sqrt{\mu}$ is \emph{unavoidable} for the spectral estimator.}
-\end{minipage}
-\end{exampleblock}%
-}% end onslide
-
-\column{0.46\textwidth}
-
 \onslide<3->{%
-\begin{alertblock}{Lower bound ($|\lstar| \lesssim \sigma\sqrt{n}$)}
-\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-{\small New metric entropy bounds for $\ell_{2,\infty}$ subspaces:}
-\vspace{-0.6em}
+{\footnotesize\textcolor{PurpleTOL}{$\blacktriangleright$ \textbf{Below BBP --- minimax lower bound}}}
+\vspace{-0.3em}
 \[
-  \inf_{\hat{\mU}} \sup\; \dtti(\hat{\mU},\mUstar)
-  \;\gtrsim\; \frac{\sigma\sqrt{r}}{|\lstar|}
-     \;\wedge\; \sqrt{\frac{\mu\, r}{n\log(n/\mu)}}
+  \inf_{\hat{\mU}} \sup_{\mUstar}\; \dtti(\hat{\mU},\mUstar)
+  \;\gtrsim\; \sqrt{\tfrac{\mu\, r}{n\log(n/\mu)}}.
 \]
-\vspace{-0.8em}
+\vspace{-1.1em}
 
-{\small Spectral methods fail; any algorithm likely computationally hard.}
+{\footnotesize $\sqrt{\mu}$-type term is \emph{unavoidable}.}}
 \end{minipage}
-\end{alertblock}%
-}% end onslide
-
-\end{columns}
-
-% TODO: Talk about the lower bound in the lower right box
-
-\end{frame}
-
-% ------ Slide: Ch3 Concentration ----------------------------------------------
-\begin{frame}{Heteroscedastic Noise {\small\normalfont \citep{yan2025improved}}}
-
-\textbf{Setting:} $(\mH_{ij})_{1\leq i,j \leq n}$ independent, $\sigma^2 = \max_{i,j} \operatorname{Var}(\mH_{ij})$, $L = \max_{i,j} |\mH_{ij}|$.
-
-\medskip
-\begin{columns}[T]
-\column{0.52\textwidth}
-
-\begin{block}{Technical tools}
-{\small Fine-grained eigenvector bounds reduce to controlling the resolvent bilinear form $\vx^\top(\mH - z\mI)^{-1}\vy$.
-Via Neumann expansion $+$ matrix moment bounds%, coherence dependence cancels when $L \lesssim \sigma$.
-}
 \end{block}
 
-\pause
-\smallskip
+\column{0.495\textwidth}
 
-\begin{exampleblock}{Main result (informal)}
-For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
-\vspace{-0.4em}
+\onslide<4->{%
+\begin{alertblock}{Heteroscedastic noise {\scriptsize\citep{yan2025improved}}}
+\begin{minipage}[t][5.4cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+{\footnotesize Independent $\mH_{ij}$;\;
+$\sigma^2\!=\!\max\operatorname{Var}(\mH_{ij})$,\;
+$L\!=\!\max|\mH_{ij}|$.}
+
+\vspace{1.5em}
+{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Key tool --- resolvent concentration}}}
+\vspace{-0.2em}
 \[
-\begin{aligned}
-  \bigl|\vx^\top \mH^k &\vy - \E \vx^\top \mH^k \vy\bigr|
-  \lesssim \\
-  & c^k
-  \max \Biggl\{ \sqrt{\frac{(\sigma^2 n)^k}{n}},
-    L^k \|\vx\|_\infty\|\vy\|_\infty \Biggr\} \quad \text{(w.h.p.)}
-\end{aligned}
+  \vx^\top(\mH - z\mI)^{-1}\vy \;\;\text{via Neumann + moments.}
 \]
-\vspace{-0.7em}
+\vspace{-1.1em}
+
+{\footnotesize For unit $\vx,\vy$ and $2\!\le\!k\!\le\!20\log n$:
+\vspace{-0.3em}
+\[
+  \bigl|\vx^\top\!\mH^k\vy - \E\vx^\top\!\mH^k\vy\bigr|
+  \lesssim c^k\!\max\Bigl\{\!\sqrt{\tfrac{(\sigma^2 n)^k}{n}},\, L^k\|\vx\|_\infty\!\|\vy\|_\infty\!\Bigr\}.
+\]
+\vspace{-1.0em}}
 
 \smallskip
-{\small This is the key input for the improved coherence dependence in downstream perturbation bounds.}
-\end{exampleblock}
-
-\column{0.44\textwidth}
-
-\pause
-\begin{alertblock}{Open directions}
-\begin{minipage}[t][5.45cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\vspace{0.5em}
-\begin{itemize}\setlength\itemsep{10pt}
-  \item Sharpen dependence on condition number $\kappa$ and eigengap
-  \pause
-  \item Work with the resolvent \emph{directly} \\
-  (bypass Neumann truncation) $\implies$ potentially tighter bounds
-  \pause
-  \item Extend to noise matrices with dependent entries
-\end{itemize}
+{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Consequence}}\;\;sharp $\ell_{2\to\infty}$ eigenvector bounds with explicit, near-optimal $(\sigma,L,\mu)$ dependence.}
 \end{minipage}
-\end{alertblock}
+\end{alertblock}}
 
 \end{columns}
 
@@ -471,102 +392,81 @@ For fixed unit vectors $\vx,\vy$ and all $2 \le k \le 20\log n$,
 % ------ Slide: Ch4 Multiple Networks ------------------------------------------
 \begin{frame}{Multiple Weighted Networks {\small\normalfont \citep{yan2025estimating}}}
 
-\vspace{-0.2em}
-\[
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+\centering
+$\displaystyle
   \mY_k = \underbrace{\mMstar}_{\text{shared, low-rank}}
-        + \underbrace{\mB_k}_{\text{node-sparse}}
+        + \underbrace{\mB_k}_{\text{\textbf{node-sparse}: signal on few rows/columns}}
         + \underbrace{\mW_k}_{\text{noise}},
   \qquad k=1,\ldots,K.
-\]
+$
+\end{beamercolorbox}
+
+\vspace{0.2em}
 {\small\textbf{Goal:} recover $\operatorname{supp}(\mB_t)$ and provide fine-grained estimation of $\mMstar$.}
 
 \medskip
-\begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-
 \pause
-\begin{block}{Row-wise estimation errors}
-\vspace{0.5em}
-\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\begin{itemize}\setlength\itemsep{5pt}
-  \item Node-sparse $\mB_k$: signal lives on few rows/columns.
-  \item Sharp \emph{row-level} eigenvector bounds $\Rightarrow$ separate $\mB_k$ from $\mMstar$ per node (not just $\|\cdot\|_{\mathrm{op}}$).
-\end{itemize}
-\end{minipage}
-\end{block}
-
-%TODO: mention node sparsity as soon as the equation shows up
-
-\column{0.48\textwidth}
-\begin{exampleblock}{Support recovery}
-\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=2em
-{\footnotesize
-Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
-\vspace{-0.35em}
+\begin{exampleblock}{Support recovery for $\mB_k$}
+\begin{minipage}[t]{\dimexpr\linewidth-1.5ex\relax}\raggedright\sloppy\emergencystretch=1em
+\vspace{0.2em}
+Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\sigma/\sqrt{K}$):
+\vspace{-0.4em}
 \[
   \mathrm{SNR}
   := \frac{\min_{i \in I_\star}
-    \|(B^\star_{ij})_{j \in ([n]\setminus I_\star)\cup\{i\}}\|_2}
+       \bigl\|(B^\star_{ij})_{j \in ([n]\setminus I_\star)\cup\{i\}}\bigr\|_2}
        {\sigma/\sqrt{K}}.
 \]
-\vspace{-0.55em}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item[\textcolor{BlueTOL}{$\bullet$}] \textbf{Minimax:} exact recovery fails if $$\mathrm{SNR}\ll n^{1/4}\log^{1/4}n;$$
-    partial needs $\Omega(n^{1/4}\log^{1/4}(n/m))$.
-  \item[\textcolor{GreenTOL}{$\bullet$}] \textbf{SDP:} same rates on uniform-entry subclasses\\
-    $$|B^\star_{ij}|\gtrsim (\sigma/\sqrt{K})n^{-1/4}\log^{1/4}n$$
+\vspace{-0.8em}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item[\textcolor{BlueTOL}{$\blacktriangleright$}] The \textbf{linear signal-plus-noise structure} unlocks a sharp \textbf{minimax lower bound}: no estimator can recover $\operatorname{supp}(\mB_k)$ once $\mathrm{SNR}\ll n^{1/4}\log^{1/4}\!n$.
+  \item[\textcolor{GreenTOL}{$\blacktriangleright$}] New \textbf{fine-grained row-wise eigenvector bounds} let us show that an \textbf{SDP estimator} attains this rate on a uniform-entry subclass.
 \end{itemize}
-}
 \end{minipage}
 \end{exampleblock}
 
-\end{columns}
-
 \end{frame}
 
-% ------ Slide: Part I summary + transition ------------------------------------
-\begin{frame}{What Linear Theory Gives Us}
+% ------ Slide: Part I summary + open questions + transition -------------------
+\begin{frame}{What Linear Theory Gives Us --- and What It Leaves Open}
 
 \begin{columns}[T]
 \column{0.50\textwidth}
 
-\begin{exampleblock}{Main message}
-\vspace{0.5em}
-\begin{minipage}[t][2.8cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\begin{itemize}\setlength\itemsep{5pt}
-  \item Linear embeddings make the problem analyzable at a fine scale:
-    eigenvalue, eigenvector, and support estimation errors.
-  \item The same framework yields \textbf{matching lower bounds} and
-    \textbf{sharp phase transitions}.
+\begin{exampleblock}{What linear theory gives us}
+\begin{minipage}[t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{0.3em}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{Tractable structure $\Rightarrow$ fine-grained recovery:}
+    $\ell_{2\to\infty}$-level guarantees on eigenvalues, eigenvectors,
+    and support recovery.
+  \item \textbf{Precise notions of optimality:} matching
+    \textbf{minimax bounds} and sharp \textbf{phase transitions}
+    (BBP, SNR thresholds) tell us when a problem is genuinely hard.
+  \item \textbf{Practical, coherence-aware methods} for heteroscedastic
+    noise and multi-network structure.
 \end{itemize}
+\vspace{0.3em}
 \end{minipage}
 \end{exampleblock}
 
 \column{0.46\textwidth}
 
-\begin{alertblock}{Beyond the linear model}
-\vspace{0.5em}
-\begin{minipage}[t][2.8cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em 
-\begin{itemize}\setlength\itemsep{5pt}
-  \item Some insights from linear theory do extend to nonlinear settings.
-  \item But a \textbf{general} and \textbf{practical} nonlinear theory is
-    still very hard to obtain.
+\pause
+\begin{alertblock}{Open questions}
+\begin{minipage}[t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\vspace{0.3em}
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{Sub-BBP, high-coherence regime:} no estimator matches the lower bound; likely \emph{computationally hard}.
+  \item \textbf{Sharper resolvent control:} bypass Neumann truncation $\Rightarrow$ tighter $\kappa$ and eigengap dependence.
+  \item \textbf{Beyond independence:} extend to noise matrices with \textbf{dependent entries}.
 \end{itemize}
+\vspace{0.3em}
 \end{minipage}
 \end{alertblock}
 
 \end{columns}
-
-\bigskip
-\begin{block}{Why this still matters}
-\begin{itemize}\setlength\itemsep{4pt}
-  \item Core ideas from Part~I --- \emph{linear structure, subspaces,
-    projections, orthogonality, phase transitions} --- carry over to nonlinear settings.
-  \item They power statistical frameworks for understanding modern
-    representation systems, even where sharp theory is out of reach.
-  \item Next: one project that makes this perspective concrete.
-\end{itemize}
-\end{block}
 
 \end{frame}
 
@@ -577,7 +477,7 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 \begin{frame}{}
 \begin{center}
   {\Large\textbf{Part~II}}\\[0.5em]
-  {\large Nonlinear Embeddings and Task Vectors}%\\[0.3em]
+  {\large Nonlinear Embeddings: The Geometry of In-Context Learning}%\\[0.3em]
   %{\small \citet{yan2026task} ~$\cdot$~ 32 minutes}
 \end{center}
 \end{frame}
@@ -585,43 +485,54 @@ Row SNR (weakest perturbed row vs.\ $\sigma/\sqrt{K}$):
 % ------ Slide: From Linear to Nonlinear ----------------------------------------
 \begin{frame}{From Linear to Nonlinear}
 
+\vspace{-0.4em}
 \begin{columns}[T]
-\column{0.48\textwidth}
+\column{0.54\textwidth}
 
 \begin{alertblock}{The gap}
-\begin{minipage}[t][4.0cm][t]{\dimexpr\linewidth-0.6em\relax}
-\vspace{0.5em}
+\begin{minipage}[t][4.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\raggedright\sloppy\emergencystretch=1em
+\vspace{0.3em}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Linearization (NTK) fails to predict real deep learning 
-    behavior \citep{wenger2023disconnect}.
-  \item Modern representations exhibit rich low-dimensional structure
-    \citep{wei2022emergent} with no statistical theory explaining
-    \emph{what} it encodes.
+  \item[\textcolor{BrownTOL}{$\blacktriangleright$}]
+    \textbf{Practice:} deep nets and their learned embeddings are
+    standard.
+  \item[\textcolor{BrownTOL}{$\blacktriangleright$}]
+    \textbf{Theory} handles only special cases: a (nearly)
+    \emph{fixed} feature map (NTK, random features) or
+    \emph{shallow} models (mean field, single/multi-index targets).
+  \item[\textcolor{BrownTOL}{$\blacktriangleright$}]
+    \textbf{Real deep learning:} the feature map is itself
+    \textbf{learned and adaptive}, beyond the reach of these
+    tools~\citep{wenger2023disconnect}.
 \end{itemize}
 \end{minipage}
 \end{alertblock}
 
-\column{0.48\textwidth}
+\column{0.44\textwidth}
 
 \begin{exampleblock}{Our approach}
-\begin{minipage}[t][4.0cm][t]{\dimexpr\linewidth-0.6em\relax}
-\vspace{0.5em}
+\begin{minipage}[t][4.6cm][t]{\dimexpr\linewidth-1.5ex\relax}\raggedright\sloppy\emergencystretch=1em
+\vspace{0.3em}
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Train a small transformer on \textbf{synthetic, controlled data}.
-  \item Probe the emergent geometry with statistical tools (ANOVA, regression, interventions).
-  \item Full control over the data-generating process $\Rightarrow$
-  testable hypotheses, verifiable results.
+  \item[\textcolor{GreenTOL}{$\blacktriangleright$}]
+    \textbf{Train} a small transformer on synthetic, controlled
+    data.
+  \item[\textcolor{GreenTOL}{$\blacktriangleright$}]
+    \textbf{Probe} the emergent geometry with statistical tools
+    (ANOVA, regression, interventions).
+  \item[\textcolor{GreenTOL}{$\blacktriangleright$}]
+    \textbf{Full control} over the DGP\,$\Rightarrow$\,testable
+    hypotheses, verifiable results.
 \end{itemize}
 \end{minipage}
 \end{exampleblock}
 \end{columns}
-\pause 
-\vspace{0.8em}
-{\setbeamercolor{nextbox}{fg=BlueTOL, bg=BlueTOL!18}%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{nextbox}
-\small
-In the following, we instantiate this approach by studying the
-\textbf{in-context learning} problem with a transformer.
+\pause
+\vspace{0.6em}
+{\setbeamercolor{bridgebox}{fg=BlueTOL, bg=TealTOL!12}%
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.8ex,leftskip=1.0ex,rightskip=1.0ex]{bridgebox}
+{\small Despite the gap, core Part~I ideas (\textbf{subspaces, projections, orthogonality, phase transitions}) still organize how we analyze modern representations.\;
+\textbf{Next:} we instantiate this approach by studying \textbf{in-context learning} with a transformer.}
 \end{beamercolorbox}}
 
 \end{frame}
@@ -656,16 +567,6 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
 \smallskip
 \textbf{Gray-box approach:} study model behavior through the
 \emph{geometry} of~$\vh_t^{(\ell)}$.
-
-\onslide<5->
-\medskip
-\noindent\tikz[baseline=(t.base)]{
-  \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=4pt, inner sep=6pt,
-        text width=\dimexpr\linewidth-14pt\relax] (t)
-    {\small\itshape Focus: \textbf{in-context learning}.};
-}
-
-\onslide<1->
 
 \column{0.06\textwidth}
 \mbox{}
@@ -884,7 +785,7 @@ Prior literature reveals that the model implements these two modes \citep{ravent
 $\Pr(\vw) = \tfrac{1}{K}\textstyle\sum_{k=1}^{K}\delta_{\vw_k}$.
 
 
-\textbf{Bayes-optimal estimator} = discrete MMSE estimator:
+\textbf{Bayes-optimal estimator} = \textbf{discrete MMSE estimator}:
 \vspace{-0.2em}
 \[
   \hat\vw_T
@@ -1490,38 +1391,33 @@ Could this \Mtwo regime still be just \emph{interpolation} inside a small
 \small
 To investigate the relation between \Mone and \Mtwo, we design the following data-generation scheme.
 \end{beamercolorbox}
-
-\vspace{0.5em}
+\vspace{-0.3em}
 \begin{columns}[T,onlytextwidth]
 \column{0.5\textwidth}
 \only<1->{
 \begin{block}{How training data is generated}
-\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-0.6em\relax}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-0.7em\relax}
+\vspace{0.5em}
 {\small
 \begin{itemize}\setlength\itemsep{4pt}
-  \item<1-> Construct two disjoint task pools and keep them fixed throughout
-  training.
+  \item<1-> Construct two disjoint task pools and keep them fixed throughout training.
   \item<2-> \textbf{Majority pool:} 3 tasks, sampled with total probability $0.9$.
-  \item<3-> \textbf{Minority pool:} $N_{\mathrm{minor}} = 2^m$ tasks, sampled with
-  total probability $0.1$.
-  \item<4-> \textbf{OOD tasks:} sampled independently at evaluation time and kept
-  disjoint from both pools.
+  \item<3-> \textbf{Minority pool:} $N_{\mathrm{minor}} = 2^m$ tasks, sampled with total probability $0.1$.
 \end{itemize}
 }
 \end{minipage}
 \end{block}
 }
 
-\column{0.45\textwidth}
+\column{0.48\textwidth}
 \only<5->{
 \begin{alertblock}{Motivation for the training mixture}
-\begin{minipage}[t][3.9cm][t]{\dimexpr\linewidth-0.6em\relax}
+\begin{minipage}[t][3.2cm][t]{\dimexpr\linewidth-0.7em\relax}
+\vspace{0.5em}
 {\small
 \begin{itemize}\setlength\itemsep{4pt}
-  \item<5-> The majority tasks are frequent enough for the model to form a clear
-  majority-task subspace and perform Bayesian task retrieval (\Mone).
-  \item<6-> As $m$ grows, the model increasingly relies on extrapolative task
-  inference for minority tasks rather than Bayesian task retrieval for majority
+  \item<5-> The majority tasks are frequent enough for the model to form a clear majority-task subspace and perform \textbf{Bayesian task retrieval} (\Mone).
+  \item<6-> As $m$ grows, the model increasingly relies on \textbf{extrapolative task learning} for minority tasks rather than Bayesian task retrieval for majority
   tasks (\Mtwo).
 \end{itemize}
 }
@@ -1548,13 +1444,13 @@ This setting lets us ask how these two inference modes are related geometrically
 \begin{columns}[T,onlytextwidth]
 \column{0.485\textwidth}
 \centering
-{\scriptsize \textbf{E2 (Linear regression)}}\\[1pt]
-\includegraphics[width=0.74\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
+{\scriptsize \textbf{E2 (Linear regression)}}\\[0pt]
+\includegraphics[width=0.62\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
 
 \column{0.485\textwidth}
 \centering
-{\scriptsize \textbf{Qwen2.5-7B (layer 20)}}\\[1pt]
-\includegraphics[width=0.74\linewidth]{real_llm_traj_l20.png}
+{\scriptsize \textbf{Qwen2.5-7B (layer 20)}}\\[0pt]
+\includegraphics[width=0.62\linewidth]{real_llm_traj_l20.png}
 \end{columns}
 
 \vspace{0.2em}
@@ -1595,10 +1491,9 @@ This setting lets us ask how these two inference modes are related geometrically
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.4ex,leftskip=0.7ex,rightskip=0.7ex]{block body alerted}
 {\scriptsize
 \textbf{3.\ What we see.}
-\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
+\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
   \item<3-> \textbf{Majority (\Mone).} Blue paths start near the centroid (uniform prior) and walk toward the true task vertex as $t$ grows, with $R^2\to 1$ --- mirroring Bayesian inference: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
-  \item<4-> \textbf{OOD (\Mtwo).} Red projections stay near the centroid with small $R^2$ (small markers) $\Rightarrow$ OOD hidden states live largely orthogonal to $S$; the task-vector basis cannot represent them.
-  \item<5-> Qwen2.5-7B shows the same qualitative split, indicating the picture extends to a real LLM.
+  \item<4-> \textbf{OOD (\Mtwo).} Red projections stay near the centroid with small $R^2$ (small markers) $\Rightarrow$ OOD hidden states live largely orthogonal to $S$ and cannot be represented in the task-vector basis. Qwen2.5-7B shows the same qualitative split.
 \end{itemize}
 }
 \end{beamercolorbox}}
@@ -1722,7 +1617,6 @@ other essentially \textbf{intact}:
   \item Remove \textbf{majority-task subspace} $\Rightarrow$ hurts only \Mone/majority-task inference (left half).
   \item Remove \textbf{orthogonal subspace} $\Rightarrow$ hurts only \Mtwo/OOD\,\&\,minority inference (right half).
 \end{itemize}
-\hfill {\scriptsize (Setup, intervention formula, and probe-$R^2$ analysis: backup slides.)}
 }
 \end{alertblock}
 
@@ -1752,49 +1646,50 @@ A gray-box framework connecting training data, geometry and inference modes of t
 \end{enumerate}
 
 \smallskip
-\only<4->{
+\only<4>{
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body alerted}
   {\footnotesize \textbf{Connecting thread:} the same concepts from Part~I --- subspaces, orthogonality, projections, phase transitions --- provide the analysis backbone of nonlinear representations.}
+\end{beamercolorbox}
+}
+\only<5->{
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body alerted}
+  \begin{center}{\Large\itshape Thank you!}\end{center}
 \end{beamercolorbox}
 }
 
 \end{frame}
 
 
+% ============================================================
+% BIBLIOGRAPHY + Backup[slides]
+% ============================================================
+% Mark the start of the appendix so frame numbering in the footer
+% restarts and the main-deck total excludes both the references
+% and the backup slides (provided by the appendixnumberbeamer package).
+\appendix
+
+\begin{frame}[allowframebreaks,noframenumbering]{References}
+\bibliographystyle{plainnat}
+\bibliography{../references}
+\end{frame}
+
+% Skip backup slides when compiling the handout version
+% (handout.tex defines \HandoutMode before \input{main.tex}).
+\ifdefined\HandoutMode\else
 
 
 % ------ Slide: Future Directions ----------------------------------------------
 \begin{frame}{Future Directions}
 
 \begin{enumerate}\setlength\itemsep{10pt}
-  \item \textbf{More complex tasks.} Can we better understand the model behavior under non-Markovian tasks? It would be interesting to understand what the model encodes for such tasks and whether certain phase transition occurs.
+  \item \textbf{More complex tasks.} Can we better understand the model behavior under non-Markovian tasks? It would be interesting to understand what the model encodes for such tasks and what is the implications for context compression.
   \item \textbf{Formal theory for ICL.}
-    Can the \Mone--\Mtwo transition threshold be characterized? There are existing works on characterizing such transition \citep{lu2025asymptotic} under a greatly simplified setting. Can we extend these results to a more general setting?
+    Can the \Mone--\Mtwo transition threshold be characterized? There are existing works on characterizing such transition \citep{lu2025asymptotic} under a greatly simplified setting for linear regression. Can we extend these results to a more general setting?
   \item \textbf{Improved Analysis for Nonlinear embedding?}
-  Our analysis presented is still linear in nature. It is interesting to see whether we can have a more principled analysis for nonlinear embeddings. Additionally, it would be interesting to explore practical perturbation theory for nonlinear embeddings.
+  Our analysis presented is still linear in nature. It is interesting to see whether we can have a more principled analysis for nonlinear embeddings. It would be also interesting to explore practical perturbation theory for nonlinear embeddings.
 \end{enumerate}
 
-\vspace{1.5em}
-\pause
-\begin{center}
-  Thank you!
-\end{center}
-
 \end{frame}
-
-
-% ============================================================
-% BIBLIOGRAPHY
-% ============================================================
-\begin{frame}[allowframebreaks]{References}
-\bibliographystyle{plainnat}
-\bibliography{../references}
-\end{frame}
-
-
-% ============================================================
-% Backup[slides]
-% ============================================================
 
 
 % ------ Slide: Empirical Validation P0 ----------------------------------------
@@ -2248,5 +2143,6 @@ context statistics rather than Bayesian task identity.
   \end{frame}
 
 
+\fi % end \ifdefined\HandoutMode\else (backup slides)
 
 \end{document}
