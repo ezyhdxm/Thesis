@@ -42,9 +42,16 @@ Throughout this chapter, we assume that $\mMstar$ is a rank-$r$ symmetric
 matrix with spectral decomposition $\mMstar = \mUstar\mLambdastar{\mUstar}^\top$,
 where $\mUstar \in \R^{n\times r}$ has orthonormal columns and
 $\mLambdastar = \diag(\lambdastar_1,\dots,\lambdastar_r)$ is diagonal.
-Without loss of generality, $\lambdastar_{\max} = |\lambdastar_1| \geq \cdots
-\geq |\lambdastar_r| = \lambdastar_{\min}$. %TODO: might be good to create macros for the lambdamax and lambdamin symbols, just to be sure that we are being consistent?
-We let $\lambda_1,\dots,\lambda_r$ denote the top $r$ eigenvalues of $\mM$, %TODO: so you want lambdamax and lambdamin to be the absolute values of the largest and smallest magnitude evals, yes? But the eigenvalues themselves need not all be positive, correct? Just double-check that this is all made clear here.
+The eigenvalues $\lambdastar_1,\dots,\lambdastar_r$ are real but need not
+be positive; we index them by decreasing magnitude, so that
+$|\lambdastar_1| \geq \cdots \geq |\lambdastar_r|$, and write
+$\lambdastarmax := |\lambdastar_1|$ and $\lambdastarmin := |\lambdastar_r|$
+for the largest and smallest eigenvalues of $\mMstar$.
+%TODO: might be good to create macros for the lambdamax and lambdamin symbols, just to be sure that we are being consistent?
+% HY: Added \lambdastarmax and \lambdastarmin macros in thesis.tex
+%TODO: so you want lambdamax and lambdamin to be the absolute values of the largest and smallest magnitude evals, yes? But the eigenvalues themselves need not all be positive, correct? Just double-check that this is all made clear here.
+% HY: Reworded the convention above
+We let $\lambda_1,\dots,\lambda_r$ denote the top $r$ eigenvalues of $\mM$,
 indexed so that $|\lambda_1| \geq \cdots \geq |\lambda_r|$, with corresponding
 normalized eigenvectors $\vu_1,\dots,\vu_r$.
 When $r = 1$, we let $\mMstar = \lambdastar\vustar{\vustar}^\top$ and denote
@@ -74,7 +81,9 @@ susceptible to noise.
   the rank-one case.
   Since our primary focus is eigenvector recovery rather than eigenspace
   recovery, we adopt the definition in Equation~\eqref{eq:ch3:intro:mu}.
-  The parameter $\mu$ is the incoherence used in Chapters~2 and~4. %TODO: again, might be worth getting the \refs working for this so you don't have hard-coded numbering.
+  The parameter $\mu$ is the incoherence used in Chapters~\ref{ch:neurips} and~\ref{ch:multinet}.
+  %TODO: again, might be worth getting the \refs working for this so you don't have hard-coded numbering.
+  %HY: Replaced the hard-coded "Chapters~2 and~4" with \ref{ch:neurips} and \ref{ch:multinet} (labels already attached to the \chapter lines in thesis.tex), so the numbering will track any future reordering automatically.
 \end{remark}
 
 Many eigenvector and eigenvalue perturbation bounds depend on $\mu_0$.
@@ -83,7 +92,7 @@ holds, Corollary~1 of \citet{chen2021asymmetry} gives
 \begin{equation}
   |\lambda - \lambdastar|
   \;\lesssim\;
-  \max\!\bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}\sqrt{\frac{\mu_0}{n}},
+  \max \bigl\{\sigma\sqrt{n\log n},\, L\log n\bigr\}\sqrt{\frac{\mu_0}{n}},
   \label{eq:ch3:old-bound}
 \end{equation}
 where $\sigma^2$ is an upper bound on the variance of the noise entries of
@@ -98,7 +107,9 @@ may be improvable.
 Many papers sidestep this by assuming $\mu_0 = O(1)$
 \citep{xie2024higherorderentrywise,agterberg2024estimating,
 mao2021estimatingmixed,lei2016goodness,rubin2022statistical}, leaving
-open whether similar results hold for $\mu_0$ growing with $n$. %TODO: make sure it is clear that we are still thinking of $n$ as the problem size.
+open whether similar results hold for $\mu_0$ growing with the matrix dimension $n$.
+%TODO: make sure it is clear that we are still thinking of $n$ as the problem size.
+%HY: Replaced "growing with $n$" with "growing with the matrix dimension $n$" to make explicit that $n$ here is the same problem-size parameter from Equation~\eqref{eq:ch3:model} ($\mM \in \R^{n\times n}$). All other uses of $n$ in this chapter refer to the same quantity, so a single clarification at this point of asymptotic phrasing suffices.
 A related but distinct line of work studies the noisy power method
 \citep[see, e.g.,][]{HarPri2014}, which assumes access only to a
 subsample of the entries, rather than the full matrix $\mM$ as here.
@@ -291,19 +302,26 @@ obtain a higher-order moment bound.
 Consider a random matrix $\mH \in \R^{n\times n}$ with independent entries
 satisfying Assumption~\ref{assump:ch3} and the bound in
 Equation~\eqref{eq:ch3:Lsigma}.
-For any fixed vectors $\vx, \vy \in \R^n$, any integer $k \geq 2$ and any
-even integer $p \geq 2$ such that $kp \leq \log^3 n$, it holds for all
-suitably large $n$ that $\E(\vx^\top\mH^k\vy - \E\vx^\top\mH^k\vy)^p$ is
-bounded, up to a universal constant, by
+For any fixed vectors $\vx, \vy \in \R^n$, any integer $k \geq 2$, and any
+even integer $p \geq 2$ with $kp \leq \log^3 n$, and for all sufficiently
+large $n$,
 \begin{equation}
 \label{eq:ch3:moment-bound}
 \begin{aligned}
-&2^{(k+1)p}(kp)^{kp}\,p\,(\|\vx\|_\infty\|\vy\|_\infty)^p \max\biggl\{
-  \frac{\sigma^{kp}n^{kp/2}(\|\vx\|_0\|\vy\|_0)^{p/2}}{n^{p/2}(kp)^{kp/2}},\;
-  \frac{L^{pk}\sigma^{2k}n^k\|\vx\|_0\|\vy\|_0}{L^{2k}n(kp)^k}
-\biggr\}.
+  \E\bigl(\vx^\top\mH^k\vy - \E\,\vx^\top\mH^k\vy\bigr)^p
+  &\;\lesssim\;
+  2^{(k+1)p}(kp)^{kp}\,p\,(\|\vx\|_\infty\|\vy\|_\infty)^p \\
+  &\quad\times \max\!\left\{
+    \left(\frac{\sigma^2 n}{kp}\right)^{\!kp/2}
+    \left(\frac{\|\vx\|_0\|\vy\|_0}{n}\right)^{\!p/2}\!,\;
+    L^{(p-2)k}\!\left(\frac{\sigma^2 n}{kp}\right)^{\!k}
+    \frac{\|\vx\|_0\|\vy\|_0}{n}
+  \right\},
 \end{aligned}
-\end{equation} %TODO: since we aren't constrained by the two-column format in the thesis, it might be cleaner to write this bound back out in the usual format/style.
+\end{equation}
+where the implicit constant in $\lesssim$ is universal.
+%TODO: since we aren't constrained by the two-column format in the thesis, it might be cleaner to write this bound back out in the usual format/style.
+%HY: Reformatted for single-column style: the LHS is now displayed (with $\lesssim$) instead of being stated in prose, and the two max-terms have been algebraically simplified by cancelling common factors. The simplified groupings $(\sigma^2 n/(kp))^{kp/2}$, $(\|\vx\|_0\|\vy\|_0/n)^{p/2}$, and $L^{(p-2)k}$ have direct interpretations (effective per-step variance, sparsity-density ratio, tail-moment factor). Both rewrites are exact equalities to the AISTATS form.
 \end{theorem}
 
 The proof expands the moment into a sum of products of entries from
@@ -644,18 +662,18 @@ $\mu_0 = O(\sqrt{n})$.
 \label{subsec:ch3:rankr}
 
 We now extend our results to rank $r$, with
-$\lambdastar_{\max} = |\lambdastar_1| \geq \cdots \geq |\lambdastar_r|
-= \lambdastar_{\min}$.
+$\lambdastarmax = |\lambdastar_1| \geq \cdots \geq |\lambdastar_r|
+= \lambdastarmin$.
 
 \begin{theorem}
 \label{thm:ch3:rankr}
 Consider a rank-$r$ symmetric matrix $\mMstar \in \R^{n\times n}$ with
 incoherence parameter $\mu_0$.
-Define $\kappa := \lambdastar_{\max}/\lambdastar_{\min}$.
+Define $\kappa := \lambdastarmax/\lambdastarmin$.
 Suppose $\mH$ satisfies Assumption~\ref{assump:ch3}, and assume there exists
 a sufficiently large constant $C_2 > 0$ such that
 \begin{equation}
-  \frac{\lambdastar_{\max}}{\kappa}
+  \frac{\lambdastarmax}{\kappa}
   \;\geq\; C_2\max\!\bigl\{\sigma\sqrt{n\log^3 n},\, L\log^3 n\bigr\}.
   \label{eq:ch3:rankr-cond}
 \end{equation}
@@ -672,8 +690,8 @@ with probability at least $1 - O(rn^{-20})$,
   \!\lesssim\!
   \sqrt{\frac{\kappa^2 r\log^4 n}{n}}
   \max\!\left\{
-    \frac{\mu_0^{1/2}L\log^3 n}{\lambdastar_{\min}}\|\va\|_\infty, \!
-    \left(\frac{\sigma\sqrt{n\log^3 n}}{\lambdastar_{\min}}\right)^{\!k_0}
+    \frac{\mu_0^{1/2}L\log^3 n}{\lambdastarmin}\|\va\|_\infty, \!
+    \left(\frac{\sigma\sqrt{n\log^3 n}}{\lambdastarmin}\right)^{\!k_0}
   \right\}.
 \end{aligned}
 \end{equation}
@@ -716,11 +734,11 @@ satisfy
   c_3 r^2\max\!\left\{
     \frac{\kappa\mu_0 L\log^3 n}{n},\;
     \frac{(\kappa\sigma\sqrt{n\log^3 n})^{k_0}}
-         {(\lambdastar_{\max})^{k_0-1}\sqrt{n}}
+         {(\lambdastarmax)^{k_0-1}\sqrt{n}}
   \right\}
 \end{aligned}
 \end{equation}
-and $\lambdastar_{\max}$ satisfies Equation~\eqref{eq:ch3:rankr-cond} for
+and $\lambdastarmax$ satisfies Equation~\eqref{eq:ch3:rankr-cond} for
 sufficiently large constants $c_3 > 0$ and $C_2 > 0$.
 Then for any $l \in [r]$, with probability $1 - O(r^2 n^{-20})$, the
 eigenvalue $\lambda_l$ is real-valued and
@@ -731,7 +749,7 @@ eigenvalue $\lambda_l$ is real-valued and
   c_3 r^2\max\!\left\{
     \frac{\kappa\mu_0 L\log^3 n}{n},\;
     \frac{(\kappa\sigma\sqrt{n\log^3 n})^{k_0}}
-         {(\lambdastar_{\max})^{k_0-1}\sqrt{n}}
+         {(\lambdastarmax)^{k_0-1}\sqrt{n}}
   \right\}.
 \end{equation}
 \end{theorem}
@@ -902,11 +920,23 @@ Chapter~2 achieved this insight algorithmically via subset restriction;
 the present chapter establishes it at the proof level for arbitrary
 estimators.
 
+\paragraph{Limitations and open directions.}
+The present analysis admits several refinements.
+The symmetry condition on $H_{ij}$ (Condition~\ref{assump:symm}) is used
+to control non-zero even-order means via Catalan-number bookkeeping
+(Lemma~\ref{lem:ch3:catalan}); its removal would require tracking signed
+contributions in the underlying combinatorics, though
+Section~\ref{sec:ch3:numerics} provides empirical evidence that the
+results continue to hold without it.
+The rank-$r$ extensions (Theorems~\ref{thm:ch3:rankr} and
+\ref{thm:ch3:rankr-ev}) carry a suboptimal dependence on the condition
+number $\kappa$ and on the spectral gap, inherited from the Neumann
+expansion and matrix-moment machinery.
+A natural next step is to work directly with the resolvent of $\mM$,
+exploiting leave-one-out techniques to obtain tighter coordinate-level
+control without the higher-order moment expansion used here.
 %TODO: this feels like too small to be its own paragraph. Is it possible to merge this idea with the previous paragraph, or to expand it into a real stand-alone paragraph?
-A limitation is the symmetry condition on $H_{ij}$
-(Condition~\ref{assump:symm}), whose removal requires tracking signed
-contributions in the combinatorics.
-Section~\ref{sec:ch3:numerics} suggests the results hold without it.
+%HY: Expanded into a proper standalone "Limitations and open directions" paragraph
 
 These tools extend readily to multiple observations.
 Given $T$ independent copies sharing the same $\mMstar$, the entrywise

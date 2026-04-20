@@ -1007,7 +1007,7 @@ $\deltastarmax := \max_{l \in [r]} \deltastar_l$.
 
 \begin{assumption}[Signal strength]
 \label{assump:ch4:ev:lower}
-  $\lambdastar_{\min} \geq C\max\!\left\{
+  $\lambdastarmin \geq C\max\!\left\{
     \sigma\sqrt{n\log^3 n},\; L\log^3 n\right\}$.
 \end{assumption}
 
@@ -1026,7 +1026,7 @@ $1 - O(n^{-5})$,
   \|\mUspec \mO - \mUstar\|_{2,\infty}
   \lesssim
   \frac{\sigma\kappa\sqrt{\mub r} + \sigma\sqrt{r\log n}}
-       {\lambdastar_{\min}}.
+       {\lambdastarmin}.
 \end{equation}
 This bound has suboptimal dependence on $\mub$ in the first term.
 To understand the source of this suboptimality and to remove it,
@@ -1036,7 +1036,7 @@ Neumann expansion
   \vu_l \approx \sum_{j=1}^r
     \frac{\lambdastar_j}{\lambdastar_l}
     (\vustart_j\,\vu_l)\,\vustar_j
-    + \widetilde{O}\!\left(\frac{\sigma}{\lambdastar_{\min}}\right),
+    + \widetilde{O}\!\left(\frac{\sigma}{\lambdastarmin}\right),
 \end{equation}
 which shows that $\vu_l$ is well-approximated to first order by a
 linear combination of the true eigenvectors.
@@ -1056,7 +1056,7 @@ in~\eqref{eq:ch4:first-order-approx} precise.
   \begin{enumerate}
     \item \textbf{($\ell_2$-perturbation.)}
       $\min\{\|\vu_l \pm \vustar_l\|_2\}
-       \lesssim \kappa\sigma\sqrt{n\log n}\,/\,\lambdastar_{\min}
+       \lesssim \kappa\sigma\sqrt{n\log n}\,/\,\lambdastarmin
          + \sigma\kappa^2 r\log^{7/2}n\,/\,\deltastar_l$.
     \item \textbf{(Perturbation of linear forms.)}
       For any fixed $\va$ with $\|\va\|_2=1$,
@@ -1066,14 +1066,14 @@ in~\eqref{eq:ch4:first-order-approx} precise.
         &\lesssim
           \sigma\sqrt{\kappa^2 r\log^7 n}
           \left\{
-            \frac{1}{\lambdastar_{\min}}
+            \frac{1}{\lambdastarmin}
             + \kappa r\max_{k\neq l}
               \frac{|\va^\top\vustar_k|}{|\lambdastar_l-\lambdastar_k|}
           \right\} \\
         &\quad
           + \left(
             \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
-            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastar_{\min})^2}
+            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastarmin)^2}
           \right)|\va^\top\vustar_l|.
       \end{aligned}
       \end{equation}
@@ -1083,12 +1083,12 @@ in~\eqref{eq:ch4:first-order-approx} precise.
         \lesssim
           \sigma\sqrt{\kappa^2 r\log^7 n}
           \left\{
-            \frac{1}{\lambdastar_{\min}}
+            \frac{1}{\lambdastarmin}
             + \frac{\kappa r}{\deltastar_l}\sqrt{\frac{\mub}{n}}
           \right\}
           + \left(
             \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
-            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastar_{\min})^2}
+            + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastarmin)^2}
           \right)\!\sqrt{\frac{\mub}{n}}.
       \]
   \end{enumerate}
@@ -1105,7 +1105,7 @@ in~\eqref{eq:ch4:first-order-approx} precise.
   $\vustart_k\,\vu_l \approx \widetilde{O}(\sigma/|\lambdastar_l -
   \lambdastar_k|)$ for $k \neq l$ and
   $\vustart_l\,\vu_l \approx 1 -
-  \widetilde{O}(\sigma^2 n/(\lambdastar_{\min})^2)$,
+  \widetilde{O}(\sigma^2 n/(\lambdastarmin)^2)$,
   resembling the asymptotic behavior of the BBP phase transition
   \citep{Florent2011eigenvalues}.
   Deriving the precise limiting form in our heteroscedastic setting
@@ -1142,7 +1142,7 @@ bias cancelled, enabling entry-level accuracy at the optimal rate.
     \min\left|\widehat{u}_{\va,l} \pm \va^\top\vustar_l\right|
     \lesssim
     \left\{
-      \frac{1}{\lambdastar_{\min}}
+      \frac{1}{\lambdastarmin}
       + \max_{k\neq l}
         \frac{|\va^\top\vustar_k|}{|\lambdastar_l - \lambdastar_k|}
     \right\}\sqrt{\sigma^2\log^7 n}
@@ -1159,7 +1159,7 @@ sharpens the naive linear-form bound of
 Equation~\eqref{eq:ch4:eigenvec:linear} in two ways: the factor
 $\sqrt{\kappa^2 r}$ disappears from the leading term, and so does the
 coherence-dependent term
-$\kappa^2 \sigma^2 n \log n / (\lambdastar_{\min})^2$ multiplying
+$\kappa^2 \sigma^2 n \log n / (\lambdastarmin)^2$ multiplying
 $|\va^\top \vustar_l|$ in the last summand.
 The following minimax lower bound, adapted from
 \citet[Theorem~3]{cheng2021tackling}, shows that
@@ -1209,13 +1209,13 @@ yields the following eigenspace estimate from a single asymmetric copy.
     \|\mUhat\mS - \mUstar\|_{2,\infty}
     \lesssim
     \sigma\left\{
-      \frac{1}{\lambdastar_{\min}}
+      \frac{1}{\lambdastarmin}
       + \frac{\sqrt{\mub/n}}{\deltastarmin}
     \right\}\sqrt{\log^7 n}.
   \]
-  When $\sqrt{\mub/n}/\deltastarmin \lesssim 1/\lambdastar_{\min}$,
+  When $\sqrt{\mub/n}/\deltastarmin \lesssim 1/\lambdastarmin$,
   this simplifies to
-  $\sigma\sqrt{\log^7 n}\,/\,\lambdastar_{\min}$,
+  $\sigma\sqrt{\log^7 n}\,/\,\lambdastarmin$,
   matching the minimax lower bound up to logarithmic factors.
 \end{corollary}
 
@@ -1268,7 +1268,7 @@ Let $\mPsihat$ be the matrix square root of the symmetrized $\mG$:
     \min_{\mO \in \bbO_r}
     \|\mU\mPsihat - \mUstar\mO\|_{2,\infty}
     \lesssim
-    \frac{\sigma\kappa r\sqrt{\log^7 n}}{\lambdastar_{\min}},
+    \frac{\sigma\kappa r\sqrt{\log^7 n}}{\lambdastarmin},
   \end{equation}
   with probability at least $1 - O(n^{-16})$.
 \end{theorem}
@@ -1277,7 +1277,7 @@ Comparing Equation~\eqref{eq:ch4:eigenspace:l2infty} with
 the single-copy bound in Corollary~\ref{cor:ch4:eigenspace:single},
 the debiased estimator removes the
 $\sqrt{\mub/n}/\deltastarmin$ term entirely, yielding a rate that
-depends only on $\lambdastar_{\min}$ and logarithmic factors.
+depends only on $\lambdastarmin$ and logarithmic factors.
 The concentration of the Gram matrix $\mG$ around its population
 counterpart relies on the moment and tail bounds from Chapter~3:
 controlling $\|\mU^\top\mW^{(1)}\mUstar\|$ and
@@ -1309,7 +1309,7 @@ entrywise rate from a single asymmetric copy.
   \[
     \|\mMhat_1 - \mMstar\|_\infty
     \lesssim \sigma\sqrt{\frac{\mub\log^7 n}{n}}
-    + \frac{\sigma\lambdastar_{\max}\sqrt{\log^7 n}}{\deltastarmin}
+    + \frac{\sigma\lambdastarmax\sqrt{\log^7 n}}{\deltastarmin}
       \cdot\frac{\mub}{n}.
   \]
 \end{corollary}
@@ -1472,7 +1472,7 @@ by comparing three estimators of $\mMstar$:
 
 We set rank $r = 3$, vary $n$ from $700$ to $40,000$, and consider
 coherence $\mu \in \{n^{4/5}, n^{5/6}\}$ with
-$\lambdastar_{\min} = 2.05\sqrt{n}$.
+$\lambdastarmin = 2.05\sqrt{n}$.
 
 \begin{figure}[ht]
   \centering
@@ -1490,7 +1490,7 @@ $\lambdastar_{\min} = 2.05\sqrt{n}$.
   \caption{%
     Estimation errors as a function of $n$ (log--log scale) for
     $\mu = n^{4/5}$ (left panels) and $\mu = n^{5/6}$ (right panels),
-    with $\lambdastar_{\min} = 2.05\sqrt{n}$ and rank $r = 3$.
+    with $\lambdastarmin = 2.05\sqrt{n}$ and rank $r = 3$.
     \textbf{Left:} $\ell_{2,\infty}$ error of $\mUstar$ for three
     estimators: $\mU\mPsihat$ (blue), $\mUhat$ (orange),
     and the spectral estimate $\mUspec$ (green).
@@ -1516,7 +1516,7 @@ $\mMhat_2$ remains flat or decreases, confirming the $\sqrt{\mub/n}$
 rate of Theorem~\ref{thm:ch4:entrywise}.
 
 Additional results for a larger minimum eigenvalue
-$\lambdastar_{\min} = 3\sqrt{n}$ under the same coherence levels
+$\lambdastarmin = 3\sqrt{n}$ under the same coherence levels
 are given below.
 
 \input{MultipleWeightedNetworks/technical/exp_mstar}
