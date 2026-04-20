@@ -11,8 +11,12 @@
 from \citet{YanLev2024}; full proofs can be found therein.}
 \medskip
 
-Spectral methods use the leading eigenspace of an observed matrix to estimate a
-low-rank signal matrix. %TODO: clarify that the observed matrix is the low-rank signal subject to noise? Maybe by calling back to chapter 01 setup?
+In the signal-plus-noise matrix model of
+Equation~\eqref{eq:ch1:spn} in Chapter~\ref{ch:intro}, an unobserved
+low-rank signal matrix $\mMstar$ is corrupted by additive noise $\mW$ to
+produce the observation $\mM = \mMstar + \mW$, and spectral methods estimate
+the leading eigenspace of $\mMstar$ from the corresponding eigenspace of
+$\mM$.
 While global recovery measured in the operator or
 Frobenius norm is well understood and minimax optimal in many regimes
 \citep{chen2021spectral}, the picture changes when the target is fine-grained:
@@ -85,7 +89,8 @@ Since $\mu$ can be as large as $\Theta(n)$, this bound degrades substantially
 for coherent signals.
 When $\sigma\sqrt{n} \lesssim |\lambdastar| \lesssim \sigma\sqrt{n\log n}$,
 Lemma~\ref{lem:ch2:tight} shows that Equation~\eqref{eq:ch2:spectral-upper} is
-tight up to logarithmic factors, as a consequence of the BBP %TODO: have you established what BBP stands for? Looks like you actually do it a few lines before here. You should give the name in full the first time with abbreviation in parens and use the abbreviation each time after that.
+tight up to logarithmic factors, as a consequence of the
+Baik--Ben Arous--P\'{e}ch\'{e} (BBP) %TODO: have you established what BBP stands for? Looks like you actually do it a few lines before here. You should give the name in full the first time with abbreviation in parens and use the abbreviation each time after that. %HY: edited
 phase transition
 \citep{baik2005bbp}.
 
@@ -105,7 +110,7 @@ satisfies almost surely,
 \end{equation}
 \end{lemma}
 
-The Baik--Ben Arous--P\'{e}ch\'{e} (BBP) phase transition \citep{baik2005bbp}
+The BBP phase transition \citep{baik2005bbp}
 shows that this dependence on the coherence is not an artifact of the proof technique.
 Let $\theta = \lim_{n\to\infty}|\lambdastar|/(\sigma\sqrt{n})$.
 Under Gaussian noise and when this limit exists with $\theta > 1$, 
@@ -159,8 +164,15 @@ intrinsic dependence on $\mu$, with especially poor performance when $\mu$ is
 large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$.
 Large $\mu$ corresponds to eigenvectors whose entries are concentrated on a
 small subset of coordinates, creating a row- and column-sparse signal in
-$\mMstar$ that spectral methods fail to exploit because they weight all
-$n^2$ entries equally. %TODO: this is a bit of an odd way to describe the situation. I have always thought about the issue being that spectral methods are orthogonally invariant. Can you reconcile these two views?
+$\mMstar$ that spectral methods cannot exploit.
+The underlying reason is that the spectral estimator is orthogonally
+invariant: replacing $\mM$ with $\mO\mM\mO^\top$ for any $\mO \in \bbO_n$
+leaves its spectrum and subspace angles unchanged, so the estimator cannot
+distinguish a coherent signal from an incoherent rotation of it.
+Equivalently, in the standard basis the spectral decomposition weights all
+$n^2$ entries of $\mM$ on equal footing, ignoring the fact that the bulk of
+the signal in $\mMstar$ is supported on a small block of rows and columns.
+%TODO: this is a bit of an odd way to describe the situation. I have always thought about the issue being that spectral methods are orthogonally invariant. Can you reconcile these two views?
 This suggests that the $\mu$-dependence in
 Equation~\eqref{eq:ch2:spectral-upper} is a shortcoming of the spectral
 estimator rather than a fundamental limit.

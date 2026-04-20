@@ -487,13 +487,16 @@
   \hspace*{2em}\parbox[t]{0.85\textwidth}{\CommitteeMembers}
 \end{titlepage}
 
-\clearpage
-\thispagestyle{empty}
-\vspace*{\fill}
-\begin{center}
-  \DedicationText
-\end{center}
-\vspace*{\fill}
+% Optional dedication page --- omitted in the current draft.
+% To include a dedication, uncomment the block below and set
+% \DedicationText in the metadata section near the top of this file.
+%\clearpage
+%\thispagestyle{empty}
+%\vspace*{\fill}
+%\begin{center}
+%  \DedicationText
+%\end{center}
+%\vspace*{\fill}
 
 \hypersetup{pageanchor=true}
 \frontmatter
@@ -509,14 +512,60 @@ Thank the people and organizations who supported your work.
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-Replace this text with your dissertation abstract. ProQuest prefers an abstract of no
-more than 350 words, and if your program requires an abstract inside the dissertation
-it should appear in the preliminary pages and be listed in the table of contents.
+
+% NOTE: ProQuest enforces a 350-word limit on dissertation abstracts.
+% Keep the text below under 350 words; the current draft sits at ~339.
+
+Latent structure provides a unifying framework in modern statistics and
+machine learning: complex high-dimensional observations are modeled
+through lower-dimensional geometric objects, recovered by spectral
+decompositions or extracted from the internal representations of deep
+neural networks.
+Their utility hinges on how faithfully they reflect this latent
+structure, which statistical theory aims to characterize. This
+dissertation develops fine-grained theory, estimation, and
+interpretation for latent space embeddings along three lines.
+
+The first concerns entrywise recovery from a single noisy matrix.
+A recurring obstacle is coherence---the extent to which eigenvectors concentrate on a small set of entries. 
+The classical spectral estimator carries an intrinsic coherence-dependent error bound.
+On the upper-bound side, new concentration inequalities for bilinear forms of powers of
+heteroscedastic noise matrices identify precisely when standard
+spectral perturbation bounds admit coherence-free improvements, and a
+two-phase estimator attains coherence-free entrywise error in the
+high-signal regime. On the lower-bound side, improved minimax lower
+bounds establish coherence as a fundamental statistical barrier in the
+low-signal regime.
+
+The second concerns multiple symmetric weighted networks across
+groups or conditions, each modeled as a shared low-rank structure
+plus a node-sparse, condition-specific perturbation. A three-stage procedure---spectral initialization,
+semidefinite programming for support recovery, and debiased
+refinement---attains minimax-optimal rates for both entrywise
+estimation of the shared signal and detection of node-level
+perturbations. Multiple observations confer a qualitative benefit
+beyond variance reduction: paired treatment observations remove the
+near-homoscedasticity assumption required in the single-observation
+regime.
+
+The third concerns in-context learning in transformers through the lens of representation geometry, where models
+exhibit two inference modes: recognizing trained tasks and adapting
+to novel ones. Recent interpretability work has identified
+\emph{task vectors} that steer this behavior, but without a rigorous
+account of how the training distribution shapes their geometry.
+Training small transformers on synthetic latent-task data, we show
+that both modes coexist: in-distribution Bayesian retrieval via
+convex combinations of task vectors, and out-of-distribution
+extrapolative learning in a subspace nearly orthogonal to the
+task-vector subspace. Across these settings, the central
+object is a latent geometric representation whose local behavior
+admits fine-grained statistical characterization.
 
 \mainmatter
 \pagenumbering{arabic}
 
 \chapter{Introduction}
+\label{ch:intro}
 \input{chapters/01-introduction}
 
 \chapter{Coherence-Free Entrywise Estimation of Eigenvectors}
