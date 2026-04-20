@@ -310,7 +310,7 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 
 % ------ Slide: Combined Homo + Hetero Noise ----------------------------------
 \begin{frame}{Coherence-aware Eigenvector Estimation}
-
+%TODO: fix spacing 
 \vspace{0.4em}
 {\setbeamercolor{setupbanner}{fg=BlueTOL, bg=TealTOL!12}%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.8ex,leftskip=1.0ex,rightskip=1.0ex]{setupbanner}
@@ -635,6 +635,7 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
 % ------ Slide: In-Context Learning --------------------------------------------
 \begin{frame}[t]{In-Context Learning}
 %TODO: fix spacing
+%TODO: explain more about what no weight updates means, make distinction between weights and activations
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body}
 {\small \textbf{Abstraction.}\; Let $f_k$ denote a mapping.
 The model reads $T$ demonstrations and predicts the output for a query
@@ -712,6 +713,10 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 
 % ------ Slide: E2 Setup -------------------------------------------------------
 \begin{frame}[t]{In-Context Linear Regression}
+
+%TODO: use latent variable instead of latent
+
+%TODO: explain here we have three experiments, here we look at one of them
 
 \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
 {\small
@@ -827,6 +832,9 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
 
 % ------ Slide: Three Experiments ----------------------------------------------
 \begin{frame}{Three Synthetic Experiments}
+
+%TODO: give more details about how training proceed, like training from scratch
+%TODO: make how many training examples etc are used 
 
   \begin{itemize}
     \item A \textbf{task} is a latent variable $z \in \gZ$ that determines the data-generating distribution~$p_z$. 
@@ -1167,6 +1175,7 @@ Two steps from the ANOVA decomposition:
 \]
 \vspace{-1.6em}
 
+%TODO: explain that the plots correspond to the three experiments
 ($\hat{\vtheta}_k$: sample mean over held-out sequences with latent task~$k$;
 $\alpha_{t,k}$ derived analytically from the data-generating process.)
 }
@@ -1243,6 +1252,8 @@ and predictably steer model output?}
 \includegraphics[width=0.85\textwidth]{injection_simplex_combined.png}
 \end{center}
 
+
+%TODO: explain the colors of the plots
 \vspace{-10pt}
 \begin{columns}[T]
 \column{0.45\textwidth}
@@ -1486,6 +1497,7 @@ This setting lets us ask how these two inference modes are related geometrically
 \end{beamercolorbox}
 \end{columns}
 
+%TODO: use overprint to improve it
 \only<3->{%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.4ex,leftskip=0.7ex,rightskip=0.7ex]{block body alerted}
 {\scriptsize

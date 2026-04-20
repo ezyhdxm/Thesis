@@ -12,6 +12,8 @@
 
 Hello everyone, and thank you all for being here. Today I'll present my dissertation, *Latent Space Embeddings*. We'll briefly cover the *Fine-Grained Theory* and *Estimation* parts, and then focus most of the talk on the *Interpretation* side. Let's get started.
 
+%TODO: give a high level intro at title page
+
 ---
 
 
@@ -25,7 +27,7 @@ Hello everyone, and thank you all for being here. Today I'll present my disserta
 Embedding methods are everywhere in modern data analysis. At a high level, an embedding is a way of representing complex data, such as networks or natural language, as vectors, so that the important latent structure is captured geometrically.
 
 These methods fall, very roughly, into two camps: linear embeddings and nonlinear embeddings. 
-On the linear side, the unifying theme is a signal-plus-noise model, where computing the embedding reduces to recovering an eigenspace or singular subspace of an observed matrix. 
+On the linear side, the unifying theme is a signal-plus-noise model, where computing the embedding reduces to %TODO: improve the phrase an eigenspace or singular subspace of an observed matrix. 
 On the nonlinear side, we have many powerful and widely used methods, but because they are learned through complex optimization, usually highly nonconvex, they are much harder to analyze rigorously.
 
 ---
