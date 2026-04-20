@@ -504,32 +504,38 @@ So empirically, it suggests that the two modes operate in near orthogonal subspa
 
 ## Slide 23 — Can M2 Stay in a Small Subspace?
 
+*Time estimate: ~1 minute 45 seconds (cumulative: 39:00)*
+
 **Script draft**
 
-We would like to know if we can get some quantitative results for the near orthogonal geometry of the two modes. 
-This slide gives an informal negative answer. Suppose I try to force the M2 representations into some subspace \(S\) of dimension \(k^\star\). The theorem says that if the latent task variation has effective rank \(d_0\), and \(k^\star\) is too small relative to \(d_0\), then the representation must stay a nontrivial distance away from \(S\). So unless the underlying latent variation is already genuinely low-dimensional, M2 cannot be confined to a small task subspace.
+Now we want to back up the empirical near-orthogonality with a quantitative result.
+The high-level message of the theorem on this slide is simple: if the task-subspace dimension \(k_\star\) is small relative to the latent degrees of freedom \(d_0\), then M2 representations cannot fit inside that subspace.
 
-The interpretation is straightforward. M1 can be implemented by interpolating among memorized task vectors, because it only needs a finite set of anchors. M2 is different: it has to represent variation across the latent space itself. In the latent Markov setting, for example, that means variation across the full state simplex, not just along a few stored directions.
+To make this precise, we look at the limiting hidden representation \(\mu_\star(z)\), defined as the long-context limit of the hidden state given a latent task \(z\) and a fixed token \(a_\star\).
+Under mild regularity conditions on the decoder that maps the representation to the predicted distribution \(\hat p\), a packing argument gives a lower bound on the worst-case distance between \(\mu_\star(z)\) and any candidate subspace \(\mathcal{S}\) of dimension \(k_\star\).
+The second term in the bound decays geometrically in the ratio \(d_0 / k_\star\), so as long as the latent degrees of freedom exceed the task-subspace dimension, M2 has to leave any small task subspace.
 
-**Transition**
+As a concrete example, in the latent Markov experiment we have \(d_0 = S - 1\), where \(S\) is the number of hidden states. So once the chain has even a moderate number of states, M2 cannot be implemented inside any small task subspace.
 
-The final main result tests this geometric separation causally.
+This is not yet as strong as a true orthogonality statement, but it gives a partial theoretical answer that mirrors what we just saw empirically.
 
 ---
 
 ## Slide 24 — Causal Double Dissociation
 
+*Time estimate: ~1 minute 30 seconds (cumulative: 40:30)*
+
 **Script draft**
 
-Here we intervene on two different subspaces: the majority-task subspace associated with M1, and a near-orthogonal subspace associated with M2. Then we measure how much each intervention hurts performance on majority, OOD, and minority tasks.
+Finally, we close the loop with a causal check on the role of each subspace.
+We intervene on two subspaces at intermediate layers: the majority-task subspace tied to M1, and the near-orthogonal subspace identified for M2. Then we measure how the loss changes on majority, OOD, and minority tasks.
 
-The pattern is a clean double dissociation. Removing the majority-task subspace selectively hurts majority-task inference, while leaving OOD and minority performance comparatively intact. Removing the orthogonal subspace does the opposite: it selectively hurts OOD and minority performance while leaving majority-task inference much less affected.
+The table reports the relative loss degradation as a percentage, so a larger number means more damage to performance.
+The pattern is a clean double dissociation.
+Removing the majority-task subspace inflates the majority-task loss across the three experiments, while OOD and minority losses are barely touched.
+Removing a few selected directions in the near-orthogonal subspace does the opposite: OOD and minority losses jump significantly, while majority-task performance moves only a few percent.
 
-This is strong causal evidence that the two inference modes are implemented in distinct geometric components of the representation, rather than one simply being a noisier version of the other.
-
-**Transition**
-
-Let me close by summarizing the main message of Part II and the broader takeaway of the thesis.
+This is strong causal evidence that the two inference modes are implemented in distinct geometric components of the representation.
 
 ---
 
@@ -537,13 +543,31 @@ Let me close by summarizing the main message of Part II and the broader takeaway
 
 **Script draft**
 
-The main message of Part II is that hidden representation geometry gives a useful gray-box account of in-context learning. First, task vectors provide a principled way to represent latent tasks, and their geometry explains Bayesian task retrieval, or M1. Second, extrapolative task learning, or M2, is supported by a near-orthogonal subspace that becomes important as task diversity increases. Third, the transition between these modes behaves like a phase transition, and the geometry of hidden states makes that transition visible.
 
-Stepping back to the thesis as a whole, the connecting thread is that ideas from linear embedding theory, like subspaces, projections, orthogonality, and phase transitions, continue to organize how we think about nonlinear learned representations. The mathematics is very different, but the geometric viewpoint remains surprisingly powerful.
+Let me close by summarizing the main message of Part II and the broader takeaway of the thesis.
+
+The main message of Part II is that hidden representation geometry gives a useful gray-box account of in-context learning. 
+
 
 Thank you very much. I’m happy to take questions.
 
 ---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Backup / Q&A Notes
 
