@@ -101,7 +101,6 @@ against Algorithm~\ref{alg:ch2:rank-one} using the same experimental setup
 as Section~\ref{subsec:ch2:num-rankone}, with $\vustar$ generated via the
 Bernoulli scheme and $n$ ranging from $3000$ to $22000$.
 
-\enlargethispage{3\baselineskip}
 Figure~\ref{fig:app:ch2:amp} shows that
 Algorithm~\ref{alg:ch2:rank-one} (orange) achieves substantially smaller
 $d_\infty$ error than both the spectral estimator (blue) and the
@@ -111,18 +110,13 @@ recovery, where small $\ell_2$ error does not imply small entrywise error.
 
 \begin{figure}[H]
   \centering
-  \begin{minipage}[c]{0.4\linewidth}
-    \centering
-    \imgalt[width=\linewidth]{neurips2024/figs/amp_ec.png}%
-      {Log-log line plot comparing entrywise estimation error versus dimension n for three methods under Gaussian noise: approximate message passing (green), spectral estimator (blue), and Algorithm 1 (orange), at three coherence levels. Algorithm 1 achieves the lowest error with no visible coherence dependence. AMP performs worst due to its mean-field assumption.}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.55\linewidth}
-    \caption{Estimation error under $d_\infty$ as a function of $n$, by AMP
-    (green), the leading eigenvector (blue), and
-    Algorithm~\ref{alg:ch2:rank-one} (orange), for
-    $\sqrt{n}\|\vustar\|_\infty$ equal to $3n^{1/3}$ (solid), $3n^{1/4}$
-    (dashed), or $3n^{1/5}$ (dotted) under Gaussian noise. Each data point
-    is the mean of $30$ independent trials.}
-    \label{fig:app:ch2:amp}
-  \end{minipage}
+  \imgalt[width=0.5\linewidth]{neurips2024/figs/amp_ec.png}%
+    {Log-log line plot comparing entrywise estimation error versus dimension n for three methods under Gaussian noise: approximate message passing (green), spectral estimator (blue), and Algorithm 1 (orange), at three coherence levels. Algorithm 1 achieves the lowest error with no visible coherence dependence. AMP performs worst due to its mean-field assumption.}
+  \caption{Estimation error under $d_\infty$ as a function of $n$, by AMP
+  (green), the leading eigenvector (blue), and
+  Algorithm~\ref{alg:ch2:rank-one} (orange), for
+  $\sqrt{n}\|\vustar\|_\infty$ equal to $3n^{1/3}$ (solid), $3n^{1/4}$
+  (dashed), or $3n^{1/5}$ (dotted) under Gaussian noise. Each data point
+  is the mean of $30$ independent trials.}
+  \label{fig:app:ch2:amp}
 \end{figure}
