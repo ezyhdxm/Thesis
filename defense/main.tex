@@ -710,25 +710,79 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 %TODO: explain the model a more
 
 % ------ Slide: E2 Setup -------------------------------------------------------
-\begin{frame}[t]{In-Context Linear Regression}
+% ------ Slide: Three Synthetic Settings (E2, then E1, E3) --------------------
+\begin{frame}[t]{In-Context Learning: Three Synthetic Settings}
 
-%TODO: use latent variable instead of latent
-
-%TODO: explain here we have three experiments, here we look at one of them
-
-\only<1-2>{%
+% Step 1 (overlay 1+): introduce the linear-regression setup (E2).
 \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
 {\small
-\textbf{\color{BlueTOL}Setup (E2).}\;
+\textbf{\color{BlueTOL}Setup (\texttt{E2}).}\;
 A task $f_k$ is parameterized by $\vw_k \in \R^{D}$, with observations
 $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 }
 \end{beamercolorbox}
 
-\medskip}%
 \pause
+\smallskip
 
-\begin{exampleblock}{Pretraining data}
+% Step 2 (overlay 2+): generalize to first-order Markov sequences and reveal E1, E3.
+\begin{center}
+{\footnotesize\color{BlueTOL!75}\itshape
+Beyond $(\vx,\, f(\vx))$ pairs, we also consider settings where the latent task $z$ induces a first-order Markov sequence:\;
+$\Pr(s_{t+1} \mid z,\, s_{\le t}) = \Pr(s_{t+1} \mid z,\, s_t)$.\par}
+\end{center}
+
+\smallskip
+
+\begin{columns}[T,onlytextwidth]
+\column{0.485\textwidth}
+\begin{block}{Setup (\texttt{E1}: biased dice)}
+\begin{minipage}[t][1.9cm][t]{\linewidth}
+{\small
+\textbf{Task:}\; $\vp_k \in \Delta^5$.
+
+\smallskip
+\textbf{Observation:}\; $s_t \overset{\text{iid}}{\sim} \mathrm{Multinomial}(\vp_k)$.
+
+\smallskip
+{\footnotesize \emph{Sample:}\; \texttt{3,\, 1,\, 6,\, 2,\, 4,\, 4,\, 5,\, 1,\, 3,\, 6,\, \ldots}}
+}
+\end{minipage}
+\end{block}
+
+\column{0.485\textwidth}
+\begin{block}{Setup (\texttt{E3}: Markov chains)}
+\begin{minipage}[t][1.9cm][t]{\linewidth}
+{\small
+\textbf{Task:}\; transition kernel $\mP_k \in [0,1]^{S\times S}$.
+
+\smallskip
+\textbf{Observation:}\; $s_{t+1} \sim \mathrm{Multinomial}((\mP_k)_{s_t,:})$.
+
+\smallskip
+{\footnotesize \emph{Sample:}\; \texttt{A,\, B,\, B,\, A,\, B,\, A,\, A,\, B,\, B,\, A,\, \ldots}}
+}
+\end{minipage}
+\end{block}
+\end{columns}
+
+\pause
+\medskip
+
+% Step 3 (overlay 3+): unified latent-variable terminology covering all three.
+\begin{beamercolorbox}[rounded=true, sep=5pt]{block body alerted}
+{\small
+\textbf{\color{BrownTOL}Unified view.}\;
+In each setting, the sequence distribution $\Pr(s_{1:T})$ is specified by a \emph{latent variable} (the \textbf{task}) $z \in \gZ$ that fully determines the conditional law $\Pr(s_{1:T} \mid z)$. Concretely, $z = \vw_k$ for \texttt{E2}, $\vp_k$ for \texttt{E1}, $\mP_k$ for \texttt{E3}.
+}
+\end{beamercolorbox}
+
+\end{frame}
+
+% ------ Slide: Linear Regression --- Pretraining and Loss --------------------
+\begin{frame}[t]{In-Context Linear Regression: Pretraining and Loss}
+
+\begin{exampleblock}{Pretraining data (\texttt{E2})}
 {\small
 \textbf{Once:} draw a fixed pool $\gZ_{\mathrm{train}} := \{\vw_1,\dots,\vw_K\}$ with $\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
 
@@ -740,9 +794,9 @@ $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 \pause
 \smallskip
 
-% Overlay swap: <3> = population loss; <4> = training procedure; <5> = optimal next-token characterization
+% Overlay swap: <2> = population loss; <3> = training procedure; <4> = optimal next-token characterization
 \begin{minipage}[t][3.4cm][t]{\textwidth}
-\only<3>{%
+\only<2>{%
 {\small
 \textbf{Population pretraining loss:}
 \vspace{-0.3em}
@@ -756,7 +810,7 @@ $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 
 \noindent where the sequence is tokenized as $s_1, s_2, \ldots$ with $s_{2t-1} = \vx_t$ and $s_{2t} = y_t$, and $\texttt{TF}_\Psi(s_{1:2t-2}, \vx_t)$ is the transformer's prediction for $y_t$ from the $t-1$ prior demonstrations and the current query.
 }}%
-\only<4>{%
+\only<3>{%
 \begin{beamercolorbox}[rounded=true, sep=4pt]{block body alerted}
 {\small
 \textbf{\color{BrownTOL}Training $\Psi$} (online mini-batch optimization with AdamW):
@@ -774,7 +828,7 @@ $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 }
 \end{beamercolorbox}
 }%
-\only<5>{%
+\only<4>{%
 {\setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
 \setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body alerted}
@@ -793,13 +847,13 @@ admits a closed-form expression for any prior on $\vw$, giving us a clean \textb
 \smallskip
 \begin{center}
 {\footnotesize\color{BlueTOL!70}\itshape
-Two natural priors on $\vw$ $\Rightarrow$ two Bayes-optimal predictors $\Rightarrow$ two inference modes \,(next slide).\par}
+Two natural priors on $\vw$ $\Rightarrow$ two Bayes-optimal predictors $\Rightarrow$ two inference modes.\par}
 \end{center}
 }%
 \end{minipage}
 
 % Population-loss reminder pinned at the bottom while the training block is shown.
-\only<4>{%
+\only<3>{%
 \vspace{-0.3em}
 \begin{center}
 {\small\color{BlueTOL!85}\textbf{minimizing}\;
@@ -812,7 +866,7 @@ $L(\Psi) \;=\; \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!\Bigl[\tfrac{1}{T}\tex
 % ------ Slide: Two Modes from Two Priors --------------------------------------
 \begin{frame}[t]{Two Modes from Two Priors on $\vw$}
 
-\only<1-3>{%
+\only<1-2>{%
 \begin{exampleblock}{Pretraining data generation (recap)}
 {\footnotesize
 Pool $\gZ_{\mathrm{train}} = \{\vw_1,\dots,\vw_K\}$ with
@@ -821,7 +875,7 @@ Each sequence samples $\vw \sim \mathrm{Uniform}(\gZ_{\mathrm{train}})$ and gene
 $(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon_t)$ for $t = 1,\dots,T$.
 }
 \end{exampleblock}}%
-\only<4>{%
+\only<3>{%
 {\setbeamercolor{block title alerted}{fg=white, bg=PurpleTOL}%
 \setbeamercolor{block body alerted}{fg=BlueTOL, bg=PurpleTOL!10}%
 \begin{alertblock}{Key Questions}
@@ -838,7 +892,7 @@ Prior literature reveals that the model implements these two modes \citep{ravent
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 
-\onslide<2->{%
+\onslide<1->{%
 \begin{alertblock}{Mode \texttt{M1} --- Bayesian task retrieval}
 {\footnotesize
 \textbf{Prior = empirical pool} (discrete):
@@ -863,7 +917,7 @@ $\Pr(\vw) = \tfrac{1}{K}\textstyle\sum_{k=1}^{K}\delta_{\vw_k}$.
 
 \column{0.49\textwidth}
 
-\onslide<3->{%
+\onslide<2->{%
 \begin{block}{Mode \texttt{M2} --- Extrapolative task learning}
 {\footnotesize
 \textbf{Prior = generative distribution} (continuous):
@@ -882,72 +936,6 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
 \end{block}}%
 
 \end{columns}
-
-\end{frame}
-
-% ------ Slide: Three Experiments ----------------------------------------------
-\begin{frame}{Three Synthetic Experiments}
-
-%TODO: give more details about how training proceed, like training from scratch
-%TODO: make how many training examples etc are used 
-
-  \begin{itemize}
-    \item A \textbf{task} is a latent variable $z \in \gZ$ that determines the data-generating distribution~$p_z$. 
-    \item  We train a small transformer on sequences drawn from a
-    mixture of $K$ tasks and study its hidden representations.
-  \end{itemize}
-
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.25}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{llll}
-\toprule
-\textbf{Experiment} & \textbf{Latent $z$} & \textbf{Generation of $z$} & \textbf{Observation} \\
-\midrule
-\texttt{E1}: Biased dice
-  & $\vp \in \Delta^5$
-  & $\vp \sim \mathrm{Dir}(\boldsymbol{1}_6)$
-  & $s_t \overset{\text{iid}}{\sim} \mathrm{Multinomial}(\vp)$ \\
-\texttt{E2}: Linear regression
-  & $\vw \in \R^6$
-  & $\vw \sim \mathcal{N}(\boldsymbol{0},\,\boldsymbol{I}_6)$
-  & Pairs $(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon)$ \\
-\texttt{E3}: Markov chains
-  & $\mP \in [0,1]^{S\times S}$ (kernel)
-  & Rows $\mP_{i,:} \overset{\text{iid}}{\sim} \mathrm{Dir}(\alpha\,\boldsymbol{1}_S)$
-  & $s_{t+1} \sim \mathrm{Multinomial}(\mP_{s_t,:})$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\only<1>{%
-\begin{exampleblock}{Sample sequences (\texttt{E1} and \texttt{E3})}
-{\footnotesize
-\textbf{\texttt{E1}} -- rolls of die $\vp$:\;
-\texttt{3,\, 1,\, 6,\, 2,\, 4,\, 4,\, 5,\, 1,\, 3,\, 6,\, \ldots}
-
-\smallskip
-\textbf{\texttt{E3}} -- states from kernel
-$\mP_k = \bigl(\begin{smallmatrix}
-  0.2 & 0.8 \\[2pt]
-  0.7 & 0.3
-\end{smallmatrix}\bigr)$:\;
-\texttt{A,\, B,\, B,\, A,\, B,\, A,\, A,\, B,\, B,\, A,\, \ldots}
-}
-\end{exampleblock}}%
-\only<2>{%
-\begin{exampleblock}{Shared structure}
-In all three experiments, given $z$, the process is \textbf{first-order
-Markov}: $p(s_{t+1}\mid z, s_{\le t}) = p(s_{t+1}\mid z, s_t)$.
-Context compresses into a \emph{belief} about $z$ --- this is the key
-structural condition.
-
-\smallskip
-{\small \texttt{E1}: categorical/finite tokens;\;
-\texttt{E2}: continuous, Gaussian;\;
-\texttt{E3}: structured, sequential.}
-\end{exampleblock}}%
 
 \end{frame}
 
