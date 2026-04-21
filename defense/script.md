@@ -231,21 +231,35 @@ As we'll see, this Markov structure has strong geometric consequences for the hi
 
 ## Slide 12 — In-Context Linear Regression
 
-*Time estimate: ~1 minute 45 seconds (cumulative: 18:50)*
+*Time estimate: ~2 minutes 30 seconds (cumulative: 19:35)*
 
 **Script draft**
 
 Let's now look at a concrete example, in-context linear regression.
-Here a task is a noisy linear function. 
+Here a task is a noisy linear function.
 It's parameterized by a \(D\)-dimensional weight vector \(w\), and each observation \(y\) is generated as shown, subject to Gaussian noise.
 
 For the pretraining data, at the start of training we sample a fixed pool of \(K\) tasks, drawn i.i.d. from a Gaussian distribution.
 We'll refer to those task weights as latents, since they are not directly observed and they determine the distribution of the training sequences.
 This terminology will also help us unify language across the various settings we consider later.
 For each training sequence, we sample one task uniformly from this pool and generate input-output pairs from the corresponding linear model.
-The transformer itself is trained from scratch on these sequences.
 
-The reason we like this setup is that, under this data-generating process, the Bayes-optimal next-token predictor can be characterized explicitly. 
+**Click — population pretraining loss appears.**
+
+For those of you not steeped in the in-context learning literature, let me make precise what objective the transformer is being trained to minimize.
+We write the sequence as tokens \(s_1, s_2, \ldots\), where the odd-indexed tokens are the inputs \(\vx_t\) and the even-indexed tokens are the outputs \(y_t\). So \(\mathtt{TF}_\Psi(s_{1:2t-2}, \vx_t)\) is the transformer's prediction for \(y_t\), given the \(t-1\) prior demonstrations and the current query \(\vx_t\).
+The population pretraining loss \(L(\Psi)\) is then the expected average per-position squared error across all \(T\) positions in the sequence, with the expectation taken jointly over the latent task, the inputs, and the noise.
+
+**Click — training procedure appears.**
+
+How do we actually minimize this loss? We train the parameters \(\Psi\) from scratch with online mini-batch optimization, specifically AdamW. Concretely:
+First, we initialize \(\Psi\) randomly.
+Then, at each step, we draw a fresh batch of \(B\) sequences from exactly the pretraining recipe above and descend along the empirical mean squared error \(\hat{L}_B(\Psi)\) on that batch — symbolically \(\Psi \leftarrow \mathrm{AdamW}(\Psi, \nabla_\Psi \hat{L}_B(\Psi))\), which I write as a generic AdamW update of \(\Psi\) using the batch gradient, rather than spelling out the moment-correction details.
+\(\hat{L}_B(\Psi)\) is just the per-position squared error averaged over the \(B\) sequences and the \(T\) positions, and as the batch grows it converges to the population loss \(L(\Psi)\). Because every step draws fresh sequences from the pretraining distribution, each sampled sequence is consumed in exactly one update.
+
+**Click — replace training procedure with the optimal-predictor remark.**
+
+The reason we like this setup is that, under this data-generating process, the Bayes-optimal next-token predictor can be characterized explicitly.
 So we have a clean ground truth to compare the model's behavior against.
 
 ---

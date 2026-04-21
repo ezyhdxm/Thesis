@@ -82,7 +82,7 @@
   Fine-Grained Theory, Estimation, and Interpretation}
 \author{Hao Yan}
 \institute{Department of Statistics\\University of Wisconsin--Madison}
-\date{PhD Defense, 29/04/2026}
+\date{PhD Defense, 04/29/2026}
 
 % Hook for the handout build to override beamer's overlay commands
 % so that all overlay content is shown at once.
@@ -289,14 +289,14 @@ $
 
 \column{0.46\textwidth}
 \begin{block}{Inferential target}
-\textbf{Goal:} recover $\mUstar$ via the leading eigenvectors $\hat{\mU}$ of $\mM$.
-
-\smallskip
-\textbf{Metric:} the $\ell_{2 \to \infty}$ norm
-\[
-  \|\hat{\mU} \mW - \mUstar\|_{2\to\infty}
-  = \max_{i} \|\ve_i^\top(\hat{\mU}\mW - \mUstar)\|_2
-\]
+\begin{itemize}
+  \item \textbf{Goal:} recover $\mUstar$ via the leading eigenvectors $\hat{\mU}$ of $\mM$.
+  \item \textbf{Metric:} the $\ell_{2 \to \infty}$ norm, $\mW \in \mathbb{O}_r$, 
+  \[
+    \|\hat{\mU} \mW - \mUstar\|_{2\to\infty}
+    = \max_{i} \|\ve_i^\top(\hat{\mU}\mW - \mUstar)\|_2
+  \]
+\end{itemize}
 \end{block}
 \end{columns}
 
@@ -636,6 +636,7 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
 \begin{frame}[t]{In-Context Learning}
 %TODO: fix spacing
 %TODO: explain more about what no weight updates means, make distinction between weights and activations
+\vspace{-0.2em}
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body}
 {\small \textbf{Abstraction.}\; Let $f_k$ denote a mapping.
 The model reads $T$ demonstrations and predicts the output for a query
@@ -654,18 +655,15 @@ Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}\qua
 $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 \end{beamercolorbox}
 \pause
-\smallskip
-{\setbeamercolor{postit}{fg=BrownTOL, bg=BrownTOL!12}%
-\begin{beamercolorbox}[rounded=true, sep=4pt, center]{postit}
-{\footnotesize ICL exhibits many \textbf{rich phenomena} that appear disjoint---we aim to build a \textbf{unified framework}.}
-\end{beamercolorbox}}
+\vspace{0.4em}
+\centerline{\footnotesize\color{BrownTOL} ICL exhibits many \textbf{rich phenomena} that appear disjoint---we aim to build a \textbf{unified framework}.}
+\vspace{-0.2em}
 \pause
-\vspace{-1.05em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \begin{exampleblock}{ICL as Bayesian inference \citep{xieexplanation}}
 \begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
-\vspace{-0.2em}
+\vspace{-0.3em}
 {\footnotesize
 \[
   \Pr(y \mid x_{T+1},\text{demo})
@@ -685,7 +683,7 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 \pause
 \begin{alertblock}{Markov structure (given the task)}
 \begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
-\vspace{0.5em}
+\vspace{0.4em}
 {\footnotesize For a prompt sequence $s_1, s_2, \ldots, s_t$,
 \[
   \Pr(s_{t+1}\mid f_k,\, s_{\le t}) \;=\; \Pr(s_{t+1}\mid f_k,\, s_t)
@@ -700,7 +698,7 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 \end{alertblock}
 
 \end{columns}
-
+\vspace{0.2em}
 {\footnotesize\centering
 \textbf{Two pillars of our framework:}
 \textbf{\color{BlueTOL}Bayesian inference} (over tasks)
@@ -718,6 +716,7 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 
 %TODO: explain here we have three experiments, here we look at one of them
 
+\only<1-2>{%
 \begin{beamercolorbox}[rounded=true, sep=5pt]{block body}
 {\small
 \textbf{\color{BlueTOL}Setup (E2).}\;
@@ -726,31 +725,87 @@ $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 }
 \end{beamercolorbox}
 
-\medskip
+\medskip}%
 \pause
 
 \begin{exampleblock}{Pretraining data}
 {\small
-\textbf{At the beginning of training:} draw a fixed set of $K$ tasks
-$\gZ_{\mathrm{train}} := \{\vw_1,\dots,\vw_K\}$ with
-$\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
+\textbf{Once:} draw a fixed pool $\gZ_{\mathrm{train}} := \{\vw_1,\dots,\vw_K\}$ with $\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
 
 \smallskip
-\textbf{During training, for each training sequence:}
-\begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}
-  \item Sample a task $\vw \sim \mathrm{Uniform}(\gZ_{\mathrm{train}})$.
-  \item Generate $(\vx_1, y_1, \ldots, \vx_T, y_T)$ with $y_t = \vx_t^\top \vw + \varepsilon_t$.
-\end{enumerate}
+\textbf{Each sequence:} sample $\vw \sim \mathrm{Unif}(\gZ_{\mathrm{train}})$, then generate $(\vx_t,\, y_t)_{t=1}^{T}$ with $y_t = \vx_t^\top \vw + \varepsilon_t$.
 }
 \end{exampleblock}
-\pause
-{\footnotesize We train the transformer from scratch by gradient descent (AdamW). Each sampled sequence appears only once during training.}
 
 \pause
-\medskip
-\begin{itemize}
-  \item Under this data generating process, we can precisely characterize the optimal next token prediction $\Pr(y_{T+1} | \mX_{1:T}, \vy_{1:T}, \vx_{T+1})$ given the ICL prompt $\mX_{1:T}, \vy_{1:T}, \vx_{T+1}$.
-\end{itemize}
+\smallskip
+
+% Overlay swap: <3> = population loss; <4> = training procedure; <5> = optimal next-token characterization
+\begin{minipage}[t][3.4cm][t]{\textwidth}
+\only<3>{%
+{\small
+\textbf{Population pretraining loss:}
+\vspace{-0.3em}
+\[
+  L(\Psi)
+  \;=\;
+  \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!
+  \Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\texttt{TF}_\Psi(s_{1:2t-2},\,\vx_t) - y_t\bigr)^{2}\Bigr],
+\]
+\vspace{-0.6em}
+
+\noindent where the sequence is tokenized as $s_1, s_2, \ldots$ with $s_{2t-1} = \vx_t$ and $s_{2t} = y_t$, and $\texttt{TF}_\Psi(s_{1:2t-2}, \vx_t)$ is the transformer's prediction for $y_t$ from the $t-1$ prior demonstrations and the current query.
+}}%
+\only<4>{%
+\begin{beamercolorbox}[rounded=true, sep=4pt]{block body alerted}
+{\small
+\textbf{\color{BrownTOL}Training $\Psi$} (online mini-batch optimization with AdamW):
+\begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parsep{0pt}
+  \item Initialize $\Psi$ randomly.
+  \item At each step, draw a fresh batch of $B$ sequences $\{s_{1:2T}^{(b)}\}_{b=1}^{B}$ from the recipe above and descend along the empirical loss:
+  \vspace{-0.3em}
+  \begin{align*}
+    \Psi &\;\leftarrow\; \mathrm{AdamW}\!\bigl(\Psi,\; \nabla_{\!\Psi}\hat{L}_B(\Psi)\bigr), \\[-0.2em]
+    \hat{L}_B(\Psi) &\;=\; \tfrac{1}{B\,T}\textstyle\sum_{b,t}\bigl(\texttt{TF}_\Psi(s_{1:2t-2}^{(b)},\,\vx_t^{(b)}) - y_t^{(b)}\bigr)^{2}
+    \;\xrightarrow[B\to\infty]{}\; L(\Psi).
+  \end{align*}
+  \vspace{-1.6em}
+\end{enumerate}
+}
+\end{beamercolorbox}
+}%
+\only<5>{%
+{\setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
+\setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
+\begin{beamercolorbox}[rounded=true, sep=6pt]{block body alerted}
+{\small
+\textbf{\color{TealTOL}Why we like this setup.}\;
+Under this data-generating process, the \textbf{Bayes-optimal next-token predictor}
+\[
+  \Pr(y_{T+1} \mid \mX_{1:T},\, \vy_{1:T},\, \vx_{T+1})
+\]
+\vspace{-1.4em}
+
+admits a closed-form expression for any prior on $\vw$, giving us a clean \textbf{ground truth} to compare the model's behavior against.
+}
+\end{beamercolorbox}}
+
+\smallskip
+\begin{center}
+{\footnotesize\color{BlueTOL!70}\itshape
+Two natural priors on $\vw$ $\Rightarrow$ two Bayes-optimal predictors $\Rightarrow$ two inference modes \,(next slide).\par}
+\end{center}
+}%
+\end{minipage}
+
+% Population-loss reminder pinned at the bottom while the training block is shown.
+\only<4>{%
+\vspace{-0.3em}
+\begin{center}
+{\small\color{BlueTOL!85}\textbf{minimizing}\;
+$L(\Psi) \;=\; \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!\Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\texttt{TF}_\Psi(s_{1:2t-2}, \vx_t) - y_t\bigr)^{2}\Bigr]$\par}
+\end{center}
+}%
 
 \end{frame}
 
@@ -1454,131 +1509,136 @@ This setting lets us ask how these two inference modes are related geometrically
 \begin{columns}[T,onlytextwidth]
 \column{0.485\textwidth}
 \centering
-{\scriptsize \textbf{E2 (Linear regression)}}\\[0pt]
-\includegraphics[width=0.62\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
+{\footnotesize \textbf{E2 (Linear regression)}}\\[1pt]
+\includegraphics[width=0.88\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
 
 \column{0.485\textwidth}
 \centering
-{\scriptsize \textbf{Qwen2.5-7B (layer 20)}}\\[0pt]
-\includegraphics[width=0.62\linewidth]{real_llm_traj_l20.png}
+{\footnotesize \textbf{Qwen2.5-7B (layer 20)}}\\[1pt]
+\includegraphics[width=0.88\linewidth]{real_llm_traj_l20.png}
 \end{columns}
 
-\vspace{0.2em}
-\begin{columns}[T,onlytextwidth]
-% --- Step 1: experiment setup -------------------------------------------------
-\column{0.485\textwidth}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.45ex,leftskip=0.7ex,rightskip=0.7ex]{block body}
-\begin{minipage}[t][2.65cm][t]{\dimexpr\linewidth-1.4ex\relax}
-{\scriptsize
-\textbf{1.\ Setup.}
-\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item<1-> \textbf{Majority tasks.} \emph{E2:} 3 regression weights $\vw_k$ used at training. \emph{Qwen2.5-7B (layer 20):} en$\to$fr, antonyms, present$\to$past.
-  \item<1-> \textbf{OOD tasks.} \emph{E2:} fresh $\vw\notin\gZ_{\mathrm{train}}$ from the same Gaussian prior. \emph{Qwen2.5-7B:} held-out unnatural transformations.
-  \item<1-> For each task $k$ and context length $t$, average $\vh_t$ across many sequences with that task to get $\bar{\vh}_t^{(k)}$.
+\vspace{0.9em}
+
+% Three sequential overlays follow the script:
+%   <1> Construction (build the plot, define majority tasks as vertices)
+%   <2> Majority (M1) observation
+%   <3> OOD (M2) observation
+\only<1>{%
+\vfill
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body}
+{\small
+\textbf{How the plot is built.}
+\begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
+  \item \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
+  \item \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
+  \item \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
 \end{itemize}
 }
-\end{minipage}
 \end{beamercolorbox}
+\vfill}%
 
-% --- Step 2: how the plot is built -------------------------------------------
-\column{0.485\textwidth}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.45ex,leftskip=0.7ex,rightskip=0.7ex]{block body}
-\begin{minipage}[t][2.65cm][t]{\dimexpr\linewidth-1.4ex\relax}
-\only<2->{%
-{\scriptsize
-\textbf{2.\ Construction.}
-\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item<2-> Vertices ($\star$): task vectors $\hat{\vtheta}_k$ (held-out conditional means); $S=\mathrm{span}\{\hat{\vtheta}_k\}$. Dashed triangle $=$ simplex of $\hat{\vtheta}_k$ (a 2D rendering of $S$).
-  \item<2-> Project $\bar{\vh}_t^{(k)}$ onto $S$ by \emph{unconstrained} least squares: $\boldsymbol{\beta}_t = \arg\min_{\lambda\in\R^K}\|\bar{\vh}_t^{(k)}-\boldsymbol{\mu}_t-\sum_j\lambda_j\hat{\vtheta}_j\|^2$.
-  \item<2-> Curves trace $\boldsymbol{\beta}_t$ vs.\ context $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
-\end{itemize}
-}}
-\end{minipage}
-\end{beamercolorbox}
-\end{columns}
-
-%TODO: use overprint to improve it
-\only<3->{%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.4ex,leftskip=0.7ex,rightskip=0.7ex]{block body alerted}
-{\scriptsize
-\textbf{3.\ What we see.}
-\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item<3-> \textbf{Majority (\Mone).} Blue paths start near the centroid (uniform prior) and walk toward the true task vertex as $t$ grows, with $R^2$ grows substantially (around 0.6) --- mirroring Bayesian inference: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
-  \item<4-> \textbf{OOD (\Mtwo).} Red projections stay near the centroid with small $R^2$ (small markers) $\Rightarrow$ OOD hidden states live largely orthogonal to $S$ and cannot be represented in the task-vector basis. Qwen2.5-7B shows the same qualitative split.
+\only<2>{%
+\vfill
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
+{\small
+\textbf{Majority tasks (\Mone).}
+\begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
+  \item Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
+  \item Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
+  \item Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
 \end{itemize}
 }
-\end{beamercolorbox}}
+\end{beamercolorbox}
+\vfill}%
+
+\only<3>{%
+\vfill
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
+{\small
+\textbf{OOD tasks (\Mtwo)} \emph{(E2:} fresh $\vw\notin\gZ_{\mathrm{train}}$;\, \emph{Qwen2.5-7B:} held-out unnatural transformations\emph{)}.
+\begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
+  \item Red projections stay near the centroid; $R^2$ stays small (small markers).
+  \item $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
+  \item Qwen2.5-7B shows the same qualitative split on selected language tasks.
+\end{itemize}
+}
+\end{beamercolorbox}
+\vfill}%
 
 \end{frame}
 
 % ------ Slide: Two Modes, Two Subspaces ---------------------------------------
 \begin{frame}[t]{Can \texttt{M2} Stay in a Small Subspace?}
 
-\vspace{-0.5em}
+\vspace{-0.4em}
 
-\begin{columns}[T,onlytextwidth]
-\column{0.56\textwidth}
-
-{\setlength{\fboxsep}{0.6ex}\setlength{\fboxrule}{0.4pt}%
+% --- High-level message banner (always visible) ------------------------------
+{\setlength{\fboxsep}{0.7ex}\setlength{\fboxrule}{0.4pt}%
 \noindent\fcolorbox{TealTOL!55}{TealTOL!8}{%
   \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-    \footnotesize\textit{\textcolor{TealTOL!70!black}{Intuition:} if the task subspace dimension $k_\star$ is small relative to the latent degrees of freedom $d_0$, then \Mtwo\ representations \emph{cannot} live inside that subspace.}%
+    \footnotesize\textit{\textcolor{TealTOL!70!black}{High-level message:} if the task-subspace dimension $k_\star$ is small compared to the latent degrees of freedom $d_0$, then \Mtwo\ representations \emph{cannot} fit inside that subspace.}%
   }%
 }}
 
-\medskip
+\smallskip
+
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
 
 \begin{block}{Informal theorem: distance lower bound}
-{\scriptsize
-Let $\mathcal{S}$ be a subspace with $\dim(\mathcal{S})=k_\star$, fix a token $a_{\star}$, and define the limiting cell-mean representation
-\[
-\vmu_\star(z)\;:=\;\lim_{t\to\infty}\E[\vh_t\mid z,a_\star].
-\]
+{\footnotesize
+\textbf{Limiting hidden rep.}\;
+$\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E[\vh_t \mid z,\,a_\star]$ \;(latent $z$, fixed token $a_\star$).
+
+\smallskip
+\textbf{Under mild regularity on the decoder $\hat \vp$}
+{\scriptsize\textcolor{BlueTOL!60}{(Lipschitz \& bounded; decoding error $\delta$; latent rank $d_0:=\operatorname{rank}\nabla_z\vp(z_0)$)}},
+a packing argument gives, for any subspace $\mathcal{S}$ with $\dim\mathcal{S}=k_\star$:
 \pause
-\textbf{Assumptions} (on a neighborhood $U\ni z_0$):
-\begin{itemize}\setlength\itemsep{2pt}\setlength\topsep{1pt}\setlength\parskip{0pt}
-  \item \emph{Lipschitz decoding} \textcolor{BrownTOL}{\scriptsize[regularity]}: $\|\hat \vp(z)-\hat \vp(z')\|_2 \le L\,\|\vmu_\star(z)-\vmu_\star(z')\|_2$ for $z,z'\in U$.
-  \item \pause \emph{Boundedness} \textcolor{BrownTOL}{\scriptsize[regularity]}: $\{\vmu_\star(z):z\in U\}$ is bounded.
-  \item \pause \emph{Decoding error}: $\delta := \sup_{z\in U}\|\hat \vp(z)-\vp(z)\|_2$.
-  \item \pause \emph{Latent rank}: $d_0 := \operatorname{rank}\nabla_z \vp(z_0)$.
-\end{itemize}
-\pause
+
 \smallskip
 \setlength{\fboxsep}{4pt}\setlength{\fboxrule}{0.4pt}
-\noindent\hfill\textbf{Then}\quad$\displaystyle\boxed{\;
+\centerline{$\displaystyle\boxed{\;
   \sup_{z\in U}\;\mathrm{dist}\bigl(\vmu_\star(z),\mathcal{S}\bigr)
   \;\ge\; \frac{c - \delta}{L}
-  \;-\; \frac{C}{2^{d_0/k_\star}-1}
-\;}$\hfill\null
+  \;-\; \underbracket[0.4pt]{\frac{C}{2^{d_0/k_\star}-1}}_{\textcolor{BrownTOL}{\text{decays geometrically in }d_0/k_\star}}
+\;}$}
+\smallskip
 }
 \end{block}
-
 
 \column{0.40\textwidth}
 \pause
 
-\begin{exampleblock}{Interpretation}
-\begin{itemize}\setlength\itemsep{2pt}
-  \item \textbf{\Mone}: interpolate among memorized task vectors.
-  \item \textbf{\Mtwo}: requires a subspace at least as large as the latent degrees of freedom $d_0$.
-  \item Concretely in latent Markov (\texttt{E3}), $d_0=S-1$: variation along the whole state simplex, not just one stored task direction.
-\end{itemize}
-\end{exampleblock}
-
-\pause
-\begin{alertblock}{Answer to the question}
-  Only if the relevant latent variation is already low-dimensional.
-  If not, \Mtwo must leave any small learned task subspace.
+% --- Punch line: brown alert style emphasizes the key insight ---------------
+\begin{alertblock}{Interpretation}
+{\footnotesize
+As soon as $d_0 > k_\star$, the second term shrinks $\Rightarrow$ the bound stays bounded away from $0$, so \Mtwo\ \emph{must leave} any small task subspace.
+}
 \end{alertblock}
+
+% Manual gap to bottom-align Concrete with the Informal theorem block.
+\vspace{0.23cm}
+\pause
+\begin{exampleblock}{Concrete: latent Markov (\texttt{E3})}
+{\footnotesize
+$d_0 = S-1$, with $S$ the number of hidden states. Even a moderate $S$ rules out any small candidate task subspace.
+}
+\end{exampleblock}
 
 \end{columns}
 
-%\medskip
-%\pause
-%\begin{alertblock}{Testable prediction}
-%Suppressing one subspace should impair its mode while largely %sparing the
-%other.
-%\end{alertblock}
+\medskip
+\pause
+% --- Bottom line: teal override bookends the high-level message banner -----
+{\setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
+ \setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
+\begin{alertblock}{Bottom line}
+{\footnotesize
+Not full orthogonality, but a \textbf{partial theoretical answer} that mirrors the empirical near-orthogonality from the previous slide.
+}
+\end{alertblock}}
 
 \end{frame}
 
