@@ -13,6 +13,7 @@
 \usepackage{amsfonts, graphicx, ifthen}
 \usepackage{multirow}
 \usepackage{booktabs}
+\usepackage{colortbl}
 \usepackage{arydshln}
 \usepackage{xspace}
 \usepackage{natbib}
@@ -640,7 +641,7 @@ layer~$\ell$ is called a \textbf{hidden representation} --- the
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body}
 {\small \textbf{Abstraction.}\; Let $f_k$ denote a mapping.
 The model reads $T$ demonstrations and predicts the output for a query
-$x_{T+1}$ --- with \textbf{no weight updates}:
+$x_{T+1}$
 \vspace{-0.3em}
 \[
   \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
@@ -1193,84 +1194,126 @@ $\beta_{t,k}\approx\Pr(z{=}k\mid s_{\le t})$ ---
 simplex weights track the Bayesian posterior.
 }
 \end{beamercolorbox}
-\vspace{-0.5em}
-\onslide<2->{%
-{\small\textbf{Test:} compare the fitted simplex coefficients $\beta_{t,k}$ against the
-exact Bayesian posterior $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$.}
-}
 
+\only<1-4>{%
 \medskip
 
-\onslide<3->{%
-{\setbeamercolor{computebox}{fg=BlueTOL, bg=BrownTOL!10}%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.6ex,leftskip=0.8ex,rightskip=0.8ex]{computebox}
-{\footnotesize
-\textbf{\color{BrownTOL}How is $\beta_{t,k}$ computed?}\;
-Two steps from the ANOVA decomposition:
-\textbf{(1)} estimate each task vector as a held-out conditional mean;
-\textbf{(2)} project the centered hidden state onto the resulting simplex.
-\vspace{-0.3em}
-\[
-  \underbrace{\hat{\vtheta}_k \;=\; \widehat{\E}\bigl[\vh_t-\boldsymbol{\mu}_t \,\big|\, z{=}k\bigr]}_{\text{1.\ estimate task vectors}}
-  \;\;\Longrightarrow\;\;
-  \underbrace{\boldsymbol{\beta}_t \;=\; \arg\min_{\lambda \in \Delta^{K-1}}
-  \bigl\| \,\vh_t - \boldsymbol{\mu}_t - {\textstyle\sum_k}\lambda_k\,\hat{\vtheta}_k\, \bigr\|^2}_{\text{2.\ project onto simplex}}
-\]
-\vspace{-1.6em}
+{\footnotesize\textbf{\color{BrownTOL}How is $\beta_{t,k}$ computed?}\;
+Two steps from the ANOVA decomposition.}
 
-%TODO: explain that the plots correspond to the three experiments
-($\hat{\vtheta}_k$: sample mean over held-out sequences with latent task~$k$;
-$\alpha_{t,k}$ derived analytically from the data-generating process.)
-}
-\end{beamercolorbox}}
-}
-\vspace{-6pt}
-\onslide<4->{%
+\vspace{2pt}
+
 \begin{center}
-\includegraphics[width=0.8\linewidth]{beta_alpha_traj_c3_l9_t3_simplex.png}
+\begin{tikzpicture}[
+  every node/.style={font=\footnotesize},
+  stepbox/.style={rounded corners=4pt, inner xsep=7pt, inner ysep=6pt,
+                  text width=0.42\textwidth, align=left},
+  badge/.style={circle, draw=white, text=white,
+                font=\bfseries\footnotesize, inner sep=1.2pt, minimum size=1.4em},
+]
+\node[stepbox, fill=BlueTOL!6, draw=BlueTOL!45,
+      visible on=<2->] (s1) {%
+  \textbf{\color{BlueTOL}Estimate task vectors}
+  \par\vspace{4pt}
+  \centerline{$\displaystyle
+    \hat{\vtheta}_k \;=\; \widehat{\E}\bigl[\vh_t-\boldsymbol{\mu}_t \,\big|\, z{=}k\bigr]
+  $}
+  \par\vspace{6pt}
+  {\scriptsize Held-out conditional mean of the centered hidden state, given latent task~$k$.}
+};
+
+\node[badge, fill=BlueTOL, visible on=<2->] at (s1.north west) {1};
+
+\node[stepbox, fill=BrownTOL!8, draw=BrownTOL!45,
+      right=14pt of s1, visible on=<3->] (s2) {%
+  \textbf{\color{BrownTOL}Project onto simplex}
+  \par\vspace{4pt}
+  \centerline{$\displaystyle
+    \boldsymbol{\beta}_t \;=\; \arg\min_{\lambda \in \Delta^{K-1}}
+    \bigl\| \vh_t - \boldsymbol{\mu}_t - {\textstyle\sum_k}\lambda_k\,\hat{\vtheta}_k \bigr\|^2
+  $}
+  \par\vspace{6pt}
+  {\scriptsize Closest non-negative convex combination of $\{\hat{\vtheta}_k\}$ to the centered $\vh_t$.}
+};
+
+\node[badge, fill=BrownTOL, visible on=<3->] at (s2.north west) {2};
+
+\draw[-{Stealth[length=6pt,width=5pt]}, line width=1.2pt, BlueTOL!70,
+      visible on=<3->]
+  (s1.east) -- (s2.west);
+\end{tikzpicture}
 \end{center}
 
-\vspace{-8pt}
-{\footnotesize \textbf{Takeaway:} simplex coefficients $\beta_{t,k}$ (\textbf{markers})
-closely track the Bayesian posterior $\alpha_{t,k}$ (\textbf{dashed}) as context grows.}
+\vspace{-2pt}
+\onslide<4->{%
+{\scriptsize\color{black!60}Compare against the exact Bayesian posterior
+$\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$, derived analytically from the data-generating process.}
 }
+}% end \only<1-4>
+
+\only<5>{%
+\vspace{2pt}
+
+{\scriptsize\textbf{\color{BrownTOL}Reading the plot.}\;
+Three panels = experiments \texttt{E1} (biased dice), \texttt{E2} (linear
+regression), \texttt{E3} (Markov chains).
+Each panel uses $K{=}3$ candidate tasks (one color per task) with the
+sequence drawn from task~1;\;
+\tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt,dashed] (0,0)--(0.4,0);\,$\alpha_k$
+exact posterior\,/\,
+\tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt] (0,0)--(0.18,0) node[circle,fill=BlueTOL,inner sep=1.1pt]{}--(0.36,0);\,$\beta_k$
+recovered coefficients.}
+
+\vspace{2pt}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth]{beta_alpha_traj_c3_l9_t3_simplex.png}
+\end{center}
+
+\vspace{-2pt}
+
+\begin{beamercolorbox}[rounded=true, sep=4pt]{block body}
+{\footnotesize\textbf{\color{BlueTOL}Takeaway.}\;
+Across all three settings, $\beta_{t,k}$ tracks $\alpha_{t,k}$\,---\,the
+hidden-state geometry encodes the Bayesian posterior.}
+\end{beamercolorbox}
+}% end \only<5>
 
 \end{frame}
 
 % ------ Slide: Causal Intervention --------------------------------------------
 \begin{frame}[t]{Beyond Correlation: Causal Intervention}
 
+\vspace{-6pt}
+\only<1>{%
 {\footnotesize Prior experiments are correlational.
 Can we \emph{intervene} on the task-vector subspace
-and predictably steer model output?}
-\vspace{-7pt}
+and predictably steer model output?}\par\vspace{2pt}
 \begin{center}
 \tikz[baseline=(rec.base)]{
   \node[fill=RustTOL!6, draw=RustTOL!40, rounded corners=4pt,
-        inner xsep=6pt, inner ysep=3pt,
-        text width=0.92\textwidth, font=\footnotesize] (rec) {
+        inner xsep=6pt, inner ysep=4pt,
+        text width=0.94\textwidth, font=\footnotesize] (rec) {
     \textbf{\color{RustTOL}Recall (to test causally):}\quad
     \texttt{P2}\;$\vh_t{\approx}\boldsymbol{\mu}_t
       + \sum_k\beta_{t,k}\vtheta_k + \vnu_{s_t}$;\;
-    \texttt{P3}\;$\beta_{t,k}{\approx}\Pr(z{=}k\mid s_{\le t})$.\\
+    \texttt{P3}\;$\beta_{t,k}{\approx}\Pr(z{=}k\mid s_{\le t})$.\\[2pt]
     If these govern computation, forcing
     $\boldsymbol{\beta}_t\mapsto\boldsymbol{\alpha}^*$ should make
     the output behave as if the posterior were~$\boldsymbol{\alpha}^*$.
   };
 }
-\end{center}
-
-\onslide<2->{%
-\vspace{-12pt}
+\end{center}}%
+\only<2->{%
 \begin{center}
 \tikz[baseline=(intv.base)]{
   \node[fill=BlueTOL!6, draw=BlueTOL!40, rounded corners=5pt,
-        inner xsep=7pt, inner ysep=5pt,
-        text width=0.92\textwidth, font=\footnotesize] (intv) {
+        inner xsep=7pt, inner ysep=3pt,
+        text width=0.94\textwidth, font=\footnotesize] (intv) {
     \textbf{\color{BlueTOL}Intervention.}\;
     Choose target posterior $\boldsymbol{\alpha}^*\in\Delta^{K-1}$;
     swap the task-subspace component of~$\vh_t$:
-    \vspace{-0.4em}
+    \vspace{-0.7em}
     \[
       \vh_t \;\longmapsto\;
       \vh_t
@@ -1279,45 +1322,47 @@ and predictably steer model output?}
       \;+\;\underbrace{{\textstyle\sum_k}\,\alpha^*_k\,\hat\vtheta_k
         }_{\substack{\text{inject our}\\\text{target belief}}}
     \]
-    \vspace{-1.0em}
+    \vspace{-1.4em}
     \par\noindent
     \textbf{\color{BlueTOL}Prediction:}\;
     $\hat p(s_{t+1}) \approx
       \sum_k \alpha^*_k\;\Pr(s_{t+1}\mid z{=}k,\, s_t).$
   };
 }
-\end{center}
-}
+\end{center}}%
 
 \onslide<3->{%
-\vspace{-11pt}
+\vspace{-2pt}
+% Per-experiment headers, aligned over the three triangle pairs.
+% The figure occupies 0.98\textwidth; the colorbar on the right takes ~7%,
+% so the three pairs span ~0.91\textwidth starting at the left edge.
+{\footnotesize\centering
+\hbox to 0.98\textwidth{%
+  \hbox to 0.305\textwidth{\hss\textbf{\texttt{E1}}\,:\;biased dice\hss}%
+  \hbox to 0.305\textwidth{\hss\textbf{\texttt{E2}}\,:\;linear regression\hss}%
+  \hbox to 0.305\textwidth{\hss\textbf{\texttt{E3}}\,:\;Markov chain\hss}%
+  \hfill}\par}
+\vspace{-2pt}
 \begin{center}
-\includegraphics[width=0.85\textwidth]{injection_simplex_combined.png}
+\includegraphics[width=0.98\textwidth]{injection_simplex_combined.png}
 \end{center}
 
-
-%TODO: explain the colors of the plots
-\vspace{-10pt}
-\begin{columns}[T]
-\column{0.45\textwidth}
-\hfill
-{\footnotesize
-\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.0}%
-\begin{tabular}{@{}lccc@{}}
-\toprule
- & \textbf{KL (\texttt{E1})} & \textbf{KL (\texttt{E3})} & \textbf{RMSE (\texttt{E2})} \\
-\midrule
-Unsteered & $0.11$ & $0.23$ & $2.8$ \\
-Steered & $\mathbf{0.03}$ & $\mathbf{0.06}$ & $\mathbf{1.1}$ \\
-\bottomrule
-\end{tabular}}\hfill\null
-
-\column{0.5\textwidth}
+\vspace{-8pt}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.5ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
 {\scriptsize
-\textbf{Unsteered:} $\vh_t$ untouched; output uses model's own~$\beta_{t,k}$.\\[1pt]
-\textbf{Steered:} task component swapped to~$\boldsymbol{\alpha}^*$.\\[1pt]
-Both predictions vs.\ $\sum_k\alpha^*_k\Pr(\cdot\mid z{=}k,s_t)$}
-\end{columns}
+\textbf{How to read.}
+\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}\setlength\leftmargini{1.2em}
+  \item \textbf{Triangle} $=$ target-posterior simplex over $K{=}3$ tasks (corners $\alpha^*_1,\alpha^*_2,\alpha^*_3$); each point is a target $\boldsymbol{\alpha}^*$.
+  \item \textbf{Color} $=$ gap to target mixture $\sum_k\alpha^*_k\Pr(\cdot\mid z{=}k,s_t)$ (KL for \texttt{E1}/\texttt{E3}, RMSE for \texttt{E2}): \emph{light} $=$ small, \emph{dark} $=$ large.
+  \item \textbf{Pairs:} \textbf{Unsteered} (model's own $\beta_{t,k}$)\; vs.\; \textbf{Steered} ($\boldsymbol{\alpha}^*$ injected).
+\end{itemize}}
+\end{beamercolorbox}
+
+\vspace{-2pt}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.5ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+{\footnotesize\textbf{\color{BlueTOL}Takeaway.}\;
+Steered triangles are \emph{uniformly} lighter than unsteered, across the entire simplex and all three settings $\Rightarrow$ causal support for \texttt{P2}\,(interpolation) and \texttt{P3}\,(alignment).}
+\end{beamercolorbox}
 }
 
 \end{frame}
@@ -1325,41 +1370,34 @@ Both predictions vs.\ $\sum_k\alpha^*_k\Pr(\cdot\mid z{=}k,s_t)$}
 % ------ Slide: Mode M2 — Extrapolative Task Learning -------------------------
 \begin{frame}[t]{Mode \texttt{M2}: Extrapolative Task Learning}
 
-\begin{alertblock}{From \texttt{M1} to \texttt{M2}}
+\begin{block}{Recall: what is \texttt{M2}?}
 {\footnotesize
-For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs
-retrieval (\Mone); as $K$ grows, knowing every tasks seems infeasible
-and a second mode (\Mtwo) must emerge.}
-\end{alertblock}
-
-\pause
-
-\begin{block}{Empirical evidence of \texttt{M2}}
-{\footnotesize
-Greater task diversity pushes the model toward \textbf{context-based task learning}, not pure retrieval:
-\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item \texttt{E1}: matches an empirical \emph{unigram};
-  \item \texttt{E2}: close to \textbf{ridge regression}
-        \citep{raventos2023pretraining, lu2025asymptotic};
-  \item \texttt{E3}: matches an empirical \emph{bigram}
-        \citep{edelman2024evolution, park2025competition}.
+\Mtwo $=$ \textbf{context-based task inference}: instead of retrieving a
+memorized task identity, the model performs Bayesian inference using
+the \emph{true generative distribution on}~$z$ as the prior.
+\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
+  \item<2-> \textbf{Functional form} — the Bayes-optimal predictor under that prior:
+  \texttt{E1} $\to$ empirical \emph{unigram};\;
+  \texttt{E2} $\to$ \textbf{ridge regression}
+  \citep{raventos2023pretraining, lu2025asymptotic};\;
+  \texttt{E3} $\to$ empirical \emph{bigram}
+  \citep{edelman2024evolution, park2025competition}.
+  \item<3-> \textbf{Payoff} — \Mtwo predicts for \emph{any} $\vw\in\gZ$,
+  not only the memorized $\vw_k\in\gZ_{\mathrm{train}}$
+  $\Rightarrow$ \textbf{OOD generalization}, which \Mone (a mixture of memorized $\vw_k$'s) cannot reach.
 \end{itemize}
 }
 \end{block}
-\pause
-{\setbeamercolor{block title}{fg=white, bg=GreenTOL}%
-\setbeamercolor{block body}{fg=BlueTOL, bg=GreenTOL!10}%
-\begin{block}{Out-of-distribution (OOD) tasks}
+
+\onslide<4->{%
+\begin{alertblock}{From \texttt{M1} to \texttt{M2}: controlled by task diversity~$K$}
 {\footnotesize
-\begin{itemize}
-  \item A task $\vw \notin \gZ_{\mathrm{train}}$ is \textbf{OOD}:
-  \Mone can only mix memorized $\vw_k \in \gZ_{\mathrm{train}}$
-  (cannot reach OOD~$\vw$), whereas \Mtwo can in principle predict
-  for any $\vw \in \gZ$ via Bayesian extrapolation.
-  \item The mode \Mtwo thus leads to OOD generalization. 
-\end{itemize}
-}
-\end{block}}
+For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs
+retrieval (\Mone); as $K$ grows, knowing every task individually becomes
+infeasible and the model must switch to \Mtwo.\;
+\textbf{Next:} can we see this switch empirically?}
+\end{alertblock}}
+
 \end{frame}
 
 % ------ Slide: Phase Transition -----------------------------------------------
@@ -1508,51 +1546,45 @@ This setting lets us ask how these two inference modes are related geometrically
 
 \vspace{0.9em}
 
-% Three sequential overlays follow the script:
-%   <1> Construction (build the plot, define majority tasks as vertices)
-%   <2> Majority (M1) observation
-%   <3> OOD (M2) observation
-\only<1>{%
-\vfill
+% Each block is shown across three overlays so its bullets reveal one at a time.
+%   <1-3>  Construction
+%   <4-6>  Majority tasks (M1)
+%   <7-9>  OOD tasks (M2)
+\only<1-3>{%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body}
 {\small
 \textbf{How the plot is built.}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
-  \item \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
-  \item \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
+  \item<1-> \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
+  \item<2-> \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
+  \item<3-> \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
 \end{itemize}
 }
-\end{beamercolorbox}
-\vfill}%
+\end{beamercolorbox}}%
 
-\only<2>{%
-\vfill
+\only<4-6>{%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
 {\small
 \textbf{Majority tasks (\Mone).}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
-  \item Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
-  \item Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
+  \item<4-> Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
+  \item<5-> Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
+  \item<6-> Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
 \end{itemize}
 }
-\end{beamercolorbox}
-\vfill}%
+\end{beamercolorbox}}%
 
-\only<3>{%
-\vfill
+\only<7-9>{%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
 {\small
 \textbf{OOD tasks (\Mtwo)} \emph{(E2:} fresh $\vw\notin\gZ_{\mathrm{train}}$;\, \emph{Qwen2.5-7B:} held-out unnatural transformations\emph{)}.
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item Red projections stay near the centroid; $R^2$ stays small (small markers).
-  \item $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
-  \item Qwen2.5-7B shows the same qualitative split on selected language tasks.
+  \item<7-> Red projections stay near the centroid; $R^2$ stays small (small markers).
+  \item<8-> $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
+  \item<9-> Qwen2.5-7B shows the same qualitative split on selected language tasks.
 \end{itemize}
 }
-\end{beamercolorbox}
-\vfill}%
+\end{beamercolorbox}}%
 
 \end{frame}
 
@@ -1646,20 +1678,23 @@ particular intermediate layers and measure how the resulting loss changes on
 \begin{block}{Relative loss degradation (\%)}
 \centering
 \smallskip
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.2}
 \setlength{\tabcolsep}{5pt}
 {\footnotesize
-\begin{tabular}{lccccccc}
+% Light shading colors for the two affected blocks (double dissociation)
+\definecolor{HitMaj}{RGB}{222,235,247}
+\definecolor{HitOrth}{RGB}{252,232,224}
+\begin{tabular}{l@{\hskip 1.4em}ccc@{\hskip 1.4em}ccc@{\hskip 1.4em}c}
 \toprule
 & \multicolumn{3}{c}{Remove majority-task subspace}
 & \multicolumn{3}{c}{Remove orthogonal subspace}
-& Rand. \\
+& Rand.\ orth. \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & orth. \\
+Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & \\
 \midrule
-\texttt{E1} & \textbf{211} & 12 & 14 & 4 & \textbf{96} & \textbf{103} & 3 \\
-\texttt{E3} & \textbf{132} & 13 & 11 & 2 & \textbf{100} & \textbf{107} & 3 \\
-\texttt{E2} & \textbf{84} & $-1$ & $-1$ & 3 & \textbf{85} & \textbf{84} & 2 \\
+\texttt{E1} & \cellcolor{HitMaj}\textbf{211} & 12 & 14 & 4 & \cellcolor{HitOrth}\textbf{96}  & \cellcolor{HitOrth}\textbf{103} & 3 \\
+\texttt{E3} & \cellcolor{HitMaj}\textbf{132} & 13 & 11 & 2 & \cellcolor{HitOrth}\textbf{100} & \cellcolor{HitOrth}\textbf{107} & 3 \\
+\texttt{E2} & \cellcolor{HitMaj}\textbf{84}  & $-1$ & $-1$ & 3 & \cellcolor{HitOrth}\textbf{85}  & \cellcolor{HitOrth}\textbf{84}  & 2 \\
 \bottomrule
 \end{tabular}
 }
@@ -1681,40 +1716,169 @@ other essentially \textbf{intact}:
 
 \end{frame}
 
-% ------ Slide: Ch5 Summary ----------------------------------------------------
-\begin{frame}[t]{Part II --- Summary}
+% ------ Slide: Synthesis Diagram ----------------------------------------------
+\begin{frame}[t]{Synthesis: One Framework, Many ICL Phenomena}
+
+\vspace{-4pt}
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\footnotesize, align=center},
+  phenbox/.style={rounded corners=4pt, inner xsep=4pt, inner ysep=4pt,
+                  fill=BlueTOL!8, draw=BlueTOL!55, line width=0.5pt,
+                  text width=3.7cm, minimum height=1.0cm},
+  verifiedbox/.style={rounded corners=4pt, inner xsep=4pt, inner ysep=4pt,
+                      fill=GreenTOL!10, draw=GreenTOL!60, line width=0.5pt,
+                      text width=3.7cm, minimum height=1.0cm},
+  futurebox/.style={rounded corners=4pt, inner xsep=4pt, inner ysep=4pt,
+                    fill=PurpleTOL!8, draw=PurpleTOL!60, line width=0.7pt, dashed,
+                    text width=3.7cm, minimum height=1.0cm},
+  framework/.style={rounded corners=7pt, inner sep=0pt,
+                    fill=RustTOL!6, draw=RustTOL!60, line width=1pt,
+                    text width=12.6cm, minimum height=2.1cm},
+  fwhead/.style={fill=RustTOL, text=white, font=\bfseries\small,
+                 rounded corners=4pt, inner xsep=8pt, inner ysep=2pt},
+  arr/.style={-{Stealth[length=5pt,width=5pt]}, line width=0.8pt},
+  arrlbl/.style={fill=white, inner xsep=2pt, inner ysep=0.5pt, font=\scriptsize},
+  % `overlay` keeps the labels OUT of the bounding box, so the rest of the
+  % picture (which is symmetric around x=0) is what gets centered on the slide.
+  sectlbl/.style={font=\scriptsize\itshape, anchor=east, align=right, overlay},
+  % Badge floats just outside the top-right corner so it never collides with the title text.
+  badge/.style={font=\bfseries\scriptsize, inner xsep=2.5pt, inner ysep=0.5pt,
+                rounded corners=2pt, circle, anchor=center},
+]
+% --- Left-margin section labels (single word so they fit within the slide) ---
+\node[sectlbl, text=BlueTOL!70]   at (-6.5,  3.05) {Phenomena};
+\node[sectlbl, text=RustTOL!80]   at (-6.5,  0.00) {Framework};
+\node[sectlbl, text=BlueTOL!70]   at (-6.5, -2.85) {Findings};
+
+% --- Top row: known phenomena ---
+\node[phenbox] (tv)  at (-4.5, 3.05) {%
+  \textbf{Task Vectors}\\
+  \scriptsize\citep{hendel2023context, todd2024function}};
+\node[phenbox] (bi)  at ( 0.0, 3.05) {%
+  \textbf{In-context Bayesian Inference}\\
+  \scriptsize posterior tracking on simplex};
+\node[phenbox] (ood) at ( 4.5, 3.05) {%
+  \textbf{OOD Generalization}\\
+  \scriptsize\citep{raventos2023pretraining}};
+
+% --- Middle: framework hub (header sits ABOVE the box, as a tab) ---
+\node[framework] (fw) at (0,0) {%
+  \vspace{4pt}
+  \begin{minipage}{12.3cm}\centering
+  Markov DGP\;$\Rightarrow$\;ANOVA decomposition\;\;
+  $\vh_t = \boldsymbol{\mu}_t + \vtheta_k + \vnu_a + \boldsymbol{\phi}_{k,a} + \boldsymbol{\varepsilon}_t$\\[3pt]
+  Properties \texttt{P0} (Stability)\,$\cdot$\,\texttt{P1} (Additivity)\,$\cdot$\,\texttt{P2} (Interpolation)\,$\cdot$\,\texttt{P3} (Alignment)\\[3pt]
+  Two modes:\; \Mone\;task-vector retrieval\; $\;\perp\;$\; \Mtwo\;extrapolative learning
+  \end{minipage}\vspace{4pt}};
+\node[fwhead, anchor=south] at ([yshift=-0.5pt]fw.north) {Hidden-State Statistical Framework};
+
+% --- Bottom row: 2 verified findings + 1 open future-work, aligned with top ---
+\node[verifiedbox] (cs) at (-4.5, -2.85) {%
+  \textbf{Causal Steering on Simplex}\\
+  \scriptsize works \emph{uniformly} for any $\boldsymbol{\alpha}^*$};
+\node[badge, fill=GreenTOL!75, text=white] at (cs.north east) {$\checkmark$};
+
+\node[verifiedbox] (lm) at ( 0.0, -2.85) {%
+  \textbf{Near-$\perp$ Geometry in Real LMs}\\
+  \scriptsize \Mone/\Mtwo subspaces hold in Qwen\,2.5-7B};
+\node[badge, fill=GreenTOL!75, text=white] at (lm.north east) {$\checkmark$};
+
+\node[futurebox] (ft) at ( 4.5, -2.85) {%
+  \textbf{\Mone$\leftrightarrow$\Mtwo Phase Transition}\\
+  \scriptsize observed empirically; theory open};
+\node[badge, fill=PurpleTOL, text=white] at (ft.north east) {?};
+
+% Coordinate above the framework header tab; used as start for upward arrows
+\coordinate (fwtop) at ([yshift=10pt]fw.north);
+
+% --- Upward arrows: framework -> phenomena (explains) ---
+% The middle arrow's label is shifted off-center so it does not collide with the header tab.
+\draw[arr, BlueTOL!70] (fwtop -| tv.south)  -- node[arrlbl, text=BlueTOL!90, pos=0.55] {\texttt{P0}+\texttt{P1}}             (tv.south);
+\draw[arr, BlueTOL!70] (fwtop -| bi.south)  -- node[arrlbl, text=BlueTOL!90, pos=0.62] {\texttt{P3} (alignment)}                (bi.south);
+\draw[arr, BlueTOL!70] (fwtop -| ood.south) -- node[arrlbl, text=BlueTOL!90, pos=0.55] {near-$\perp$ \Mtwo subspace}            (ood.south);
+
+% --- Downward arrows: framework -> findings ---
+\draw[arr, GreenTOL!70!black]    (fw.south -| cs.north) -- node[arrlbl, text=GreenTOL!70!black, pos=0.55]
+                                  {intervene on task subspace}    (cs.north);
+\draw[arr, GreenTOL!70!black]    (fw.south -| lm.north) -- node[arrlbl, text=GreenTOL!70!black, pos=0.55]
+                                  {scale to LLMs}                 (lm.north);
+\draw[arr, PurpleTOL!70, dashed] (fw.south -| ft.north) -- node[arrlbl, text=PurpleTOL!85, pos=0.55]
+                                  {\textbf{open} question}        (ft.north);
+\end{tikzpicture}
+
+\end{frame}
+
+% ------ Slide: Thesis Summary -------------------------------------------------
+\begin{frame}[t]{Summary}
 
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body}
-  We analyze in-context learning in transformers through the lens of hidden representation --- 
-A gray-box framework connecting training data, geometry and inference modes of the model.
+{\footnotesize Geometry of representations --- analyzed \textbf{exactly} in the linear regime, and \textbf{statistically} when the embedding is learned.}
 \end{beamercolorbox}
-
-\begin{enumerate}\setlength\itemsep{10pt}
-  \item<1-> \textbf{A principled framework unifies representation geometry and
-    generalization.}
-    Task vectors mathematically represent latent tasks; their geometry
-    characterizes two inference modes: Bayesian task retrieval (\Mone)
-    and extrapolative task learning (\Mtwo).
-  \item<2-> \textbf{Task-vector geometry governs Bayesian task retrieval.}
-    For ID sequences, the model infers latent tasks by adjusting task-vector
-    coefficients in hidden states, converging to the true task vector as
-    context grows.
-  \item<3-> \textbf{Near-orthogonal subspace governs extrapolative task learning.}
-    For OOD sequences, the model generalizes via context statistics encoded
-    in near-orthogonal subspaces, which emerge only at sufficient task diversity.
-\end{enumerate}
 
 \smallskip
-\only<4>{
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body alerted}
-  {\footnotesize \textbf{Connecting thread:} the same concepts from Part~I --- subspaces, orthogonality, projections, phase transitions --- provide the analysis backbone of nonlinear representations.}
-\end{beamercolorbox}
-}
-\only<5->{
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.75ex,leftskip=0.9ex,rightskip=0.9ex]{block body alerted}
-  \begin{center}{\Large\itshape Thank you!}\end{center}
-\end{beamercolorbox}
-}
+
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{block}{Part~I --- Linear embeddings}
+\begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}
+\vspace{0.4em}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{6pt}
+  \item Sharp $\ell_{2\to\infty}$ recovery guarantees
+        for spectral embeddings.
+  \item Coherence-aware estimators across noise
+        and multi-network settings.
+  \item Matching minimax bounds and phase-transition thresholds.
+\end{itemize}}
+\end{minipage}
+\end{block}
+
+\column{0.49\textwidth}
+{% Locally use brown-themed block to match Part II's color throughout the deck.
+\setbeamercolor{block title}{fg=white, bg=BrownTOL}%
+\setbeamercolor{block body}{fg=BlueTOL, bg=BrownTOL!8}%
+\begin{block}{Part~II --- Nonlinear ICL}
+\begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}
+\vspace{0.4em}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{6pt}
+  \item A statistical framework for the geometry of
+        hidden representations.
+  \item Two near-orthogonal inference modes:
+        retrieval (\Mone) and extrapolation (\Mtwo).
+  \item Causal predictions verified in synthetic settings
+        and a real LLM.
+\end{itemize}}
+\end{minipage}
+\end{block}}
+\end{columns}
+
+\vspace{1.4em}
+
+% Bridge: a separate teal accent (TealTOL is reserved in this deck for bridge messages
+% between Part I and Part II, see e.g. the "From Linear to Nonlinear" slide).
+\only<2>{%
+{\setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!12}%
+\setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.1ex,leftskip=1ex,rightskip=1ex]{block body alerted}
+{\footnotesize \textbf{\color{TealTOL!75!black}Connecting thread:}\;
+the same Part~I concepts --- \emph{subspaces, projections, orthogonality, phase transitions} ---
+form the analysis backbone for nonlinear representations in Part~II.}
+\end{beamercolorbox}}}
+
+% Final card: elegant centered TikZ node — restrained, not shouty.
+\only<3->{%
+\begin{center}
+\begin{tikzpicture}
+\node[fill=TealTOL!10, draw=TealTOL!75, line width=0.9pt,
+      rounded corners=8pt, inner xsep=18pt, inner ysep=8pt,
+      text width=0.45\textwidth, align=center] {%
+  {\LARGE\itshape\color{TealTOL!80!black}Thank you!}\\[0.2em]
+  {\footnotesize\color{BlueTOL!85!black}Questions are welcome.}
+};
+\end{tikzpicture}
+\end{center}}
 
 \end{frame}
 
