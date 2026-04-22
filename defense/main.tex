@@ -99,6 +99,8 @@
 % BLOCK 1: OPENING  (~5 min, slides 2–5)
 % ============================================================
 
+%TODO: pause the intro a bit more, explain what is embedding and where it is used.
+
 % ------ Slide: Embedding Methods — overlays for applications + two families ----
 \begin{frame}{Motivation: Embedding Methods}
 
@@ -315,7 +317,7 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 \vspace{0.4em}
 {\setbeamercolor{setupbanner}{fg=BlueTOL, bg=TealTOL!12}%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.8ex,leftskip=1.0ex,rightskip=1.0ex]{setupbanner}
-{\small \textbf{Coherence} $\mu = \tfrac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1,\tfrac{n}{r}]$ measures row concentration of $\mUstar$\,---\,naive spectral pays a $\sqrt{\mu}$ penalty under $\ell_{2\to\infty}$ norm.\;\emph{Can we improve it?}}
+{\small \textbf{Coherence} $\mu = \tfrac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1,\tfrac{n}{r}]$ measures row concentration of $\mUstar$\,---\,naive spectral estimator pays a $\sqrt{\mu}$ penalty under $\ell_{2\to\infty}$ norm.\;\emph{Can we improve it?}}
 \end{beamercolorbox}}
 
 \pause 
@@ -324,15 +326,15 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 \column{0.495\textwidth}
 
 \begin{block}{Homoscedastic noise {\scriptsize\citep{YanLev2024}}}
-\begin{minipage}[t][5.4cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\begin{minipage}[t][5.3cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 {\footnotesize
 \textbf{Signal:} $\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-1).\; \\
 \textbf{Noise:} $\mH_{ij}$ symmetric and ind subgaussian, var $\sigma^2$.\;\\
-\textbf{BBP:} $|\lstar|\!\approx\!\sigma\sqrt{n}$.}
+\textbf{BBP:} $|\lstar|\!\approx\!\sigma\sqrt{n}$.} %TODO: pause here to explain BBP.
 
 \smallskip
 \onslide<2->{%
-{\footnotesize\textcolor{GreenTOL}{$\blacktriangleright$ \textbf{Above BBP --- debiased estimator}}}
+{\footnotesize\textcolor{GreenTOL}{$\blacktriangleright$ \textbf{Above BBP: debiased estimator}}}
 \vspace{-0.3em}
 \[
   d_\infty(\vuhat, \vustar)
@@ -344,7 +346,7 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 
 \smallskip
 \onslide<3->{%
-{\footnotesize\textcolor{PurpleTOL}{$\blacktriangleright$ \textbf{Below BBP --- minimax lower bound}}}
+{\footnotesize\textcolor{PurpleTOL}{$\blacktriangleright$ \textbf{Below BBP: minimax lower bound}}}
 \vspace{-0.3em}
 \[
   \inf_{\hat{\mU}} \sup_{\mUstar}\; \dtti(\hat{\mU},\mUstar)
@@ -360,13 +362,13 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 
 \onslide<4->{%
 \begin{alertblock}{Heteroscedastic noise {\scriptsize\citep{yan2025improved}}}
-\begin{minipage}[t][5.4cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
+\begin{minipage}[t][5.3cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 {\footnotesize Independent $\mH_{ij}$;\;
 $\sigma^2\!=\!\max\operatorname{Var}(\mH_{ij})$,\;
 $L\!=\!\max|\mH_{ij}|$.}
 
 \vspace{1.5em}
-{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Key tool --- resolvent concentration}}}
+{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Key tool: resolvent concentration}}}
 \vspace{-0.2em}
 \[
   \vx^\top(\mH - z\mI)^{-1}\vy \;\;\text{via Neumann + moments.}
@@ -382,7 +384,7 @@ $L\!=\!\max|\mH_{ij}|$.}
 \vspace{-1.0em}}
 
 \smallskip
-{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Consequence}}\;\;sharp $\ell_{2\to\infty}$ eigenvector bounds with explicit, near-optimal $(\sigma,L,\mu)$ dependence.}
+{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Consequence}}\;\;sharp $\ell_{2\to\infty}$ eigenvector bounds with explicit, near-optimal $(\sigma,L,\mu)$-dependence.}
 \end{minipage}
 \end{alertblock}}
 
@@ -460,7 +462,7 @@ Define the row signal-to-noise ratio (weakest perturbed row vs.\ noise level $\s
 \vspace{0.3em}
 \begin{itemize}\setlength\itemsep{6pt}
   \item \textbf{Sub-BBP, high-coherence regime:} no estimator matches the lower bound; likely \emph{computationally hard}.
-  \item \textbf{Sharper resolvent control:} bypass Neumann truncation $\Rightarrow$ tighter $\kappa$ and eigengap dependence.
+  \item \textbf{Sharper resolvent control:} bypass Neumann truncation $\Rightarrow$ tighter condition number and eigengap dependence.
   \item \textbf{Beyond independence:} extend to noise matrices with \textbf{dependent entries}.
 \end{itemize}
 \vfill
@@ -779,6 +781,8 @@ In each setting, the sequence distribution $\Pr(s_{1:T})$ is specified by a \emp
 \end{beamercolorbox}
 
 \end{frame}
+
+%TODO: see if we can move the model and training part earlier 
 
 % ------ Slide: Linear Regression --- Pretraining and Loss --------------------
 \begin{frame}[t]{In-Context Linear Regression: Pretraining and Loss}
@@ -1350,7 +1354,7 @@ and predictably steer model output?}\par\vspace{2pt}
 \vspace{-8pt}
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.5ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
 {\scriptsize
-\textbf{How to read.}
+\textbf{How to read:}
 \begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}\setlength\parskip{0pt}\setlength\leftmargini{1.2em}
   \item \textbf{Triangle} $=$ target-posterior simplex over $K{=}3$ tasks (corners $\alpha^*_1,\alpha^*_2,\alpha^*_3$); each point is a target $\boldsymbol{\alpha}^*$.
   \item \textbf{Color} $=$ gap to target mixture $\sum_k\alpha^*_k\Pr(\cdot\mid z{=}k,s_t)$ (KL for \texttt{E1}/\texttt{E3}, RMSE for \texttt{E2}): \emph{light} $=$ small, \emph{dark} $=$ large.
@@ -1395,81 +1399,10 @@ the \emph{true generative distribution on}~$z$ as the prior.
 For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs
 retrieval (\Mone); as $K$ grows, knowing every task individually becomes
 infeasible and the model must switch to \Mtwo.\;
-\textbf{Next:} can we see this switch empirically?}
+This \Mone$\!\leftrightarrow\!$\Mtwo \textbf{phase transition} is observed
+empirically across all three experiments along the (training step,~$K$) plane
+\,(\textit{heatmaps in backup}).}
 \end{alertblock}}
-
-\end{frame}
-
-% ------ Slide: Phase Transition -----------------------------------------------
-\begin{frame}[t]{Phase Transition Between \texttt{M1} and \texttt{M2}}
-
-\vspace{-1.4em}
-\begin{center}
-\includegraphics[width=0.82\linewidth,trim=0 0 0 0,clip]{kl_transition_combined_logx.png}
-\end{center}
-
-\vspace{-0.6em}
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.5ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
-{\scriptsize
-\textbf{Panels} (L$\to$R): \texttt{E1}, \texttt{E2}, \texttt{E3}.\;
-\textbf{x}: training step (log);\;
-\textbf{y}: $\log_2 N_{\text{minor}}$ (task diversity);\;
-\textbf{color}: \textcolor{blue!70!cyan}{\textbf{blue}} $=$ \Mone,
-\textcolor{red!80!black}{\textbf{red}} $=$ \Mtwo,
-white $=$ phase boundary.}
-\end{beamercolorbox}
-
-\vspace{-0.2em}
-\begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\only<2->{
-\begin{block}{Setup}
-\begin{minipage}[t][2.7cm][t]{\dimexpr\linewidth-0.6em\relax}
-{\footnotesize
-Compare prediction $\hat \vp_t$ to the two idealized modes:
-\vspace{-0.3em}
-\[
-\mathrm{KL}_{\texttt{M}i} := \KL(\hat \vp_t \,\|\, \vp_t^{\texttt{M}i}),\;\; i\in\{1,2\}
-\]
-\vspace{-0.6em}
-\[
-\log\!\left(\tfrac{\mathrm{KL}_{\Mone}}{\mathrm{KL}_{\Mtwo}}\right)
-\begin{cases}
-< 0 &\Rightarrow \Mone\;(\text{retrieval})\\
-> 0 &\Rightarrow \Mtwo\;(\text{extrapolation})
-\end{cases}
-\]
-Each cell shows this log-ratio at a (step, $N_{\text{minor}}$), averaged over evaluation sequences; one panel per experiment.
-}
-\end{minipage}
-\end{block}
-}
-
-\column{0.49\textwidth}
-\only<3->{
-\begin{alertblock}{Interpretation}
-\begin{minipage}[t][2.7cm][t]{\dimexpr\linewidth-0.6em\relax}
-{\footnotesize
-\begin{itemize}\setlength\itemsep{0.25em}\setlength\topsep{0pt}\setlength\parskip{0pt}\leftskip=-0.6em
-  \item \textbf{Fix training step} (vertical slice): low diversity stays \textcolor{blue!70!cyan}{\textbf{blue}} (\Mone); raising $N_{\text{minor}}$ pushes the model into \textcolor{red!80!black}{\textbf{red}} (\Mtwo).
-  \item \textbf{Fix diversity} (horizontal slice): early in training the model is \textcolor{blue!70!cyan}{\textbf{blue}}; with more updates it crosses the white band into \textcolor{red!80!black}{\textbf{red}} (\Mtwo).
-  \item The crossover happens \textbf{earlier} for higher $N_{\text{minor}}$ \,$\Rightarrow$\, diagonal phase boundary.
-\end{itemize}
-}
-\end{minipage}
-\end{alertblock}
-}
-
-\end{columns}
-
-\vspace{0.2em}
-\only<4->{
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
-\footnotesize
-Could this \Mtwo regime still be just \emph{interpolation} inside a small
-\textbf{learned task subspace} $\mathcal{S}$?
-\end{beamercolorbox}
-}
 
 \end{frame}
 
@@ -1553,7 +1486,7 @@ This setting lets us ask how these two inference modes are related geometrically
 \only<1-3>{%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body}
 {\small
-\textbf{How the plot is built.}
+\textbf{How the plot is built:}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
   \item<1-> \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
   \item<2-> \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
@@ -1579,7 +1512,7 @@ This setting lets us ask how these two inference modes are related geometrically
 {\small
 \textbf{OOD tasks (\Mtwo)} \emph{(E2:} fresh $\vw\notin\gZ_{\mathrm{train}}$;\, \emph{Qwen2.5-7B:} held-out unnatural transformations\emph{)}.
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item<7-> Red projections stay near the centroid; $R^2$ stays small (small markers).
+  \item<7-> Red projections: $R^2$ stays small (small markers).
   \item<8-> $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
   \item<9-> Qwen2.5-7B shows the same qualitative split on selected language tasks.
 \end{itemize}
@@ -1587,6 +1520,9 @@ This setting lets us ask how these two inference modes are related geometrically
 \end{beamercolorbox}}%
 
 \end{frame}
+
+
+%TODO: strip minor from N_{\minor}
 
 % ------ Slide: Two Modes, Two Subspaces ---------------------------------------
 \begin{frame}[t]{Can \texttt{M2} Stay in a Small Subspace?}
@@ -1610,6 +1546,7 @@ This setting lets us ask how these two inference modes are related geometrically
 {\footnotesize
 \textbf{Limiting hidden rep.}\;
 $\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E[\vh_t \mid z,\,a_\star]$ \;(latent $z$, fixed token $a_\star$).
+%TODO: add more explanation to the limiting ...
 
 \smallskip
 \textbf{Under mild regularity on the decoder $\hat \vp$}
@@ -1659,60 +1596,6 @@ $d_0 = S-1$, with $S$ the number of hidden states. Even a moderate $S$ rules out
 Not full orthogonality, but a \textbf{partial theoretical answer} that mirrors the empirical near-orthogonality from the previous slide.
 }
 \end{alertblock}}
-
-\end{frame}
-
-% ------ Slide: Causal Double Dissociation (high-level) ------------------------
-\begin{frame}[t]{Causal Double Dissociation}
-
-\begin{exampleblock}{Idea}
-{\footnotesize
-We can \textbf{intervene} on each of the two subspaces (majority-task vs.\ near-orthogonal) at
-particular intermediate layers and measure how the resulting loss changes on
-\textbf{majority}, \textbf{OOD}, and \textbf{minority} tasks.
-}
-\end{exampleblock}
-
-\pause
-
-\begin{block}{Relative loss degradation (\%)}
-\centering
-\smallskip
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{5pt}
-{\footnotesize
-% Light shading colors for the two affected blocks (double dissociation)
-\definecolor{HitMaj}{RGB}{222,235,247}
-\definecolor{HitOrth}{RGB}{252,232,224}
-\begin{tabular}{l@{\hskip 1.4em}ccc@{\hskip 1.4em}ccc@{\hskip 1.4em}c}
-\toprule
-& \multicolumn{3}{c}{Remove majority-task subspace}
-& \multicolumn{3}{c}{Remove orthogonal subspace}
-& Rand.\ orth. \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & \\
-\midrule
-\texttt{E1} & \cellcolor{HitMaj}\textbf{211} & 12 & 14 & 4 & \cellcolor{HitOrth}\textbf{96}  & \cellcolor{HitOrth}\textbf{103} & 3 \\
-\texttt{E3} & \cellcolor{HitMaj}\textbf{132} & 13 & 11 & 2 & \cellcolor{HitOrth}\textbf{100} & \cellcolor{HitOrth}\textbf{107} & 3 \\
-\texttt{E2} & \cellcolor{HitMaj}\textbf{84}  & $-1$ & $-1$ & 3 & \cellcolor{HitOrth}\textbf{85}  & \cellcolor{HitOrth}\textbf{84}  & 2 \\
-\bottomrule
-\end{tabular}
-}
-\smallskip
-\end{block}
-
-\pause
-
-\begin{alertblock}{Double dissociation}
-{\footnotesize
-Removing one subspace hurts the corresponding inference mode while leaving the
-other essentially \textbf{intact}:
-\begin{itemize}\setlength\itemsep{2pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
-  \item Remove \textbf{majority-task subspace} $\Rightarrow$ hurts only \Mone/majority-task inference (left half).
-  \item Remove \textbf{orthogonal subspace} $\Rightarrow$ hurts only \Mtwo/OOD\,\&\,minority inference (right half).
-\end{itemize}
-}
-\end{alertblock}
 
 \end{frame}
 
@@ -1993,6 +1876,8 @@ form the analysis backbone for nonlinear representations in Part~II.}
   \end{beamercolorbox}
   
   \medskip
+
+  %TODO: explain the R2 more clearly.
   
   \textbf{Metric:} fit the interpolation model with simplex-constrained $\beta_{t,k}$ and report
   \[
@@ -2040,6 +1925,79 @@ Then there exist transformer layers on top of $\vh_t$ such that the model's pred
 
 \end{frame}
 
+
+% ------ Backup Slide: Phase Transition ---------------------------------------
+\begin{frame}[t]{Phase Transition Between \texttt{M1} and \texttt{M2}}
+
+\vspace{-1.4em}
+\begin{center}
+\includegraphics[width=0.82\linewidth,trim=0 0 0 0,clip]{kl_transition_combined_logx.png}
+\end{center}
+
+\vspace{-0.6em}
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.5ex,leftskip=0.8ex,rightskip=0.8ex]{block body}
+{\scriptsize
+\textbf{Panels} (L$\to$R): \texttt{E1}, \texttt{E2}, \texttt{E3}.\;
+\textbf{x}: training step (log);\;
+\textbf{y}: $\log_2 N_{\text{minor}}$ (task diversity);\;
+\textbf{color}: \textcolor{blue!70!cyan}{\textbf{blue}} $=$ \Mone,
+\textcolor{red!80!black}{\textbf{red}} $=$ \Mtwo,
+white $=$ phase boundary.}
+\end{beamercolorbox}
+
+\vspace{-0.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\only<2->{
+\begin{block}{Setup}
+\begin{minipage}[t][2.7cm][t]{\dimexpr\linewidth-0.6em\relax}
+{\footnotesize
+Compare prediction $\hat \vp_t$ to the two idealized modes:
+\vspace{-0.3em}
+\[
+\mathrm{KL}_{\texttt{M}i} := \KL(\hat \vp_t \,\|\, \vp_t^{\texttt{M}i}),\;\; i\in\{1,2\}
+\]
+\vspace{-0.6em}
+\[
+\log\!\left(\tfrac{\mathrm{KL}_{\Mone}}{\mathrm{KL}_{\Mtwo}}\right)
+\begin{cases}
+< 0 &\Rightarrow \Mone\;(\text{retrieval})\\
+> 0 &\Rightarrow \Mtwo\;(\text{extrapolation})
+\end{cases}
+\]
+Each cell shows this log-ratio at a (step, $N_{\text{minor}}$), averaged over evaluation sequences; one panel per experiment.
+}
+\end{minipage}
+\end{block}
+}
+
+\column{0.49\textwidth}
+\only<3->{
+\begin{alertblock}{Interpretation}
+\begin{minipage}[t][2.7cm][t]{\dimexpr\linewidth-0.6em\relax}
+{\footnotesize
+\begin{itemize}\setlength\itemsep{0.25em}\setlength\topsep{0pt}\setlength\parskip{0pt}\leftskip=-0.6em
+  \item \textbf{Fix training step} (vertical slice): low diversity stays \textcolor{blue!70!cyan}{\textbf{blue}} (\Mone); raising $N_{\text{minor}}$ pushes the model into \textcolor{red!80!black}{\textbf{red}} (\Mtwo).
+  \item \textbf{Fix diversity} (horizontal slice): early in training the model is \textcolor{blue!70!cyan}{\textbf{blue}}; with more updates it crosses the white band into \textcolor{red!80!black}{\textbf{red}} (\Mtwo).
+  \item The crossover happens \textbf{earlier} for higher $N_{\text{minor}}$ \,$\Rightarrow$\, diagonal phase boundary.
+\end{itemize}
+}
+\end{minipage}
+\end{alertblock}
+}
+
+\end{columns}
+
+\vspace{0.2em}
+\only<4->{
+\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.7ex,leftskip=0.8ex,rightskip=0.8ex]{block body alerted}
+\footnotesize
+Could this \Mtwo regime still be just \emph{interpolation} inside a small
+\textbf{learned task subspace} $\mathcal{S}$?
+\end{beamercolorbox}
+}
+
+\end{frame}
 
 % ------ Slide: ID vs OOD loss -------------------------------------------------
 \begin{frame}[t]{Higher Task Diversity Leads to Better OOD Prediction}
@@ -2130,6 +2088,60 @@ computation out of the learned task subspace rather than keeping it inside the
 same geometry.
 \end{beamercolorbox}
 }
+
+\end{frame}
+
+% ------ Backup Slide: Causal Double Dissociation (high-level) ----------------
+\begin{frame}[t]{Causal Double Dissociation}
+
+\begin{exampleblock}{Idea}
+{\footnotesize
+We can \textbf{intervene} on each of the two subspaces (majority-task vs.\ near-orthogonal) at
+particular intermediate layers and measure how the resulting loss changes on
+\textbf{majority}, \textbf{OOD}, and \textbf{minority} tasks.
+}
+\end{exampleblock}
+
+\pause
+
+\begin{block}{Relative loss degradation (\%)}
+\centering
+\smallskip
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+{\footnotesize
+% Light shading colors for the two affected blocks (double dissociation)
+\definecolor{HitMaj}{RGB}{222,235,247}
+\definecolor{HitOrth}{RGB}{252,232,224}
+\begin{tabular}{l@{\hskip 1.4em}ccc@{\hskip 1.4em}ccc@{\hskip 1.4em}c}
+\toprule
+& \multicolumn{3}{c}{Remove majority-task subspace}
+& \multicolumn{3}{c}{Remove orthogonal subspace}
+& Rand.\ orth. \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Exp. & Maj. & OOD & Min. & Maj. & OOD & Min. & \\
+\midrule
+\texttt{E1} & \cellcolor{HitMaj}\textbf{211} & 12 & 14 & 4 & \cellcolor{HitOrth}\textbf{96}  & \cellcolor{HitOrth}\textbf{103} & 3 \\
+\texttt{E3} & \cellcolor{HitMaj}\textbf{132} & 13 & 11 & 2 & \cellcolor{HitOrth}\textbf{100} & \cellcolor{HitOrth}\textbf{107} & 3 \\
+\texttt{E2} & \cellcolor{HitMaj}\textbf{84}  & $-1$ & $-1$ & 3 & \cellcolor{HitOrth}\textbf{85}  & \cellcolor{HitOrth}\textbf{84}  & 2 \\
+\bottomrule
+\end{tabular}
+}
+\smallskip
+\end{block}
+
+\pause
+
+\begin{alertblock}{Double dissociation}
+{\footnotesize
+Removing one subspace hurts the corresponding inference mode while leaving the
+other essentially \textbf{intact}:
+\begin{itemize}\setlength\itemsep{2pt}\setlength\topsep{0pt}\setlength\parskip{0pt}
+  \item Remove \textbf{majority-task subspace} $\Rightarrow$ hurts only \Mone/majority-task inference (left half).
+  \item Remove \textbf{orthogonal subspace} $\Rightarrow$ hurts only \Mtwo/OOD\,\&\,minority inference (right half).
+\end{itemize}
+}
+\end{alertblock}
 
 \end{frame}
 
