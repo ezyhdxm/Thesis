@@ -18,7 +18,7 @@
 \usepackage{xspace}
 \usepackage{natbib}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, decorations.pathreplacing, fit, backgrounds}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, decorations.pathreplacing, fit, backgrounds, shadows.blur}
 \usetikzlibrary{overlay-beamer-styles}
 \hypersetup{colorlinks, citecolor=cyan, urlcolor=cyan, linkcolor=black}
 
@@ -76,6 +76,10 @@
 \newcommand{\propbadge}[2]{%
   \tikz[baseline=(b.base)]\node[rounded corners=2pt, fill=#1, text=white,
         font=\bfseries\footnotesize, inner xsep=4pt, inner ysep=1.5pt] (b) {#2};}
+\newcommand{\softbadge}[2]{%
+  \tikz[baseline=(b.base)]\node[rounded corners=2pt, fill=#1!10, draw=#1!45,
+        line width=0.4pt, text=#1, font=\bfseries\scriptsize,
+        inner xsep=4pt, inner ysep=1.2pt] (b) {\textsc{#2}};}
 \newcommand{\proprow}[3]{\propbadge{#1}{#2}\;\textbf{#3}}
 
 % ---- Title info --------------------------------------------------------------
@@ -106,68 +110,92 @@
 
 \begin{center}
 \tikz[baseline=(def.base)]{
-  \node[fill=GreenTOL!12, draw=GreenTOL!60, rounded corners=5pt,
-        inner sep=8pt, text width=0.82\textwidth, font=\large] (def) {
+  \node[fill=GreenTOL!10, draw=GreenTOL!55, line width=0.6pt,
+        rounded corners=6pt, inner sep=9pt,
+        text width=0.84\textwidth, font=\large,
+        blur shadow={shadow blur steps=4, shadow blur extra rounding=1pt,
+                     shadow opacity=18, shadow xshift=0pt, shadow yshift=-1pt}] (def) {
     \textbf{\color{GreenTOL}Embedding}: represent data as vectors so that latent structure is captured.
   };
 }
 \end{center}
 
-\vspace{-7pt}
+\vspace{-4pt}
 \begin{center}
 \begin{tikzpicture}[
-  box/.style={draw=BlueTOL, rounded corners=3pt, fill=BlueTOL!6,
-              minimum width=2.0cm, minimum height=1.8cm,
-              font=\footnotesize, align=center, inner sep=4pt},
-  arr/.style={-{Stealth[length=5pt]}, BlueTOL, thick},
-  lbl/.style={font=\footnotesize\color{BrownTOL}, above, midway}
+  databox/.style={draw=BlueTOL!55, line width=0.5pt, rounded corners=3pt,
+                  fill=white,
+                  minimum width=1.95cm, minimum height=1.85cm,
+                  font=\footnotesize, align=center, inner sep=3pt},
+  arr/.style={-{Stealth[length=7pt, width=6pt]}, BlueTOL!75, line width=1.1pt},
+  pill/.style={fill=BrownTOL, text=white, font=\bfseries\footnotesize,
+               rounded corners=3pt, inner xsep=8pt, inner ysep=3pt}
 ]
   % --- Network ---
-  \node[box] (net) at (0,0) {
-    \begin{tikzpicture}[scale=0.7]
-      \foreach \i in {1,...,5} \filldraw[BlueTOL] (72*\i:0.7) circle (1.5pt);
-      \draw[BlueTOL!50, thin] (72:0.7)--(144:0.7)--(216:0.7)--(288:0.7)--(360:0.7)
+  \node[databox] (net) at (0,0) {
+    \begin{tikzpicture}[scale=0.65]
+      \foreach \i in {1,...,5} \filldraw[BlueTOL] (72*\i:0.7) circle (1.6pt);
+      \draw[BlueTOL!55, thin] (72:0.7)--(144:0.7)--(216:0.7)--(288:0.7)--(360:0.7)
                         --(216:0.7) (72:0.7)--(288:0.7);
-    \end{tikzpicture}\\[1pt]
+    \end{tikzpicture}\\[2pt]
     {\small Network}
   };
 
   % --- Matrix Completion (4x4 with numbers and ?) ---
-  \node[box, right=0.35cm of net] (mat) {
-    \scalebox{0.65}{$\begin{pmatrix}
+  \node[databox, right=0.32cm of net] (mat) {
+    \scalebox{0.62}{$\begin{pmatrix}
       \color{BrownTOL}{3} & \color{BlueTOL!30}{?} & \color{BrownTOL}{1} & \color{BrownTOL}{4} \\
       \color{BlueTOL!30}{?} & \color{BrownTOL}{2} & \color{BlueTOL!30}{?} & \color{BrownTOL}{5} \\
       \color{BrownTOL}{1} & \color{BlueTOL!30}{?} & \color{BrownTOL}{3} & \color{BlueTOL!30}{?} \\
       \color{BrownTOL}{4} & \color{BrownTOL}{1} & \color{BlueTOL!30}{?} & \color{BrownTOL}{2}
-    \end{pmatrix}$}\\[1pt]
+    \end{pmatrix}$}\\[2pt]
     {\small\shortstack{Matrix\\[-1pt]Completion}}
   };
 
   % --- Sequence ---
-  \node[box, right=0.35cm of mat] (txt) {
+  \node[databox, right=0.32cm of mat] (txt) {
     {\normalsize\ttfamily\color{BlueTOL} a\,b\,c}\\[0pt]
-    {\normalsize\ttfamily\color{BlueTOL} d\,e\,f}\\[2pt]
+    {\normalsize\ttfamily\color{BlueTOL} d\,e\,f}\\[3pt]
     {\small Sequence}
   };
 
-  % --- Arrow ---
-  \draw[arr] ($(txt.east)+(0.1,0)$) -- node[lbl] {embed} ++(1.3,0);
+  % --- Soft panel grouping behind the three data boxes ---
+  \begin{scope}[on background layer]
+    \node[draw=BlueTOL!35, line width=0.6pt, rounded corners=6pt,
+          fill=BlueTOL!4, fit=(net)(mat)(txt), inner sep=7pt,
+          blur shadow={shadow blur steps=4, shadow blur extra rounding=1pt,
+                       shadow opacity=15, shadow xshift=0pt, shadow yshift=-1pt}] (datapanel) {};
+  \end{scope}
 
-  % --- Embedding space ---
-  \node[box, draw=GreenTOL, fill=GreenTOL!6, right=1.8cm of txt] (embs) {
-    \begin{tikzpicture}[scale=0.7]
-      \draw[->,BlueTOL!25] (-0.1,0)--(1.7,0);
-      \draw[->,BlueTOL!25] (0,-0.1)--(0,1.5);
-      \filldraw[GreenTOL] (0.25,1.20) circle (1.8pt);
-      \filldraw[GreenTOL] (0.40,1.00) circle (1.8pt);
-      \filldraw[GreenTOL] (0.20,0.80) circle (1.8pt);
-      \filldraw[BrownTOL] (1.35,0.25) circle (1.8pt);
-      \filldraw[BrownTOL] (1.20,0.40) circle (1.8pt);
-      \filldraw[BlueTOL]  (0.80,0.60) circle (1.8pt);
-      \filldraw[BlueTOL]  (1.00,1.10) circle (1.8pt);
+  % --- Embedding space (slightly larger; visual destination) ---
+  \node[draw=GreenTOL!65, line width=0.6pt, rounded corners=4pt,
+        fill=GreenTOL!5, right=2.1cm of datapanel.east, inner sep=4pt,
+        font=\footnotesize, align=center,
+        minimum width=2.25cm, minimum height=2.10cm,
+        blur shadow={shadow blur steps=4, shadow blur extra rounding=1pt,
+                     shadow opacity=18, shadow xshift=0pt, shadow yshift=-1pt}] (embs) {
+    \begin{tikzpicture}[scale=0.78]
+      % Faint dotted reference grid
+      \draw[BlueTOL!10, dotted, line width=0.3pt, step=0.4]
+        (0,0) grid (1.7,1.45);
+      % Axes
+      \draw[->,BlueTOL!35, line width=0.4pt] (-0.05,0)--(1.85,0);
+      \draw[->,BlueTOL!35, line width=0.4pt] (0,-0.05)--(0,1.6);
+      % Three soft clusters: green (top-left), brown (bottom-right), blue (mid)
+      \filldraw[GreenTOL] (0.30,1.22) circle (1.9pt);
+      \filldraw[GreenTOL] (0.45,1.00) circle (1.9pt);
+      \filldraw[GreenTOL] (0.22,0.90) circle (1.9pt);
+      \filldraw[BrownTOL] (1.45,0.28) circle (1.9pt);
+      \filldraw[BrownTOL] (1.28,0.45) circle (1.9pt);
+      \filldraw[BrownTOL] (1.55,0.50) circle (1.9pt);
+      \filldraw[BlueTOL]  (0.85,0.62) circle (1.9pt);
+      \filldraw[BlueTOL]  (1.05,0.78) circle (1.9pt);
     \end{tikzpicture}\\[1pt]
     {\small Embedding}
   };
+
+  % --- Single bold arrow with "embed" pill (data domain -> embedding) ---
+  \draw[arr] (datapanel.east) -- node[pill] {embed} (embs.west);
 \end{tikzpicture}
 \end{center}
 
@@ -177,32 +205,30 @@
 \column{0.49\textwidth}
 \begin{block}{Linear embeddings}
 \begin{minipage}[t][3.1cm][s]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
-\vspace{0.2em}
-  \begin{itemize}\setlength\itemsep{3pt}
-  \item PCA / factor models
-  \item Network spectral embedding\\(ASE, Laplacian eigenmaps)
-  \item Matrix completion
+\vspace{0.3em}
+  \begin{itemize}\setlength\itemsep{5pt}
+  \item[{\color{BlueTOL}\rule[0.35ex]{5pt}{5pt}}] PCA / factor models
+  \item[{\color{BlueTOL}\rule[0.35ex]{5pt}{5pt}}] Network spectral embedding\\(ASE, Laplacian eigenmaps)
+  \item[{\color{BlueTOL}\rule[0.35ex]{5pt}{5pt}}] Matrix completion
 \end{itemize}
 \vfill
-{\vspace{-0.6em}\color{BlueTOL!40}\rule{\linewidth}{0.4pt}}\vspace{-0.6em}
-
-{\raggedright\noindent{\small\color{BlueTOL!85!black}$\Rightarrow$\,}\textit{\small Unified view: eigen/singular subspace of \mbox{$\mM = \mMstar + \mH$} (signal\,+\,noise)}\par}
+{\raggedright\noindent\softbadge{BlueTOL}{Key idea}\;%
+\textit{\small Unified view: eigen/singular subspace of \mbox{$\mM = \mMstar + \mH$} (signal\,+\,noise)}\par}
 \end{minipage}
 \end{block}
 
 \column{0.49\textwidth}
 \begin{alertblock}{Nonlinear / learned embeddings}
 \begin{minipage}[t][3.1cm][s]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
-\vspace{0.2em}
-\begin{itemize}\setlength\itemsep{3pt}
-  \item t-SNE / UMAP
-  \item Contrastive learning, VAEs
-  \item word2vec, transformer hidden states
+\vspace{0.3em}
+\begin{itemize}\setlength\itemsep{5pt}
+  \item[{\color{BrownTOL}\rule[0.35ex]{5pt}{5pt}}] t-SNE / UMAP
+  \item[{\color{BrownTOL}\rule[0.35ex]{5pt}{5pt}}] Contrastive learning, VAEs
+  \item[{\color{BrownTOL}\rule[0.35ex]{5pt}{5pt}}] word2vec, transformer hidden states
 \end{itemize}
 \vfill
-{\vspace{-0.6em}\color{BrownTOL!40}\rule{\linewidth}{0.4pt}}\vspace{-0.6em}
-
-{\raggedright\noindent{\small\color{BrownTOL!85!black}$\Rightarrow$\,}\textit{\small Learned via complex optimization; harder to analyze}\par}
+{\raggedright\noindent\softbadge{BrownTOL}{Key idea}\;%
+\textit{\small Learned via complex optimization; harder to analyze}\par}
 \end{minipage}
 \end{alertblock}
 \end{columns}
