@@ -80,10 +80,11 @@ Our main findings are summarized below.
     (Section~\ref{sec:ch5:two-modes}).
 \end{enumerate}
 
-\subsection{Related work.}
+\subsection{Related work.} %TODO: do you use periods at the ends of section headers in the other sections? I don't think you do, and it's an unusual thing to do. In paragraph headers, it's fine, I guess, but in section or subsection headers it should be avoided.
 
-Our work draws on three active threads in the literature on transformer representations and in-context learning: the construction and interpretation of task vectors, the coexistence of in-distribution retrieval and out-of-distribution generalization, and the emergence of near-orthogonal feature geometry.
-Each informs our analysis, yet none on its own connects the data distribution to the representation geometry it induces and to the inference modes that geometry supports---the gap this chapter aims to fill.
+Our work draws on three active threads in the literature on transformer representations and in-context learning: the construction and interpretation of task vectors, the co-existence of in-distribution retrieval and out-of-distribution generalization, and the emergence of near-orthogonal feature geometry.
+Each informs our analysis, yet none on its own connects the data distribution to the representation geometry it induces and to the inference modes that geometry supports.
+This is the gap this chapter aims to fill.
 
 \paragraph{Task vectors in language models.}
 Task vectors have emerged as a prominent paradigm for explaining how language models extract task information from context and use it to steer subsequent predictions. However, where such vectors should be obtained from, and which internal activations truly constitute task vectors, remains underexplored and still somewhat controversial in the literature. Existing work typically extracts task vectors using heuristic procedures such as dummy task prompts \citep{hendel2023context}, averaging across multiple task prompts\citep{toddfunction}, or opaque optimization-based selection\citep{li2024incontextlearningstatevector}, and does so from sources including intermediate ICL hidden states \citep{liu2024incontextvectorsmakingcontext}, attention-head outputs \citep{yin2025attention}, and MLP activations \citep{merullo2024languagemodelsimplementsimple}. However, these construction procedures are largely ad hoc: candidate vectors are typically selected from a small set of layers or components and validated mainly by intervention outcomes, rather than derived from a principled characterization of the underlying data distribution or representation geometry.
@@ -104,7 +105,7 @@ settings, yet no analysis of the internal representations is provided.
 
 \paragraph{Near-orthogonal representation geometry.}
 Work in mechanistic interpretability has proposed the \emph{superposition principle}~\citep{elhage2022superposition}: models accommodate many features in near-orthogonal positions, echoing classical ideas in sparse coding~\citep{donoho1989uncertainty} and compressed sensing~\citep{donoho2006compressed,candes2006robust}.
-Near-orthogonal geometry has been empirically confirmed in transformers~\citep{song2023uncovering,shai2026transformers} and underpins later work in mechanistic interpretability~\citep{bricken2023monosemanticity,templeton2024scaling}.
+Near-orthogonal geometry has been empirically confirmed in transformers~\citep{song2023uncovering,shai2026transformers}, and underpins recent work in mechanistic interpretability~\citep{bricken2023monosemanticity,templeton2024scaling}.
 However, near-orthogonality has not been established as a geometric foundation for the coexistence of in-distribution and out-of-distribution inference modes.
 
 % ---------------------------------------------------------------------------
