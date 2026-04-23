@@ -112,8 +112,8 @@ However, near-orthogonality has not been established as a geometric foundation f
 \section{Experimental Setup}\label{sec:ch5:setup}
 % ---------------------------------------------------------------------------
 
-We adopt latent-variable models as the data-generating processes and study small decoder-only transformers trained from scratch on synthetic sequences sampled from them.
-Unlike a pretrained large language model---whose training distribution is unknown, making it impossible to trace observed representational structure back to any particular source---this controlled setup pins down the data and lets us attribute any geometric structure we observe to the latent-variable distribution we specified.
+We adopt latent-variable models as data-generating processes and study small decoder-only transformers trained from scratch on synthetic sequences sampled from them.
+Unlike a pretrained large language model, whose training distribution is unknown and thus makes it impossible to trace observed representational structure back to any particular source, this controlled setup pins down the data and lets us attribute any geometric structure we observe to the latent-variable distribution we specified.
 The remainder of this section provides the details.
 
 \subsection{Data generation}
@@ -126,7 +126,7 @@ The training data form a mixture induced by a finite set $\gZ_{\mathrm{train}} \
 %\end{remark}
 
 \noindent \textbf{E1.~Rolling biased dice.}
-Each latent $\vz$ is associated with a probability vector $\boldsymbol{p}_z$ over
+Each latent $\vz$ is associated with a probability vector $\boldsymbol{p}_z$ over %TODO: so are you thinking of a latent as being a true latent variable (like the latent positions in RDPG), or as more like an embedding? This is the place to really make that clear.
 six outcomes drawn from a symmetric Dirichlet prior
 $\mathrm{Dir}(\boldsymbol{1}_6)$.
 For each sequence, $\vz$ is sampled first and then tokens are drawn independently
@@ -154,7 +154,7 @@ initial distribution.
 
 \begin{remark}[Markov property]
   In experiments \texttt{E1}--\texttt{E3}, sequences satisfy the first-order
-  Markov property given $\vz$: the true conditional probability
+  Markov property conditional on $\vz$: the true conditional probability
   $p(s_{t+1} \mid \vz, s_{\le t})$ depends only on $(\vz, s_t)$ irrespective of
   the prefix $s_{<t}$.
   We therefore expect a well-trained model to infer the unobserved $\vz$ by
@@ -169,7 +169,7 @@ For experiments \texttt{E1}, \texttt{E3}, and \texttt{E4} (introduced in
 Section~\ref{sec:ch5:dyck}), the model has
 6 layers, 2 attention heads, and hidden dimension $d = 128$.
 For \texttt{E2}, following \citet{akyurek2022learning}, we increase to 16
-layers (all other hyperparameters unchanged).
+layers with all other hyperparameters unchanged.
 All models are trained autoregressively with AdamW~\citep{loshchilov2018decoupled}
 for 30k steps with linear warmup followed by triangle decay.
 Full hyperparameter details are provided in Section~\ref{app:ch5:hyperparams}.
@@ -183,8 +183,7 @@ Let $z \in \gZ$ be the unobserved latent and $s_1, s_2, \ldots$ be the observed
 sequence generated from the distribution $p_z$.
 Fix a layer $\ell$ and write $\vh_t^{(\ell)} = F_t^{(\ell)}(s_1, \ldots, s_t)
 \in \R^d$ for the hidden state (residual stream) at position $t$.
-Throughout this section, we fix a layer and suppress the superscript $\ell$; all
-quantities are layer-dependent.
+All quantities are layer-dependent, but throughout this section, we fix a layer and suppress the superscript $\ell$.
 Since the results below do not depend on the specific parameter space of any
 experiment, we identify the training latents with the index set
 $[K] := \{1, \ldots, K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean
@@ -212,7 +211,7 @@ retrieval succeeds.
 
 \paragraph{P0.~Long-context stability.}
 The residual in Eq.~\eqref{eq:ch5:cell-means} vanishes asymptotically:
-$\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$ as $t \to \infty$.
+$\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$ as $t \to \infty$. %TODO: as I mentioned in notes on your slides, it's worth making this more precise.
 In other words, the hidden state becomes a deterministic function of $(z, s_t)$,
 meaning the model has successfully summarized the context.
 
@@ -227,7 +226,7 @@ The task-specific component gives rise to \emph{task vectors}.
   \[
     \vtheta_k = \lim_{t \to \infty}\bigl(\E[\vh_t \mid z = k] - \vmu_t\bigr).
   \]
-  Centering ensures $\sum_{k \le K} \vtheta_k = \vzero$.
+  Centering ensures that $\sum_{k \le K} \vtheta_k = \vzero$.
 \end{definition}
 
 \noindent
@@ -255,9 +254,9 @@ such that
 \begin{equation}\label{eq:ch5:interp}
   \vh_t \approx \vmu_t + \sum_{k \le K} \beta_{t,k}\,\vtheta_k + \vnu_{s_t}.
 \end{equation}
-This formalizes the superposition
-principle~\citep{elhage2022superposition}: hidden states are convex combinations
-of task vectors, where $\beta_{t,k}$ reflects the model's activation strength
+This formalizes the superposition principle~\citep{elhage2022superposition}:
+hidden states are convex combinations of task vectors, 
+where $\beta_{t,k}$ reflects the model's activation strength
 for task $k$ at position $t$.
 
 \paragraph{P3.~Bayesian posterior alignment.}
@@ -267,19 +266,19 @@ Bayesian posterior over latents:
   \beta_{t,k} \approx \alpha_{t,k} := \Pr(z = k \mid s_1, \ldots, s_t).
 \end{equation}
 This provides a mechanistic characterization of Bayesian task inference as
-an interpretation of in-context learning~\citep{xieexplanation}: while the
-Bayesian perspective has been used to explain in-context learning, its
-internal geometry was previously unknown.
+an interpretation of in-context learning~\citep{xieexplanation}:
+while the Bayesian perspective has been used to explain in-context learning,
+its internal geometry was previously unknown.
 These properties are progressively stronger: \texttt{P3} implies \texttt{P2} and
 \texttt{P1}, and \texttt{P1} implies \texttt{P0} in the long-context limit
-(Section~\ref{app:ch5:property-proofs}).
+(Section~\ref{app:ch5:property-proofs}). %TODO: do you mean that in the long-context limit, this chain of implications hold? Or do you mean that the last implication only holds in the large-context limit? The current sentence is ambiguous on this point.
 
 \subsection{Task retrieval: task-vector geometry mirrors Bayesian inference}%
 \label{sec:ch5:bayes-realization}
 
 When a model has memorized a task $z$ during training, it can retrieve the
-latent task from test prompts via approximate Bayesian prediction; we call this
-the \textbf{Bayesian task retrieval mode} (\texttt{M1}).
+latent task from test prompts via approximate Bayesian prediction;
+we call this the \textbf{Bayesian task retrieval mode} (\texttt{M1}).
 Formally, let $\pi_{\mathrm{train}}$ be the prior distribution over
 $\gZ_{\mathrm{train}} \subset \gZ$.
 The optimal prediction under \texttt{M1} is
@@ -297,8 +296,8 @@ The optimal prediction under \texttt{M1} is
 \end{align}
 Here $p(z \mid s_{\le t})$ gives the exact formula for $\alpha_{t,k}$ in
 Eq.~\eqref{eq:ch5:bayes-align}.
-In light of Eqs.~\eqref{eq:ch5:interp} and~\eqref{eq:ch5:bayes-align}, the hidden
-state bears a similar form
+In light of Eqs.~\eqref{eq:ch5:interp} and~\eqref{eq:ch5:bayes-align},
+the hidden state bears a similar form
 $\sum_{k \le K} \alpha_{t,k}(\vtheta_k + \vnu_{s_t} + \vmu_t)$.
 The internal-external link is theoretically feasible if the model's upper layers
 can represent the map
@@ -323,16 +322,17 @@ How can a model generalize to unseen latents $z' \notin \gZ_{\mathrm{train}}$
 from context?
 Suppose the model adopts a uniform prior $\pi_{\mathrm{unif}}$ over the full
 latent space $\gZ$ and implements Eq.~\eqref{eq:ch5:bayes} with
-$\pi_{\mathrm{unif}}$ in place of $\pi_{\mathrm{train}}$ and
-$\gZ' = \gZ$.
+$\pi_{\mathrm{unif}}$ in place of $\pi_{\mathrm{train}}$ and $\gZ' = \gZ$.
 The resulting predictive distribution extrapolates beyond the support of the
 training latents.
 We call this the \textbf{extrapolative task learning mode} (\texttt{M2}).
 
 In our experiments, \texttt{M2} can be implemented using context-based
-statistics alone, without memorized task vectors: the empirical unigram in
-\texttt{E1}, the ridge solution in \texttt{E2}, and the empirical bigram in
-\texttt{E3} (Section~\ref{app:ch5:approx-posterior}).
+statistics alone, without memorized task vectors.
+This is achieved by the empirical unigram in
+\texttt{E1}, the ridge solution in \texttt{E2},
+and the empirical bigram in \texttt{E3},
+as detailed in Section~\ref{app:ch5:approx-posterior}. %TODO: I substantially rewrote this previous sentence. Please verify that it still communitcates your intended meaning.
 Since \texttt{M2} does not leverage memorized knowledge, its long-context
 convergence is slower than that of \texttt{M1}.
 
@@ -349,7 +349,7 @@ the decoder mapping hidden states to outputs is regular (Lipschitz on the range
 of $\vh_t$); see Section~\ref{app:ch5:variance-rate}.
 \end{theorem}
 
-\noindent
+\noindent %TODO: "Further" usually used in this way when it is immediately following on a sentence. Here, you are starting a paragraph after a theorem. Maybe you mean "Beyond the results of Theorem~\ref{thm:ch5:conditional-variance}, ... or something like that?
 Further, if the latent space $\gZ$ has high intrinsic dimension, the task-vector
 subspace does not have enough capacity to support \texttt{M2}.
 More formally, let
@@ -451,15 +451,14 @@ where by the law of total variance,
 \end{align*}
 This ratio is zero if and only if $\vh_t$ is completely determined by $(z, s_t)$.
 For \texttt{E2} (continuous-valued tokens), we approximate the proportion of
-conditional variance using analysis of covariance (ANCOVA) and report the $R^2$
+conditional variance using analysis of covariance (ANCOVA) and report $R^2$
 of the linear fit $\vh_t \approx \vmu_t + \vtheta_k + \mB_k\vx_t$, where
-$\mB_k$ is a task-specific coefficient matrix; see
-Section~\ref{app:ch5:additive-sep} for details.
+$\mB_k$ is a task-specific coefficient matrix;
+see Section~\ref{app:ch5:additive-sep} for details.
 
 Table~\ref{tab:ch5:p0-p1-combined}(a) confirms that at the last context position
 the residual variance ratio is small across all layers and all three experiments,
-so latents and last tokens together account for most of the hidden-state variance
-at large~$t$.
+so latents and last tokens together account for most of the hidden-state variance at large values of~$t$.
 The full residual-ratio curves across context positions are shown in
 Section~\ref{app:ch5:additive-sep}: the ratio is larger at early positions where
 limited context hinders task inference, and smaller in later layers where depth
@@ -579,19 +578,18 @@ bands) for \texttt{E1}, \texttt{E2}, \texttt{E3}.}
 To move beyond observational analysis, we intervene on the hidden
 representations to test whether task vectors causally control model predictions.
 At each position, we replace the task-subspace component of the hidden state
-with a target interpolation $\sum_k \alpha^*_{t,k}\,\hat{\vtheta}_k$, where
-$\alpha^*_{t,k}$ is drawn randomly from the simplex
+with a target interpolation $\sum_k \alpha^*_{t,k}\,\hat{\vtheta}_k$,
+where $\alpha^*_{t,k}$ is drawn randomly from the simplex
 (Section~\ref{app:ch5:alpha-injection}).
 This steers the hidden representation to a chosen point in the task-vector
 simplex.
 We calculate the difference between steered model outputs and the theoretical
 predictions based on $\alpha^*_{t,k}$, including the unsteered model as a
 baseline.
-
 Figure~\ref{fig:ch5:injection} shows that steering causes model outputs
 to move toward the corresponding mixture predictions across the simplex.
-Mean KL divergence drops from $0.11$ to $0.03$ in \texttt{E1} and from $0.23$ to $0.06$ in \texttt{E3},
-and mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.
+Mean KL divergence drops from $0.11$ to $0.03$ in \texttt{E1} and from $0.23$ to $0.06$ in \texttt{E3}.
+Mean RMSE drops from $2.8$ to $1.1$ in \texttt{E2}.
 This demonstrates that the task-vector subspace provides a controllable
 representation through which the model interpolates between tasks.
 
@@ -648,12 +646,11 @@ Figure~\ref{fig:ch5:kl-transition}.
 
 Across \texttt{E1}, \texttt{E2}, and \texttt{E3}, the same qualitative pattern
 appears: early in training and at low task diversity, the model is better
-described by \texttt{M1}, whereas later in training and at higher diversity it is
-better described by \texttt{M2}.
+described by \texttt{M1}, whereas later in training and at higher diversity it is better described by \texttt{M2}.
 The transition boundary is roughly diagonal, suggesting that greater task
 diversity induces the shift earlier in training.
-We also find that the blue regions are associated with stronger
-out-of-distribution performance (Section~\ref{app:ch5:id-ood-loss}).
+We also find that the blue regions %TODO: you didn't establish blue/red as the important color coding here. Maybe add a couple sentences explaining the plot first?
+are associated with stronger out-of-distribution performance (Section~\ref{app:ch5:id-ood-loss}).
 These results indicate that increasing task diversity drives a transition from
 Bayesian task retrieval toward extrapolative task learning, echoing findings
 in \citet{raventos2023pretraining,lu2025asymptotic,park2025competition}.
@@ -682,16 +679,17 @@ Higher task diversity generally promotes \texttt{M2}.}
 
 \begin{tcolorbox}
 \textbf{Near-orthogonal representation hypothesis}: a transformer internally
-encodes both inference modes via subspaces---Bayesian task retrieval via the
-task-vector subspace, and extrapolative task learning via a nearly orthogonal
-subspace.
+encodes both inference modes via subspaces.
+Bayesian task retrieval is encoded via the task-vector subspace,
+while extrapolative task learning is encoded by a nearly orthogonal subspace.
+%TODO: I rewrote the above sentence. Please check that I didn't terribly change your intended meaning
 \end{tcolorbox}
 
 \noindent
-To test the above hypothesis, we train transformers for varying $m$ and extract task vectors
-as in Section~\ref{sec:ch5:task-vectors}.
-For averaged hidden states from out-of-distribution sequences, we compute the
-projection $R^2$ onto the major task subspace
+To test the above hypothesis, we train transformers for varying $m$ 
+and extract task vectors as in Section~\ref{sec:ch5:task-vectors}.
+For averaged hidden states from out-of-distribution sequences,
+we compute the projection $R^2$ onto the major task subspace
 $\operatorname{col}(\hat{\mTheta})$: $R^2 = 0$ indicates orthogonality and
 $R^2 = 1$ indicates full alignment.
 
@@ -708,13 +706,13 @@ The separation is \emph{learned}: early in training all curves cluster at high
 $R^2$, and the drop emerges progressively only for large $m$ (see also
 Section~\ref{app:ch5:traj-simplex} for a complementary simplex-trajectory view).
 Comparing Figures~\ref{fig:ch5:kl-transition} and~\ref{fig:ch5:ood-r2}
-reveals a two-phase dynamic consistent across \texttt{E1}--\texttt{E3}: an
-initial undifferentiated phase (no KL preference between
+reveals a two-phase dynamic that is consistent across \texttt{E1}--\texttt{E3}:
+an initial undifferentiated phase (no KL preference between
 \texttt{M1}/\texttt{M2}, uniformly high $R^2$) followed by
 diversity-driven specialization in which high-$m$ models transition toward
 \texttt{M2} and $R^2$ drops toward zero.
-This staged pattern---consolidation of a common scaffold followed by mode
-specialization---echoes the two-phase dynamics observed in
+This staged pattern, consolidation of a common scaffold followed by mode
+specialization, echoes the two-phase dynamics observed in
 grokking~\citep{wang2024grokked} and progressive attention-head
 differentiation~\citep{wang2024differentiation}.
 
@@ -776,8 +774,7 @@ To further validate the causal role of the two subspaces, we intervene on hidden
 representations at inference time and measure the effect on task-specific losses.
 Let $\Delta\gL_m / g_m$ denote the fractional loss degradation for task type
 $m \in \{\mathrm{maj},\, \mathrm{ood}\}$, where $g_m$ is the total in-context
-loss reduction (so $\Delta\gL_m / g_m \approx 100\%$ means the intervention has
-erased all in-context learning for mode~$m$).
+loss reduction, so that $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$.
 
 \paragraph{Task subspace intervention.}
 Suppressing the task subspace via
@@ -874,7 +871,7 @@ $C_{10} = 16{,}796$.
 
 \paragraph{Long-context dependence.}
 We train a small transformer autoregressively until reaching near-optimal loss.
-Then on test sequences, we calculate the variance of hidden state $\vh_t$
+Then, on test sequences, we calculate the variance of hidden state $\vh_t$
 conditioning on the latent $z$ and a local window of tokens preceding
 position~$t$.
 In Figure~\ref{fig:ch5:dyck} (left), the $x$-axis shows the \emph{Dyck
@@ -884,8 +881,8 @@ explained by $z$ and the last~3 planted characters) spikes to nearly~1 at Dyck
 positions requiring long-range bracket matching, while dropping to near zero
 elsewhere.
 Figure~\ref{fig:ch5:dyck} (right) shows that the model does not learn any
-simple summary statistic such as the running sum of opening and closing brackets;
-instead, it memorizes the full Dyck prefix at each position.
+simple summary statistic such as the running sum of opening and closing brackets.
+Instead, it memorizes the full Dyck prefix at each position.
 See Section~\ref{app:ch5:dyck} for experimental details.
 
 \begin{figure}[t]
