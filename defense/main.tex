@@ -1259,27 +1259,26 @@ $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$, derived analytically from the data-g
 \vspace{2pt}
 
 {\scriptsize\textbf{\color{BrownTOL}Reading the plot.}\;
-Three panels = experiments \texttt{E1} (biased dice), \texttt{E2} (linear
-regression), \texttt{E3} (Markov chains).
-Each panel uses $K{=}3$ candidate tasks (one color per task) with the
-sequence drawn from task~1;\;
+\texttt{E3} (Markov chains) with $K{=}3$ candidate tasks; sequence drawn
+from \emph{task~1}. One panel per task~$k$:\,
 \tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt,dashed] (0,0)--(0.4,0);\,$\alpha_k$
 exact posterior\,/\,
 \tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt] (0,0)--(0.18,0) node[circle,fill=BlueTOL,inner sep=1.1pt]{}--(0.36,0);\,$\beta_k$
-recovered coefficients.}
+recovered coefficients (markers $=$ mean, bars $=$ 25--75\,\% across $1024$ sequences).}
 
 \vspace{2pt}
 
 \begin{center}
-\includegraphics[width=0.85\linewidth]{beta_alpha_traj_c3_l9_t3_simplex.png}
+\includegraphics[width=0.95\linewidth]{beta_alpha_traj_e3_l3_per_task_simplex.png}
 \end{center}
 
 \vspace{-2pt}
 
 \begin{beamercolorbox}[rounded=true, sep=4pt]{block body}
 {\footnotesize\textbf{\color{BlueTOL}Takeaway.}\;
-Across all three settings, $\beta_{t,k}$ tracks $\alpha_{t,k}$\,---\,the
-hidden-state geometry encodes the Bayesian posterior.}
+For every task~$k$, $\beta_{t,k}$ tracks $\alpha_{t,k}$\,---\,the
+hidden-state geometry encodes the Bayesian posterior. (Same pattern holds
+on \texttt{E1}/\texttt{E2}; full panels in the appendix.)}
 \end{beamercolorbox}
 }% end \only<5>
 
@@ -1461,6 +1460,13 @@ This setting lets us ask how these two inference modes are related geometrically
 
 \end{frame}
 
+% Cap image height so the bullet block below never falls off the slide.
+% Used in both columns of the Simplex Trajectories slide; ``keepaspectratio``
+% lets the plot scale down by height when needed.
+\providecommand{\simplexpanel}[1]{%
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{#1}%
+}
+
 % ------ Slide: Simplex Trajectories -------------------------------------------
 \begin{frame}[t]{Simplex Trajectories Visualize \texttt{M1} and \texttt{M2}}
 
@@ -1469,52 +1475,70 @@ This setting lets us ask how these two inference modes are related geometrically
 \column{0.485\textwidth}
 \centering
 {\footnotesize \textbf{E2 (Linear regression)}}\\[1pt]
-\includegraphics[width=0.88\linewidth]{linear_traj_aligned_noise3_l9_ood1.png}
+% Step-by-step buildup of the E2 panel across overlays 1..10.
+% Same projection / framing across all stages (locked xlim+ylim in fig_simplex_buildup.py).
+\only<1,10>{\simplexpanel{e2_stage_01_full.png}}%
+\only<2>{\simplexpanel{e2_stage_02_vertices.png}}%
+\only<3>{\simplexpanel{e2_stage_03_proj_start.png}}%
+\only<4>{\simplexpanel{e2_stage_04_proj_full.png}}%
+\only<5-7>{\simplexpanel{e2_stage_05_majority.png}}%
+\only<8>{\simplexpanel{e2_stage_06_ood_initial.png}}%
+\only<9>{\simplexpanel{e2_stage_07_ood_full.png}}%
 
 \column{0.485\textwidth}
 \centering
 {\footnotesize \textbf{Qwen2.5-7B (layer 20)}}\\[1pt]
-\includegraphics[width=0.88\linewidth]{real_llm_traj_l20.png}
+% Qwen panel is full opacity at the start (overlay 1) and finale (overlay 10);
+% dimmed during the E2 buildup so it anchors the layout without distracting.
+\only<1,10>{\simplexpanel{real_llm_traj_l20.png}}%
+\only<2-9>{\begin{tikzpicture}
+  \node[opacity=0.28,inner sep=0pt]{\simplexpanel{real_llm_traj_l20.png}};
+\end{tikzpicture}}%
 \end{columns}
 
 \vspace{0.9em}
 
-% Each block is shown across three overlays so its bullets reveal one at a time.
-%   <1-3>  Construction
-%   <4-6>  Majority tasks (M1)
-%   <7-9>  OOD tasks (M2)
-\only<1-3>{%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body}
+% Bullet blocks are shifted by +1 so overlay 1 is a clean preview of both
+% full plots before the buildup starts.
+%   <1>     Preview (no bullet block)
+%   <2-4>   Construction (Vertices / Project / Trace)
+%   <5-7>   Majority tasks (M1)
+%   <8-10>  OOD tasks (M2)
+\only<2-4>{%
+\centering
+\begin{beamercolorbox}[wd=0.97\textwidth,rounded=true,sep=1.2ex,leftskip=1.2ex,rightskip=1.2ex]{block body}
 {\small
 \textbf{How the plot is built:}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item<1-> \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
-  \item<2-> \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
-  \item<3-> \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
+  \item<2-> \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $K$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $S=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
+  \item<3-> \textbf{Project} the hidden state at each position onto $S$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
+  \item<4-> \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (variance of $\bar{\vh}_t^{(k)}$ explained by $S$).
 \end{itemize}
 }
 \end{beamercolorbox}}%
 
-\only<4-6>{%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
+\only<5-7>{%
+\centering
+\begin{beamercolorbox}[wd=0.97\textwidth,rounded=true,sep=1.2ex,leftskip=1.2ex,rightskip=1.2ex]{block body alerted}
 {\small
 \textbf{Majority tasks (\Mone).}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item<4-> Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
-  \item<5-> Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
-  \item<6-> Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
+  \item<5-> Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
+  \item<6-> Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
+  \item<7-> Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
 \end{itemize}
 }
 \end{beamercolorbox}}%
 
-\only<7-9>{%
-\begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.4ex,leftskip=1.4ex,rightskip=1.4ex]{block body alerted}
+\only<8-10>{%
+\centering
+\begin{beamercolorbox}[wd=0.97\textwidth,rounded=true,sep=1.2ex,leftskip=1.2ex,rightskip=1.2ex]{block body alerted}
 {\small
 \textbf{OOD tasks (\Mtwo)} \emph{(E2:} fresh $\vw\notin\gZ_{\mathrm{train}}$;\, \emph{Qwen2.5-7B:} held-out unnatural transformations\emph{)}.
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
-  \item<7-> Red projections: $R^2$ stays small (small markers).
-  \item<8-> $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
-  \item<9-> Qwen2.5-7B shows the same qualitative split on selected language tasks.
+  \item<8-> Red projections: $R^2$ stays small (small markers).
+  \item<9-> $\Rightarrow$ OOD hidden states live largely \emph{orthogonal} to $S$ and cannot be represented in the task-vector basis.
+  \item<10-> Qwen2.5-7B shows the same qualitative split on selected language tasks.
 \end{itemize}
 }
 \end{beamercolorbox}}%
