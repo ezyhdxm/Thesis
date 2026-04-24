@@ -672,24 +672,23 @@ The model reads $T$ demonstrations and predicts the output for a query
 $x_{T+1}$
 \vspace{-0.3em}
 \[
-  \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
-  x_T,\, f_k(x_T)}_{T\text{-shot demonstrations}},\;
-  \underbrace{x_{T+1}}_{\text{query}},\; \underbrace{?}_{\text{predict}} \implies f_k(x_{T+1})
+  \onslide<1->{\underbrace{x_1,\, f_k(x_1),\;\ldots,\;
+  x_T,\, f_k(x_T)}_{T\text{-shot demonstrations}}}
+  \onslide<2->{,\;\underbrace{x_{T+1}}_{\text{query}}}
+  \onslide<3->{,\; \underbrace{?}_{\text{predict}}}
+  \onslide<4->{\implies f_k(x_{T+1})}
 \]
-\pause
-\smallskip
+\onslide<5->{\smallskip
 \textbf{Example} ($f_k =$ object $\to$ color):\quad
-Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}\quad
-\pause
-$\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
+Apple $\to$ Red,\; Lime $\to$ Green,\; Plum $\to$ \textbf{\color{BrownTOL}?}\quad}
+\onslide<6->{$\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}}
 \end{beamercolorbox}
-\pause
-\vspace{0.4em}
+\onslide<7->{\vspace{0.4em}
 \centerline{\footnotesize\color{BrownTOL} ICL exhibits many \textbf{rich phenomena} that appear disjoint---we aim to build a \textbf{unified framework}.}
-\vspace{-0.2em}
-\pause
+\vspace{-0.2em}}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
+\onslide<8->{%
 \begin{exampleblock}{ICL as Bayesian inference \citep{xieexplanation}}
 \begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 \vspace{-0.3em}
@@ -705,11 +704,11 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 \end{itemize}
 }
 \end{minipage}
-\end{exampleblock}
+\end{exampleblock}}
 
 \column{0.49\textwidth}
 
-\pause
+\onslide<9->{%
 \begin{alertblock}{Markov structure (given the task)}
 \begin{minipage}[t][2.5cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 \vspace{0.4em}
@@ -724,15 +723,15 @@ $\Longrightarrow$ \textbf{\color{PurpleTOL}Purple}.}
 \end{itemize}
 }
 \end{minipage}
-\end{alertblock}
+\end{alertblock}}
 
 \end{columns}
-\vspace{0.2em}
+\onslide<10->{\vspace{0.2em}
 {\footnotesize\centering
 \textbf{Two pillars of our framework:}
 \textbf{\color{BlueTOL}Bayesian inference} (over tasks)
 \;$+$\;
-\textbf{\color{BrownTOL}Markov structure} (over sequences).\par}
+\textbf{\color{BrownTOL}Markov structure} (over sequences).\par}}
 
 \end{frame}
 
@@ -750,6 +749,32 @@ A task $f_k$ is parameterized by $\vw_k \in \R^{D}$, with observations
 $y = \vx^\top \vw_k + \varepsilon$, $\varepsilon \sim \mathcal{N}(0,\sigma^2)$.
 }
 \end{beamercolorbox}
+
+% ---- Slide 1 only: recall the ICL abstraction and instantiate it for E2 ----
+\only<1>{%
+\smallskip
+\begin{beamercolorbox}[rounded=true, sep=4pt]{block body alerted}
+{\footnotesize
+\textbf{\color{BrownTOL}Recall (ICL abstraction).}\;
+Given a task $f_k$, the model reads $T$ demonstrations and predicts the query output:
+\vspace{-0.2em}
+\[
+  \underbrace{x_1,\, f_k(x_1),\;\ldots,\;
+  x_T,\, f_k(x_T)}_{T\text{-shot demonstrations}},\;
+  \underbrace{x_{T+1}}_{\text{query}},\; \underbrace{?}_{\text{predict}}
+  \;\Longrightarrow\; f_k(x_{T+1}).
+\]
+\vspace{-1.0em}
+\par\noindent
+\textbf{\color{BlueTOL}Instantiation for \texttt{E2}}\;($f_k(\vx)=\vx^\top\vw_k+\varepsilon$):
+\vspace{-0.2em}
+\[
+  \underbrace{\vx_1, y_1,\; \vx_2, y_2,\; \ldots,\; \vx_T, y_T}_{T\text{ regression pairs}},\;
+  \underbrace{\vx_{T+1}}_{\text{query}},\; \underbrace{?}_{\text{predict}}
+  \;\Longrightarrow\; y_{T+1}\approx \vx_{T+1}^{\top}\vw_k.
+\]
+\vspace{-1.2em}}
+\end{beamercolorbox}}
 
 \pause
 \smallskip
@@ -783,7 +808,7 @@ $\Pr(s_{t+1} \mid z,\, s_{\le t}) = \Pr(s_{t+1} \mid z,\, s_t)$.\par}
 \begin{block}{Setup (\texttt{E3}: Markov chains)}
 \begin{minipage}[t][1.9cm][t]{\linewidth}
 {\small
-\textbf{Task:}\; transition kernel $\mP_k \in [0,1]^{S\times S}$.
+\textbf{Task:}\; transition kernel $\mP_k \in [0,1]^{V\times V}$.
 
 \smallskip
 \textbf{Observation:}\; $s_{t+1} \sim \mathrm{Multinomial}((\mP_k)_{s_t,:})$.
@@ -828,38 +853,133 @@ In each setting, the sequence distribution $\Pr(s_{1:T})$ is specified by a \emp
 % Overlay swap: <2> = population loss; <3> = training procedure; <4> = optimal next-token characterization
 \begin{minipage}[t][3.4cm][t]{\textwidth}
 \only<2>{%
-{\small
-\textbf{Population pretraining loss:}
-\vspace{-0.3em}
-\[
+{\setbeamercolor{block title alerted}{fg=white, bg=BlueTOL}%
+\setbeamercolor{block body alerted}{fg=BlueTOL, bg=BlueTOL!6}%
+\begin{alertblock}{Population pretraining loss\;\; (with transformer parameters $\Psi$)}
+\vspace{2pt}
+{\footnotesize
+% --- Centered loss equation in a highlighted card ---
+\begin{center}
+\tikz[baseline=(eq.base)]{\node[fill=white, draw=BlueTOL!50, line width=0.5pt,
+  rounded corners=3pt, inner xsep=10pt, inner ysep=6pt] (eq) {%
+$\displaystyle
   L(\Psi)
   \;=\;
-  \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!
-  \Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\texttt{TF}_\Psi(s_{1:2t-2},\,\vx_t) - y_t\bigr)^{2}\Bigr],
-\]
-\vspace{-0.6em}
+  \mathop{\E}_{\substack{\vw \,\sim\, \operatorname{Unif}(\gZ_{\mathrm{train}}) \\[1pt]
+                          \vx_t \,\sim\, \mathcal{N}(\boldsymbol{0},\,I),\;
+                          \varepsilon_t \,\sim\, \mathcal{N}(0,\,\sigma^2)}}\!
+  \Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\underbrace{\texttt{TF}_\Psi(\vx_1, y_1,\ldots,\vx_{t-1}, y_{t-1},\,\vx_t)}_{\text{prediction of }y_t} - y_t\bigr)^{2}\Bigr]
+$};}
+\end{center}
 
-\noindent where the sequence is tokenized as $s_1, s_2, \ldots$ with $s_{2t-1} = \vx_t$ and $s_{2t} = y_t$, and $\texttt{TF}_\Psi(s_{1:2t-2}, \vx_t)$ is the transformer's prediction for $y_t$ from the $t-1$ prior demonstrations and the current query.
-}}%
+\smallskip
+% --- Two-column annotation cards (height-aligned via minimum height) ---
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\tikz[baseline=(a1.base)]{\node[fill=BlueTOL!8, draw=BlueTOL!45, line width=0.4pt,
+  rounded corners=3pt, inner xsep=6pt, inner ysep=4pt,
+  text width=\dimexpr\linewidth-12pt\relax, align=left,
+  minimum height=1.4cm] (a1) {%
+{\bfseries\color{BlueTOL}Averaged over\,:} task $\vw$, inputs $\vx_t$, noise $\varepsilon_t$ --- the full data-generating process.};}
+
+\column{0.49\textwidth}
+\tikz[baseline=(a2.base)]{\node[fill=BrownTOL!8, draw=BrownTOL!45, line width=0.4pt,
+  rounded corners=3pt, inner xsep=6pt, inner ysep=4pt,
+  text width=\dimexpr\linewidth-12pt\relax, align=left,
+  minimum height=1.4cm] (a2) {%
+{\bfseries\color{BrownTOL}Per-token loss\,:} squared error of the transformer's prediction of $y_t$ from the $t-1$ prior demonstrations and the query~$\vx_t$.};}
+\end{columns}}
+\end{alertblock}}
+}%
 \only<3>{%
-\begin{beamercolorbox}[rounded=true, sep=4pt]{block body alerted}
-{\small
-\textbf{\color{BrownTOL}Training $\Psi$} (online mini-batch optimization with AdamW):
-\begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parsep{0pt}
-  \item Initialize $\Psi$ randomly.
-  \item At each step, draw a fresh batch of $B$ sequences $\{s_{1:2T}^{(b)}\}_{b=1}^{B}$ from the recipe above and descend along the empirical loss:
-  \vspace{-0.3em}
-  \begin{align*}
-    \Psi &\;\leftarrow\; \mathrm{AdamW}\!\bigl(\Psi,\; \nabla_{\!\Psi}\hat{L}_B(\Psi)\bigr), \\[-0.2em]
-    \hat{L}_B(\Psi) &\;=\; \tfrac{1}{B\,T}\textstyle\sum_{b,t}\bigl(\texttt{TF}_\Psi(s_{1:2t-2}^{(b)},\,\vx_t^{(b)}) - y_t^{(b)}\bigr)^{2}
-    \;\xrightarrow[B\to\infty]{}\; L(\Psi).
-  \end{align*}
-  \vspace{-1.6em}
-\end{enumerate}
+{\setbeamercolor{block title alerted}{fg=white, bg=BrownTOL}%
+\setbeamercolor{block body alerted}{fg=BlueTOL, bg=BrownTOL!6}%
+\begin{alertblock}{Training $\Psi$ via online mini-batch gradient descent}
+\vspace{2pt}
+{\footnotesize
+% --- Objective banner: target population loss to minimize ---
+\begin{center}
+\tikz[baseline=(obj.base)]{\node[fill=white, draw=BrownTOL!50, line width=0.5pt,
+  rounded corners=3pt, inner xsep=8pt, inner ysep=4pt] (obj) {%
+$\displaystyle\textbf{Goal:}\;\; \min_{\Psi}\; L(\Psi)
+  \;=\; \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!
+  \Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\texttt{TF}_\Psi(\vx_1, y_1, \ldots, \vx_{t-1}, y_{t-1},\, \vx_t) - y_t\bigr)^{2}\Bigr]$};}
+\end{center}
+
+\vspace{2pt}
+
+% --- Two-step procedure laid out as a left/right card pair (height-aligned) ---
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\tikz[baseline=(s1.base)]{\node[fill=BlueTOL!8, draw=BlueTOL!50, line width=0.5pt,
+  rounded corners=3pt, inner xsep=7pt, inner ysep=5pt] (s1) {%
+\begin{minipage}[t][2.55cm][t]{\dimexpr\linewidth-14pt\relax}
+{\bfseries\color{BlueTOL}\textcircled{\scriptsize 1}\;Sample a fresh mini-batch}\par\smallskip
+Draw $B$ sequences $\{(\vx_t^{(b)},\, y_t^{(b)})_{t=1}^{T}\}_{b=1}^{B}$ from the recipe above and form the empirical loss\par\smallskip
+\centerline{$\displaystyle\hat L_B(\Psi)
+   \;=\; \tfrac{1}{B\,T}\sum_{b,t}\bigl(\texttt{TF}_\Psi(\vx_1^{(b)},\ldots,\vx_t^{(b)}) - y_t^{(b)}\bigr)^{2}$}
+\par\smallskip
+\centerline{\scriptsize\itshape\color{BrownTOL}(unbiased estimator: $\hat L_B(\Psi)\xrightarrow[B\to\infty]{}L(\Psi)$).}
+\end{minipage}};}
+
+\column{0.08\textwidth}
+\centering\vspace{0.55cm}
+\begin{tikzpicture}[every node/.style={font=\scriptsize\itshape\color{BrownTOL}}]
+  % Forward arrow: step
+  \draw[-{Stealth[length=5pt]}, BrownTOL, very thick]
+    (-0.42,0.28) -- (0.42,0.28)
+    node[midway, above=-1pt] {step};
+  % Backward (curved) arrow: iterate
+  \draw[-{Stealth[length=5pt]}, BrownTOL!75, thick, dashed]
+    (0.42,-0.28) to[bend left=18] (-0.42,-0.28);
+  \node[font=\scriptsize\itshape\color{BrownTOL!85}]
+    at (0,-0.62) {iterate};
+\end{tikzpicture}
+
+\column{0.46\textwidth}
+\tikz[baseline=(s2.base)]{\node[fill=BrownTOL!10, draw=BrownTOL!55, line width=0.5pt,
+  rounded corners=3pt, inner xsep=7pt, inner ysep=5pt] (s2) {%
+\begin{minipage}[t][2.55cm][t]{\dimexpr\linewidth-14pt\relax}
+{\bfseries\color{BrownTOL}\textcircled{\scriptsize 2}\;Gradient descent update}\par\smallskip
+Initialize $\Psi$ randomly; at each step,\par\smallskip
+\centerline{$\displaystyle \Psi \;\leftarrow\; \Psi \;-\; \eta\,\nabla_{\!\Psi}\hat L_B(\Psi)$}
+\par\smallskip
+with step size $\eta>0$,\; iterating until convergence.
+\end{minipage}};}
+\end{columns}
 }
-\end{beamercolorbox}
+\end{alertblock}}
 }%
 \only<4>{%
+\begin{alertblock}{Analogous pretraining recipes for \texttt{E1} and \texttt{E3} (mirror \texttt{E2})}
+\vspace{6pt}
+{\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\tikz[baseline=(e1.base)]{\node[fill=TealTOL!10, draw=TealTOL!70, line width=0.7pt,
+  rounded corners=4pt, inner xsep=7pt, inner ysep=6pt,
+  text width=\dimexpr\linewidth-14pt\relax, align=left,
+  minimum height=2.0cm] (e1) {%
+{\bfseries\color{TealTOL}\texttt{E1}\;---\;biased dice}\par\smallskip
+\textbf{Once:}\; $\vp_k \overset{\text{iid}}{\sim} \operatorname{Dirichlet}(\mathbf{1}_V)$,\; $k=1,\dots,K$.\par\smallskip
+\textbf{Each seq.:}\; $\vp \sim \mathrm{Unif}(\gZ_{\mathrm{train}})$,\; then $s_t \overset{\text{iid}}{\sim} \mathrm{Multinomial}(\vp)$.};}
+
+\column{0.49\textwidth}
+\tikz[baseline=(e3.base)]{\node[fill=RustTOL!10, draw=RustTOL!70, line width=0.7pt,
+  rounded corners=4pt, inner xsep=7pt, inner ysep=6pt,
+  text width=\dimexpr\linewidth-14pt\relax, align=left,
+  minimum height=2.0cm] (e3) {%
+{\bfseries\color{RustTOL}\texttt{E3}\;---\;Markov chains}\par\smallskip
+\textbf{Once:}\; each row $(\mP_k)_{a,:} \overset{\text{iid}}{\sim} \operatorname{Dirichlet}(\mathbf{1}_V)$.\par\smallskip
+\textbf{Each seq.:}\; $\mP \sim \mathrm{Unif}(\gZ_{\mathrm{train}})$,\; then $s_{t+1} \sim \mathrm{Multinomial}(\mP_{s_t,:})$.};}
+\end{columns}
+
+\medskip
+\centerline{\itshape\color{GreenTOL!80!black}%
+Loss \& training: identical to \texttt{E2}, with squared error replaced by cross-entropy on discrete tokens.}}
+\end{alertblock}
+}%
+\only<5>{%
 {\setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
 \setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
 \begin{beamercolorbox}[rounded=true, sep=6pt]{block body alerted}
@@ -882,15 +1002,6 @@ Two natural priors on $\vw$ $\Rightarrow$ two Bayes-optimal predictors $\Rightar
 \end{center}
 }%
 \end{minipage}
-
-% Population-loss reminder pinned at the bottom while the training block is shown.
-\only<3>{%
-\vspace{-0.3em}
-\begin{center}
-{\small\color{BlueTOL!85}\textbf{minimizing}\;
-$L(\Psi) \;=\; \mathop{\E}_{\vw,\,\vx_t,\,\varepsilon_t}\!\Bigl[\tfrac{1}{T}\textstyle\sum_{t=1}^{T}\bigl(\texttt{TF}_\Psi(s_{1:2t-2}, \vx_t) - y_t\bigr)^{2}\Bigr]$\par}
-\end{center}
-}%
 
 \end{frame}
 
@@ -975,10 +1086,11 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
 
 %TODO: explain theta_k better, explain how extract and patching works
 
+\vspace{-2em}
 \begin{center}
 \tikz[baseline=(def.base)]{
   \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=5pt,
-        inner xsep=6pt, inner ysep=5pt,
+        inner xsep=6pt, inner ysep=3pt,
         text width=\dimexpr\textwidth-12pt\relax, font=\footnotesize] (def) {
     \citet{hendel2023context, todd2024function} found that in-context
     learning \emph{compresses} the demonstrations into a single
@@ -994,6 +1106,36 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
 \end{center}
 
 \vspace{1pt}
+
+% ---- Slide 2 only: zero-shot confusion screenshot (figure left, caption right) ----
+\only<2>{%
+\begin{columns}[c,onlytextwidth]
+\column{0.62\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt, rounded corners=4pt,
+        draw=BrownTOL!40, line width=0.6pt,
+        blur shadow={shadow blur steps=4, shadow blur extra rounding=1pt,
+                     shadow xshift=0pt, shadow yshift=-1.2pt,
+                     shadow opacity=20}]
+    (sc) {\includegraphics[width=\linewidth,
+                            height=0.66\textheight,
+                            keepaspectratio]{zero_shot_corn_confusion.png}};
+  \node[anchor=south west, font=\tiny\bfseries\color{white},
+        fill=BrownTOL, rounded corners=2pt, inner xsep=4pt, inner ysep=1.5pt]
+    at ([xshift=6pt, yshift=6pt]sc.south west) {Claude (zero-shot)};
+\end{tikzpicture}
+
+\column{0.36\textwidth}
+{\footnotesize\itshape\color{BrownTOL}%
+With no demonstrations, the query ``Corn~$\to$~?'' is genuinely ambiguous.
+
+\medskip
+The model hedges across many plausible tasks --- industrial, culinary, evolutionary, agricultural\,\dots}
+\end{columns}}
+
+% ---- Slide 3+: the Extract / Patch diagram ----
+\only<3->{%
 \begin{columns}[T,onlytextwidth]
 \column{0.72\textwidth}
 
@@ -1057,8 +1199,8 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
   \node[font=\scriptsize\bfseries, BlueTOL, anchor=north]
     at (2.38, -0.60) {(a) Extract $\vtheta$};
 
-  % ===== Panel (b) — on pause =====
-  \begin{scope}[visible on=<2->]
+  % ===== Panel (b) — appears on slide 4, after Extract is shown on slide 3 =====
+  \begin{scope}[visible on=<4->]
 
   % Separator
   \draw[BlueTOL!15, dashed, thick]
@@ -1129,7 +1271,7 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
 
 \vspace{4pt}
 
-\uncover<2->{%
+\uncover<4->{%
 \tikz[baseline=(boxb.base)]{
   \node[fill=BrownTOL!8, draw=BrownTOL!35, rounded corners=4pt,
         inner xsep=6pt, inner ysep=4pt,
@@ -1141,7 +1283,7 @@ $\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
   };
 }}%
 
-\end{columns}
+\end{columns}}% end \only<3->
 \end{frame}
 
 % ------ Slide: Statistical Framework ------------------------------------------
