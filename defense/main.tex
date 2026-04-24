@@ -941,10 +941,10 @@ Draw $B$ sequences $\{(\vx_t^{(b)},\, y_t^{(b)})_{t=1}^{T}\}_{b=1}^{B}$ from the
   rounded corners=3pt, inner xsep=7pt, inner ysep=5pt] (s2) {%
 \begin{minipage}[t][2.55cm][t]{\dimexpr\linewidth-14pt\relax}
 {\bfseries\color{BrownTOL}\textcircled{\scriptsize 2}\;Gradient descent update}\par\smallskip
-Initialize $\Psi$ randomly; at each step,\par\smallskip
+At each iteration, take a step\par\smallskip
 \centerline{$\displaystyle \Psi \;\leftarrow\; \Psi \;-\; \eta\,\nabla_{\!\Psi}\hat L_B(\Psi)$}
 \par\smallskip
-with step size $\eta>0$,\; iterating until convergence.
+with step size $\eta>0$,\; until convergence.
 \end{minipage}};}
 \end{columns}
 }
@@ -1296,7 +1296,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
         inner sep=4pt, text width=0.92\textwidth, font=\small] (anova) {
     The Markov structure $\Pr(s_{t+1}\mid z,s_{\le t})=\Pr(s_{t+1}\mid z,s_t)$
     suggests a two-way ANOVA decomposition of $\vh_t$ by
-    task~$z{=}k$ and token~$s_t{=}a$.
+    task~$z{=}k$ and token~$s_t{=}a$ ($\gZ_{\mathrm{train}} = [K]$).
     For sufficiently large~$t$:
     \vspace{-0.3em}
     \[
@@ -1343,8 +1343,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
   \node[fill=BrownTOL!10, draw=BrownTOL!50, rounded corners=4pt,
         inner sep=5pt, text width=0.90\textwidth, font=\small] (insight) {
     \textbf{\color{BrownTOL}Viewpoint:}\;
-    Task vectors are \textbf{Bayesian belief-state anchors} ---
-    fixed directions around which the posterior over tasks is organized.\\
+    Task vectors are \textbf{Bayesian belief-state anchors}, connecting the model's posterior over tasks to the hidden state geometry.\\
     \textbf{\color{BrownTOL}Existence:} under \texttt{P0}--\texttt{P3}, there \emph{exists} a transformer
     implementing the \Mone Bayesian task-retrieval mode
     $\hat\vp(s_{t+1}\mid s_{\le t}) \approx \sum_k \alpha_{t,k}\Pr(s_{t+1}\mid z{=}k,s_t)$
@@ -1424,25 +1423,45 @@ $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$, derived analytically from the data-g
 }% end \only<1-4>
 
 \only<5>{%
-\vspace{2pt}
+\vspace{1pt}
 
-{\scriptsize\textbf{\color{BrownTOL}Reading the plot.}\;
-\texttt{E3} (Markov chains) with $K{=}3$ candidate tasks; sequence drawn
-from \emph{task~1}. One panel per task~$k$:\,
-\tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt,dashed] (0,0)--(0.4,0);\,$\alpha_k$
-exact posterior\,/\,
-\tikz[baseline=-0.6ex]\draw[BlueTOL,line width=0.9pt] (0,0)--(0.18,0) node[circle,fill=BlueTOL,inner sep=1.1pt]{}--(0.36,0);\,$\beta_k$
-recovered coefficients (markers $=$ mean, bars $=$ 25--75\,\% across $1024$ sequences).}
-
-\vspace{2pt}
-
+% --- Setup card spanning full width (compact) ---
 \begin{center}
-\includegraphics[width=0.95\linewidth]{beta_alpha_traj_e3_l3_per_task_simplex.png}
+\begin{tikzpicture}
+\node[fill=BrownTOL!8, draw=BrownTOL!45, line width=0.4pt,
+      rounded corners=3pt, inner xsep=8pt, inner ysep=4pt,
+      text width=\dimexpr0.95\textwidth-16pt\relax, align=left,
+      font=\scriptsize] (setup) {%
+\textbf{\color{BrownTOL}Setup.}\;
+\texttt{E3} (Markov chains), training pool $\gZ_{\mathrm{train}}{=}\{1,2,3\}$ ($K{=}3$ tasks).\;
+For \textbf{each evaluation sequence}: fix the ground-truth task $z{=}1\in\gZ_{\mathrm{train}}$ and draw
+$s_{1:T}\!\sim\!\mP_1$; at every prefix length $t$, extract $\vh_t$ from the trained transformer and compute $\boldsymbol{\beta}_t$ via the two steps above.\;
+Aggregate over $1024$ sequences.};
+\end{tikzpicture}
 \end{center}
 
 \vspace{-2pt}
 
-\begin{beamercolorbox}[rounded=true, sep=4pt]{block body}
+\begin{center}
+\includegraphics[width=0.88\linewidth]{beta_alpha_traj_e3_l3_per_task_simplex.png}
+\end{center}
+
+\vspace{-4pt}
+
+% --- Reading-the-plot caption: plain text, no nested tikz ---
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+{\scriptsize\textbf{\color{BlueTOL}Reading the plot:}\;
+One panel per task $k\in\{1,2,3\}$ vs.\ prefix length $t$. \,
+{\color{BlueTOL}\textbf{- - -}}\;$\alpha_k{=}\Pr(z{=}k\mid s_{\le t})$ exact posterior\,/\,
+{\color{BlueTOL}\textbf{---$\bullet$---}}\;$\beta_k$ estimated coefficients (markers $=$ mean, bars $=$ 10--90\,\%).\;
+Since the true task is $z{=}1$, both should rise to $1$ for $k{=}1$ and decay to $0$ for $k{=}2,3$.}
+\end{minipage}
+\end{center}
+
+\vspace{-2pt}
+
+\begin{beamercolorbox}[rounded=true, sep=3pt]{block body}
 {\footnotesize\textbf{\color{BlueTOL}Takeaway.}\;
 For every task~$k$, $\beta_{t,k}$ tracks $\alpha_{t,k}$\,---\,the
 hidden-state geometry encodes the Bayesian posterior. (Same pattern holds
@@ -1553,9 +1572,9 @@ the \emph{true generative distribution on}~$z$ as the prior.
   \citep{raventos2023pretraining, lu2025asymptotic};\;
   \texttt{E3} $\to$ empirical \emph{bigram}
   \citep{edelman2024evolution, park2025competition}.
-  \item<3-> \textbf{Payoff} — \Mtwo predicts for \emph{any} $\vw\in\gZ$,
-  not only the memorized $\vw_k\in\gZ_{\mathrm{train}}$
-  $\Rightarrow$ \textbf{OOD generalization}, which \Mone (a mixture of memorized $\vw_k$'s) cannot reach.
+  \item<3-> \textbf{Payoff} — \Mtwo predicts for \emph{any} $z \in\gZ$,
+  not only the memorized $z \in\gZ_{\mathrm{train}}$
+  $\Rightarrow$ \textbf{OOD generalization}, which \Mone cannot achieve.
 \end{itemize}
 }
 \end{block}
@@ -1567,9 +1586,24 @@ For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs
 retrieval (\Mone); as $K$ grows, knowing every task individually becomes
 infeasible and the model must switch to \Mtwo.\;
 This \Mone$\!\leftrightarrow\!$\Mtwo \textbf{phase transition} is observed
-empirically across all three experiments along the (training step,~$K$) plane
-\,(\textit{heatmaps in backup}).}
+empirically across all three experiments along the (training step,~$K$) plane.}
 \end{alertblock}}
+
+\onslide<5->{%
+\vspace{-0.2em}
+\begin{center}
+\begin{tikzpicture}
+\node[fill=BlueTOL!8, draw=BlueTOL!55, line width=0.5pt,
+      rounded corners=4pt, inner xsep=10pt, inner ysep=5pt,
+      text width=\dimexpr0.95\textwidth-20pt\relax, align=left,
+      font=\footnotesize] {%
+\textbf{\color{BlueTOL}Goal of the rest of this chapter.}\;
+Understand the \textbf{geometric relation between \Mone and \Mtwo} inside
+the model's representation space\,---\,how the retrieval and extrapolation
+solutions sit relative to each other, and how they trade off as the model
+moves through the phase transition.};
+\end{tikzpicture}
+\end{center}}
 
 \end{frame}
 
@@ -1725,7 +1759,7 @@ This setting lets us ask how these two inference modes are related geometrically
 {\setlength{\fboxsep}{0.7ex}\setlength{\fboxrule}{0.4pt}%
 \noindent\fcolorbox{TealTOL!55}{TealTOL!8}{%
   \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-    \footnotesize\textit{\textcolor{TealTOL!70!black}{High-level message:} if the task-subspace dimension $k_\star$ is small compared to the latent degrees of freedom $d_0$, then \Mtwo\ representations \emph{cannot} fit inside that subspace.}%
+    \footnotesize\textit{\textcolor{TealTOL!70!black}{High-level message:} if the task-subspace dimension $k_\star$ is small compared to the latent intrinsic dimension $d_0$, then \Mtwo\ representations \emph{cannot} fit inside that subspace.}%
   }%
 }}
 
@@ -1736,9 +1770,22 @@ This setting lets us ask how these two inference modes are related geometrically
 
 \begin{block}{Informal theorem: distance lower bound}
 {\footnotesize
+% --- Reminder: ANOVA decomposition + P0 (justifies that the limit is a deterministic object in (z,a)) ---
+\begin{tikzpicture}
+\node[fill=BlueTOL!7, draw=BlueTOL!50, line width=0.4pt,
+      rounded corners=4pt, inner xsep=6pt, inner ysep=3pt,
+      text width=\dimexpr\linewidth-18pt\relax, align=left,
+      font=\scriptsize] {%
+\textbf{\color{BlueTOL}Recall (ANOVA + \texttt{P0}).}\;
+For large $t$,\;
+$\vh_t \approx \boldsymbol{\mu}_{t,k,a} + \boldsymbol{\varepsilon}_t$ with $\boldsymbol{\mu}_{t,k,a} = \boldsymbol{\mu}_t + \vtheta_k + \vnu_a + \boldsymbol{\phi}_{k,a}$ deterministic in $(k,a)$ and $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$ (\texttt{P0}).\;
+$\Rightarrow$ $\vh_t$ becomes \textbf{deterministic in $(z,a)$}.%
+};
+\end{tikzpicture}
+
+\smallskip
 \textbf{Limiting hidden rep.}\;
-$\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E[\vh_t \mid z,\,a_\star]$ \;(latent $z$, fixed token $a_\star$).
-%TODO: add more explanation to the limiting ...
+$\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E\left[\vh_t \,\big|\, z,\,a_\star\right]$ \;(deterministic in latent $z$; fixed token $a_\star$).
 
 \smallskip
 \textbf{Under mild regularity on the decoder $\hat \vp$}
@@ -1746,13 +1793,13 @@ $\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E[\vh_t \mid z,\,a_\star]$ \
 a packing argument gives, for any subspace $\mathcal{S}$ with $\dim\mathcal{S}=k_\star$:
 \pause
 
-\smallskip
-\setlength{\fboxsep}{4pt}\setlength{\fboxrule}{0.4pt}
-\centerline{$\displaystyle\boxed{\;
+\vspace{0.65cm}  % manual filler so the block bottom-aligns with the right-column bottom
+\setlength{\fboxsep}{3pt}\setlength{\fboxrule}{0.4pt}
+\centerline{\resizebox{\linewidth}{!}{$\displaystyle\boxed{\;
   \sup_{z\in U}\;\mathrm{dist}\bigl(\vmu_\star(z),\mathcal{S}\bigr)
   \;\ge\; \frac{c - \delta}{L}
   \;-\; \underbracket[0.4pt]{\frac{C}{2^{d_0/k_\star}-1}}_{\textcolor{BrownTOL}{\text{decays geometrically in }d_0/k_\star}}
-\;}$}
+\;}$}}
 \smallskip
 }
 \end{block}
@@ -1767,8 +1814,6 @@ As soon as $d_0 > k_\star$, the second term shrinks $\Rightarrow$ the bound stay
 }
 \end{alertblock}
 
-% Manual gap to bottom-align Concrete with the Informal theorem block.
-\vspace{0.23cm}
 \pause
 \begin{exampleblock}{Concrete: latent Markov (\texttt{E3})}
 {\footnotesize
@@ -1776,18 +1821,18 @@ $d_0 = S-1$, with $S$ the number of hidden states. Even a moderate $S$ rules out
 }
 \end{exampleblock}
 
-\end{columns}
-
-\medskip
+% --- Theoretical takeaway: pushed to bottom of right column to bottom-align with the Informal theorem block ---
+\vfill
 \pause
-% --- Bottom line: teal override bookends the high-level message banner -----
 {\setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
  \setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
-\begin{alertblock}{Bottom line}
+\begin{alertblock}{Theoretical takeaway}
 {\footnotesize
 Not full orthogonality, but a \textbf{partial theoretical answer} that mirrors the empirical near-orthogonality from the previous slide.
 }
 \end{alertblock}}
+
+\end{columns}
 
 \end{frame}
 
