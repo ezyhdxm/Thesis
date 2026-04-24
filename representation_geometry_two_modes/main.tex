@@ -112,7 +112,7 @@ Taken together, our probabilistic framework shows that task-vector geometry is g
 %\section{Representation geometry of two inference modes}
 \section{Coexistence and  geometry of two inference modes}\label{sec:two-modes}
 
-\subsection{Emergence of two inference modes}
+%\subsection{Emergence of two inference modes}
 \label{sec:two-mode}
 
 \input{two_modes_v2}
@@ -136,21 +136,22 @@ Taken together, our probabilistic framework shows that task-vector geometry is g
 
 This work presents a modest attempt to bridge generalization and representation geometry in transformers. First, our analysis of \texttt{E1}---\texttt{E3} relies on the restrictive first-order Markov property on synthetic data; a more realistic setup may extend a single conditioning token $a$ to a local window. Second, our orthogonal subspace does not provide a mechanistic account of OOD generalization, which is complex in general. Third, our evaluation and analysis are theory-inspired, but not yet a formal theory of generalization or learning dynamics, which is left to future work.
 
+\iffalse{
 \section*{Acknowledgments}
 
 Y.Z.~is partially supported by NSF-DMS grant 2412052 and by a Coefficient Giving (formerly Open Philanthropy) grant. 
+}\fi
+%\section*{Possible improvements}
 
-\section*{Possible improvements}
-
-\begin{itemize}
-    \item Do we change ``inference modes'' to ``generalization modes''? I think the word ``inference'' has ambiguous meanings in the LLM literature. It is currently a more engineering-leaning term, whereas generalization is a more theory-leaning term. 
-    \item Should we change ``transformers'' to ``language models'' in the title?
-    \item Why can't OOD generalization be interpolative? Is orothgonality the only form of OOD generalization? We need to be careful of our wording.
-    \item The latent-variable perspective may be appealing to theory-leaning researchers, not engineers. In practical settings, prompt are layered, hierarchical, fused with retrieved documents. Our setting is different from actual deployment LLMs \href{Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models}{heavy-hitters}
-    \item Context summarization is nice but we need to make some connections to KV cache compression, context summarization, etc? Emphasize that transformers can also perform some sort of compression / summarization in hidden states, albeit not perfectly?
-    \item Cite and compare prior work on Bayesian belief states, Bayesian inference for ICL, etc. Specifically, Simplex has some nice \href{Transformers Represent Belief State Geometry in their Residual Stream}{papers} and a recent one on orthogonality. This \href{https://arxiv.org/pdf/2501.16825}{paper} gives several related synthetic tasks.
-    \item Make colors consistent.
-\end{itemize}
+%\begin{itemize}
+%    \item Do we change ``inference modes'' to ``generalization modes''? I think the word ``inference'' has ambiguous meanings in the LLM literature. It is currently a more engineering-leaning term, whereas generalization is a more theory-leaning term. 
+%    \item Should we change ``transformers'' to ``language models'' in the title?
+%    \item Why can't OOD generalization be interpolative? Is orothgonality the only form of OOD generalization? We need to be careful of our wording.
+%    \item The latent-variable perspective may be appealing to theory-leaning researchers, not engineers. In practical settings, prompt are layered, hierarchical, fused with retrieved documents. Our setting is different from actual deployment LLMs \href{Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models}{heavy-hitters}
+%    \item Context summarization is nice but we need to make some connections to KV cache compression, context summarization, etc? Emphasize that transformers can also perform some sort of compression / summarization in hidden states, albeit not perfectly?
+%    \item Cite and compare prior work on Bayesian belief states, Bayesian inference for ICL, etc. Specifically, Simplex has some nice \href{Transformers Represent Belief State Geometry in their Residual Stream}{papers} and a recent one on orthogonality. This \href{https://arxiv.org/pdf/2501.16825}{paper} gives several related synthetic tasks.
+%    \item Make colors consistent.
+%\end{itemize}
 
 
 \bibliographystyle{plainnat}
@@ -160,23 +161,86 @@ Y.Z.~is partially supported by NSF-DMS grant 2412052 and by a Coefficient Giving
 
 \appendix
 
-\section{Task-Vector Extraction and Empirical Validation}\label{app:task-vec-computation}
+\YZ{Please give an outline of appendix organization. Say something like this:}
+We organize our appendix into five sections, following the sequential order of the main text. Specifically,
+\begin{itemize}
+    \item \Secref{app:experiment-details} provides the architecture and training hyperparameters used throughout our synthetic experiments (complementing the Setup in \Secref{sec:setup}).
+    \item \Secref{app:theoretical-foundations} contains the theoretical material supporting \Secref{sec:math}: the chain of implications among Properties \texttt{P0}--\texttt{P3} (\Secref{app:property-proofs}), the formal proof of Theorem~\ref{thm:bayes_realization_from_hidden} on Bayesian realizability (\Secref{app:transformer-construct}), explicit formulas for the extrapolative mode \texttt{M2} (\Secref{app:approx-posterior}), and the proof of Theorem~\ref{thm:task-distance-lower} on the simplex packing obstruction (\Secref{sec:simplex-packing-obstruction}).
+    \item \Secref{app:task-vec-computation} provides the computational and empirical details behind the evaluation of Properties \texttt{P0}--\texttt{P3} and the simplex intervention reported in \Secref{sec:task-vectors}.
+    \item \Secref{app:two-modes-evidence} collects additional evidence and details for the two-mode picture in \Secref{sec:two-modes}, including the major/minor training mixture, ID/OOD loss dynamics, simplex trajectories of hidden states, the pretrained-LLM (Qwen2.5-7B) experiments, and per-layer breakdowns of the orthogonal-subspace causal interventions.
+    \item \Secref{app:dyck-section} reports the prefix-probe analysis of the planted Dyck experiment (\texttt{E4}) discussed in \Secref{sec:motivating-example}.
+\end{itemize}
 
-Throughout the appendix, we write $V := |\gV|$ for the vocabulary size.
+\YZ{The convention is to put the experimental details / hyperparameters in the first section. As we briefly explained in Section 3, please detail the data generation, and model configuration here.}
 
+\YZ{For additional plots, tables, analyses, clearly explain the connections with the main text: whether they provide detailed explanations, additional metrics,  new observations, etc.}
+
+% =====================================================================
+% Appendix A — Experiment Details   (complements main Sec. 3)
+% =====================================================================
+\section{Experiment Details}\label{app:experiment-details}
+
+\input{Appendix/experiment_hyperparams}
+
+% =====================================================================
+% Appendix B — Theoretical Foundations   (complements main Sec. 4)
+% =====================================================================
+\section{Theoretical Foundations of the Property Framework}\label{app:theoretical-foundations}
+
+This section collects the proofs and additional derivations that support the mathematical framework introduced in \Secref{sec:math}.
+\begin{itemize}
+    \item \Secref{app:property-proofs} establishes the chain of implications among Properties~\texttt{P0}--\texttt{P3}.
+    \item \Secref{app:transformer-construct} provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden} on Bayesian realizability.
+    \item \Secref{app:approx-posterior} derives the closed-form predictors that underlie the extrapolative task-learning mode~\texttt{M2}.
+    \item \Secref{sec:simplex-packing-obstruction} proves the simplex packing obstruction (Theorem~\ref{thm:task-distance-lower}).
+\end{itemize}
+
+% B.1 — Implications among P0--P3 (subsection inside file)
+\input{Appendix/property_proofs}
+
+% B.2 — Proof of Theorem 1 (Bayesian realizability)
+\subsection{Proof of Theorem~\ref{thm:bayes_realization_from_hidden} in Section~\ref{sec:bayesian-mode} %\YZ{Change to ``Proof of Theorem ??? in Section ???''.}
+}
+\label{app:transformer-construct}
+
+\input{Appendix/transformer_construction}
+
+% B.3 — Explicit formulas for the M2 mode (subsection inside file)
+\input{Appendix/approximate_posterior_v2}
+
+% B.4 — Proof of Theorem 2 (simplex packing obstruction; subsection inside file)
+\input{Appendix/simplex_impossibility_v4}
+
+%\input{Appendix/gen_var}
+
+% =====================================================================
+% Appendix C — Empirical Validation of P0–P3  (complements main Sec. 5)
+% =====================================================================
+\section{Empirical Validation of Task-Vector Properties}\label{app:task-vec-computation}
+
+This section provides the computational and empirical details behind the evaluation of the task-vector properties \texttt{P0}--\texttt{P3}.
+\begin{itemize}
+    \item \Secref{sec:extracting-hiddens} describes the task-vector extraction procedure used throughout our analysis.
+    \item \Secref{app:additive-separability} reports the empirical evidence for the long-context properties \texttt{P0}--\texttt{P1}, complemented by an OLS probe decomposition for experiment~\texttt{E3} in \Secref{app:ols-probe-e3}.
+    \item \Secref{app:finite-context-properties} provides the computational and empirical details for the finite-context properties \texttt{P2}--\texttt{P3}.
+    \item \Secref{app:alpha_injection} details the simplex-intervention experiment of \Secref{sec:task-vec:interv}.
+\end{itemize}
+
+% C.1 — Extracting and estimating task vectors
 \input{Appendix/task_vec_extract}
 
 \input{Appendix/task_vec_probe_fitting}
 
+% C.2 — Long-context stability and decoupling P0–P1
 \input{Appendix/more_experiments_on_additive_separability}
 
+% C.3 — OLS probe decomposition for E3 (now a subsection in its own right)
 \input{Appendix/detail_hidden_probe}
 
-\subsection{Evaluating Finite-Context Properties (\texttt{P2}--\texttt{P3})}
+% C.4 — Finite-context evaluation of P2–P3
+\subsection{Evaluating Finite-Context Properties (\texttt{P2}--\texttt{P3})}\label{app:finite-context-properties}
 
-This subsection provides the computational and empirical details behind the finite-context properties \texttt{P2}--\texttt{P3}.
-We first derive closed-form expressions for the oracle Bayesian posterior $\alpha_{t,k}$ in each experimental setting (\Secref{app:posterior-computation}).
-We then describe how the simplex-constrained projection coefficients $\beta_{t,k}$ are extracted from hidden states (\Secref{app:lambda-computation}), and present additional posterior-alignment results across layers and with unconstrained coefficients (\Secref{app:posterior-alignment-layers}).
+This subsection provides the computational and empirical details behind the finite-context properties \texttt{P2}--\texttt{P3}: closed-form expressions for the oracle Bayesian posterior $\alpha_{t,k}$ in each experimental setting (\Secref{app:posterior-computation}), the extraction of the simplex-constrained projection coefficients $\beta_{t,k}$ from hidden states (\Secref{app:lambda-computation}), and additional posterior-alignment results across layers and with unconstrained coefficients (\Secref{app:posterior-alignment-layers}).
 
 \input{Appendix/posterior_computation}
 
@@ -184,22 +248,13 @@ We then describe how the simplex-constrained projection coefficients $\beta_{t,k
 
 %\input{Appendix/task_vector_is_belief_state}
 
-\input{Appendix/property_proofs}
+% C.5 — Simplex intervention details (split out of linear_interpolation_details)
+\input{Appendix/simplex_intervention}
 
-\section{Technical Details for Transformer Construction}
-\label{app:transformer-construct}
-
-\input{Appendix/transformer_construction}
-
-\input{Appendix/approximate_posterior}
-
-\input{Appendix/simplex_impossibility_v4}
-
-\input{Appendix/gen_var}
-
-
-
-\section{Empirical Evidence for the Two Inference Modes}
+% =====================================================================
+% Appendix D — Two-Mode Details   (complements main Sec. 6)
+% =====================================================================
+\section{Further Details about the Two Inference Modes}
 \label{app:two-modes-evidence}
 
 This appendix collects the empirical evidence supporting the two-mode picture
@@ -209,49 +264,58 @@ introduced in \Secref{sec:two-modes}, complementing the KL-based transition of
 \Secref{sec:orth_ablation_main}.
 The material is organized as follows.
 \begin{itemize}
+\item \Secref{app:training-mixture}: detailed discussion on the training distribution used in experiments of \Secref{sec:representation_geometry}. 
 \item \Secref{app:id-ood-loss}: training dynamics of in-distribution and
 out-of-distribution loss, providing a performance-based view of the same
 transition between \texttt{M1} and \texttt{M2}.
 \item \Secref{app:traj-simplex}: a complementary geometric view of the
 representation orthogonality, tracing simplex trajectories of hidden-state
 projections under low and high task diversity.
-\item \Secref{app:anova-major-minor}: an ANOVA decomposition contrasting
-major (memorized) and minor (unmemorized) tasks, which empirically confirms
-the variance-rate separation predicted by Theorem~\ref{thm:context-one-over-t}
-and Corollary~\ref{cor:hidden-state-one-over-t}.
+\item \Secref{app:real_llm}: pretrained-LLM (Qwen2.5-7B) experiments
+that extend the two-mode trajectory analysis from synthetic data to a real
+language model.
+%\item \Secref{app:anova-major-minor}: an ANOVA decomposition contrasting
+%major (memorized) and minor (unmemorized) tasks, which empirically confirms
+%the variance-rate separation predicted by Theorem~\ref{thm:context-one-over-t}
+%and Corollary~\ref{cor:hidden-state-one-over-t}.
 \item \Secref{app:intervention_perlayer}: full per-layer breakdowns of the
 two complementary causal interventions of Table~\ref{tab:interventions},
 with implementation details (\Secref{app:orth_ablation}) and a
-decomposition of the optimised orthogonal directions
+decomposition of the optimized orthogonal directions
 (\Secref{app:orth_decomp}) showing they encode running context statistics.
-\item \Secref{app:dyck}: a probing analysis of \texttt{E4} (planted Dyck
-language), demonstrating that the model memorizes the full Dyck prefix
-rather than a compressed statistic, in contrast to the compact task-vector
-representations seen in \texttt{E1}--\texttt{E3}.
+%\item \Secref{app:dyck}: a probing analysis of \texttt{E4} (planted Dyck
+%language), demonstrating that the model memorizes the full Dyck prefix
+%rather than a compressed statistic, in contrast to the compact task-vector
+%representations seen in \texttt{E1}--\texttt{E3}. \YZ{Put the details about Dyck language in a new section.}
 \end{itemize}
 
-\input{Appendix/id_ood_loss}
-
-\input{Appendix/ood_traj_simplex}
-
-\input{Appendix/anova_major_vs_minor}
-
-\input{Appendix/ortho_intervene}
-
-\input{Appendix/dyck_prefix_memorization}
-
-\section{Experiment Details}
-
-\input{Appendix/experiment_hyperparams}
-
-%\input{Appendix/experiment_details}
-
+% D.1 — Major/minor training mixture
 \input{Appendix/training_distribution}
 
-\section{Pretrained LM Experiments}\label{app:real_llm}
+% D.2 — In-distribution / out-of-distribution loss
+\input{Appendix/id_ood_loss}
+
+% D.3 — Simplex trajectories of hidden-state projections
+\input{Appendix/ood_traj_simplex}
+
+%\input{Appendix/anova_major_vs_minor}
+
+% D.4 — Pretrained LLM (Qwen2.5-7B) experiments
+\subsection{Pretrained LM Experiments}\label{app:real_llm}
 
 \input{Appendix/real_llm_experiments}
 
+% D.5 — Causal interventions on the orthogonal subspace
+\input{Appendix/ortho_intervene}
+
+% =====================================================================
+% Appendix E — Non-Markovian / Dyck details   (complements main Sec. 7)
+% =====================================================================
+\section{Non-Markovian Case: Dyck Path Experiment (\texttt{E4}) Details}\label{app:dyck-section}
+
+\input{Appendix/dyck_prefix_memorization}
+
+%\input{Appendix/experiment_details}
 
 \iffalse{
 \input{Appendix/plots_with_captions}

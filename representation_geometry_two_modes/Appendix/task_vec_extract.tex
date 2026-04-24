@@ -1,6 +1,8 @@
 \subsection{Extracting and Estimating Task Vectors}
 \label{sec:extracting-hiddens}
 
+This subsection records the precise procedure used to extract residual-stream hidden states from the trained transformers and to estimate the task vectors $\hat{\vtheta}_k$ that play the role of simplex anchors throughout \Secref{sec:task-vectors}.
+The extraction recipe and averaging-based estimator below are reused without modification by every empirical analysis in \Secref{app:task-vec-computation} (variance and additivity tests, simplex-projection coefficients $\beta_{t,k}$, simplex interventions) and by the orthogonal-subspace interventions in \Secref{app:two-modes-evidence}.
 We write $\mH^{(\ell)} = [\vh_1^{(\ell)}, \dots, \vh_T^{(\ell)}]^\top$ for the
 collection of residual stream representations across positions.
 We consider a Pre-LayerNorm (LN) decoder-only transformer, where each layer updates a residual stream $\mH^{(\ell-1)} \in \R^{T \times D}$ via

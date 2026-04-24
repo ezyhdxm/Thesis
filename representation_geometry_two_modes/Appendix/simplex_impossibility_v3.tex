@@ -1,7 +1,7 @@
 \section{A quantitative packing obstruction for simplex-confined OOD representations}
 \label{sec:simplex-packing-obstruction}
 
-We use the standing notation established at the beginning of Appendix~\ref{app:variance-capture-rate}.
+We use the standing notation established at the beginning of \Secref{app:variance-capture-rate}.
 In this appendix, we additionally write \(D\) for the ambient dimension of the latent space, so \(\gZ\subseteq\R^D\).
 Under \texttt{P0}, the limiting cell mean \(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,z,a}\) is well-defined.
 As the context length \(t\) grows, the model's next-token prediction converges to the Bayes-optimal conditional distribution \(\P(\cdot \mid \vz, s_t)\).
@@ -129,7 +129,7 @@ Uniformly over \(\vz\in U_{\mathcal E,0}\),
 
 \begin{rmk}[Justification of the assumptions]
 \label{rem:assumption-justification}
-Assumptions~(ii)--(v) formalize the same context-based inference pipeline studied in Appendix~\ref{app:variance-capture-rate}: the model computes a prefix statistic $\widehat{\veta}_{t-1}$ converging to a population-level parameter $\veta(\vz)$, then maps it through a hidden-state formation and decoder to produce predictions. In experiments \texttt{E1}--\texttt{E3}, context-statistic consistency~(v) follows from the law of large numbers, and prediction accuracy~(vi) then follows by the continuity of $\mD_t\circ\mH_{t,a_\star}$ (Corollaries~\ref{cor:e1-verify}--\ref{cor:e3-verify} in Appendix~\ref{app:variance-capture-rate} verify these in detail). Assumption~(vii) formalizes the task-vector hypothesis \texttt{P1}: as context grows, the hidden state concentrates near the affine subspace $\calS=\vnu_{a_\star}+\calT$ spanned by the token encoding and the task-vector directions.
+Assumptions~(ii)--(v) formalize the same context-based inference pipeline studied in \Secref{app:variance-capture-rate}: the model computes a prefix statistic $\widehat{\veta}_{t-1}$ converging to a population-level parameter $\veta(\vz)$, then maps it through a hidden-state formation and decoder to produce predictions. In experiments \texttt{E1}--\texttt{E3}, context-statistic consistency~(v) follows from the law of large numbers, and prediction accuracy~(vi) then follows by the continuity of $\mD_t\circ\mH_{t,a_\star}$ (Corollaries~\ref{cor:e1-verify}--\ref{cor:e3-verify} in \Secref{app:variance-capture-rate} verify these in detail). Assumption~(vii) formalizes the task-vector hypothesis \texttt{P1}: as context grows, the hidden state concentrates near the affine subspace $\calS=\vnu_{a_\star}+\calT$ spanned by the token encoding and the task-vector directions.
 \end{rmk}
 
 \begin{thm}[Finite-context packing obstruction]

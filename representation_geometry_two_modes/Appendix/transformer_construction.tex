@@ -1,16 +1,16 @@
-This section provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden}, which shows that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement Bayesian prediction.
+This subsection provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden} from \Secref{sec:task_retrieval}, which shows that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement the exact Bayesian predictive distribution under the task-retrieval mode \texttt{M1}.
 The high-level idea is that, once the residual stream encodes the posterior weights $\alpha_{t,k}$ as the coefficients in front of the task vectors $\vtheta_k$, the remaining Bayesian computation
 \[
 \vq_{t+1} \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vp_{k,s_t}
 \]
 reduces to two operations that can each be realized by a single transformer block: (i) a finite lookup that mixes the per-pair conditionals $\vp_{k,a}$ into the residual stream, followed by (ii) an approximate coordinatewise logarithm whose softmax recovers $\vq_{t+1}$.
-The full construction is given in \Secref{sec:thm-statement-proof}.
-It relies on two technical lemmas, proved in \Secref{sec:technical-lemmas}:
-Lemma~\ref{lem:mlp_lookup_convex} shows that a two-layer ReLU MLP can perform exact lookup on the finite set of latent--token pairs $(k,a)$ and extend linearly across convex combinations in the latent index~$k$;
-Lemma~\ref{lem:approx_recover_prob_subspace} shows that another two-layer ReLU MLP can approximately invert the softmax by approximating the coordinatewise logarithm, converting an embedded probability vector back into calibrated next-token predictions.
+The full construction is given in \Secref{sec:thm-statement-proof} and relies on two technical lemmas stated and proved in \Secref{sec:technical-lemmas}.
 
-\subsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
+\subsubsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
 \label{sec:thm-statement-proof}
+
+We now state and prove the formal version of Theorem~\ref{thm:bayes_realization_from_hidden}.
+The formal statement makes precise the minimal conditions on the residual stream that are needed---posterior alignment, linear independence of task and token vectors, and a uniform lower bound on the per-pair conditionals---and shows that two appended transformer blocks of width $O(KV)$ then drive the model's prediction within $\ell_{\infty}$ distance~$\delta$ of the Bayesian predictive $\vq_{t+1}$, for any prescribed $\delta>0$.
 
 \begin{thm}[Internal geometry mirrors Bayesian inference; formal version of Theorem~\ref{thm:bayes_realization_from_hidden}]
 Consider a transformer (without LayerNorm) with residual-stream dimension~$d$, vocabulary~$\gV$, training latent set $\gZ_{\mathrm{train}} = [K]$, and unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
@@ -25,7 +25,7 @@ At some layer~$\ell$ and position~$t$, the residual stream satisfies
 \qquad
 \alpha_{t,k} = \P(z=k\mid s_{\le t}),
 \]
-where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task-retrieval}).
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task_retrieval}) \YZ{fix}.
 
 \item \textbf{Linear independence.}
 The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly independent in~$\R^d$; in particular $d \ge K + V$.
@@ -123,8 +123,11 @@ and Lemma~\ref{lem:approx_recover_prob_subspace} (applied at $\vp = \vq_{t+1} \i
 \end{proof}
 
 
-\subsection{Technical Lemmas and Proofs}
+\subsubsection{Technical Lemmas and Proofs}
 \label{sec:technical-lemmas}
+
+This subsection states and proves the two technical lemmas invoked in the construction of \Secref{sec:thm-statement-proof}: Lemma~\ref{lem:mlp_lookup_convex} (used in the first appended block) and Lemma~\ref{lem:approx_recover_prob_subspace} (used in the second).
+Both isolate a single capability of a two-layer ReLU MLP and are stated in self-contained form, independent of the transformer setting.
 
 \begin{lemma}[Exact lookup and convex-linearity in $k$ via a two-layer ReLU MLP]
 \label{lem:mlp_lookup_convex}

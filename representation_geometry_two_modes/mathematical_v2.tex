@@ -1,16 +1,9 @@
 \section{A mathematical framework for representation geometry}\label{sec:math}
+\subsection{Theoretical properties of task-vector geometry}
+\label{sec:task_retrieval}
+Let $\vz \in \gZ$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (residual stream) at position $t$. Throughout this section, we fix a layer and suppress the superscript $\ell$. Since the results below do not depend on the specific parameter space of any experiment, we identify the training latents $z$ with the index set $[K]:=\{1,\ldots,K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean hidden state at position~$t$.
+As noted in \Secref{sec:setup}, tasks \texttt{E1}--\texttt{E3} satisfy the first-order Markov property: $\P(s_{t+1}\mid z, s_{\le t}) = \P(s_{t+1}\mid z, s_t)$. 
 
-Let $\vz \in \gZ$ be the unobserved latent and $s_1,s_2,\ldots$ be the observed sequence generated from the distribution $P_z$. Fix a layer $\ell$, and write $\vh_t^{(\ell)} = \mF_t^{(\ell)}(s_1,\ldots,s_t) \in \R^d$ for the hidden state (residual stream) at position $t$. Throughout this section, we fix a layer and suppress the superscript $\ell$; all quantities are layer dependent. Since the results below do not depend on the specific parameter space of any experiment, we identify the training latents $z$ with the index set $[K]:=\{1,\ldots,K\}$ and write $\vmu_t := \E[\vh_t]$ for the mean hidden state at position~$t$.
-As noted in \Secref{sec:setup}, tasks \texttt{E1}--\texttt{E3} satisfy the first-order Markov property: $\P(s_{t+1}\mid z, s_{\le t}) = \P(s_{t+1}\mid z, s_t)$. This motivates two qualitatively different inference regimes whose representational consequences we now analyze. \YZ{change order.}
-
-
-%\subsection{Task retrieval: memorized tasks and the ANOVA framework}
-\subsection{Idealized properties of task-vector geometry}
-\label{sec:task-retrieval}
-
-
-
-%When a model has memorized a task $z$ during training, it can retrieve the stored parameters and approximate Bayesian-optimal prediction; we call this the \textbf{task retrieval mode} (\texttt{M1}).
 Under the Markov property, $\P(s_{t+1}\mid z, s_t)$ depends only on $(z, s_t)$, so a well-trained model's hidden state should likewise be approximately determined by these two factors. Define cell means $\vmu_{t,k,a} := \E[\vh_t \mid z=k, s_t=a]$ and write
 \begin{equation}\label{eq:cell-means}
 \vh_t \;=\; \vmu_{t,z,s_t} \;+\; \veps_t,
@@ -18,10 +11,11 @@ Under the Markov property, $\P(s_{t+1}\mid z, s_t)$ depends only on $(z, s_t)$, 
 where $\veps_t := \vh_t - \vmu_{t,z,s_t}$ is the residual not explained by $(z, s_t)$. We state four properties characterizing the hidden-state geometry when task retrieval succeeds.
 
 \textbf{P0.~Long-context stability.}
-The residual in Eq.~\ref{eq:cell-means} vanishes asymptotically: $\E\|\veps_t\|^2 \to 0$ as $t\to\infty$. In other words, the hidden state becomes a deterministic function of $(z, s_t)$, meaning the model has successfully summarized the context.
+The residual in Eq.~\ref{eq:cell-means} vanishes asymptotically: $\E\|\veps_t\|^2 \to 0$ as $t\to\infty$. In other words, the hidden state becomes a deterministic function of $(z, s_t)$, meaning the model has successfully summarized the context. Heuristic task-vector extractions \cite{toddfunction, hendel2023context} implicitly assume \texttt{P0}; \Secref{sec:motivating-example} shows it can fail.
+%\HLY{Say something about how these properties are implicitly assumed in the traditional, heuristic-based approach of extracting task vectors.}
 
 \textbf{P1.~Long-context decoupling.}
-Given \texttt{P0}, we can further ask how the cell means $\vmu_{t,k,a}$ are structured. The task-specific component gives rise to \emph{task vectors} \citep{hendel2023context}.
+Given \texttt{P0}, we can further ask how the cell means $\vmu_{t,k,a}$ are structured. The task-specific component naturally gives rise to the definition of \emph{task vectors} \citep{hendel2023context}.
 \begin{defn}\label{def:task-vec}
 For a given layer, \emph{task vectors} are $\{\vtheta_k\}_{k \le K} \subset \R^d$ defined by
 \begin{equation}\label{eq:task-vec:defn}
@@ -38,12 +32,12 @@ whenever the limit exists. Centering ensures $\sum_{k \le K} \vtheta_k = \vzero$
 This additive structure is a form of the \textit{linear representation hypothesis} \citep{parklinear}; in ANOVA terms, \texttt{P1} requires that the interaction between $z$ and $s_t$ is negligible.
 
 \textbf{P2.~Finite-context interpolation.}
-At finite context, the model represents its uncertainty \YZ{?} via a convex combination of task vectors. There exist nonnegative coefficients $\{\beta_{t,k}\}_{t\ge 1,\, k\le K}$ satisfying $\sum_{k\le K}\beta_{t,k}=1$ (depending on context $s_1,\ldots,s_t$) such that
+At finite context, the model represents its knowledge about latent tasks via a convex combination of task vectors. There exist nonnegative coefficients $\{\beta_{t,k}\}_{t\ge 1,\, k\le K}$ satisfying $\sum_{k\le K}\beta_{t,k}=1$ (depending on context $s_1,\ldots,s_t$) such that
 \begin{equation}
 \vh_t \approx \vmu_t + \sum_{k\le K}\beta_{t,k}\,\vtheta_k + \vnu_{s_t}.
 \label{eq:additive_interp_main}
 \end{equation}
-This formalizes the \textit{superposition principle} \citep{elhage2022superposition}: hidden states are linear combinations of task vectors.
+\texttt{P2} formalizes the \textit{superposition principle} \citep{elhage2022superposition}: hidden states are linear combinations of task vectors.
 
 \textbf{P3.~Bayesian posterior alignment.}
 As a stronger property, the interpolation coefficients approximate the Bayesian posterior: $\beta_{t,k}$ as a function of context $s_1,\ldots,s_t$ satisfies
@@ -59,7 +53,7 @@ As a stronger property, the interpolation coefficients approximate the Bayesian 
 %\vspace{-6pt}
 %\end{wrapfigure}
 
-This provides a mechanistic characterization of \textit{Bayesian inference}: while the Bayesian perspective has been used to explain ICL \citep{xieexplanation}, its internal geometry is previously unknown. These properties are progressively stronger: \texttt{P3} $\Rightarrow$ \texttt{P2}, \texttt{P1} and \texttt{P1} $\Rightarrow$ \texttt{P0} in the long-context limit; see Appendix~\ref{app:property-proofs}.\HLY{}
+This provides a mechanistic characterization of \textit{Bayesian inference}: while the Bayesian perspective has been used to explain ICL \citep{xieexplanation}, its internal geometry is previously unknown. These properties are progressively stronger: \texttt{P3} $\Rightarrow$ \texttt{P2}, \texttt{P1} and \texttt{P1} $\Rightarrow$ \texttt{P0} in the long-context limit; see \Secref{app:property-proofs}.
 
 %\subsection{From internal geometry to Bayesian prediction}
 \subsection{Task retrieval: task-vector geometry mirrors Bayesian inference}\label{sec:bayesian-mode}
@@ -68,8 +62,8 @@ When a model has memorized a task $z$ during training, it can retrieve the laten
 \begin{equation}\label{eq:bayes}
     \P(s_{t+1}\!=\!a \mid s_{\le t}) \!=\! \int_{\gZ'} \P(s_{t+1}\!=\!a \mid z, s_{t})\, p(z \mid s_{\le t}) \mathrm{d}z, ~~ p(z \mid s_{\le t}) = \frac{p_z(s_{\le t})\,\pi_{\mathrm{train}}(z)}{\int_{\gZ'} p_z(s_{\le t})\,\pi_{\mathrm{train}}(z)},
 \end{equation}
-where $\gZ' = \gZ_{\mathrm{train}}$. Here $p(z \mid s_{\le t})$ gives the exact formula for $\alpha_{t,k}$ in Eq.~\ref{eq:posterior_alignment_main}. In light of Eqs.~\ref{eq:additive_interp_main} and~\ref{eq:posterior_alignment_main}, the hidden state bears a similar form $\sum_{k \le K} \alpha_{t,k}(\vtheta_k + \vnu_{s_t} + \vmu_t)$. The internal-external link is theoretically feasible if the model's upper layers can represent the map $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \P(\cdot \mid k, s_t)$.
-The detailed statement and proof are in Appendix~\ref{app:transformer-construct}.
+where $\gZ' = \gZ_{\mathrm{train}}$ and $p(z \mid s_{\le t})$ is the exact $\alpha_{t,k}$ in Eq.~\ref{eq:posterior_alignment_main}. By Eqs.~\ref{eq:additive_interp_main} and~\ref{eq:posterior_alignment_main}, the hidden state bears a similar form $\sum_{k \le K} \alpha_{t,k}(\vtheta_k + \vnu_{s_t} + \vmu_t)$, so the internal-external link is feasible if the upper layers can represent the map $\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \P(\cdot \mid k, s_t)$.
+The detailed statement and proof are in \Secref{app:transformer-construct}.
 
 %\begin{thm}[Informal; internal geometry mirrors Bayesian inference]
 %\label{thm:bayes_realization_from_hidden}

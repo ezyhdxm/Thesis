@@ -1,5 +1,5 @@
-To further validate the causal role of the two subspaces, we intervene on hidden representations at inference time and measure the effect on task-specific losses.
-Let $\Delta\gL_m / g_m$ denote the fractional loss degradation for task type $m \in \{\mathrm{maj},\mathrm{ood}\}$, where $g_m$ is the total in-context loss reduction (so $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$).
+To validate the causal role of the two subspaces, we intervene on hidden representations at inference time and measure task-specific losses.
+Let $\Delta\gL_m / g_m$ denote the fractional loss degradation for $m \in \{\mathrm{maj},\mathrm{ood}\}$, where $g_m$ is the total in-context loss reduction (so $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$).
 
 \textbf{Task subspace intervention.}
 Suppressing the task subspace via
@@ -7,12 +7,11 @@ $\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$
 substantially degrades major-task performance while leaving OOD losses near zero or slightly decreased (Table~\ref{tab:interventions}, left), confirming that $\operatorname{col}(\hat{\mTheta})$ is causally responsible for Bayesian task retrieval. Per-layer breakdowns are in Appendix~\ref{app:intervention_perlayer}.
 
 \textbf{Orthogonal subspace intervention.}
-Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace $\hat{\mV}_\mathrm{opt}$ via optimisation on held-out data and apply the analogous suppression $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$.
-Table~\ref{tab:interventions} (right) shows large and selective loss increases for OOD tasks, approaching or exceeding $g_\mathrm{ood}$, while major-task loss and a random same-rank baseline both remain near zero.
+Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace $\hat{\mV}_\mathrm{opt}$ via optimization on held-out data and apply the analogous suppression $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$.
+Table~\ref{tab:interventions} (right) shows large, selective loss increases for OOD tasks, approaching or exceeding $g_\mathrm{ood}$, while major-task loss and a random same-rank baseline remain near zero.
 This double dissociation establishes that extrapolative task learning is driven by a distinct orthogonal mechanism.
-See Appendices~\ref{app:orth_ablation} and~\ref{app:orth_decomp} for implementation details and a decomposition showing that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes running context statistics (high held-out $R^2$).
+See Appendices~\ref{app:orth_ablation} and~\ref{app:orth_decomp} for implementation and a decomposition showing that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes running context statistics.
 %consistent with statistical induction heads \citep{edelman2024evolution}.
-
 
 \begin{table}[t]
 \centering

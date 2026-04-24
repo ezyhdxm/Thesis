@@ -1,6 +1,8 @@
 \subsection{Per-Layer Intervention Results}
 \label{app:intervention_perlayer}
 
+This subsection reports the per-layer breakdown of the two complementary causal interventions introduced in \Secref{sec:orth_ablation_main}---ablating the optimized orthogonal directions $\hat{\mV}_\mathrm{opt}$, and removing the task subspace $\operatorname{col}(\hat{\mTheta})$. The layer-resolved curves confirm that the major-vs-OOD/minor double dissociation aggregated in Table~\ref{tab:interventions} is a genuine middle-layer phenomenon rather than an averaging artifact, and reveal a structured three-phase depth profile that the main-text average hides.
+
 \paragraph{Orthogonal subspace intervention.} Table~\ref{tab:interventions} in the main text reports $\Delta\gL_m / g_m$
 averaged over the middle-layer ranges where orthogonal separation is cleanest;
 Figure~\ref{fig:perlayer_all} shows the full per-layer breakdown.
@@ -139,18 +141,18 @@ Recall that the training distribution mixes a small set of
 \emph{major tasks} $\gZ_{\mathrm{major}}$ (probability~$0.9$) with a large
 pool of \emph{minor tasks} $\gZ_{\mathrm{minor}}$ (probability~$0.1$).
 At high diversity ($N_{\mathrm{minor}} \gg 1$), each individual minor task
-receives negligible weight and cannot be memorised; the model must instead
+receives negligible weight and cannot be memorized; the model must instead
 rely on in-context demonstrations, just as it does for OOD tasks.
 We exploit this similarity by using minor-task sequences to search for directions in the orthogonal complement
 whose removal maximally disrupts next-token prediction.
-Crucially, \emph{no major-task data enters the optimisation}, so the procedure
+Crucially, \emph{no major-task data enters the optimization}, so the procedure
 provides no explicit guarantee that major-task performance will be preserved.
 The finding that major-task loss nonetheless remains near zero across a range
 of middle layers (Table~\ref{tab:interventions}) therefore constitutes strong
 evidence that major-task and OOD/minor-task inference operate through distinct
 computational mechanisms.
 All evaluation metrics are computed on independently sampled held-out
-sequences that are disjoint from the data used to find optimisation
+sequences that are disjoint from the data used to find optimization
 directions, avoiding overfitting.
 
 We extract hidden states $\vh^{(l,b)}_{k,t} \in \R^d$ from layer~$l$ of the
@@ -162,7 +164,7 @@ the superscript~$l$ for readability.
 The task subspace basis $\hat{\mTheta} \in \R^{d \times r}$ is obtained from
 the averaging-based task vectors
 $\hat{\vtheta}_1,\dots,\hat{\vtheta}_{N_{\mathrm{maj}}}$
-exactly as in Appendix~\ref{sec:extracting-hiddens}.
+exactly as in \Secref{sec:extracting-hiddens}.
 In addition, we estimate \emph{token encoding vectors}
 $\hat{\vnu}_v \in \R^d$ as the token main effects from the same two-way
 (token~$\times$~task) ANOVA used for the separability analysis
@@ -196,7 +198,7 @@ is extracted as the eigenvectors of
 $\mP_\perp = \mI_d - \mU_{\mathrm{prot}}\mU_{\mathrm{prot}}^\top$
 with eigenvalue exceeding $\tfrac{1}{2}$.
 
-\paragraph{Step 3: Direction optimisation.}
+\paragraph{Step 3: Direction optimization.}
 We search for a rank-$s$ subspace within $\operatorname{col}(\mU_\perp)$
 whose removal maximally disrupts minor-task prediction
 ($s = 6$ for \texttt{E1} and \texttt{E3}; $s = 2$ for \texttt{E2}).
@@ -214,7 +216,7 @@ giving the intervention
 \]
 with $\gamma = 2.5$ for \texttt{E1} and \texttt{E3}, and $\gamma = 2$ for
 \texttt{E2}, applied via a forward hook at layer~$l$.
-The objective is maximised over batches of size $B_{\mathrm{opt}} = 256$
+The objective is maximized over batches of size $B_{\mathrm{opt}} = 256$
 drawn from the minor-task distribution.
 An exponential moving average of $\mG$ with decay $0.99$ is maintained; the
 final directions are $\hat{\mV}_{\mathrm{opt}} = \mathrm{QR}(\mU_\perp \hat{\mG})$.
@@ -230,7 +232,7 @@ $m \in \{\mathrm{maj}, \mathrm{ood}, \mathrm{min}\}$ as defined in
 As a sanity check, the same intervention is applied with $s$ random orthogonal
 directions sampled uniformly from $\operatorname{col}(\mU_\perp)$, and the
 resulting loss increase is compared against $\Delta\gL_\mathrm{ood}$ to confirm
-that the optimised directions are non-trivially better than chance.
+that the optimized directions are non-trivially better than chance.
 Linear probes are then fitted from ground-truth latent features to
 $\hat{\mV}_{\mathrm{opt}}^\top \vh$ on a separately held-out probe set of
 size $N_{\mathrm{probe}}$, and $R^2$ is reported on an 80/20 validation split.
@@ -267,7 +269,7 @@ $\vz = \hat{\mV}_\mathrm{opt}^\top\vh \in \R^s$.
 We regress $\vz$ onto individual observable features constructed solely from
 the context $(s_1,\ldots,s_t)$ for \texttt{E1}/\texttt{E3}, or the input--output pairs for \texttt{E2}, then report the combined $R^2$ from
 fitting all features jointly (dashed line in figures).
-For experiments \texttt{E1} and \texttt{E3} we use the \emph{centred
+For experiments \texttt{E1} and \texttt{E3} we use the \emph{centered
 log-ratio} (CLR) transform.
 Given a $K$-dimensional count vector $\vf$ with strictly positive entries,
 \begin{equation}

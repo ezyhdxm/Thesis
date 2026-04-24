@@ -1,9 +1,14 @@
 
-\subsection{Architecture and training hyperparameters}
 \label{app:hyperparams}
 
-Tables~\ref{tab:app-arch} and~\ref{tab:app-training} list the full
-architecture and training hyperparameters used in our experiments.
+\YZ{This part goes to the beginning of the appendix. Have we considered variants of experimental setups?}
+
+\paragraph{Architecture and training hyperparameters.}
+All four experiments use decoder-only transformers with pre-layer-norm, rotary positional encodings, and a $4\times$ MLP expansion ratio, trained autoregressively with AdamW. The biased dice (\texttt{E1}), mixture of Markov chains (\texttt{E3}), and planted Dyck (\texttt{E4}) share a $6$-layer, $128$-dimensional backbone, while the in-context linear regression (\texttt{E2}) uses a deeper $16$-layer model. Per-experiment values for depth, width, context length, optimizer, learning-rate schedule, and other training settings are listed in Tables~\ref{tab:app-arch} and~\ref{tab:app-training}; the resulting checkpoints are the ones reused in every subsequent empirical analysis.
+
+\paragraph{Compute and runtime.}
+\label{app:compute-runtime}
+All training and analyses are run on a single NVIDIA RTX 3090 (24\,GB) in fp32. A full $30$\,k--$32$\,k-step training run takes roughly $10$ minutes for \texttt{E1}, $13$ minutes for \texttt{E3} and \texttt{E4}, and $50$ minutes for \texttt{E2} (whose $16$-layer backbone dominates the compute). The two-mode and orthogonal-subspace analyses (\Secref{sec:two-modes} and \Secref{app:two-modes-evidence}) sweep the minor-pool size $m \in \{1, 2, 4, \dots, 1024\}$ and retrain the model for each value, so a single-seed sweep takes about $2$ GPU-hours for \texttt{E1}, $2.5$ for \texttt{E3}, and $9$ for \texttt{E2}. Downstream analyses (task-vector extraction, projection $R^2$, simplex and orthogonal interventions, posterior alignment) all complete in well under one GPU-hour per checkpoint.
 
 \begin{table}[h]
 \centering

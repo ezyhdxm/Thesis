@@ -1,6 +1,13 @@
-\section{A quantitative packing obstruction for simplex-confined OOD representations}
+
+
+\subsection{Proof of Theorem~\ref{thm:task-distance-lower} in Section~\ref{sec:generalization-mode}
+%\YZ{Change to ``Proof of Theorem ??? in Section ???''.}
+}
 \label{sec:simplex-packing-obstruction}
 
+This subsection states and proves the formal version of Theorem~\ref{thm:task-distance-lower}.
+The result makes precise the intuition that the extrapolative task-learning mode \texttt{M2} cannot be implemented from inside a task-vector subspace whose dimension $k_\star$ is smaller than the intrinsic dimension $d_0$ of the optimal prediction map: a volumetric packing argument forbids the required separation of latents within a $k_\star$-dimensional affine slab unless the alignment error $\varepsilon$ grows accordingly.
+Theorem~\ref{thm:finite-context-packing-clean} below gives the explicit lower bound on $\varepsilon$, which informally takes the form $\varepsilon \gtrsim (c-\delta)/L - C/(2^{d_0/k_\star}-1)$ reported in \Secref{sec:generalization-mode}.
 
 \paragraph{Notation.}
 \label{par:standing-notation}

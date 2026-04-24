@@ -1,7 +1,8 @@
 \subsubsection{Computing projection coefficients $\beta_{t,k}$}\label{app:lambda-computation}
 
-We describe how the simplex-constrained coefficients $\beta_{t,k}$ in the interpolation model~Eq.~\ref{eq:additive_interp_main} are extracted from hidden states.
-Let $\hat{\vtheta}_1,\dots,\hat{\vtheta}_K \in \R^d$ be the centered task vectors (Appendix~\ref{sec:extracting-hiddens}), and let
+This subsubsection details the two-step projection used to extract the simplex-constrained coefficients $\beta_{t,k}$ that appear in the interpolation model of Eq.~\ref{eq:additive_interp_main} (\Secref{sec:task-vectors}).
+These coefficients are the empirical proxies for the Bayesian posterior weights $\alpha_{t,k}$ used in the posterior-alignment property \texttt{P3}, and the procedure below is the one used to produce every $\beta_{t,k}$ reported in Figure~\ref{fig:beta_alpha_trajectory}.
+Let $\hat{\vtheta}_1,\dots,\hat{\vtheta}_K \in \R^d$ be the centered task vectors (\Secref{sec:extracting-hiddens}), and let
 \[
 \bar{\vh}_t \;=\; \vh_t^{(\ell)} - \hat{\vmu}_t
 \]
@@ -18,7 +19,7 @@ Using $\hat{\vtheta}_K$ as an anchor reduces this to an unconstrained least-squa
 in $K-1$ variables, solved via the pseudoinverse of the matrix of pairwise differences
 $[\hat{\vtheta}_1 - \hat{\vtheta}_K \mid \cdots \mid \hat{\vtheta}_{K-1} - \hat{\vtheta}_K]$.
 The resulting affine coefficients satisfy sum-to-one but may be negative.
-%they are reported without the simplex step in Appendix~\ref{app:posterior-alignment-layers}.
+%they are reported without the simplex step in \Secref{app:posterior-alignment-layers}.
 
 \paragraph{Step 2: Simplex projection.}
 To enforce $\beta_{t,k} \ge 0$, we project the affine coefficients onto $\Delta^{K-1}$
@@ -28,7 +29,8 @@ The projected coefficients $\beta_{t,k}$ are what \Secref{sec:task-vectors} refe
 \subsubsection{Additional posterior alignment results}\label{app:posterior-alignment-layers}
 
 Figure~\ref{fig:beta_alpha_trajectory} in \Secref{sec:task-vectors} reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.
-Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients.
+Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients. \YZ{Add a significance statement, like ``these additional results shows the property of posterior alignment is robust under variations of evaluation metrics''...}
+Together, these views demonstrate that posterior alignment (property~\texttt{P3}) is \emph{robust}, in the sense that: it holds across layers (not just the representative middle layer of the main text) and survives removal of the simplex projection (not just under the constrained estimator), confirming that the agreement between $\beta_{t,k}$ and $\alpha_{t,k}$ reflects a property of the hidden states themselves rather than an artifact of layer choice or the projection procedure.
 
 \paragraph{Later layers.}
 At later layers the projection coefficients track the Bayesian posterior $\alpha_{t,k}$ even more closely than at the middle layer shown in the main text.
@@ -43,7 +45,7 @@ Left: Dice (\texttt{E1}, layer~5). Middle: linear regression (\texttt{E2}, layer
 \end{figure}
 
 \paragraph{Unconstrained coefficients.}
-For completeness, we also report the unconstrained coefficients $\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection described in Appendix~\ref{app:lambda-computation} but without the simplex step (coefficients may be negative or exceed~1).
+For completeness, we also report the unconstrained coefficients $\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection described in \Secref{app:lambda-computation} but without the simplex step (coefficients may be negative or exceed~1).
 The close match with the posterior even before simplex projection confirms that the alignment is not an artifact of the projection procedure.
 
 \begin{figure}[!htbp]
@@ -55,46 +57,6 @@ Left: Dice (\texttt{E1}, layer~3). Middle: linear regression (\texttt{E2}, layer
 \label{fig:beta_alpha_raw}
 \end{figure}
 
-
-\subsection{Simplex Intervention Details}
-\label{app:alpha_injection}
-
-In \Secref{sec:task-vec:interv}, we intervene on the hidden state at layer~$\ell$ during the forward pass to obtain causal evidence that supports the Bayesian posterior anchor perspective of task vectors as detailed in \Secref{sec:task-retrieval}.
-Let
-\[
-\mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
-\]
-denote the orthogonal projector onto the task subspace, where $\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.  
-We substitute the task-subspace component with a target interpolation, replacing the model's original coefficients $\beta_{t,k}$ with coefficients $\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
-\[
-\vh_t^{(\ell),\mathrm{int}}
-=
-\hat{\vmu}_t
-+ \sum_{k=1}^K \alpha_{t,k}^{*}\, \hat{\vtheta}_k
-+ (\mI - \mP_{\mathrm{task}})\bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr).
-\]
-This steers the hidden representation to a chosen point in the task-vector simplex while leaving the orthogonal complement unchanged.  
-The model then completes the forward pass from layer~$\ell$ onward using the modified hidden state.
-
-\paragraph{Mode-output baseline.}
-As an additional baseline to the unsteered model output in \Secref{sec:task-vec:interv}, we consider a \emph{mode output} derived from the oracle Bayesian posterior over tasks. Given target coefficients $\valpha_t^*$, we define
-\[
-k^\star = \arg\max_k \alpha_{t,k}^{*},
-\]
-and take as prediction the exact Bayesian-optimal next-token distribution $\P(\cdot \mid Z = k^\star, s)$ under the single task $k^\star$. This baseline is computed from the ground-truth generative model and does \emph{not} correspond to the model's forward pass.
-
-Conceptually, this baseline corresponds to a \emph{hard-selection} decision rule: it selects the most likely task and predicts as if that task were certain. This can be viewed as an idealised nearest-neighbour or hard-assignment mechanism in task space, where inference reduces to identifying a single task and disregarding the remaining posterior mass. Task vectors could in principle be implemented in this manner—by implicitly selecting a dominant task and routing computation accordingly—and this baseline serves as a reference for such behaviour.
-
-In contrast, the simplex intervention preserves the mixture structure of $\valpha_t^*$, steering representations to a target point in the task simplex rather than a vertex. Figure~\ref{fig:injection_simplex_compare} shows that, across \texttt{E1}--\texttt{E3}, the resulting outputs align more closely with the target mixture than the mode baseline. The difference is most pronounced in the interior of the simplex, where multiple tasks contribute comparably: here, the mode baseline incurs larger errors, while simplex steering continues to track the intended mixture. Moreover, errors under simplex steering are substantially more uniform across $\Delta^{K-1}$, whereas the mode baseline degrades sharply away from the vertices.
-
-Overall, this comparison indicates that the model's behaviour is more consistent with a continuous interpolation of tasks, preserving and combining task information across the simplex rather than selecting a single dominant task.
-
-\begin{figure}[H] \centering 
-%\begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/coin_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/linear_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/latent_mode_injection_compare.png} \end{subfigure} 
-\includegraphics[width=\linewidth]{Figs/mode_task_comparison_combined.png}
-\caption{\textbf{Simplex steering outperforms the mode-output baseline across the entire task simplex.}
-Each panel pair shows error (KL divergence or RMSE) under simplex steering (\emph{Steered}) and the mode-output baseline (\emph{Mode task $k^\star$}) for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3} (right).
-Simplex steering achieves uniformly low error throughout the simplex interior, whereas the mode baseline---which selects the pure-task output for the dominant task and is equivalent to an idealised task-vector injection---performs well only near the vertices and degrades in the interior where task mixtures are more balanced.}
-\label{fig:injection_simplex_compare} \end{figure}
-
+\paragraph{Summary.}
+Taken together, Figures~\ref{fig:beta_alpha_later_layers} and~\ref{fig:beta_alpha_raw} show that posterior alignment $\beta_{t,k}\approx\alpha_{t,k}$ is \emph{not} contingent on the specific layer chosen for visualization in the main text, nor on the simplex-projection step in the estimator: the alignment persists at later layers (and in fact tightens) and survives when nonnegativity and sum-to-one are removed.
 

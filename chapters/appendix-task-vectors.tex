@@ -32,7 +32,6 @@
 \providecommand{\vu}{\boldsymbol{u}}
 \providecommand{\vv}{\boldsymbol{v}}
 \providecommand{\vx}{\boldsymbol{x}}
-\providecommand{\vz}{\boldsymbol{z}}
 \providecommand{\vb}{\boldsymbol{b}}
 \providecommand{\mE}{\boldsymbol{E}}
 \providecommand{\mP}{\boldsymbol{P}}
@@ -57,619 +56,135 @@
 
 % ---------------------------------------------------------------------------
 
-\section{Task-Vector Extraction and Empirical Validation}%
-\label{app:ch5:task-vec-computation}
+% ===========================================================================
+% Appendix to Chapter 5 — organized to mirror the chapter section by section.
+%
+%   A. Experiment Details              (complements §5.2 Experimental Setup)
+%   B. Theoretical Foundations         (complements §5.3 Mathematical Framework)
+%   C. Empirical Validation of P0--P3  (complements §5.4 Task Vectors / Bayesian)
+%   D. Two Inference Modes             (complements §5.5 Two Coexisting Modes)
+%   E. Non-Markovian Case: Dyck        (complements §5.6 Non-Markovian Case)
+% ===========================================================================
 
-Throughout this appendix, we write $V := |\gV|$ for the vocabulary size.
-This section collects the computational details behind the task-vector
-analysis in Sections~\ref{sec:ch5:task-vectors}--\ref{sec:ch5:two-modes}.
-Section~\ref{app:ch5:extract} specifies the hidden-state extraction
-convention and the empirical task-vector estimator used to instantiate
-Definition~\ref{def:ch5:task-vector}.
-Section~\ref{app:ch5:additive-sep} describes the empirical evidence for the
-long-context properties \texttt{P0}--\texttt{P1}: residual variance ratios,
-ANOVA / ANCOVA tests of additive separability, and a complementary OLS probe
-decomposition for \texttt{E3}.
-Section~\ref{app:ch5:finite-context} describes the empirical evidence for
-the finite-context properties \texttt{P2}--\texttt{P3}: closed-form Bayesian
-posterior computations, the simplex projection that produces the
-coefficients $\beta_{t,k}$ used in Figure~\ref{fig:ch5:beta-alpha},
-additional posterior-alignment results, and the $\alpha$-injection
-intervention behind Figure~\ref{fig:ch5:injection}.
-Section~\ref{app:ch5:property-proofs} proves the implications among
-\texttt{P0}--\texttt{P3} stated in Section~\ref{sec:ch5:task-retrieval}.
+We organize this appendix into five sections, in the same order as the
+corresponding sections of Chapter~5.
+\begin{itemize}
+  \item Section~\ref{app:ch5:experiment-details} lists the architecture and
+    training hyperparameters used throughout the synthetic experiments
+    (complementing the setup in Section~\ref{sec:ch5:setup}).
+  \item Section~\ref{app:ch5:theoretical-foundations} collects the theoretical
+    material supporting Section~\ref{sec:ch5:math}: the chain of
+    implications among Properties~\texttt{P0}--\texttt{P3}
+    (Section~\ref{app:ch5:property-proofs}), the formal proof of
+    Theorem~\ref{thm:ch5:bayes-realization} on Bayesian realizability
+    (Section~\ref{app:ch5:transformer-construct}), explicit closed-form
+    predictors for the extrapolative mode~\texttt{M2}
+    (Section~\ref{app:ch5:approx-posterior}), the proof of
+    Theorem~\ref{thm:ch5:simplex-escape} on the simplex packing obstruction
+    (Section~\ref{app:ch5:simplex-packing}), and complementary conditional
+    variance bounds and rate-separation results
+    (Section~\ref{app:ch5:variance-rate}).
+  \item Section~\ref{app:ch5:task-vec-computation} provides the computational
+    and empirical details behind the evaluation of the task-vector
+    properties \texttt{P0}--\texttt{P3} reported in
+    Section~\ref{sec:ch5:task-vectors}, including the simplex-intervention
+    experiment of Section~\ref{sec:ch5:intervention}.
+  \item Section~\ref{app:ch5:two-modes-appendix} collects additional evidence
+    and details for the two-mode picture in Section~\ref{sec:ch5:two-modes},
+    covering the major/minor training mixture, ID/OOD loss dynamics, an
+    ANOVA decomposition contrasting major and minor tasks, simplex
+    trajectories of hidden states, the pretrained-LLM (Qwen2.5-7B)
+    experiments, and per-layer breakdowns of the orthogonal-subspace causal
+    interventions.
+  \item Section~\ref{app:ch5:dyck-section} reports the prefix-probe analysis
+    of the planted Dyck experiment (\texttt{E4}) discussed in
+    Section~\ref{sec:ch5:dyck}.
+\end{itemize}
 
-\subsection{Extracting and estimating task vectors}\label{app:ch5:extract}
+% ===========================================================================
+\section{Experiment Details}\label{app:ch5:experiment-details}
+% ===========================================================================
 
-We use transformer models with a Pre-LayerNorm (Pre-LN) architecture.
-Each layer $\ell \in [L]$ consists of a multi-head self-attention sub-block
-(\texttt{MHA}) followed by a feed-forward sub-block (\texttt{MLP}), each
-preceded by layer normalization (\texttt{LN}) and wrapped with a residual
-connection.
-Let $\mH^{(\ell-1)} \in \mathbb{R}^{T \times d}$ denote the matrix of
-hidden states entering layer~$\ell$, where $T$ is the sequence length and
-$d$ is the embedding dimension.
-The attention sub-block computes
-\begin{equation}
-\label{eq:app:attn-subblock}
-\widetilde{\mH}^{(\ell)}
-=
-\mH^{(\ell-1)}
-+
-\texttt{MHA}\!\bigl(\texttt{LN}(\mH^{(\ell-1)})\bigr),
-\end{equation}
-and the subsequent \texttt{MLP} sub-block produces
-\begin{equation}
-\label{eq:app:mlp-subblock}
-\mH^{(\ell)}
-=
-\widetilde{\mH}^{(\ell)}
-+
-\texttt{MLP}\!\bigl(\texttt{LN}(\widetilde{\mH}^{(\ell)})\bigr).
-\end{equation}
-We extract hidden representations from the residual stream after the full
-layer update, i.e., from $\mH^{(\ell)}$, and for each position $t$ collect
-the layer-wise trajectory $\{\vh_t^{(\ell)}\}_{\ell=1}^{L}$.
+This section lists the architecture and training hyperparameters used
+throughout the synthetic experiments of Chapter~5.
 
-\paragraph{Extraction positions.}
-For discrete-token tasks (\texttt{E1}, \texttt{E3}, \texttt{E4}), the input
-sequence is $[s_1, \ldots, s_T]$ and we extract at all positions
-$t \in \{1, \ldots, T\}$.
-For experiment \texttt{E2} (linear regression), the sequence alternates
-between $D$-dimensional input vectors and scalar targets,
-$[\vx_1,\, y_1,\, \vx_2,\, y_2,\, \ldots,\, \vx_{T/2},\, y_{T/2}]$;
-we extract only at the input positions $\vx_t$, which are the prediction
-locations for $y_t$.
+\subsection{Architecture and training hyperparameters}\label{app:ch5:hyperparams}
 
-\paragraph{Estimation by averaging.}\label{app:ch5:task-vec-extract}
-We estimate task vectors directly from
-Definition~\ref{def:ch5:task-vector}.
-For each layer $\ell$ and a set of late positions
-$\mathcal{T}_{\mathrm{est}}$ (chosen so the posterior has largely
-concentrated), we pool hidden states across positions and sequences for each
-task $k$:
-\[
-\hat{\vtheta}_k
-\;=\;
-\underbrace{\frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
-  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k} \vh_{t,i}}_{\text{task-conditional mean}}
-\;-\;
-\underbrace{\frac{1}{K}\sum_{k'=1}^{K}\!\Bigl(
-  \frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
-  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k'} \vh_{t,i}\Bigr)}_{\text{grand mean}},
-\]
-where the inner sums over $i$ run over the $B$ sequences assigned to each
-task.
-By construction $\sum_k \hat{\vtheta}_k = \vzero$.
+Tables~\ref{tab:ch5:app-arch} and~\ref{tab:ch5:app-training} list the full
+architecture and training hyperparameters used in all experiments.
 
-\subsection{Long-context stability and decoupling
-  (\texttt{P0}--\texttt{P1})}\label{app:ch5:additive-sep}
-
-This subsection provides the empirical details behind the long-context
-properties \texttt{P0}--\texttt{P1}.
-We first present the residual variance ratio across context positions,
-showing that task identity and the current token account for most of the
-variance in hidden states (Section~\ref{app:ch5:residual-variance}).
-We then test whether the conditional mean decomposes additively via
-ANOVA / ANCOVA (Section~\ref{app:ch5:additive-sep-test}), and provide a
-complementary OLS-probe decomposition for \texttt{E3}
-(Section~\ref{app:ch5:ols-probe}).
-
-\subsubsection{Residual variance ratio}\label{app:ch5:residual-variance}
-
-\begin{figure}[h]
+\begin{table}[h]
 \centering
-\imgalt[width=0.78\linewidth]%
-  {chapters/figs/ch5/task_vector_r2_combined.png}%
-  {Three line plots showing residual variance ratio as a function of context position for experiments E1, E2, and E3, with one curve per layer. The ratio decreases as context grows and is smaller in later layers.}
-\caption{\textbf{Latent task and last token explain most variance in hidden
-states at large $t$.}
-Residual variance ratio $\mathrm{SS}_{\mathrm{within}} /
-\mathrm{SS}_{\mathrm{total}} =
-\widehat{\mathrm{Var}}(\vh_t \mid z, s_t) / \widehat{\mathrm{Var}}(\vh_t)$
-as a function of context position for \texttt{E1} (left), \texttt{E2}
-(middle), and \texttt{E3} (right).
-Each curve corresponds to one layer (post-MLP).
-The ratio decreases as context grows (the model gradually infers the
-latent) and is smaller in later layers (depth aids task inference).}
-\label{fig:ch5:task-vector-r2}
-\end{figure}
+\small
+\caption{Architecture hyperparameters.
+All models are decoder-only transformers with pre-layer-norm and $4\times$
+MLP expansion.}
+\label{tab:ch5:app-arch}
+\begin{tabular}{lccccccc}
+\toprule
+ & Layers & Heads & $d$ & FF dim & $T$ & Pos.\ enc. & Batch \\
+\midrule
+Biased dice       & 6  & 2 & 128 & 512 & 128 & rotary & 128 \\
+Markov chains     & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
+Planted Dyck      & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
+Linear regression & 16 & 2 & 128 & 512 & 128 & rotary & 256 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Figure~\ref{fig:ch5:task-vector-r2} reports the full residual-ratio curves
-across context positions; Table~\ref{tab:ch5:p0-p1-combined}(a) in the main
-text summarizes the values at the last position.
-
-\subsubsection{Testing additive separability}\label{app:ch5:additive-sep-test}
-
-We test whether the conditional mean
-$\hat{\vmu}_{t,k,a} := \hat{\E}[\vh_t \mid z = k,\, s_t = a]$
-decomposes additively as
-$\hat{\vmu}_{t,k,a} \approx \hat{\vmu}_t + \hat{\vtheta}_k + \hat{\vnu}_a$,
-where the task effect $\hat{\vtheta}_k$ and token effect $\hat{\vnu}_a$ do
-not interact.
-The key idea is to compare an \emph{additive} model against a \emph{full}
-model that includes a task--token interaction term.
-
-Fix a layer~$\ell$ and position~$t$.
-For experiments \texttt{E1} and \texttt{E3} with discrete tokens
-$a \in \gV$, the additive model is
-$\vh_t = \vmu_t + \vtheta_k + \vnu_a$, while the full model allows a
-separate mean for each $(k,a)$ cell.
-This is a standard two-way ANOVA, and decomposing the between-cell
-variance gives
-\[
-\underbrace{\sum_{k,a}
-  \|\hat{\vmu}_{t,k,a} - \hat{\vmu}_t\|^2}_{\mathrm{SS}_{\mathrm{between}}}
-\;=\;
-\underbrace{V \sum_k \|\hat{\vtheta}_k\|^2}_{\mathrm{SS}_{\mathrm{task}}}
-\;+\;
-\underbrace{K \sum_a \|\hat{\vnu}_a\|^2}_{\mathrm{SS}_{\mathrm{token}}}
-\;+\;
-\underbrace{\sum_{k,a}
-  \|\hat{\vmu}_{t,k,a} - \hat{\vmu}_t - \hat{\vtheta}_k - \hat{\vnu}_a\|^2}
-  _{\mathrm{SS}_{\mathrm{interaction}}},
-\]
-where $\hat{\vtheta}_k = (1/V) \sum_a \hat{\vmu}_{t,k,a} - \hat{\vmu}_t$
-and $\hat{\vnu}_a = (1/K) \sum_k \hat{\vmu}_{t,k,a} - \hat{\vmu}_t$.
-
-For experiment \texttt{E2}, where the current token $\vx_t \in \R^{D}$ is a
-continuous covariate, the additive model is
-$\vh_t = \vmu_t + \vtheta_k + \mB\vx_t$ with shared slope matrix $\mB$,
-while the full model replaces $\mB$ with task-specific slopes $\mB_k$;
-both are fit by ordinary least squares (ANCOVA).
-
-In both cases we measure the \emph{interaction proportion}, i.e., the
-fraction of explained variance attributable to the interaction term.
-For discrete tokens this is
-$\eta^2_{\mathrm{interaction}} =
-\mathrm{SS}_{\mathrm{interaction}} / \mathrm{SS}_{\mathrm{between}}$;
-for continuous covariates we define
-$\eta^2_{\mathrm{interaction}} =
-(R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$,
-the fraction of the full model's explanatory power due to task-specific
-slopes.
-A small $\eta^2_{\mathrm{interaction}}$ confirms that the additive model is
-accurate.
-
-\begin{figure}[h]
+\begin{table}[h]
 \centering
-\imgalt[width=0.85\linewidth]%
-  {chapters/figs/ch5/anova_interaction_combined_notitle.png}%
-  {Three heatmaps in a single combined figure showing interaction proportion eta-squared as a function of context position and layer for experiments E1, E2, and E3. E1 (left): two-way ANOVA on discrete tokens. E2 (middle): ANCOVA on continuous covariates. E3 (right): two-way ANOVA on discrete tokens. Small values confirm additive separability; significant departures appear in late layers of E2 and E3.}
-\caption{\textbf{Additive separability of task and token effects.}
-All three panels show the interaction proportion
-$\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due
-to the task--token interaction term.
-Left (\texttt{E1}): two-way ANOVA on discrete tokens.
-Middle (\texttt{E2}): ANCOVA on continuous covariates,
-$\eta^2_{\mathrm{interaction}} =
-(R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$.
-Right (\texttt{E3}): two-way ANOVA on discrete tokens.
-Small values confirm that the additive model is accurate.
-Additivity holds broadly, with significant departures in late layers of
-\texttt{E2} and \texttt{E3}.}
-\label{fig:ch5:additive-sep}
-\end{figure}
+\small
+\caption{Training hyperparameters.
+All experiments use the AdamW optimizer.
+The triangle schedule linearly increases the learning rate during warmup and
+then linearly decays it to the minimum; the cosine schedule uses cosine
+annealing after warmup.}
+\label{tab:ch5:app-training}
+\begin{tabular}{lccccccc}
+\toprule
+ & Steps & LR & Weight decay & Warmup & Schedule & Grad clip & Min LR \\
+\midrule
+Biased dice       & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$
+  & 15\,k & triangle & --- & $10^{-5}$ \\
+Markov chains     & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$
+  & 15\,k & triangle & --- & $10^{-5}$ \\
+Planted Dyck      & 32\,k & $2\!\times\!10^{-4}$ & $2\!\times\!10^{-4}$
+  & 8\,k  & cosine   & 0.4 & $2\!\times\!10^{-5}$ \\
+Linear regression & 30\,k & $2\!\times\!10^{-4}$ & $1\!\times\!10^{-4}$
+  & 15\,k & triangle & --- & $10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsubsection{OLS probe decomposition for experiment
-  \texttt{E3}}\label{app:ch5:ols-probe}
+% ---------------------------------------------------------------------------
 
-To complement the ANOVA analysis of additive separability, we fit an
-ordinary-least-squares (OLS) probe that attributes variance in the
-residual-stream representation to three feature groups: task identity,
-current token, and the model's output logit.
-To remove systematic position-dependent variation, we subtract the
-per-position mean of the hidden state across sequences before fitting,
-and regress the centered representation
-$\bar{\vh}_t := \vh_t - \bar{\vh}_{\cdot,t}$ on the three groups.
-Concretely,
-\begin{equation}
-  \bar{\vh}_t
-  \;=\;
-  \mW_z\,\tilde{\ve}_z
-  \;+\;
-  \mW_s\,\tilde{\ve}_{s_t}
-  \;+\;
-  \mW_\ell\,\hat{\vp}_t
-  \;+\;
-  \vb
-  \;+\;
-  \boldsymbol{\varepsilon}_t,
-  \label{eq:ch5:ols-probe}
-\end{equation}
-where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ is the one-hot encoding of the
-ground-truth task $z\in[K]$ with the last column dropped (to avoid the
-dummy-variable trap), $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ is the
-analogously truncated one-hot of the current token $s_t$,
-$\hat{\vp}_t\in\R^V$ is the model's output logit vector,
-$\vb\in\R^d$ is an intercept vector (one scalar per hidden dimension in
-the multivariate OLS fit), and $\boldsymbol{\varepsilon}_t$ is the residual.
-We evaluate at positions $t \in [170, 190)$ on $2^{13}$ sequences from the
-fully trained model for experiment \texttt{E3} ($K{=}3$ major tasks, no
-minor tasks).
+% ===========================================================================
+\section{Theoretical Foundations of the Property Framework}%
+\label{app:ch5:theoretical-foundations}
+% ===========================================================================
 
-\paragraph{Marginal and partial \texorpdfstring{$R^2$}{R2}.}
-We report two complementary statistics.
-The \emph{marginal $R^2$} of a feature group $A$ is the $R^2$ from
-regressing $\bar{\vh}_t$ on $A$ alone (plus an intercept), excluding the
-other two groups.
-The \emph{partial $R^2$} measures the \emph{unique} contribution of
-group $A$ after accounting for all other groups:
-\begin{equation}
-  \Delta R^2_A
-  \;=\;
-  \frac{R^2_{\mathrm{joint}} - R^2_{-A}}{1 - R^2_{-A}},
-  \label{eq:ch5:partial-r2}
-\end{equation}
-where $R^2_{-A}$ denotes the $R^2$ of the reduced model obtained from
-Eq.~\ref{eq:ch5:ols-probe} by dropping only the regressors in group $A$
-(task, token, or logit), while keeping the intercept $\vb$ and the
-remaining two groups (read the subscript ``$-A$'' as ``without $A$'').
-Partial $R^2$ isolates a feature's contribution from shared variance:
-a group achieves high partial $R^2$ only when it carries information about
-$\bar{\vh}_t$ that \emph{cannot} be inferred from the remaining regressors.
-Task and token indicators remain nearly orthogonal
-($R^2_{\mathrm{task}\leftrightarrow\mathrm{token}}\!=\!0.028$), so their
-partial $R^2$'s are comparatively stable.
-By contrast, task identity and logits exhibit moderate overlap
-($R^2_{\mathrm{task}\leftrightarrow\mathrm{logit}}\!=\!0.36$), and tokens
-and logits overlap as well
-($R^2_{\mathrm{token}\leftrightarrow\mathrm{logit}}\!=\!0.35$); thus the
-unique task and logit contributions should be read as \emph{conditional}
-on the linear span of the other groups, not as independence statements.
-
-\begin{figure}[h]
-\centering
-\imgalt[width=0.78\linewidth]%
-  {chapters/figs/ch5/probe_e3.png}%
-  {Two-panel bar chart showing OLS probe R-squared decomposition for experiment E3. Left panel: marginal R-squared for task identity, current token, and output logit across layers 0 through 5. Right panel: partial R-squared showing unique contribution of each feature group. Task identity peaks at layer 3 then decays; output logit dominates at the final layer.}
-\caption{\textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
-\emph{Left}: marginal $R^2$ of each feature group alone (excluding the
-other two groups).
-\emph{Right}: partial $R^2$ (unique contribution,
-Eq.~\ref{eq:ch5:partial-r2}) of each group after controlling for the other
-two groups.
-Results are shown layer-by-layer (post-MLP, layers~$0$--$5$) at context
-positions $t \in [170, 190)$, with per-position mean subtraction applied
-to $\vh_t$ before fitting.}
-\label{fig:ch5:ols-probe-e3}
-\end{figure}
-
-\paragraph{Results.}
-The joint model~Eq.~\ref{eq:ch5:ols-probe} achieves
-$R^2_{\mathrm{joint}}\in[0.92,0.97]$ across all layers, so task identity,
-token identity, and the output logit together give a near-complete linear
-account of $\bar{\vh}_t$ at late context positions.
-The marginal $R^2$ for the token alone starts very high (${\sim}0.96$ at
-layer~0) but falls to about $0.37$ by layer~5 as logits explain much of the
-same variation; partial $R^2$ is still largest at every depth---around
-$0.89$--$0.94$ through layer~3 and declining to about $0.73$ by layer~5---so
-the current token retains substantial \emph{unique} information about
-$\bar{\vh}_t$ after controlling for task and logit, confirming
-property~\texttt{P1}: the hidden state encodes the token alongside task
-content.
-The partial $R^2$ of task identity rises from near zero at layer~0 to a
-peak of $0.71$ at layer~2, holds at $0.70$--$0.71$ through layer~3, and
-decays to about $0.45$ at layer~4 and $0.42$ at layer~5: an explicit task
-representation is strongest at layers~2--3 and is subsequently folded into
-the model's output computation.
-By the final layer the logit is the dominant unique predictor (partial
-$R^2 \approx 0.86$), aligned with tight coupling between the deepest
-representations and the immediate next-token prediction.
-The decay of the task-identity partial $R^2$ after layers~2--3 is
-consistent with the growing interaction proportion
-$\eta^2_{\mathrm{interaction}}$ in
-Table~\ref{tab:ch5:p0-p1-combined}(b) and
-Figure~\ref{fig:ch5:additive-sep}: as late layers develop task-specific
-token encodings, the portion of $\bar{\vh}_t$ uniquely attributable to the
-discrete task label---beyond what is already encoded in the logit---decreases.
-
-\subsection{Evaluating finite-context properties
-  (\texttt{P2}--\texttt{P3})}\label{app:ch5:finite-context}
-
-This subsection provides the computational and empirical details behind
-the finite-context properties \texttt{P2}--\texttt{P3}.
-We first derive closed-form expressions for the oracle Bayesian posterior
-$\alpha_{t,k}$ in each experimental setting
-(Section~\ref{app:ch5:posterior-computation}).
-We then describe how the simplex-constrained projection coefficients
-$\beta_{t,k}$ are extracted from hidden states
-(Section~\ref{app:ch5:lambda-computation}), present additional
-posterior-alignment results across layers and with unconstrained
-coefficients (Section~\ref{app:ch5:posterior-layers}), and detail the
-$\alpha$-injection intervention that provides causal evidence for the
-interpolation picture (Section~\ref{app:ch5:alpha-injection}).
-
-\subsubsection{Bayesian posterior
-  computation}\label{app:ch5:posterior-computation}
-
-We describe the closed-form computation of the oracle Bayesian posterior
-$\alpha_{t,k} := \Pr(z = k \mid s_1, \ldots, s_t)$ for each of the three
-Markovian experimental settings.
-All computations are performed in log-space for numerical stability.
-
-\paragraph{Biased dice (\texttt{E1}).}\label{app:ch5:posterior-coin}
-Each task $z = k$ is parameterized by a probability vector
-$\boldsymbol{p}_k = (p_{k,1}, \ldots, p_{k,V}) \in \Delta^{V-1}$.
-Tokens $s_1, s_2, \ldots$ are drawn i.i.d.\ from
-$\mathrm{Categorical}(\boldsymbol{p}_k)$.
-Let $n_a(t) = \#\{1 \le \tau \le t : s_\tau = a\}$ be the count of
-outcome~$a$ in the first $t$ tokens.
-The posterior is
-\begin{equation}\label{eq:app:coin-posterior}
-\alpha_{t,k}
-\;=\;
-\frac{\pi_k \prod_{a=1}^{V} p_{k,a}^{\,n_a(t)}}
-     {\sum_{k'=1}^{K} \pi_{k'} \prod_{a=1}^{V} p_{k',a}^{\,n_a(t)}},
-\end{equation}
-where $\pi_k$ is the prior (proportional to the training mixing weight:
-$(1 - p_{\mathrm{minor}}) / N_{\mathrm{maj}}$ for major tasks and
-$p_{\mathrm{minor}} / N_{\mathrm{min}}$ for minor tasks).
-
-\paragraph{In-context linear regression (\texttt{E2}).}\label{app:ch5:posterior-linear}
-Each task $z = k$ has weight vector $\vw_k \in \R^D$.
-Observations satisfy $y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
-$\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$.
-Define the cumulative sum of squared residuals
-$\mathrm{SSR}_k(t) = \sum_{\tau=1}^{t} (y_\tau - \vw_k^\top \vx_\tau)^2$.
-Because the filtering posterior at position $t$ conditions only on past
-observations, $\mathrm{SSR}$ is evaluated at $t{-}1$:
-\begin{equation}\label{eq:app:linear-posterior}
-\alpha_{t,k}
-\;=\;
-\frac{\pi_k \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_k(t{-}1)\bigr)}
-     {\sum_{k'=1}^{K} \pi_{k'} \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_{k'}(t{-}1)\bigr)},
-\end{equation}
-with $\mathrm{SSR}_k(0) = 0$.
-
-\paragraph{Mixture of Markov chains (\texttt{E3}).}\label{app:ch5:posterior-latent}
-Each task $z = k$ is parameterized by an order-$r$ transition kernel $T_k$
-on the state space $\gV$ (we use $r = 1$ in our experiments, but the
-derivation below applies to any order).
-For an order-$r$ chain, the transition probability is
-$T_k(s_{t-r:t-1},\, s_t) := \Pr(s_t \mid s_{t-r}, \ldots, s_{t-1},\, z = k)$,
-and the history index is
-$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, V^{r-1-j}
-\in \{0, \ldots, V^r - 1\}$.
-The first $r$ tokens form the initial history, so $\alpha_{t,k} = \pi_k$
-for $t < r$; for $t \ge r$, the log-posterior accumulates transition
-log-probabilities, yielding
-\begin{equation}\label{eq:app:latent-posterior}
-\alpha_{t,k}
-\;=\;
-\frac{\pi_k \prod_{\tau=r}^{t} T_k(h_\tau,\, s_\tau)}
-     {\sum_{k'=1}^{K} \pi_{k'} \prod_{\tau=r}^{t} T_{k'}(h_\tau,\, s_\tau)}.
-\end{equation}
-After processing $s_t$, the history is updated by dropping the oldest
-symbol and appending the new one:
-$h_{t+1} = (h_t \bmod V^{r-1})\cdot V + s_t$.
-The prior is set proportionally to the training mixing weights, exactly as
-for \texttt{E1}.
-
-\paragraph{Approximate Bayesian solutions.}\label{app:ch5:approx-posterior}
-The approximate predictor used in the two-mode transition analysis
-(Section~\ref{sec:ch5:two-modes}) takes different forms in each experiment,
-but each can be interpreted as exact Bayesian inference under an extended
-prior that places mass on memorized tasks together with a generic
-parametric family for unseen tasks.
-For \texttt{E1}, introduce a hypothesis $z = \mathrm{new}$ with unknown
-distribution $\boldsymbol{p}_{\mathrm{new}} \sim
-\mathrm{Dir}(\alpha\mathbf{1}_V)$; the posterior predictive after counts
-$n_a(t)$ is the smoothed empirical unigram
-$\Pr(s_{t+1} = a \mid \mathrm{new}) = (n_a(t) + \alpha) / (t + V\alpha)$,
-and the full approximate predictor averages over the memorized tasks and
-this new-task hypothesis.
-For \texttt{E2}, the new-task weight is assigned an isotropic Gaussian
-prior $\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mI_D)$, whose
-posterior mean is the ridge-regression estimator
-\[
-  \hat{\vw}_{\mathrm{ridge}}
-  = (\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D)^{-1}
-    \mX_{1:t}^\top \vy_{1:t}.
-\]
-For \texttt{E3}, each row of the new-task transition matrix is distributed
-as $\mathrm{Dir}(\alpha\mathbf{1}_V)$, giving the smoothed empirical bigram
-$\Pr(s_{t+1} = b \mid s_t = a, \mathrm{new}) =
-(N_{ab}(t) + \alpha) / (N_{a\cdot}(t) + V\alpha)$.
-
-\paragraph{Implementation notes.}\label{app:ch5:posterior-impl}
-All posterior computations are performed in log-space.
-We maintain unnormalized log-weights
-$\ell_k^{(t)} = \log\pi_k + \sum_\tau \log p(s_\tau \mid \cdot,\, z = k)$
-and normalize via the log-sum-exp operation:
-$\log\alpha_{t,k} = \ell_k^{(t)} - \log(\sum_{k'}\exp(\ell_{k'}^{(t)}))$.
-Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$
-(or $10^{-30}$ for \texttt{E2}) before taking logarithms.
-
-\subsubsection{Computing projection coefficients
-  \texorpdfstring{$\beta_{t,k}$}{beta(t,k)}}%
-\label{app:ch5:lambda-computation}
-
-We describe how the simplex-constrained coefficients $\beta_{t,k}$ in the
-interpolation model Eq.~\eqref{eq:ch5:interp} are extracted from hidden
-states.
-Let $\hat{\vtheta}_1, \ldots, \hat{\vtheta}_K \in \R^d$ be the centered
-task vectors of Section~\ref{app:ch5:extract}, and let
-$\bar{\vh}_t = \vh_t^{(\ell)} - \hat{\vmu}_t$
-be the centered hidden state at position~$t$ and layer~$\ell$, where
-$\hat{\vmu}_t$ is the empirical grand mean.
-Following the main text, we obtain $\beta_{t,k}$ by projecting
-$\bar{\vh}_t$ onto the task-vector simplex
-$\bigl\{\sum_k \beta_k\,\hat{\vtheta}_k :
-\beta_k \ge 0,\, \sum_k \beta_k = 1\bigr\}$,
-implemented in two steps.
-
-\paragraph{Step 1: Affine projection.}
-We first find coefficients satisfying
-$\bar{\vh}_t \approx \sum_{k=1}^K \beta_{t,k}\,\hat{\vtheta}_k$ with
-$\sum_k \beta_{t,k} = 1$, without enforcing nonnegativity.
-Using $\hat{\vtheta}_K$ as an anchor reduces this to an unconstrained
-least-squares problem in $K-1$ variables, solved via the pseudoinverse of
-the matrix of pairwise differences
-$\mD = (\hat{\vtheta}_1 - \hat{\vtheta}_K, \cdots,
-\hat{\vtheta}_{K-1} - \hat{\vtheta}_K) \in \R^{d \times (K-1)}$:
-\[
-\hat{\boldsymbol{\gamma}}
-\;=\; \mD^{+}\,(\bar{\vh}_t - \hat{\vtheta}_K) \;\in\; \R^{K-1}.
-\]
-Set $\beta_{t,k} = \hat{\gamma}_k$ for $k \le K-1$ and
-$\beta_{t,K} = 1 - \sum_{k=1}^{K-1}\hat{\gamma}_k$.
-The resulting affine coefficients satisfy sum-to-one but may be negative.
-
-\paragraph{Step 2: Simplex projection.}
-To enforce $\beta_{t,k} \ge 0$, we project the affine coefficients onto
-$\Delta^{K-1}$ via the standard Euclidean simplex projection: sort entries
-in decreasing order, find
-$\rho = \max\{j : \beta_{(j)} - \tfrac{1}{j}(\sum_{i=1}^j \beta_{(i)} - 1) > 0\}$,
-set $\tau = \tfrac{1}{\rho}(\sum_{i=1}^\rho \beta_{(i)} - 1)$, and return
-$\max(\beta_{t,k} - \tau, 0)$.
-The projected coefficients $\beta_{t,k}$ are what
-Section~\ref{sec:ch5:task-vectors} refers to as the simplex-projected
-interpolation coefficients.
-
-\subsubsection{Additional posterior-alignment
-  results}\label{app:ch5:posterior-layers}
-
-Figure~\ref{fig:ch5:beta-alpha} in the main text reports the
-simplex-projected coefficients $\beta_{t,k}$ at a representative middle
-layer.
-Here we provide two complementary views: alignment at later layers, and
-unconstrained (pre-projection) coefficients.
-
-\paragraph{Later layers.}
-At later layers, the projection coefficients track the Bayesian posterior
-$\alpha_{t,k}$ even more closely than at the middle layer shown in the
-main text.
-
-\begin{figure}[h]
-\centering
-\imgalt[width=0.85\linewidth]%
-  {chapters/figs/ch5/beta_alpha_traj_c5_l15_t5_simplex.png}%
-  {Combined three-panel line plot showing simplex-projected coefficients beta versus Bayesian posterior alpha at later layers for experiments E1 (layer 5), E2 (layer 15), and E3 (layer 5). The agreement between beta and alpha is tighter than at the middle layer shown in the main text.}
-\caption{Posterior alignment at later layers: simplex-projected
-coefficients $\beta_{t,k}$ (markers with error bars) vs.\ Bayesian
-posterior $\alpha_{t,k}$ (dashed lines with shaded 10--90\textsuperscript{th}
-percentile bands) for data generated from task~1.
-Compared to the middle-layer results in Figure~\ref{fig:ch5:beta-alpha},
-the agreement is tighter across all three tasks.
-Left: Dice (\texttt{E1}, layer~5).
-Middle: linear regression (\texttt{E2}, layer~15).
-Right: latent Markov (\texttt{E3}, layer~5).}
-\label{fig:ch5:beta-alpha-later}
-\end{figure}
-
-\paragraph{Unconstrained coefficients.}
-For completeness, we also report the unconstrained coefficients
-$\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection
-described in Section~\ref{app:ch5:lambda-computation} but without the
-simplex step (coefficients may be negative or exceed~1).
-The close match with the posterior even before simplex projection confirms
-that the alignment is not an artifact of the projection procedure.
-
-\begin{figure}[h]
-\centering
-\imgalt[width=0.85\linewidth]%
-  {chapters/figs/ch5/beta_alpha_traj_c3_l9_t3_nosimplex.png}%
-  {Combined three-panel line plot showing unconstrained projection coefficients beta-raw versus Bayesian posterior for experiments E1 (layer 3), E2 (layer 9), and E3 (layer 3). Without the simplex projection, coefficients may be negative or exceed one, but the alignment with the posterior remains close.}
-\caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$
-(markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed
-lines with shaded percentile bands).
-No simplex projection is applied; coefficients may be negative or
-exceed~1.
-Left: Dice (\texttt{E1}, layer~3).
-Middle: linear regression (\texttt{E2}, layer~9).
-Right: latent Markov (\texttt{E3}, layer~3).}
-\label{fig:ch5:beta-alpha-raw}
-\end{figure}
-
-\subsubsection{Simplex intervention details}%
-\label{app:ch5:alpha-injection}
-
-In Section~\ref{sec:ch5:intervention}, we intervene on the hidden state at
-layer~$\ell$ during the forward pass to obtain causal evidence that
-supports the Bayesian-posterior anchor perspective of task vectors as
-detailed in Section~\ref{sec:ch5:task-retrieval}.
-Let
-\[
-\mP_{\mathrm{task}} = \hat{\mTheta}^\top
-  (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
-\]
-denote the orthogonal projector onto the task subspace, where
-$\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and
-$\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.
-We substitute the task-subspace component with a target interpolation,
-replacing the model's original coefficients $\beta_{t,k}$ with coefficients
-$\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
-\[
-\vh_t^{(\ell),\,\mathrm{int}}
-=
-\hat{\vmu}_t
-+ \sum_{k=1}^K \alpha_{t,k}^{*}\, \hat{\vtheta}_k
-+ (\mI - \mP_{\mathrm{task}})
-  \bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr).
-\]
-This steers the hidden representation to a chosen point in the task-vector
-simplex while leaving the orthogonal complement unchanged.
-The model then completes the forward pass from layer~$\ell$ onward using
-the modified hidden state.
-
-\paragraph{Mode-output baseline.}
-As an additional baseline to the unsteered model output in
-Section~\ref{sec:ch5:intervention}, we consider a \emph{mode output}
-derived from the oracle Bayesian posterior over tasks.
-Given target coefficients $\boldsymbol{\alpha}_t^{*}$, we define
-$k^\star = \arg\max_k \alpha_{t,k}^{*}$, and take as prediction the exact
-Bayesian-optimal next-token distribution
-$\Pr(\cdot \mid Z = k^\star,\, s)$ under the single task $k^\star$.
-This baseline is computed from the ground-truth generative model and does
-\emph{not} correspond to the model's forward pass.
-
-Conceptually, this baseline corresponds to a \emph{hard-selection}
-decision rule: it selects the most likely task and predicts as if that
-task were certain.
-This can be viewed as an idealised nearest-neighbour or hard-assignment
-mechanism in task space, where inference reduces to identifying a single
-task and disregarding the remaining posterior mass.
-Task vectors could in principle be implemented in this manner---by
-implicitly selecting a dominant task and routing computation
-accordingly---and this baseline serves as a reference for such behaviour.
-
-In contrast, the simplex intervention preserves the mixture structure of
-$\boldsymbol{\alpha}_t^{*}$, steering representations to a target point in
-the task simplex rather than a vertex.
-Figure~\ref{fig:ch5:injection-compare} shows that, across
-\texttt{E1}--\texttt{E3}, the resulting outputs align more closely with
-the target mixture than the mode baseline.
-The difference is most pronounced in the interior of the simplex, where
-multiple tasks contribute comparably: here, the mode baseline incurs
-larger errors, while simplex steering continues to track the intended
-mixture.
-Moreover, errors under simplex steering are substantially more uniform
-across $\Delta^{K-1}$, whereas the mode baseline degrades sharply away
-from the vertices.
-Overall, this comparison indicates that the model's behaviour is more
-consistent with a continuous interpolation of tasks, preserving and
-combining task information across the simplex rather than selecting a
-single dominant task.
-
-\begin{figure}[h]
-\centering
-\imgalt[width=0.85\linewidth]%
-  {chapters/figs/ch5/mode_task_comparison_combined.png}%
-  {Three pairs of bar plots comparing simplex steering against the mode-output baseline for experiments E1, E2, and E3. Each pair shows error (KL divergence or RMSE) under the two strategies; simplex steering achieves uniformly low error throughout the simplex interior, while the mode baseline performs well only near the vertices.}
-\caption{\textbf{Simplex steering outperforms the mode-output baseline
-across the entire task simplex.}
-Each panel pair shows error (KL divergence or RMSE) under simplex steering
-(\emph{Steered}) and the mode-output baseline (\emph{Mode task}
-$k^\star$) for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3}
-(right).
-Simplex steering achieves uniformly low error throughout the simplex
-interior, whereas the mode baseline---which selects the pure-task output
-for the dominant task and is equivalent to an idealised task-vector
-injection---performs well only near the vertices and degrades in the
-interior where task mixtures are more balanced.}
-\label{fig:ch5:injection-compare}
-\end{figure}
+This section collects the proofs and additional derivations that support
+the mathematical framework of Section~\ref{sec:ch5:math}.
+\begin{itemize}
+  \item Section~\ref{app:ch5:property-proofs} establishes the chain of
+    implications among Properties~\texttt{P0}--\texttt{P3} introduced in
+    Section~\ref{sec:ch5:task-retrieval}.
+  \item Section~\ref{app:ch5:transformer-construct} provides the formal
+    statement and proof of Theorem~\ref{thm:ch5:bayes-realization} on
+    Bayesian realizability.
+  \item Section~\ref{app:ch5:approx-posterior} derives the closed-form
+    predictors that underlie the extrapolative task-learning
+    mode~\texttt{M2}.
+  \item Section~\ref{app:ch5:simplex-packing} proves
+    Theorem~\ref{thm:ch5:simplex-escape}, the simplex packing obstruction
+    for confined OOD representations.
+  \item Section~\ref{app:ch5:variance-rate} provides the conditional variance
+    bounds and rate-separation results that complement the simplex-packing
+    obstruction by making precise the separation between the
+    Bayesian-retrieval rate (\texttt{M1}) and the extrapolative rate
+    (\texttt{M2}).
+\end{itemize}
 
 \subsection{Proofs of property
   implications}\label{app:ch5:property-proofs}
@@ -737,46 +252,12 @@ deterministic function of $(z, s_t)$,
   \qquad \text{as } t \to \infty,
 \]
 where the convergence is given by \texttt{P1}
-(Eq.~\eqref{eq:ch5:lc-decoupling}).
+(Equation~\eqref{eq:ch5:lc-decoupling}).
 \end{proof}
 
 % ---------------------------------------------------------------------------
-\section{Dyck Prefix Memorization}\label{app:ch5:dyck}
-% ---------------------------------------------------------------------------
 
-We provide evidence that the transformer memorizes the full planted Dyck
-prefix rather than a compressed statistic.
-
-\paragraph{Prefix probe.}
-At each sequence position, the \emph{Dyck prefix length} $l$ is the number
-of planted bracket characters observed so far.
-Two tasks that share the same first $l$ planted characters are
-indistinguishable given the observed Dyck prefix; we group tasks by their
-length-$l$ prefix and call this the \emph{prefix class}.
-The number of distinct prefix classes grows with $l$: $l = 1$ yields 2
-classes, while $l = 7$ yields 35 classes.
-
-We train a linear probe consisting of a shared 2-dimensional linear
-projection $W \in \mathbb{R}^{2 \times d}$ followed by a separate two-layer
-MLP classifier per prefix length.
-The probe is trained jointly across all prefix lengths $l = 1, \ldots, 7$
-using hidden states extracted from the final layer.
-
-\paragraph{Results.}
-The probe achieves near-perfect validation accuracy ($> 95\%$) for all prefix
-lengths up to $l = 7$, despite the rapidly growing number of classes.
-This has two implications.
-First, the hidden states encode a representation of the full Dyck prefix, not
-a compressed statistic such as the running bracket difference (which would
-yield only $l + 1$ states at length $l$, not the $C_l$ Catalan-number-many
-observed).
-Second, because the prefix is recoverable through a shared 2-dimensional
-projection, the prefix information is arranged along consistent directions
-across different prefix lengths and mask realizations, even though no such
-structure was imposed during training.
-
-% ---------------------------------------------------------------------------
-\section{Technical Details for Transformer Construction}%
+\subsection{Proof of Theorem~\ref{thm:ch5:bayes-realization}}%
 \label{app:ch5:transformer-construct}
 % ---------------------------------------------------------------------------
 
@@ -806,8 +287,7 @@ two-layer ReLU MLP can approximately invert the softmax by approximating the
 coordinatewise logarithm, converting an embedded probability vector back
 into calibrated next-token predictions.
 
-\subsection{Detailed statement of Theorem~\ref{thm:ch5:bayes-realization}
-  and proof}
+\subsubsection{Detailed Statement of Theorem~\ref{thm:ch5:bayes-realization} and Proof}%
 \label{app:ch5:thm-statement-proof}
 
 \begin{theorem}[Internal geometry mirrors Bayesian inference; formal version
@@ -952,13 +432,13 @@ $\vp = \vq_{t+1} \in \Delta_V^\varepsilon$) gives
 $\|\hat{\vp}_{t+1} - \vq_{t+1}\|_\infty < \delta$, as desired.
 \end{proof}
 
-\subsection{Technical lemmas and proofs}
+\subsubsection{Technical Lemmas and Proofs}%
 \label{app:ch5:transformer-lemmas}
 
 \begin{lemma}[Exact lookup and convex-linearity in $k$ via a two-layer
   ReLU MLP]
 \label{lem:ch5:mlp-lookup-convex}
-Let $K, V, d_{\mathrm{out}} \in \mathbb{N}$.
+Let $K, V, d_{\mathrm{out}} \in \N$.
 Let $\{\vtheta_k\}_{k=1}^K$ and $\{\vnu_a\}_{a=1}^V$ be vectors in $\R^d$
 such that the family
 \[
@@ -1164,7 +644,7 @@ and the \texttt{MLP} output is obtained by aggregating the retrieved values.
 
 \begin{lemma}[Approximate recovery of an embedded probability vector]
 \label{lem:ch5:approx-recover-prob-subspace}
-Let $V \in \mathbb{N}$ and $\varepsilon \in (0, 1/V)$. Define
+Let $V \in \N$ and $\varepsilon \in (0, 1/V)$. Define
 \[
 \Delta_V^\varepsilon
 :=
@@ -1251,8 +731,157 @@ continuity of $\softmax$, taking $\eta$ small enough gives
 \end{proof}
 
 % ---------------------------------------------------------------------------
-\section{A Quantitative Packing Obstruction for Simplex-Confined OOD
-  Representations}%
+
+\subsection{Details about extrapolative task learning mode: explicit formulas}%
+\label{app:ch5:approx-posterior}
+
+This subsection derives the closed-form predictors that define the extrapolative task-learning mode \texttt{M2} introduced in Section~\ref{sec:ch5:generalization-mode}.
+Concretely, \texttt{M2} is the Bayesian posterior predictive of
+Equation~\eqref{eq:ch5:bayes} in which the prior $\pi_{\mathrm{train}}$ over
+the finite training support $\gZ_{\mathrm{train}}$ is replaced with the
+\emph{generative} prior over the full latent space $\gZ$---i.e.\ the same
+parametric distribution that was used to sample tasks during training
+(symmetric Dirichlet for \texttt{E1} and \texttt{E3}, isotropic Gaussian
+for \texttt{E2}; cf.\ Section~\ref{sec:ch5:setup}).
+For each of \texttt{E1}--\texttt{E3}, conjugacy of this prior with the per-token likelihood collapses the integral over $\gZ$ into a closed-form predictor that depends on the observed sequence only through a low-dimensional context statistic: a smoothed empirical unigram for \texttt{E1}, the ridge solution for \texttt{E2}, and a smoothed empirical bigram for \texttt{E3}.
+The derivations below thus pin down the concrete predictive targets that a model implementing \texttt{M2} must encode; whether the trained model actually encodes them, and where in the residual stream, is a separate empirical question taken up in the orthogonal-subspace decomposition of Section~\ref{app:ch5:ortho-decomp}.
+
+\paragraph{Biased dice (\texttt{E1}).}
+Each latent task $z \in \gZ$ is sampled from the distribution
+$\mathrm{Dir}(\mathbf{1}_V)$.
+Recall that for $z \in \Delta^{V-1}$ from the symmetric Dirichlet distribution $\mathrm{Dir}(\alpha \mathbf{1}_V)$, its probability density function is given by
+$$
+f\left(z_1, \ldots, z_V ; \alpha\right)=\frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1}.
+$$
+Let $n_a(t) := \sum_{\tau=1}^{t} \mathbf{1}\{s_\tau = a\}$ denote the count of token $a$ in the first $t$ symbols.
+The posterior predictive after observing $s_{1:t}$ is
+\[
+\begin{aligned}
+    \Pr(s_{t+1}=a \mid s_{1:t}) 
+    &= \int_{z \in \gZ} \Pr(s_{t+1}=a \mid z, s_{1:t})\,\Pr(z \mid s_{1:t})\,\mathrm{d}z \\
+    &= \frac{\int_{z \in \gZ} \Pr(s_{t+1}=a \mid z)\,\Pr(s_{1:t} \mid z)\,\Pr(z)\,\mathrm{d}z}{\int_{z \in \gZ} \Pr(s_{1:t} \mid z)\,\Pr(z)\,\mathrm{d}z} \\
+    &= \frac{\int_{z \in \gZ}  z_a \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1}\,\mathrm{d}z}{\int_{z \in \gZ} \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1}\,\mathrm{d}z} \\
+    &= \frac{\Gamma(n_a(t)+\alpha+1) \prod_{b\neq a}^V \Gamma(n_b(t)+\alpha)}{\Gamma(t + V\alpha + 1)} \cdot \frac{\Gamma(t + V\alpha)}{\prod_{b=1}^V \Gamma(n_b(t)+\alpha)}\\
+    %&= \int_{z \in \gZ} \Pr(s_{t+1}=a \mid z) \frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1} .\\
+    &=\frac{n_a(t)+\alpha}{t + V\alpha},
+\end{aligned}
+\]
+which is a smoothed empirical unigram estimator.
+
+\paragraph{Noisy linear regression (\texttt{E2}).}
+Each latent task $z = \vw \in \gZ = \R^D$ is drawn from an isotropic Gaussian prior
+\[
+\vw \sim \mathcal{N}(\vzero,\, \tau^{-2}\sigma^2 \mI_D),
+\]
+which matches the generative prior of Section~\ref{sec:ch5:setup} when $\tau^2 = \sigma^2$.
+Conditional on $\vw$, inputs are i.i.d.\ $\vx_t \sim \mathcal{N}(\vzero, \mI_D)$ and
+$y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw,\, \sigma^2)$.
+For the prediction of $y_{t+1}$ at a fresh covariate $\vx_{t+1}$, let
+$\mX_{1:t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t\times D}$ and
+$\vy_{1:t} = (y_1,\ldots,y_t)^\top \in \R^t$ collect the observed pairs.
+By Gaussian--Gaussian conjugacy, the posterior over $\vw$ is again Gaussian:
+\[
+\vw \mid \mX_{1:t}, \vy_{1:t}
+\;\sim\;
+\mathcal{N}\!\left(\hat{\vw}_{\mathrm{ridge}}(t),\; \sigma^2\,\mSigma_t\right),
+\qquad
+\mSigma_t := \bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1},
+\]
+where $\hat{\vw}_{\mathrm{ridge}}(t)$ is the ridge solution \citep{xieexplanation,raventos2023pretraining,akyurek2022learning}
+\[
+\hat{\vw}_{\mathrm{ridge}}(t)
+\;=\;
+\bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1} \mX_{1:t}^\top \vy_{1:t}.
+\]
+Marginalising $\vw$ yields the posterior predictive
+\[
+\begin{aligned}
+\Pr\bigl(y_{t+1} \mid \vx_{t+1}, \mX_{1:t}, \vy_{1:t}\bigr)
+&= \int_{\R^D} \Pr(y_{t+1} \mid \vx_{t+1}, \vw)\,\Pr(\vw \mid \mX_{1:t}, \vy_{1:t})\,\mathrm{d}\vw \\
+&= \mathcal{N}\!\left(\vx_{t+1}^\top \hat{\vw}_{\mathrm{ridge}}(t),\;\, \sigma^2\bigl(1 + \vx_{t+1}^\top \mSigma_t\, \vx_{t+1}\bigr)\right).
+\end{aligned}
+\]
+Hence the posterior predictive mean is the ridge regressor evaluated at $\vx_{t+1}$,
+and the predictive variance inflates the noise level $\sigma^2$ by the
+input-dependent factor $1 + \vx_{t+1}^\top \mSigma_t \vx_{t+1}$ that captures
+remaining uncertainty about $\vw$.
+
+\paragraph{Mixture of Markov chains (\texttt{E3}).}
+Each latent task $z = \mP \in \gZ = (\Delta^{V-1})^V$ is a row-stochastic
+$V \times V$ transition matrix, with each row drawn independently from the
+symmetric Dirichlet prior used to generate the training tasks (Section~\ref{sec:ch5:setup}):
+\[
+\mP_{a, \cdot} \;\stackrel{\text{i.i.d.}}{\sim}\; \mathrm{Dir}(\alpha \mathbf{1}_V),
+\qquad a = 1, \ldots, V.
+\]
+For a Markov sequence $s_{1:t}$ generated under $\mP$ from a uniform initial
+distribution, let
+\[
+N_{ab}(t) \;:=\; \sum_{\tau = 2}^{t} \mathbf{1}\{s_{\tau-1} = a,\, s_{\tau} = b\}
+\;\in\; \N,
+\qquad
+N_{a\cdot}(t) \;:=\; \sum_{b=1}^{V} N_{ab}(t)
+\;\in\; \N,
+\]
+denote the count of $a \to b$ transitions and the row total, respectively.
+The likelihood factorises across rows,
+\[
+\Pr(s_{1:t} \mid \mP) \;=\; \prod_{a=1}^{V} \prod_{b=1}^{V} P_{a,b}^{N_{ab}(t)},
+\]
+which is a product of multinomial likelihoods. Combined with the
+row-independent Dirichlet prior, Dirichlet--multinomial conjugacy gives a
+posterior that factorises across rows,
+\[
+\mP_{a, \cdot} \mid s_{1:t}
+\;\sim\;
+\mathrm{Dir}\!\left(\alpha + N_{a1}(t),\, \ldots,\, \alpha + N_{aV}(t)\right),
+\qquad a = 1, \ldots, V.
+\]
+The posterior predictive at the next position, given current state $s_t = a$,
+is then
+\[
+\begin{aligned}
+\Pr\bigl(s_{t+1} = b \mid s_t = a,\, s_{1:t}\bigr)
+&= \int_{\gZ} P_{a, b}\,\Pr(\mP \mid s_{1:t})\,\mathrm{d}\mP \\
+&= \E\!\left[ P_{a, b} \mid s_{1:t} \right] \\
+&= \frac{N_{ab}(t) + \alpha}{N_{a\cdot}(t) + V\alpha},
+\end{aligned}
+\]
+where the last equality uses the mean of a Dirichlet distribution.
+This is a smoothed empirical bigram estimator, exactly analogous to the
+smoothed empirical unigram derived for \texttt{E1}: it pools every observed
+transition out of state $a$ and interpolates with the uniform prior at rate
+controlled by~$\alpha$.
+
+\paragraph{Summary.}
+In all three experiments, the predictor underlying \texttt{M2} is the exact
+Bayesian posterior predictive under the parametric prior used to generate the
+training tasks, but evaluated over the \emph{full} latent space $\gZ$ rather
+than only the finite training support $\gZ_{\mathrm{train}}$. Conjugacy of
+each prior--likelihood pair (Dirichlet--categorical for \texttt{E1},
+Gaussian--Gaussian for \texttt{E2}, and row-wise Dirichlet--multinomial for
+\texttt{E3}) yields a closed-form predictor that depends on the observed
+sequence only through a sufficient context statistic: the empirical unigram
+counts $n_a(t)$ for \texttt{E1}, the ridge solution $\hat{\vw}_{\mathrm{ridge}}(t)$
+for \texttt{E2}, and the empirical bigram counts $N_{ab}(t)$ for \texttt{E3}.
+This explains why these context statistics arise naturally as the targets that
+the model must encode in order to implement \texttt{M2}.
+
+%% ——————————————————————————————————————————————————————————
+%\subsection{Implementation Notes}\label{app:posterior-impl}
+
+%All posterior computations are performed in log-space to avoid numerical
+%underflow.  Specifically, we maintain unnormalised log-weights
+%$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
+%and normalize via the log-sum-exp operation:
+%\[
+%\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
+%\]
+%Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$ (or $10^{-30}$
+%for the linear regression task) before taking logarithms, ensuring
+%well-defined log-probabilities even for extreme parameter configurations.
+
+\subsection{Proof of Theorem~\ref{thm:ch5:simplex-escape}}%
 \label{app:ch5:simplex-packing}
 % ---------------------------------------------------------------------------
 
@@ -1272,20 +901,20 @@ At a fixed layer, $\vh_t \in \R^d$ is the hidden state at position~$t$;
 $\{\vtheta_k\}_{k \le K}$ and $\{\vnu_a\}_{a \in \gV}$ are the task vectors
 and token-encoding vectors (Definition~\ref{def:ch5:task-vector});
 $\vmu_{t,k,a} := \E[\vh_t \mid z = k,\, s_t = a]$ are the cell means
-(Eq.~\eqref{eq:ch5:cell-means}).
+(Equation~\eqref{eq:ch5:cell-means}).
 Under assumption~\texttt{P0}, the limiting cell mean
-$\vmu(\vz, a) := \lim_{t \to \infty} \vmu_{t,\vz,a}$
-is well-defined, and the (long-context) decoder maps $\vmu(\vz, a)$ to the
-Bayes-optimal next-token distribution $\Pr(\cdot \mid \vz, a)$.
+$\vmu(z, a) := \lim_{t \to \infty} \vmu_{t,z,a}$
+is well-defined, and the (long-context) decoder maps $\vmu(z, a)$ to the
+Bayes-optimal next-token distribution $\Pr(\cdot \mid z, a)$.
 
 \paragraph{Setup.}
 We now introduce the symbols specific to the simplex-confinement question,
 augmenting the notation of Section~\ref{sec:ch5:generalization-mode}.
 Fix an anchor token $a_\star \in \gV$ and write
 \[
-\vp(\vz) := \Pr(\cdot \mid \vz, a_\star) \in \Delta^{V-1},
+\vp(z) := \Pr(\cdot \mid z, a_\star) \in \Delta^{V-1},
 \qquad
-\vmu_\star(\vz) := \vmu(\vz, a_\star) \in \R^d,
+\vmu_\star(z) := \vmu(z, a_\star) \in \R^d,
 \]
 for the conditional next-token distribution and the limiting cell mean at
 $a_\star$. Let
@@ -1302,10 +931,10 @@ conclusions are trivial.
 
 \begin{definition}[Local regularity setup]
 \label{def:ch5:local-regularity}
-Fix a base point $\vz_0 \in \operatorname{int}(\calZ)$ and assume that
-$\vp$ is $C^1$ on a neighborhood of $\vz_0$. Let
+Fix a base point $z_0 \in \operatorname{int}(\calZ)$ and assume that
+$\vp$ is $C^1$ on a neighborhood of $z_0$. Let
 \[
-\mJ_0 := \nabla_{\vz}\vp(\vz_0),
+\mJ_0 := \nabla_{z}\vp(z_0),
 \qquad
 d_0 := \operatorname{rank}(\mJ_0) \ge 1,
 \qquad
@@ -1314,13 +943,13 @@ d_0 := \operatorname{rank}(\mJ_0) \ge 1,
 \calE := (\ker \mJ_0)^\perp,
 \]
 where $s_{d_0}(\mJ_0)$ denotes the smallest nonzero singular value of $\mJ_0$.
-Choose a radius $r_0 > 0$ with $B(\vz_0, r_0) \subseteq \calZ$, and define
+Choose a radius $r_0 > 0$ with $B(z_0, r_0) \subseteq \calZ$, and define
 \[
-U_{\calE,0} := (\vz_0 + \calE) \cap B(\vz_0, r_0).
+U_{\calE,0} := (z_0 + \calE) \cap B(z_0, r_0).
 \]
 Then $U_{\calE,0}$ is a $d_0$-dimensional ball in the affine subspace
-$\vz_0 + \calE$ along which $\vp$ has full local rank; the integer $d_0$
-makes precise the ``number of independent directions along which $\vp(\vz)$
+$z_0 + \calE$ along which $\vp$ has full local rank; the integer $d_0$
+makes precise the ``number of independent directions along which $\vp(z)$
 varies'' from Section~\ref{sec:ch5:generalization-mode}.
 \end{definition}
 
@@ -1335,26 +964,26 @@ $\calS$, and we collect the regularity assumptions used in the theorem.
 
 \begin{definition}[Local decoder regularity]
 \label{def:ch5:local-decoder-regularity}
-Let $\hat{\vp}(\vz)$ be the predictor obtained by passing $\vmu_\star(\vz)$
+Let $\hat{\vp}(z)$ be the predictor obtained by passing $\vmu_\star(z)$
 through the model's decoder. We say the setup is
 \emph{$(M, L, \delta)$-regular on a neighborhood} $\calU \subseteq \calZ$ of
-$\vz_0$ if there exist constants $M < \infty$, $L > 0$, and $\delta \ge 0$
-such that, for all $\vz, \vz' \in \calU$,
+$z_0$ if there exist constants $M < \infty$, $L > 0$, and $\delta \ge 0$
+such that, for all $z, z' \in \calU$,
 \begin{align}
-\|\vmu_\star(\vz) - \vmu_\star(\vz')\|_2 &\le M,
+\|\vmu_\star(z) - \vmu_\star(z')\|_2 &\le M,
 \label{eq:ch5:local-mu-diameter}\\
-\|\hat{\vp}(\vz) - \hat{\vp}(\vz')\|_2
+\|\hat{\vp}(z) - \hat{\vp}(z')\|_2
 &\le
-L\,\|\vmu_\star(\vz) - \vmu_\star(\vz')\|_2,
+L\,\|\vmu_\star(z) - \vmu_\star(z')\|_2,
 \label{eq:ch5:local-decoder-lipschitz}\\
-\|\hat{\vp}(\vz) - \vp(\vz)\|_2 &\le \delta.
+\|\hat{\vp}(z) - \vp(z)\|_2 &\le \delta.
 \label{eq:ch5:local-prediction-error}
 \end{align}
 We further define the worst-case distance from $\vmu_\star$ to the affine
 task subspace on $\calU$,
 \begin{equation}
 \varepsilon
-:= \sup_{\vz \in \calU} \operatorname{dist}\!\bigl(\vmu_\star(\vz), \calS\bigr).
+:= \sup_{z \in \calU} \operatorname{dist}\!\bigl(\vmu_\star(z), \calS\bigr).
 \label{eq:ch5:local-simplex-distance}
 \end{equation}
 \end{definition}
@@ -1364,10 +993,10 @@ task subspace on $\calU$,
 Assume the setup of Definition~\ref{def:ch5:local-regularity} and that the
 $(M, L, \delta)$-regularity of
 Definition~\ref{def:ch5:local-decoder-regularity} holds on a neighborhood
-$\calU \subseteq \calZ$ of $\vz_0$.
+$\calU \subseteq \calZ$ of $z_0$.
 Then there exists $r_{\mathrm{loc}} \in (0, r_0]$ such that
 \[
-U_{\calE} := (\vz_0 + \calE) \cap B(\vz_0, r_{\mathrm{loc}})
+U_{\calE} := (z_0 + \calE) \cap B(z_0, r_{\mathrm{loc}})
 \subseteq \calU,
 \qquad
 \alpha := \sigma_0 / 2,
@@ -1376,12 +1005,12 @@ and the following hold.
 
 \smallskip\noindent
 \textbf{(a) Local co-Lipschitz estimate for the ground-truth map.}
-For all $\vz, \vz' \in U_{\calE}$,
+For all $z, z' \in U_{\calE}$,
 \begin{equation}
 \label{eq:ch5:finite-direct-colip}
-\|\vp(\vz) - \vp(\vz')\|_2
+\|\vp(z) - \vp(z')\|_2
 \ge
-\alpha\,\|\vz - \vz'\|_2.
+\alpha\,\|z - z'\|_2.
 \end{equation}
 
 \smallskip\noindent
@@ -1431,7 +1060,7 @@ Choose a linear isometry
 \]
 Define
 \[
-\widetilde{\vp}(\vu) := \vp(\vz_0 + \mW \vu),
+\widetilde{\vp}(\vu) := \vp(z_0 + \mW \vu),
 \qquad
 \vu \in B_{\R^{d_0}}(\vzero, r_0).
 \]
@@ -1474,44 +1103,44 @@ Therefore
 \frac{\sigma_0}{2}\|\vu - \vv\|_2.
 \end{align*}
 Transporting this estimate back through $\mW$ gives
-Eq.~\eqref{eq:ch5:finite-direct-colip}. This proves part~(a).
+Equation~\eqref{eq:ch5:finite-direct-colip}. This proves part~(a).
 
 Fix $0 < \rho < r_{\mathrm{loc}}$, and let
 \[
-\{\vz_1, \dots, \vz_N\} \subset U_{\calE}
+\{z_1, \dots, z_N\} \subset U_{\calE}
 \]
 be a maximal $\rho$-separated subset. Since the set is maximal,
 \[
 U_{\calE}
 \subseteq
-\bigcup_{i=1}^N \bigl((\vz_0 + \calE) \cap B(\vz_i, \rho)\bigr).
+\bigcup_{i=1}^N \bigl((z_0 + \calE) \cap B(z_i, \rho)\bigr).
 \]
 Taking $d_0$-dimensional Euclidean volumes inside the affine space
-$\vz_0 + \calE$, the standard ball-volume comparison
+$z_0 + \calE$, the standard ball-volume comparison
 (e.g.\ Corollary 4.2.13 in \citet{vershynin2018high}) yields
 \begin{equation}
 \label{eq:ch5:finite-direct-N-lb}
 N \ge \left(\frac{r_{\mathrm{loc}}}{\rho}\right)^{d_0}.
 \end{equation}
 
-For $i \neq j$, Eq.~\eqref{eq:ch5:finite-direct-colip} and
-Eq.~\eqref{eq:ch5:local-prediction-error} give
+For $i \neq j$, Equation~\eqref{eq:ch5:finite-direct-colip} and
+Equation~\eqref{eq:ch5:local-prediction-error} give
 \begin{align*}
-\|\hat{\vp}(\vz_i) - \hat{\vp}(\vz_j)\|_2
+\|\hat{\vp}(z_i) - \hat{\vp}(z_j)\|_2
 &\ge
-\|\vp(\vz_i) - \vp(\vz_j)\|_2
+\|\vp(z_i) - \vp(z_j)\|_2
 -
-\|\hat{\vp}(\vz_i) - \vp(\vz_i)\|_2
+\|\hat{\vp}(z_i) - \vp(z_i)\|_2
 -
-\|\hat{\vp}(\vz_j) - \vp(\vz_j)\|_2 \\
+\|\hat{\vp}(z_j) - \vp(z_j)\|_2 \\
 &\ge
-\alpha \|\vz_i - \vz_j\|_2 - 2\delta \\
+\alpha \|z_i - z_j\|_2 - 2\delta \\
 &\ge
 \alpha\rho - 2\delta.
 \end{align*}
-Using Eq.~\eqref{eq:ch5:local-decoder-lipschitz}, we obtain
+Using Equation~\eqref{eq:ch5:local-decoder-lipschitz}, we obtain
 \[
-\|\vmu_\star(\vz_i) - \vmu_\star(\vz_j)\|_2
+\|\vmu_\star(z_i) - \vmu_\star(z_j)\|_2
 \ge
 \lambda(\rho),
 \qquad
@@ -1520,20 +1149,20 @@ Using Eq.~\eqref{eq:ch5:local-decoder-lipschitz}, we obtain
 
 Let $\Pi_{\calS}$ be the orthogonal projection onto $\calS$, and set
 \[
-\vy_i := \Pi_{\calS}\vmu_\star(\vz_i) \in \calS,
+\vy_i := \Pi_{\calS}\vmu_\star(z_i) \in \calS,
 \qquad
-\vu_i := \vmu_\star(\vz_i) - \vy_i \in \calT^\perp.
+\vu_i := \vmu_\star(z_i) - \vy_i \in \calT^\perp.
 \]
-By Eq.~\eqref{eq:ch5:local-simplex-distance},
+By Equation~\eqref{eq:ch5:local-simplex-distance},
 \[
-\|\vu_i\|_2 = \operatorname{dist}\!\bigl(\vmu_\star(\vz_i), \calS\bigr) \le \varepsilon.
+\|\vu_i\|_2 = \operatorname{dist}\!\bigl(\vmu_\star(z_i), \calS\bigr) \le \varepsilon.
 \]
 Since $\vy_i - \vy_j \in \calT$ and $\vu_i - \vu_j \in \calT^\perp$, the
 Pythagorean theorem gives
 \[
 \|\vy_i - \vy_j\|_2^2
 =
-\|\vmu_\star(\vz_i) - \vmu_\star(\vz_j)\|_2^2
+\|\vmu_\star(z_i) - \vmu_\star(z_j)\|_2^2
 -
 \|\vu_i - \vu_j\|_2^2
 \ge
@@ -1543,8 +1172,8 @@ If $\lambda(\rho) > 2\varepsilon$, the points $\vy_1, \dots, \vy_N$ are
 therefore $\Delta(\rho) := \sqrt{\lambda(\rho)^2 - 4\varepsilon^2}$-separated
 in~$\calS$.
 
-Setting $\vc_0 := \Pi_{\calS}\vmu_\star(\vz_0)$, the $1$-Lipschitz property
-of $\Pi_{\calS}$ and Eq.~\eqref{eq:ch5:local-mu-diameter} give
+Setting $\vc_0 := \Pi_{\calS}\vmu_\star(z_0)$, the $1$-Lipschitz property
+of $\Pi_{\calS}$ and Equation~\eqref{eq:ch5:local-mu-diameter} give
 $\|\vy_i - \vc_0\|_2 \le M$, so
 \[
 \{\vy_1, \dots, \vy_N\} \subseteq \calS \cap B(\vc_0, M).
@@ -1558,8 +1187,8 @@ Comparing $k_\star$-dimensional Euclidean ball volumes once more
 \[
 N \le \bigl(1 + 2M/\Delta(\rho)\bigr)^{k_\star}.
 \]
-Combining with Eq.~\eqref{eq:ch5:finite-direct-N-lb} yields
-Eq.~\eqref{eq:ch5:finite-direct-packing}, proving part~(b).
+Combining with Equation~\eqref{eq:ch5:finite-direct-N-lb} yields
+Equation~\eqref{eq:ch5:finite-direct-packing}, proving part~(b).
 
 Finally, fix $0 < \rho < r_{\mathrm{loc}}$ with $\alpha\rho > 2\delta$, and
 define
@@ -1570,9 +1199,9 @@ A(\rho) :=
 }.
 \]
 If $\lambda(\rho)^2 \le A(\rho)^2$, then
-Eq.~\eqref{eq:ch5:finite-direct-eps-lower} is immediate, since its right-hand
+Equation~\eqref{eq:ch5:finite-direct-eps-lower} is immediate, since its right-hand
 side is zero. Assume therefore that $\lambda(\rho)^2 > A(\rho)^2$.
-If, toward a contradiction, Eq.~\eqref{eq:ch5:finite-direct-eps-lower} failed,
+If, toward a contradiction, Equation~\eqref{eq:ch5:finite-direct-eps-lower} failed,
 then we would have
 \[
 4\varepsilon^2 < \lambda(\rho)^2 - A(\rho)^2.
@@ -1600,7 +1229,7 @@ Hence $4\varepsilon^2 \ge \lambda(\rho)^2 - A(\rho)^2$, i.e.,
 \ge
 \frac12 \bigl[\lambda(\rho)^2 - A(\rho)^2\bigr]_+^{1/2},
 \]
-which is Eq.~\eqref{eq:ch5:finite-direct-eps-lower}. This proves part~(c).
+which is Equation~\eqref{eq:ch5:finite-direct-eps-lower}. This proves part~(c).
 \end{proof}
 
 \paragraph{From Theorem~\ref{thm:ch5:packing-formal} to the informal
@@ -1618,7 +1247,7 @@ $\alpha = \sigma_0/2$ is the local co-Lipschitz constant from
 Theorem~\ref{thm:ch5:packing-formal}. Then
 \begin{equation}
 \label{eq:ch5:informal-form-bound}
-\sup_{\vz \in \calU} \operatorname{dist}\!\bigl(\vmu_\star(\vz), \calS\bigr)
+\sup_{z \in \calU} \operatorname{dist}\!\bigl(\vmu_\star(z), \calS\bigr)
 \;\ge\;
 \frac{c - \delta}{L}\;-\;\frac{C}{2^{d_0/k_\star} - 1},
 \end{equation}
@@ -1651,7 +1280,7 @@ $A + B \ge A - B$), we obtain
 \]
 Identifying the right-hand side with
 $\frac{c - \delta}{L} - \frac{C}{2^{d_0/k_\star} - 1}$ yields
-Eq.~\eqref{eq:ch5:informal-form-bound}.
+Equation~\eqref{eq:ch5:informal-form-bound}.
 \end{proof}
 
 Corollary~\ref{cor:ch5:task-distance-lower-formal} thus instantiates the
@@ -1661,7 +1290,7 @@ the confinement radius $r_{\mathrm{loc}}$, and the local diameter $M$, but
 not on the latent dimensions $d_0$ or $k_\star$.
 The decay in $2^{d_0/k_\star}$ is therefore the genuine source of the
 obstruction: when $d_0 \gg k_\star$, the second term in
-Eq.~\eqref{eq:ch5:informal-form-bound} is negligible, leaving a
+Equation~\eqref{eq:ch5:informal-form-bound} is negligible, leaving a
 distance-to-$\calS$ lower bound of order $(c - \delta)/L$.
 Theorem~\ref{thm:ch5:packing-formal} is strictly stronger, since it provides
 a packing inequality that holds at every scale $\rho < r_{\mathrm{loc}}$ and
@@ -1669,7 +1298,8 @@ quantifies the interaction between the prediction error $\delta$, the
 decoder Lipschitz constant $L$, and the confinement radius $\varepsilon$.
 
 % ---------------------------------------------------------------------------
-\section{Conditional Variance Bounds and Rate Separation}%
+
+\subsection{Conditional variance bounds and rate separation}%
 \label{app:ch5:variance-rate}
 % ---------------------------------------------------------------------------
 
@@ -1735,14 +1365,14 @@ The main results are:
   lower bound transfers to $\vh_t$ under regular decodability
   (Definition~\ref{def:ch5:regular-decodability}).
 \end{itemize}
-We begin with auxiliary technical tools (\S\ref{app:ch5:variance-tools}),
+We begin with auxiliary technical tools (Section~\ref{app:ch5:variance-tools}),
 then present the exponential decay result for Bayesian task retrieval in
-\S\ref{app:ch5:m1-exp-decay}, followed by the $1/t$ lower bound for
-extrapolative task learning in \S\ref{app:ch5:m2-one-over-t}. Finally,
-\S\ref{app:ch5:variance-verification} verifies the assumptions in
+Section~\ref{app:ch5:m1-exp-decay}, followed by the $1/t$ lower bound for
+extrapolative task learning in Section~\ref{app:ch5:m2-one-over-t}. Finally,
+Section~\ref{app:ch5:variance-verification} verifies the assumptions in
 \texttt{E1}--\texttt{E3}.
 
-\subsection{Technical tools}
+\subsubsection{Technical tools}
 \label{app:ch5:variance-tools}
 
 \begin{proposition}[Variational form of conditional variance]
@@ -1775,7 +1405,7 @@ The unique minimizer is therefore $\mU = \vmu_t$, and the minimum equals
 $\E\|\mX_t - \vmu_t\|_2^2 = \E[\Tr\Cov(\mX_t \mid \calG_t)] = \sigma^2_t(\mX_t)$.
 \end{proof}
 
-\begin{remark}[Connection to Eq.~\eqref{eq:ch5:cell-means}]
+\begin{remark}[Connection to Equation~\eqref{eq:ch5:cell-means}]
 \label{rem:ch5:cond-var-cell-means}
 Taking $\mX_t = \vh_t$ in
 Proposition~\ref{prop:ch5:cond-var-variational} gives
@@ -1786,7 +1416,7 @@ Proposition~\ref{prop:ch5:cond-var-variational} gives
 \E\|\vh_t - \vphi_t(z, s_t)\|_2^2.
 \]
 In particular, since $\vmu_{t,z,s_t} = \E[\vh_t \mid z, s_t]$ in
-Eq.~\eqref{eq:ch5:cell-means},
+Equation~\eqref{eq:ch5:cell-means},
 \[
 \sigma^2_t
 =
@@ -1875,10 +1505,10 @@ L^2\,\E\|\vh_t - \vphi_t(z, s_t)\|_2^2.
 Taking the infimum over $\vphi_t$ and applying
 Proposition~\ref{prop:ch5:cond-var-variational} again yields
 $\sigma^2_t(\vq_t) \le L^2\,\sigma^2_t(\vh_t)$, i.e.,
-Eq.~\eqref{eq:ch5:decoder-lower-bound}.
+Equation~\eqref{eq:ch5:decoder-lower-bound}.
 \end{proof}
 
-\subsection{Exponential decay under Bayesian task retrieval (\texttt{M1})}
+\subsubsection{Exponential decay under Bayesian task retrieval (\texttt{M1})}
 \label{app:ch5:m1-exp-decay}
 
 \begin{proposition}[Sufficient conditions for exponential posterior
@@ -2047,7 +1677,7 @@ By Proposition~\ref{prop:ch5:cond-var-variational},
 \E\|\vq_t - \vp_{z,s_t}\|_2^2,
 \]
 since $(z, s_t) \mapsto \vp_{z,s_t}$ is a measurable predictor from
-$(z, s_t)$. From Eq.~\eqref{eq:ch5:q-retrieval},
+$(z, s_t)$. From Equation~\eqref{eq:ch5:q-retrieval},
 $\vq_t - \vp_{z,s_t} = \sum_{k \neq z} \alpha_{t,k}(\vp_{k,s_t} - \vp_{z,s_t})$.
 Each $\vp_{k,a}$ is a probability vector, so
 $\|\vp_{k,a} - \vp_{z,a}\|_2 \le \sqrt{2}$, and the triangle inequality
@@ -2063,7 +1693,7 @@ Taking expectations yields
 $\sigma^2_t(\vq_t) \le 2\,\E[1 - \alpha_{t,z}] = 2\delta_t \le 2Ce^{-ct}$.
 \end{proof}
 
-\subsection{The \texorpdfstring{$1/t$}{1/t} variance floor under
+\subsubsection{The \texorpdfstring{$1/t$}{1/t} variance floor under
   extrapolative task learning (\texttt{M2})}
 \label{app:ch5:m2-one-over-t}
 
@@ -2154,10 +1784,10 @@ G_{s_t}(\vtheta_0)
 \vr_t,
 \label{eq:ch5:q-context-linearization}
 \end{equation}
-where Eq.~\eqref{eq:ch5:uniform-hessian-bound} yields a constant
+where Equation~\eqref{eq:ch5:uniform-hessian-bound} yields a constant
 $C < \infty$ with
 $\|\vr_t\|_2 \le C\|\widehat{\veta}_{t-1} - \vtheta_0\|_2^2$, and hence,
-by Eq.~\eqref{eq:ch5:fourth-moment-root-t},
+by Equation~\eqref{eq:ch5:fourth-moment-root-t},
 \[
 \E\|\vr_t\|_2^2
 \le
@@ -2170,7 +1800,7 @@ o(t^{-1}).
 
 Now let $\calG_t := \sigma(z, s_t)$ and write
 $\vl_t := \nabla G_{s_t}(\vtheta_0)\bigl(\widehat{\veta}_{t-1} - \vtheta_0\bigr)$,
-so Eq.~\eqref{eq:ch5:q-context-linearization} reads
+so Equation~\eqref{eq:ch5:q-context-linearization} reads
 $\vq_t = G_{s_t}(\vtheta_0) + \vl_t + \vr_t$. Since $G_{s_t}(\vtheta_0)$ is
 $\calG_t$-measurable, $\sigma^2_t(\vq_t) = \sigma^2_t(\vl_t + \vr_t)$.
 Denoting the $\calG_t$-centered residuals by
@@ -2198,7 +1828,7 @@ Since $\nabla G_{s_t}(\vtheta_0)$ is $\calG_t$-measurable,
 \ge \frac{c_0}{t}
 \]
 by (iv), while $\E\|\tilde\vr_t\|_2^2 \le \E\|\vr_t\|_2^2 = o(t^{-1})$.
-Substituting into Eq.~\eqref{eq:ch5:q-lower-decomp} yields
+Substituting into Equation~\eqref{eq:ch5:q-lower-decomp} yields
 $\sigma^2_t(\vq_t) \ge c_0/(2t) + o(t^{-1})$.
 \end{proof}
 
@@ -2220,7 +1850,7 @@ Regular decodability gives $\sigma^2_t(\vq_t) \le C\,\sigma^2_t(\vh_t)$,
 so $\sigma^2_t(\vh_t) \ge c_0/(2Ct) + o(t^{-1})$.
 \end{proof}
 
-\subsection{Verification in \texttt{E1}--\texttt{E3}}
+\subsubsection{Verification in \texttt{E1}--\texttt{E3}}
 \label{app:ch5:variance-verification}
 
 We now verify the hypotheses of Theorem~\ref{thm:ch5:context-one-over-t} in
@@ -2235,7 +1865,7 @@ condition (iv) requires checking.
 When each $G_a$ is affine in $\veta$, conditions (i)--(iii) of
 Theorem~\ref{thm:ch5:context-one-over-t} are automatic: smoothness is
 trivial, the Hessian vanishes identically, and the Taylor remainder
-$\vr_t \equiv 0$ in Eq.~\eqref{eq:ch5:q-context-linearization}. Only the
+$\vr_t \equiv 0$ in Equation~\eqref{eq:ch5:q-context-linearization}. Only the
 nondegeneracy condition (iv) then needs to be verified. All three
 experiments \texttt{E1}--\texttt{E3} fall into this case.
 \end{remark}
@@ -2300,7 +1930,7 @@ Assume the standard nondegeneracy condition
 \label{eq:ch5:e1-nondeg}
 \end{equation}
 Note that $\Tr(\diag(\vp) - \vp\vp^\top) = 1 - \|\vp\|_2^2$ for any
-$\vp \in \Delta^{V-1}$, so Eq.~\eqref{eq:ch5:e1-nondeg} is simply the
+$\vp \in \Delta^{V-1}$, so Equation~\eqref{eq:ch5:e1-nondeg} is simply the
 requirement that the tasks' emission distributions stay uniformly bounded
 away from the vertices of the simplex: it fails only if some task
 concentrates (or approximately concentrates) on a single symbol. It holds
@@ -2319,13 +1949,633 @@ and the multinomial covariance gives
 \frac{t-1}{(t-1+V\alpha)^2}
 \bigl(\diag(\vp(z)) - \vp(z)\vp(z)^\top\bigr),
 \]
-so condition (iv) (Eq.~\eqref{eq:ch5:smooth-nondegenerate}) holds by
-Eq.~\eqref{eq:ch5:e1-nondeg}.
+so condition (iv) (Equation~\eqref{eq:ch5:smooth-nondegenerate}) holds by
+Equation~\eqref{eq:ch5:e1-nondeg}.
 \end{proof}
 
 % ---------------------------------------------------------------------------
-\section{Two Inference Modes}\label{app:ch5:two-modes-appendix}
-% ---------------------------------------------------------------------------
+
+% ===========================================================================
+\section{Empirical Validation of Task-Vector Properties}%
+\label{app:ch5:task-vec-computation}
+% ===========================================================================
+
+Throughout this section we write $V := |\gV|$ for the vocabulary size.
+This appendix collects the computational details behind the task-vector
+analysis reported in Section~\ref{sec:ch5:task-vectors}.
+Section~\ref{app:ch5:extract} specifies the hidden-state extraction
+convention and the empirical task-vector estimator used to instantiate
+Definition~\ref{def:ch5:task-vector}.
+Section~\ref{app:ch5:additive-sep} reports the empirical evidence for the
+long-context properties \texttt{P0}--\texttt{P1} (residual variance ratios
+and ANOVA / ANCOVA tests of additive separability), with a complementary
+OLS probe decomposition for \texttt{E3} promoted to its own
+Section~\ref{app:ch5:ols-probe}.
+Section~\ref{app:ch5:finite-context} collects the closed-form Bayesian
+posterior computations and the simplex projection that produce the
+coefficients $\beta_{t,k}$ used in Figure~\ref{fig:ch5:beta-alpha}, along
+with additional posterior-alignment results.
+Section~\ref{app:ch5:alpha-injection} details the simplex-intervention
+experiment behind Figure~\ref{fig:ch5:injection}.
+
+\subsection{Extracting and estimating task vectors}\label{app:ch5:extract}
+
+We use transformer models with a Pre-LayerNorm (Pre-LN) architecture.
+Each layer $\ell \in [L]$ consists of a multi-head self-attention sub-block
+(\texttt{MHA}) followed by a feed-forward sub-block (\texttt{MLP}), each
+preceded by layer normalization (\texttt{LN}) and wrapped with a residual
+connection.
+Let $\mH^{(\ell-1)} \in \R^{T \times d}$ denote the matrix of
+hidden states entering layer~$\ell$, where $T$ is the sequence length and
+$d$ is the embedding dimension.
+The attention sub-block computes
+\begin{equation}
+\label{eq:app:attn-subblock}
+\widetilde{\mH}^{(\ell)}
+=
+\mH^{(\ell-1)}
++
+\texttt{MHA}\!\bigl(\texttt{LN}(\mH^{(\ell-1)})\bigr),
+\end{equation}
+and the subsequent \texttt{MLP} sub-block produces
+\begin{equation}
+\label{eq:app:mlp-subblock}
+\mH^{(\ell)}
+=
+\widetilde{\mH}^{(\ell)}
++
+\texttt{MLP}\!\bigl(\texttt{LN}(\widetilde{\mH}^{(\ell)})\bigr).
+\end{equation}
+We extract hidden representations from the residual stream after the full
+layer update, i.e., from $\mH^{(\ell)}$, and for each position $t$ collect
+the layer-wise trajectory $\{\vh_t^{(\ell)}\}_{\ell=1}^{L}$.
+
+\paragraph{Extraction positions.}
+For discrete-token tasks (\texttt{E1}, \texttt{E3}, \texttt{E4}), the input
+sequence is $[s_1, \ldots, s_T]$ and we extract at all positions
+$t \in \{1, \ldots, T\}$.
+For experiment \texttt{E2} (linear regression), the sequence alternates
+between $D$-dimensional input vectors and scalar targets,
+$[\vx_1,\, y_1,\, \vx_2,\, y_2,\, \ldots,\, \vx_{T/2},\, y_{T/2}]$;
+we extract only at the input positions $\vx_t$, which are the prediction
+locations for $y_t$.
+
+\paragraph{Estimation by averaging.}\label{app:ch5:task-vec-extract}
+We estimate task vectors directly from
+Definition~\ref{def:ch5:task-vector}.
+For each layer $\ell$ and a set of late positions
+$\mathcal{T}_{\mathrm{est}}$ (chosen so the posterior has largely
+concentrated), we pool hidden states across positions and sequences for each
+task $k$:
+\[
+\hat{\vtheta}_k
+\;=\;
+\underbrace{\frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
+  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k} \vh_{t,i}}_{\text{task-conditional mean}}
+\;-\;
+\underbrace{\frac{1}{K}\sum_{k'=1}^{K}\!\Bigl(
+  \frac{1}{|\mathcal{T}_{\mathrm{est}}|\,B}
+  \sum_{t \in \mathcal{T}_{\mathrm{est}}}\sum_{i:\,z_i=k'} \vh_{t,i}\Bigr)}_{\text{grand mean}},
+\]
+where the inner sums over $i$ run over the $B$ sequences assigned to each
+task.
+By construction $\sum_k \hat{\vtheta}_k = \vzero$.
+
+\subsection{Long-context stability and decoupling
+  (\texttt{P0}--\texttt{P1})}\label{app:ch5:additive-sep}
+
+This subsection provides the empirical details behind the long-context
+properties \texttt{P0}--\texttt{P1}.
+We first present the residual variance ratio across context positions,
+showing that task identity and the current token account for most of the
+variance in hidden states (Section~\ref{app:ch5:residual-variance}).
+We then test whether the conditional mean decomposes additively via
+ANOVA / ANCOVA (Section~\ref{app:ch5:additive-sep-test}), and provide a
+complementary OLS-probe decomposition for \texttt{E3}
+(Section~\ref{app:ch5:ols-probe}).
+
+\subsubsection{Residual variance ratio}\label{app:ch5:residual-variance}
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.78\linewidth]%
+  {chapters/figs/ch5/task_vector_r2_combined.png}%
+  {Three line plots showing residual variance ratio as a function of context position for experiments E1, E2, and E3, with one curve per layer. The ratio decreases as context grows and is smaller in later layers.}
+\caption{\textbf{Latent task and last token explain most variance in hidden
+states at large $t$.}
+Residual variance ratio $\mathrm{SS}_{\mathrm{within}} /
+\mathrm{SS}_{\mathrm{total}} =
+\widehat{\mathrm{Var}}(\vh_t \mid z, s_t) / \widehat{\mathrm{Var}}(\vh_t)$
+as a function of context position for \texttt{E1} (left), \texttt{E2}
+(middle), and \texttt{E3} (right).
+Each curve corresponds to one layer (post-MLP).
+The ratio decreases as context grows (the model gradually infers the
+latent) and is smaller in later layers (depth aids task inference).}
+\label{fig:ch5:task-vector-r2}
+\end{figure}
+
+Figure~\ref{fig:ch5:task-vector-r2} reports the full residual-ratio curves
+across context positions; Table~\ref{tab:ch5:p0-p1-combined}(a) in the main
+text summarizes the values at the last position.
+
+\subsubsection{Testing additive separability}\label{app:ch5:additive-sep-test}
+
+We test whether the conditional mean
+$\hat{\vmu}_{t,k,a} := \hat{\E}[\vh_t \mid z = k,\, s_t = a]$
+decomposes additively as
+$\hat{\vmu}_{t,k,a} \approx \hat{\vmu}_t + \hat{\vtheta}_k + \hat{\vnu}_a$,
+where the task effect $\hat{\vtheta}_k$ and token effect $\hat{\vnu}_a$ do
+not interact.
+The key idea is to compare an \emph{additive} model against a \emph{full}
+model that includes a task--token interaction term.
+
+Fix a layer~$\ell$ and position~$t$.
+For experiments \texttt{E1} and \texttt{E3} with discrete tokens
+$a \in \gV$, the additive model is
+$\vh_t = \vmu_t + \vtheta_k + \vnu_a$, while the full model allows a
+separate mean for each $(k,a)$ cell.
+This is a standard two-way ANOVA, and decomposing the between-cell
+variance gives
+\[
+\underbrace{\sum_{k,a}
+  \|\hat{\vmu}_{t,k,a} - \hat{\vmu}_t\|^2}_{\mathrm{SS}_{\mathrm{between}}}
+\;=\;
+\underbrace{V \sum_k \|\hat{\vtheta}_k\|^2}_{\mathrm{SS}_{\mathrm{task}}}
+\;+\;
+\underbrace{K \sum_a \|\hat{\vnu}_a\|^2}_{\mathrm{SS}_{\mathrm{token}}}
+\;+\;
+\underbrace{\sum_{k,a}
+  \|\hat{\vmu}_{t,k,a} - \hat{\vmu}_t - \hat{\vtheta}_k - \hat{\vnu}_a\|^2}
+  _{\mathrm{SS}_{\mathrm{interaction}}},
+\]
+where $\hat{\vtheta}_k = (1/V) \sum_a \hat{\vmu}_{t,k,a} - \hat{\vmu}_t$
+and $\hat{\vnu}_a = (1/K) \sum_k \hat{\vmu}_{t,k,a} - \hat{\vmu}_t$.
+
+For experiment \texttt{E2}, where the current token $\vx_t \in \R^{D}$ is a
+continuous covariate, the additive model is
+$\vh_t = \vmu_t + \vtheta_k + \mB\vx_t$ with shared slope matrix $\mB$,
+while the full model replaces $\mB$ with task-specific slopes $\mB_k$;
+both are fit by ordinary least squares (ANCOVA).
+
+In both cases we measure the \emph{interaction proportion}, i.e., the
+fraction of explained variance attributable to the interaction term.
+For discrete tokens this is
+$\eta^2_{\mathrm{interaction}} =
+\mathrm{SS}_{\mathrm{interaction}} / \mathrm{SS}_{\mathrm{between}}$;
+for continuous covariates we define
+$\eta^2_{\mathrm{interaction}} =
+(R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$,
+the fraction of the full model's explanatory power due to task-specific
+slopes.
+A small $\eta^2_{\mathrm{interaction}}$ confirms that the additive model is
+accurate.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.85\linewidth]%
+  {chapters/figs/ch5/anova_interaction_combined_notitle.png}%
+  {Three heatmaps in a single combined figure showing interaction proportion eta-squared as a function of context position and layer for experiments E1, E2, and E3. E1 (left): two-way ANOVA on discrete tokens. E2 (middle): ANCOVA on continuous covariates. E3 (right): two-way ANOVA on discrete tokens. Small values confirm additive separability; significant departures appear in late layers of E2 and E3.}
+\caption{\textbf{Additive separability of task and token effects.}
+All three panels show the interaction proportion
+$\eta^2_{\mathrm{interaction}}$: the fraction of explained variance due
+to the task--token interaction term.
+Left (\texttt{E1}): two-way ANOVA on discrete tokens.
+Middle (\texttt{E2}): ANCOVA on continuous covariates,
+$\eta^2_{\mathrm{interaction}} =
+(R^2_{\mathrm{full}} - R^2_{\mathrm{additive}}) / R^2_{\mathrm{full}}$.
+Right (\texttt{E3}): two-way ANOVA on discrete tokens.
+Small values confirm that the additive model is accurate.
+Additivity holds broadly, with significant departures in late layers of
+\texttt{E2} and \texttt{E3}.}
+\label{fig:ch5:additive-sep}
+\end{figure}
+
+\subsection{OLS probe decomposition for experiment
+  \texttt{E3}}\label{app:ch5:ols-probe}
+
+\paragraph{Probe construction.}
+To complement the ANOVA analysis of additive separability, we fit an
+ordinary-least-squares (OLS) probe that attributes variance in the
+residual-stream representation to three feature groups: task identity,
+current token, and the model's output logit.
+To remove systematic position-dependent variation, we subtract the
+per-position mean of the hidden state across sequences before fitting,
+and regress the centered representation
+$\bar{\vh}_t := \vh_t - \bar{\vh}_{\cdot,t}$ on the three groups.
+Concretely,
+\begin{equation}
+  \bar{\vh}_t
+  \;=\;
+  \mW_z\,\tilde{\ve}_z
+  \;+\;
+  \mW_s\,\tilde{\ve}_{s_t}
+  \;+\;
+  \mW_\ell\,\hat{\vp}_t
+  \;+\;
+  \vb
+  \;+\;
+  \boldsymbol{\varepsilon}_t,
+  \label{eq:ch5:ols-probe}
+\end{equation}
+where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ is the one-hot encoding of the
+ground-truth task $z\in[K]$ with the last column dropped (to avoid the
+dummy-variable trap), $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ is the
+analogously truncated one-hot of the current token $s_t$,
+$\hat{\vp}_t\in\R^V$ is the model's output logit vector,
+$\vb\in\R^d$ is an intercept vector (one scalar per hidden dimension in
+the multivariate OLS fit), and $\boldsymbol{\varepsilon}_t$ is the residual.
+We evaluate at positions $t \in [170, 190)$ on $2^{13}$ sequences from the
+fully trained model for experiment \texttt{E3} ($K{=}3$ major tasks, no
+minor tasks).
+
+\paragraph{Marginal and partial \texorpdfstring{$R^2$}{R2}.}
+We report two complementary statistics.
+The \emph{marginal $R^2$} of a feature group $A$ is the $R^2$ from
+regressing $\bar{\vh}_t$ on $A$ alone (plus an intercept), excluding the
+other two groups.
+The \emph{partial $R^2$} measures the \emph{unique} contribution of
+group $A$ after accounting for all other groups:
+\begin{equation}
+  \Delta R^2_A
+  \;=\;
+  \frac{R^2_{\mathrm{joint}} - R^2_{-A}}{1 - R^2_{-A}},
+  \label{eq:ch5:partial-r2}
+\end{equation}
+where $R^2_{-A}$ denotes the $R^2$ of the reduced model obtained from
+Equation~\eqref{eq:ch5:ols-probe} by dropping only the regressors in group $A$
+(task, token, or logit), while keeping the intercept $\vb$ and the
+remaining two groups (read the subscript ``$-A$'' as ``without $A$'').
+Partial $R^2$ isolates a feature's contribution from shared variance:
+a group achieves high partial $R^2$ only when it carries information about
+$\bar{\vh}_t$ that \emph{cannot} be inferred from the remaining regressors.
+Task and token indicators remain nearly orthogonal
+($R^2_{\mathrm{task}\leftrightarrow\mathrm{token}}\!=\!0.028$), so their
+partial $R^2$'s are comparatively stable.
+By contrast, task identity and logits exhibit moderate overlap
+($R^2_{\mathrm{task}\leftrightarrow\mathrm{logit}}\!=\!0.36$), and tokens
+and logits overlap as well
+($R^2_{\mathrm{token}\leftrightarrow\mathrm{logit}}\!=\!0.35$); thus the
+unique task and logit contributions should be read as \emph{conditional}
+on the linear span of the other groups, not as independence statements.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.78\linewidth]%
+  {chapters/figs/ch5/probe_e3.png}%
+  {Two-panel bar chart showing OLS probe R-squared decomposition for experiment E3. Left panel: marginal R-squared for task identity, current token, and output logit across layers 0 through 5. Right panel: partial R-squared showing unique contribution of each feature group. Task identity peaks at layer 3 then decays; output logit dominates at the final layer.}
+\caption{\textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
+\emph{Left}: marginal $R^2$ of each feature group alone (excluding the
+other two groups).
+\emph{Right}: partial $R^2$ (unique contribution,
+Equation~\eqref{eq:ch5:partial-r2}) of each group after controlling for the other
+two groups.
+Results are shown layer-by-layer (post-MLP, layers~$0$--$5$) at context
+positions $t \in [170, 190)$, with per-position mean subtraction applied
+to $\vh_t$ before fitting.}
+\label{fig:ch5:ols-probe-e3}
+\end{figure}
+
+\paragraph{Layerwise findings.}
+The joint model~Equation~\eqref{eq:ch5:ols-probe} achieves
+$R^2_{\mathrm{joint}}\in[0.92,0.97]$ across all layers, so task identity,
+token identity, and the output logit together give a near-complete linear
+account of $\bar{\vh}_t$ at late context positions.
+The marginal $R^2$ for the token alone starts very high (${\sim}0.96$ at
+layer~0) but falls to about $0.37$ by layer~5 as logits explain much of the
+same variation; partial $R^2$ is still largest at every depth---around
+$0.89$--$0.94$ through layer~3 and declining to about $0.73$ by layer~5---so
+the current token retains substantial \emph{unique} information about
+$\bar{\vh}_t$ after controlling for task and logit, confirming
+property~\texttt{P1}: the hidden state encodes the token alongside task
+content.
+The partial $R^2$ of task identity rises from near zero at layer~0 to a
+peak of $0.71$ at layer~2, holds at $0.70$--$0.71$ through layer~3, and
+decays to about $0.45$ at layer~4 and $0.42$ at layer~5: an explicit task
+representation is strongest at layers~2--3 and is subsequently folded into
+the model's output computation.
+By the final layer the logit is the dominant unique predictor (partial
+$R^2 \approx 0.86$), aligned with tight coupling between the deepest
+representations and the immediate next-token prediction.
+The decay of the task-identity partial $R^2$ after layers~2--3 is
+consistent with the growing interaction proportion
+$\eta^2_{\mathrm{interaction}}$ in
+Table~\ref{tab:ch5:p0-p1-combined}(b) and
+Figure~\ref{fig:ch5:additive-sep}: as late layers develop task-specific
+token encodings, the portion of $\bar{\vh}_t$ uniquely attributable to the
+discrete task label---beyond what is already encoded in the logit---decreases.
+
+\subsection{Evaluating finite-context properties
+  (\texttt{P2}--\texttt{P3})}\label{app:ch5:finite-context}
+
+This subsection provides the computational and empirical details behind
+the finite-context properties \texttt{P2}--\texttt{P3}.
+We first derive closed-form expressions for the oracle Bayesian posterior
+$\alpha_{t,k}$ in each experimental setting
+(Section~\ref{app:ch5:posterior-computation}).
+We then describe how the simplex-constrained projection coefficients
+$\beta_{t,k}$ are extracted from hidden states
+(Section~\ref{app:ch5:lambda-computation}), present additional
+posterior-alignment results across layers and with unconstrained
+coefficients (Section~\ref{app:ch5:posterior-layers}), and detail the
+$\alpha$-injection intervention that provides causal evidence for the
+interpolation picture (Section~\ref{app:ch5:alpha-injection}).
+
+\subsubsection{Bayesian posterior computation under \texttt{M1}}%
+\label{app:ch5:posterior-computation}
+
+We describe the closed-form computation of the oracle Bayesian posterior
+$\alpha_{t,k} := \Pr(z = k \mid s_1, \ldots, s_t)$ for each of the three
+Markovian experimental settings.
+All computations are performed in log-space for numerical stability.
+
+\paragraph{Biased dice (\texttt{E1}).}\label{app:ch5:posterior-coin}
+Each task $z = k$ is parameterized by a probability vector
+$\boldsymbol{p}_k = (p_{k,1}, \ldots, p_{k,V}) \in \Delta^{V-1}$.
+Tokens $s_1, s_2, \ldots$ are drawn i.i.d.\ from
+$\mathrm{Categorical}(\boldsymbol{p}_k)$.
+Let $n_a(t) = \#\{1 \le \tau \le t : s_\tau = a\}$ be the count of
+outcome~$a$ in the first $t$ tokens.
+The posterior is
+\begin{equation}\label{eq:app:coin-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \prod_{a=1}^{V} p_{k,a}^{\,n_a(t)}}
+     {\sum_{k'=1}^{K} \pi_{k'} \prod_{a=1}^{V} p_{k',a}^{\,n_a(t)}},
+\end{equation}
+where $\pi_k$ is the prior (proportional to the training mixing weight:
+$(1 - p_{\mathrm{minor}}) / N_{\mathrm{maj}}$ for major tasks and
+$p_{\mathrm{minor}} / N_{\mathrm{min}}$ for minor tasks).
+
+\paragraph{In-context linear regression (\texttt{E2}).}\label{app:ch5:posterior-linear}
+Each task $z = k$ has weight vector $\vw_k \in \R^D$.
+Observations satisfy $y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
+$\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$.
+Define the cumulative sum of squared residuals
+$\mathrm{SSR}_k(t) = \sum_{\tau=1}^{t} (y_\tau - \vw_k^\top \vx_\tau)^2$.
+Because the filtering posterior at position $t$ conditions only on past
+observations, $\mathrm{SSR}$ is evaluated at $t{-}1$:
+\begin{equation}\label{eq:app:linear-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_k(t{-}1)\bigr)}
+     {\sum_{k'=1}^{K} \pi_{k'} \exp\!\bigl(-\tfrac{1}{2\sigma^2}\,\mathrm{SSR}_{k'}(t{-}1)\bigr)},
+\end{equation}
+with $\mathrm{SSR}_k(0) = 0$.
+
+\paragraph{Mixture of Markov chains (\texttt{E3}).}\label{app:ch5:posterior-latent}
+Each task $z = k$ is parameterized by an order-$r$ transition kernel $T_k$
+on the state space $\gV$ (we use $r = 1$ in our experiments, but the
+derivation below applies to any order).
+For an order-$r$ chain, the transition probability is
+$T_k(s_{t-r:t-1},\, s_t) := \Pr(s_t \mid s_{t-r}, \ldots, s_{t-1},\, z = k)$,
+and the history index is
+$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, V^{r-1-j}
+\in \{0, \ldots, V^r - 1\}$.
+The first $r$ tokens form the initial history, so $\alpha_{t,k} = \pi_k$
+for $t < r$; for $t \ge r$, the log-posterior accumulates transition
+log-probabilities, yielding
+\begin{equation}\label{eq:app:latent-posterior}
+\alpha_{t,k}
+\;=\;
+\frac{\pi_k \prod_{\tau=r}^{t} T_k(h_\tau,\, s_\tau)}
+     {\sum_{k'=1}^{K} \pi_{k'} \prod_{\tau=r}^{t} T_{k'}(h_\tau,\, s_\tau)}.
+\end{equation}
+After processing $s_t$, the history is updated by dropping the oldest
+symbol and appending the new one:
+$h_{t+1} = (h_t \bmod V^{r-1})\cdot V + s_t$.
+The prior is set proportionally to the training mixing weights, exactly as
+for \texttt{E1}.
+
+\paragraph{Approximate Bayesian solutions.}
+The approximate predictor used in the two-mode transition analysis
+(Section~\ref{sec:ch5:two-modes}) takes different forms in each experiment,
+but each can be interpreted as exact Bayesian inference under an extended
+prior that places mass on memorized tasks together with a generic
+parametric family for unseen tasks.
+For \texttt{E1}, introduce a hypothesis $z = \mathrm{new}$ with unknown
+distribution $\boldsymbol{p}_{\mathrm{new}} \sim
+\mathrm{Dir}(\alpha\mathbf{1}_V)$; the posterior predictive after counts
+$n_a(t)$ is the smoothed empirical unigram
+$\Pr(s_{t+1} = a \mid \mathrm{new}) = (n_a(t) + \alpha) / (t + V\alpha)$,
+and the full approximate predictor averages over the memorized tasks and
+this new-task hypothesis.
+For \texttt{E2}, the new-task weight is assigned an isotropic Gaussian
+prior $\vw \sim \mathcal{N}(\vzero, \tau^{-2}\sigma^2 \mI_D)$, whose
+posterior mean is the ridge-regression estimator
+\[
+  \hat{\vw}_{\mathrm{ridge}}
+  = (\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D)^{-1}
+    \mX_{1:t}^\top \vy_{1:t}.
+\]
+For \texttt{E3}, each row of the new-task transition matrix is distributed
+as $\mathrm{Dir}(\alpha\mathbf{1}_V)$, giving the smoothed empirical bigram
+$\Pr(s_{t+1} = b \mid s_t = a, \mathrm{new}) =
+(N_{ab}(t) + \alpha) / (N_{a\cdot}(t) + V\alpha)$.
+
+\paragraph{Implementation notes.}\label{app:ch5:posterior-impl}
+All posterior computations are performed in log-space.
+We maintain unnormalized log-weights
+$\ell_k^{(t)} = \log\pi_k + \sum_\tau \log p(s_\tau \mid \cdot,\, z = k)$
+and normalize via the log-sum-exp operation:
+$\log\alpha_{t,k} = \ell_k^{(t)} - \log(\sum_{k'}\exp(\ell_{k'}^{(t)}))$.
+Probabilities are clamped to a floor of $\varepsilon = 10^{-12}$
+(or $10^{-30}$ for \texttt{E2}) before taking logarithms.
+
+\subsubsection{Computing projection coefficients
+  \texorpdfstring{$\beta_{t,k}$}{beta(t,k)}}%
+\label{app:ch5:lambda-computation}
+
+We describe how the simplex-constrained coefficients $\beta_{t,k}$ in the
+interpolation model Equation~\eqref{eq:ch5:interp} are extracted from hidden
+states.
+Let $\hat{\vtheta}_1, \ldots, \hat{\vtheta}_K \in \R^d$ be the centered
+task vectors of Section~\ref{app:ch5:extract}, and let
+$\bar{\vh}_t = \vh_t^{(\ell)} - \hat{\vmu}_t$
+be the centered hidden state at position~$t$ and layer~$\ell$, where
+$\hat{\vmu}_t$ is the empirical grand mean.
+Following the main text, we obtain $\beta_{t,k}$ by projecting
+$\bar{\vh}_t$ onto the task-vector simplex
+$\bigl\{\sum_k \beta_k\,\hat{\vtheta}_k :
+\beta_k \ge 0,\, \sum_k \beta_k = 1\bigr\}$,
+implemented in two steps.
+
+\paragraph{Step 1: Affine projection.}
+We first find coefficients satisfying
+$\bar{\vh}_t \approx \sum_{k=1}^K \beta_{t,k}\,\hat{\vtheta}_k$ with
+$\sum_k \beta_{t,k} = 1$, without enforcing nonnegativity.
+Using $\hat{\vtheta}_K$ as an anchor reduces this to an unconstrained
+least-squares problem in $K-1$ variables, solved via the pseudoinverse of
+the matrix of pairwise differences
+$\mD = (\hat{\vtheta}_1 - \hat{\vtheta}_K, \cdots,
+\hat{\vtheta}_{K-1} - \hat{\vtheta}_K) \in \R^{d \times (K-1)}$:
+\[
+\hat{\boldsymbol{\gamma}}
+\;=\; \mD^{+}\,(\bar{\vh}_t - \hat{\vtheta}_K) \;\in\; \R^{K-1}.
+\]
+Set $\beta_{t,k} = \hat{\gamma}_k$ for $k \le K-1$ and
+$\beta_{t,K} = 1 - \sum_{k=1}^{K-1}\hat{\gamma}_k$.
+The resulting affine coefficients satisfy sum-to-one but may be negative.
+
+\paragraph{Step 2: Simplex projection.}
+To enforce $\beta_{t,k} \ge 0$, we project the affine coefficients onto
+$\Delta^{K-1}$ via the standard Euclidean simplex projection: sort entries
+in decreasing order, find
+$\rho = \max\{j : \beta_{(j)} - \tfrac{1}{j}(\sum_{i=1}^j \beta_{(i)} - 1) > 0\}$,
+set $\tau = \tfrac{1}{\rho}(\sum_{i=1}^\rho \beta_{(i)} - 1)$, and return
+$\max(\beta_{t,k} - \tau, 0)$.
+The projected coefficients $\beta_{t,k}$ are what
+Section~\ref{sec:ch5:task-vectors} refers to as the simplex-projected
+interpolation coefficients.
+
+\subsubsection{Additional posterior-alignment
+  results}\label{app:ch5:posterior-layers}
+
+Figure~\ref{fig:ch5:beta-alpha} in the main text reports the
+simplex-projected coefficients $\beta_{t,k}$ at a representative middle
+layer.
+Here we provide two complementary views: alignment at later layers, and
+unconstrained (pre-projection) coefficients.
+
+\paragraph{Later layers.}
+At later layers, the projection coefficients track the Bayesian posterior
+$\alpha_{t,k}$ even more closely than at the middle layer shown in the
+main text.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.85\linewidth]%
+  {chapters/figs/ch5/beta_alpha_traj_c5_l15_t5_simplex.png}%
+  {Combined three-panel line plot showing simplex-projected coefficients beta versus Bayesian posterior alpha at later layers for experiments E1 (layer 5), E2 (layer 15), and E3 (layer 5). The agreement between beta and alpha is tighter than at the middle layer shown in the main text.}
+\caption{Posterior alignment at later layers: simplex-projected
+coefficients $\beta_{t,k}$ (markers with error bars) vs.\ Bayesian
+posterior $\alpha_{t,k}$ (dashed lines with shaded 10--90\textsuperscript{th}
+percentile bands) for data generated from task~1.
+Compared to the middle-layer results in Figure~\ref{fig:ch5:beta-alpha},
+the agreement is tighter across all three tasks.
+Left: Dice (\texttt{E1}, layer~5).
+Middle: linear regression (\texttt{E2}, layer~15).
+Right: latent Markov (\texttt{E3}, layer~5).}
+\label{fig:ch5:beta-alpha-later}
+\end{figure}
+
+\paragraph{Unconstrained coefficients.}
+For completeness, we also report the unconstrained coefficients
+$\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection
+described in Section~\ref{app:ch5:lambda-computation} but without the
+simplex step (coefficients may be negative or exceed~1).
+The close match with the posterior even before simplex projection confirms
+that the alignment is not an artifact of the projection procedure.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.85\linewidth]%
+  {chapters/figs/ch5/beta_alpha_traj_c3_l9_t3_nosimplex.png}%
+  {Combined three-panel line plot showing unconstrained projection coefficients beta-raw versus Bayesian posterior for experiments E1 (layer 3), E2 (layer 9), and E3 (layer 3). Without the simplex projection, coefficients may be negative or exceed one, but the alignment with the posterior remains close.}
+\caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$
+(markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed
+lines with shaded percentile bands).
+No simplex projection is applied; coefficients may be negative or
+exceed~1.
+Left: Dice (\texttt{E1}, layer~3).
+Middle: linear regression (\texttt{E2}, layer~9).
+Right: latent Markov (\texttt{E3}, layer~3).}
+\label{fig:ch5:beta-alpha-raw}
+\end{figure}
+
+\subsection{Simplex intervention details}%
+\label{app:ch5:alpha-injection}
+
+In Section~\ref{sec:ch5:intervention}, we intervene on the hidden state at
+layer~$\ell$ during the forward pass to obtain causal evidence that
+supports the Bayesian-posterior anchor perspective of task vectors as
+detailed in Section~\ref{sec:ch5:task-retrieval}.
+Let
+\[
+\mP_{\mathrm{task}} = \hat{\mTheta}^\top
+  (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
+\]
+denote the orthogonal projector onto the task subspace, where
+$\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and
+$\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.
+We substitute the task-subspace component with a target interpolation,
+replacing the model's original coefficients $\beta_{t,k}$ with coefficients
+$\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
+\[
+\vh_t^{(\ell),\,\mathrm{int}}
+=
+\hat{\vmu}_t
++ \sum_{k=1}^K \alpha_{t,k}^{*}\, \hat{\vtheta}_k
++ (\mI - \mP_{\mathrm{task}})
+  \bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr).
+\]
+This steers the hidden representation to a chosen point in the task-vector
+simplex while leaving the orthogonal complement unchanged.
+The model then completes the forward pass from layer~$\ell$ onward using
+the modified hidden state.
+
+\paragraph{Mode-output baseline.}
+As an additional baseline to the unsteered model output in
+Section~\ref{sec:ch5:intervention}, we consider a \emph{mode output}
+derived from the oracle Bayesian posterior over tasks.
+Given target coefficients $\boldsymbol{\alpha}_t^{*}$, we define
+$k^\star = \arg\max_k \alpha_{t,k}^{*}$, and take as prediction the exact
+Bayesian-optimal next-token distribution
+$\Pr(\cdot \mid Z = k^\star,\, s)$ under the single task $k^\star$.
+This baseline is computed from the ground-truth generative model and does
+\emph{not} correspond to the model's forward pass.
+
+Conceptually, this baseline corresponds to a \emph{hard-selection}
+decision rule: it selects the most likely task and predicts as if that
+task were certain.
+This can be viewed as an idealised nearest-neighbour or hard-assignment
+mechanism in task space, where inference reduces to identifying a single
+task and disregarding the remaining posterior mass.
+Task vectors could in principle be implemented in this manner---by
+implicitly selecting a dominant task and routing computation
+accordingly---and this baseline serves as a reference for such behaviour.
+
+In contrast, the simplex intervention preserves the mixture structure of
+$\boldsymbol{\alpha}_t^{*}$, steering representations to a target point in
+the task simplex rather than a vertex.
+Figure~\ref{fig:ch5:injection-compare} shows that, across
+\texttt{E1}--\texttt{E3}, the resulting outputs align more closely with
+the target mixture than the mode baseline.
+The difference is most pronounced in the interior of the simplex, where
+multiple tasks contribute comparably: here, the mode baseline incurs
+larger errors, while simplex steering continues to track the intended
+mixture.
+Moreover, errors under simplex steering are substantially more uniform
+across $\Delta^{K-1}$, whereas the mode baseline degrades sharply away
+from the vertices.
+Overall, this comparison indicates that the model's behaviour is more
+consistent with a continuous interpolation of tasks, preserving and
+combining task information across the simplex rather than selecting a
+single dominant task.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.85\linewidth]%
+  {chapters/figs/ch5/mode_task_comparison_combined.png}%
+  {Three pairs of bar plots comparing simplex steering against the mode-output baseline for experiments E1, E2, and E3. Each pair shows error (KL divergence or RMSE) under the two strategies; simplex steering achieves uniformly low error throughout the simplex interior, while the mode baseline performs well only near the vertices.}
+\caption{\textbf{Simplex steering outperforms the mode-output baseline
+across the entire task simplex.}
+Each panel pair shows error (KL divergence or RMSE) under simplex steering
+(\emph{Steered}) and the mode-output baseline (\emph{Mode task}
+$k^\star$) for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3}
+(right).
+Simplex steering achieves uniformly low error throughout the simplex
+interior, whereas the mode baseline---which selects the pure-task output
+for the dominant task and is equivalent to an idealised task-vector
+injection---performs well only near the vertices and degrades in the
+interior where task mixtures are more balanced.}
+\label{fig:ch5:injection-compare}
+\end{figure}
+
+
+% ===========================================================================
+\section{Further Details about the Two Inference Modes}%
+\label{app:ch5:two-modes-appendix}
+% ===========================================================================
 
 This appendix collects the empirical evidence supporting the two-mode
 picture introduced in Section~\ref{sec:ch5:two-modes}, complementing the
@@ -2334,17 +2584,22 @@ orthogonality results of Section~\ref{sec:ch5:ortho-geometry}, and the
 causal interventions of Section~\ref{sec:ch5:causal}.
 The material is organized as follows.
 \begin{itemize}
+\item Section~\ref{app:ch5:training-mixture}: the major/minor training
+mixture that underlies the two-mode experiments.
 \item Section~\ref{app:ch5:id-ood-loss}: training dynamics of
 in-distribution and out-of-distribution loss, providing a performance-based
 view of the same transition between \texttt{M1} and \texttt{M2}.
-\item Section~\ref{app:ch5:traj-simplex}: a complementary geometric view
-of the representation orthogonality, tracing simplex trajectories of
-hidden-state projections under low and high task diversity.
 \item Section~\ref{app:ch5:anova-major-minor}: an ANOVA decomposition
 contrasting major (memorized) and minor (unmemorized) tasks, which
 empirically confirms the variance-rate separation predicted by
 Theorem~\ref{thm:ch5:context-one-over-t} and
 Corollary~\ref{cor:ch5:hidden-state-one-over-t}.
+\item Section~\ref{app:ch5:traj-simplex}: a complementary geometric view
+of the representation orthogonality, tracing simplex trajectories of
+hidden-state projections under low and high task diversity.
+\item Section~\ref{app:ch5:real-llm}: pretrained-LLM (Qwen2.5-7B)
+experiments that extend the two-mode trajectory analysis from synthetic
+data to a real language model.
 \item Section~\ref{app:ch5:perlayer-interventions}: full per-layer
 breakdowns of the two complementary causal interventions of
 Table~\ref{tab:ch5:interventions}---ablating the optimised orthogonal
@@ -2361,11 +2616,36 @@ orthogonal directions, showing that they encode running context statistics
 \emph{filtered} subspace built from these observable features reproduces
 the causal effect of $\hat{\mV}_{\mathrm{opt}}$ at later layers.
 \end{itemize}
-A complementary probing analysis of \texttt{E4} (planted Dyck language),
-which shows that the model memorizes the full Dyck prefix rather than a
-compressed statistic---in contrast to the compact task-vector
-representations seen in \texttt{E1}--\texttt{E3}---is collected separately
-in Section~\ref{app:ch5:dyck}.
+
+\subsection{Major/minor training mixture}\label{app:ch5:training-mixture}
+
+The major/minor training mixture used in Section~\ref{sec:ch5:ortho-geometry}
+is constructed as follows.
+Before training, two disjoint task pools are sampled from the task-specific
+prior and held fixed throughout:
+\begin{itemize}
+  \item \textbf{Major pool.}
+    Three tasks $\{z^{\mathrm{maj}}_1, z^{\mathrm{maj}}_2, z^{\mathrm{maj}}_3\}$
+    drawn from the prior $\pi$ (e.g.\ $\mathrm{Dir}(\alpha\mathbf{1})$ for
+    \texttt{E1} and \texttt{E3}, $\mathcal{N}(\vzero, \mI_D)$ for \texttt{E2}).
+  \item \textbf{Minor pool.}
+    $N_{\mathrm{min}} = 2^m$ tasks drawn from the same prior, conditioned on
+    being disjoint from the major pool.
+\end{itemize}
+
+Each training sequence is generated by (1) selecting the minor pool with
+probability $p_{\mathrm{minor}} = 0.1$ and the major pool otherwise, then
+(2) sampling a task uniformly from the selected pool.
+This gives each individual minor task weight $0.1 / 2^m$---negligible for
+large $m$.
+The experiments in Figure~\ref{fig:ch5:ood-r2} use
+$m \in \{0, 3, 6, 8\}$ for \texttt{E1},
+$m \in \{0, 2, 4, 8\}$ for \texttt{E2}, and
+$m \in \{0, 2, 5, 10\}$ for \texttt{E3}.
+
+At evaluation time, OOD tasks are sampled freshly from the prior, conditioned
+on being disjoint from both the major and minor pools, ensuring that OOD
+performance reflects genuine generalization.
 
 \subsection{In-distribution and out-of-distribution loss}%
 \label{app:ch5:id-ood-loss}
@@ -2393,115 +2673,6 @@ Strong OOD performance in the later training regime of high task diversity
 is consistent with the emergence of the approximate, context-based
 inference mode discussed in Section~\ref{sec:ch5:two-modes}.}
 \label{fig:ch5:id-ood-loss}
-\end{figure}
-
-\subsection{Simplex trajectories of hidden-state projections}%
-\label{app:ch5:traj-simplex}
-
-Figure~\ref{fig:ch5:ood-r2} in the main text summarises the orthogonality of
-OOD representations via a scalar $R^2$ curve.
-Here we provide a complementary geometric view that makes the separation
-between major-task and OOD representations explicit.
-
-We extract hidden states from the residual stream after the MLP at a
-representative intermediate layer (cf.\ Section~\ref{app:ch5:extract}).
-Task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$ are
-estimated by averaging the major-task hidden states over a late-context window
-and centering by the grand mean.
-For each position $t$ we apply the affine, sum-to-one projection described in
-Section~\ref{app:ch5:lambda-computation} (Step~1) to the batch-mean centered
-hidden state, obtaining barycentric coordinates $\lambda_{t,k}$ visualized as
-a point in the frame of $\Delta^2$ with vertices at
-$\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
-Marker size encodes the projection $R^2$; lines trace the trajectory as
-context grows.
-
-\paragraph{Results.}
-Figure~\ref{fig:ch5:traj-simplex} shows results for \texttt{E1}--\texttt{E3}
-under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no
-minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$
-minor tasks).
-As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and
-major-task representations becomes pronounced: OOD projections move to
-coordinates far outside the simplex and carry smaller $R^2$, indicating that
-OOD hidden states are increasingly orthogonal to
-$\operatorname{col}(\hat{\mTheta})$.
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/coin_traj_0.png}%
-      {Simplex trajectory plot for E1 with no minor tasks. Representations are diffuse with low R-squared for all tasks.}
-    \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/coin_traj_1024.png}%
-      {Simplex trajectory plot for E1 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories fall far outside the simplex.}
-    \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
-  \end{subfigure}
-
-  \medskip
-
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/linear_traj_0.png}%
-      {Simplex trajectory plot for E2 with no minor tasks. Representations are diffuse with low R-squared.}
-    \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/linear_traj_1024.png}%
-      {Simplex trajectory plot for E2 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories project far outside.}
-    \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
-  \end{subfigure}
-
-  \medskip
-
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/latent_traj_0.png}%
-      {Simplex trajectory plot for E3 with no minor tasks. Representations are diffuse with low R-squared.}
-    \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.38\linewidth}
-    \centering
-    \imgalt[width=\linewidth]%
-      {chapters/figs/ch5/latent_traj_1024.png}%
-      {Simplex trajectory plot for E3 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories are nearly orthogonal.}
-    \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
-  \end{subfigure}
-
-  \caption{%
-    \textbf{Affine projection trajectories onto the task-vector simplex
-    for \texttt{E1}--\texttt{E3}.}
-    Each panel plots the affine OLS coordinates
-    $(\beta_{t,1},\beta_{t,2},\beta_{t,3})$ (sum-to-one, no
-    nonnegativity constraint) of the batch-mean centered hidden state at an
-    intermediate layer onto the barycentric frame defined by the three
-    task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex
-    vertices, $\bigstar$).
-    Solid lines (blue shades) trace each major task's trajectory as context
-    grows; dashed red lines show OOD trajectories.
-    Marker size encodes projection $R^2$.
-    \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse
-    with low $R^2$ for all tasks.
-    \emph{Right column} ($N_{\mathrm{min}}=1024$): major-task trajectories
-    converge toward the simplex vertices with high $R^2$; OOD coordinates
-    fall far outside the simplex with smaller $R^2$, directly reflecting
-    their near-orthogonality to $\operatorname{col}(\hat{\mTheta})$ at high
-    task diversity.%
-  }
-  \label{fig:ch5:traj-simplex}
 \end{figure}
 
 \subsection{ANOVA decomposition: major vs.\ minor tasks}%
@@ -2629,6 +2800,181 @@ Minor & 0.955 & 0.933 & 0.888 & 0.854 & 0.842 & 0.832 \\
 \end{subtable}
 \end{table}
 
+\subsection{Simplex trajectories of hidden-state projections}%
+\label{app:ch5:traj-simplex}
+
+Figure~\ref{fig:ch5:ood-r2} in the main text summarises the orthogonality of
+OOD representations via a scalar $R^2$ curve.
+Here we provide a complementary geometric view that makes the separation
+between major-task and OOD representations explicit.
+
+We extract hidden states from the residual stream after the MLP at a
+representative intermediate layer (cf.\ Section~\ref{app:ch5:extract}).
+Task vectors $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$ are
+estimated by averaging the major-task hidden states over a late-context window
+and centering by the grand mean.
+For each position $t$ we apply the affine, sum-to-one projection described in
+Section~\ref{app:ch5:lambda-computation} (Step~1) to the batch-mean centered
+hidden state, obtaining barycentric coordinates $\lambda_{t,k}$ visualized as
+a point in the frame of $\Delta^2$ with vertices at
+$\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+Marker size encodes the projection $R^2$; lines trace the trajectory as
+context grows.
+
+\paragraph{Results.}
+Figure~\ref{fig:ch5:traj-simplex} shows results for \texttt{E1}--\texttt{E3}
+under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no
+minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$
+minor tasks).
+As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and
+major-task representations becomes pronounced: OOD projections move to
+coordinates far outside the simplex and carry smaller $R^2$, indicating that
+OOD hidden states are increasingly orthogonal to
+$\operatorname{col}(\hat{\mTheta})$.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/coin_traj_0.png}%
+      {Simplex trajectory plot for E1 with no minor tasks. Representations are diffuse with low R-squared for all tasks.}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/coin_traj_1024.png}%
+      {Simplex trajectory plot for E1 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories fall far outside the simplex.}
+    \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/linear_traj_0.png}%
+      {Simplex trajectory plot for E2 with no minor tasks. Representations are diffuse with low R-squared.}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/linear_traj_1024.png}%
+      {Simplex trajectory plot for E2 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories project far outside.}
+    \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \medskip
+
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/latent_traj_0.png}%
+      {Simplex trajectory plot for E3 with no minor tasks. Representations are diffuse with low R-squared.}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.38\linewidth}
+    \centering
+    \imgalt[width=\linewidth]%
+      {chapters/figs/ch5/latent_traj_1024.png}%
+      {Simplex trajectory plot for E3 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories are nearly orthogonal.}
+    \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
+  \end{subfigure}
+
+  \caption{%
+    \textbf{Affine projection trajectories onto the task-vector simplex
+    for \texttt{E1}--\texttt{E3}.}
+    Each panel plots the affine OLS coordinates
+    $(\beta_{t,1},\beta_{t,2},\beta_{t,3})$ (sum-to-one, no
+    nonnegativity constraint) of the batch-mean centered hidden state at an
+    intermediate layer onto the barycentric frame defined by the three
+    task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex
+    vertices, $\bigstar$).
+    Solid lines (blue shades) trace each major task's trajectory as context
+    grows; dashed red lines show OOD trajectories.
+    Marker size encodes projection $R^2$.
+    \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse
+    with low $R^2$ for all tasks.
+    \emph{Right column} ($N_{\mathrm{min}}=1024$): major-task trajectories
+    converge toward the simplex vertices with high $R^2$; OOD coordinates
+    fall far outside the simplex with smaller $R^2$, directly reflecting
+    their near-orthogonality to $\operatorname{col}(\hat{\mTheta})$ at high
+    task diversity.%
+  }
+  \label{fig:ch5:traj-simplex}
+\end{figure}
+
+\subsection{Pretrained LLM Experiments}\label{app:ch5:real-llm}
+% ---------------------------------------------------------------------------
+
+To test whether the two-mode geometry extends beyond synthetic settings,
+we apply the task-vector analysis to a pretrained large language model
+(Qwen2.5-7B; \citealp{qwen2025qwen25technicalreport}).
+
+\paragraph{Tasks.}
+We use three in-distribution word-function tasks: English$\to$French translation,
+Antonyms, and Present$\to$Past tense conversion.
+Each prompt provides $n$ demonstrations of the form
+$(x_1, f(x_1), x_2, f(x_2), \ldots, x_n)$ where $f$ is the word function.
+Three out-of-distribution tasks use unnatural word mappings (random permutations
+of a fixed vocabulary) that the model has not seen during pretraining.
+
+\paragraph{Task vector extraction.}
+Task vectors are extracted at layer~20 by averaging the centered hidden states
+over 128 independent prompts for each in-distribution task.
+Simplex projections are computed as in Section~\ref{app:ch5:lambda-computation}.
+
+\paragraph{Results.}
+Figure~\ref{fig:ch5:real-llm-traj} (right panel) shows that the two-mode
+geometry observed in synthetic experiments transfers to the pretrained model:
+in-distribution prompts converge toward the corresponding task-vector vertex,
+while out-of-distribution prompts produce hidden states with small projection
+$R^2$ onto the task-vector subspace, confirming near-orthogonality.
+
+\paragraph{Posterior alignment in a pretrained LLM.}
+In the synthetic experiments of Section~\ref{sec:ch5:task-vectors}, we showed
+that the affine coefficients $\beta_{t,k}$---obtained by projecting $\vh_t$
+onto the task-vector simplex---track the Bayesian posterior over tasks as
+context accumulates (property \texttt{P3}, Equation~\eqref{eq:ch5:bayes-align}).
+To test an analogous hypothesis for the real LLM, we compute unconstrained
+affine coefficients $\beta_{t,k}$ (with $\sum_k \beta_{t,k} = 1$ but no
+nonnegativity constraint) at each shot position $t$ and at each layer, using
+an extended basis of $K = 6$ task vectors (the three ID tasks above plus
+\texttt{singular\_to\_plural}, \texttt{landmark\_to\_country}, and
+\texttt{english\_to\_spanish}, whose task vectors are extracted identically).
+
+Figure~\ref{fig:ch5:real-llm-lambda-id} shows the mean $\beta_{t,k}$ at
+layer~20 for ID evaluation prompts.
+For each ID task (column), the coefficient for the correct task rises
+steeply toward~1 as demonstrations accumulate, while all other task
+coefficients remain near~0.
+This mirrors property \texttt{P3}: even without access to ground-truth
+Bayesian posteriors, the interpolation coefficients concentrate on the true
+task, providing evidence that Bayesian task retrieval is mediated by the
+same task-vector subspace in a pretrained LLM.
+
+\begin{figure}[h]
+\centering
+\imgalt[width=0.65\textwidth]%
+  {chapters/figs/ch5/real_llm_lambda_id_l20.png}%
+  {Six-panel line plot showing mean affine coefficient beta versus shot position for Qwen2.5-7B at layer 20. Each panel corresponds to one ID task (columns), with one line per task k. The coefficient for the correct task rises sharply toward 1 as the number of demonstrations grows, while all other task coefficients remain near 0.}
+\caption{\textbf{Posterior alignment analog in Qwen2.5-7B (layer~20), ID
+prompts.}
+Each panel shows one of the $K = 6$ ID tasks (columns).
+Lines show the mean affine coefficient $\beta_{t,k}$ for each task $k$ as
+a function of shot position $t$.
+For each ID task, $\beta_{t,k}$ for the correct task~$k$ (matching column
+colour) rises toward~1 as demonstrations accumulate, while coefficients
+for other tasks remain near~0, analogous to the Bayesian posterior
+alignment observed in synthetic transformers
+(Figure~\ref{fig:ch5:beta-alpha}).}
+\label{fig:ch5:real-llm-lambda-id}
+\end{figure}
 \subsection{Per-layer intervention results}%
 \label{app:ch5:perlayer-interventions}
 
@@ -2782,7 +3128,7 @@ drop to near zero from layer~8 onwards.}
 \label{fig:ch5:perlayer-task}
 \end{figure}
 
-\subsection{Orthogonal subspace ablation: implementation details}%
+\subsection{Orthogonal subspace intervention: implementation details}%
 \label{app:ch5:ortho-ablation}
 
 This section gives a self-contained algorithmic description of the
@@ -2914,8 +3260,8 @@ encode?
 \paragraph{Method.}
 For each layer~$l$ and experiment we collect hidden states $\vh^{(l)}$ from
 OOD/minor-task sequences and compute the low-dimensional projection
-$\vz = \hat{\mV}_{\mathrm{opt}}^\top \vh \in \R^s$.
-We regress $\vz$ onto individual observable features constructed solely from
+$z = \hat{\mV}_{\mathrm{opt}}^\top \vh \in \R^s$.
+We regress $z$ onto individual observable features constructed solely from
 the context $(s_1, \ldots, s_t)$ for \texttt{E1}/\texttt{E3}, or the
 input--output pairs for \texttt{E2}, then report the combined $R^2$ from
 fitting all features jointly (dashed line in figures).
@@ -2954,7 +3300,7 @@ We report held-out OLS $R^2$ (80/20 split) for each individual feature and
 for the combined set.
 To test the causal significance of the linearly accessible content, we
 extract the \emph{filtered} subspace $\mV_{\mathrm{filt}}$: fit a linear
-map from the combined features to $\vz$, take the SVD of the fitted values,
+map from the combined features to $z$, take the SVD of the fitted values,
 and retain directions explaining ${>}\,0.5\%$ of total variance.
 We then run the causal intervention with $\mV_{\mathrm{filt}}$ in place of
 $\hat{\mV}_{\mathrm{opt}}$ and compare the resulting loss increases.
@@ -2990,7 +3336,7 @@ $\hat{\mV}_{\mathrm{opt}}$ and compare the resulting loss increases.
 $\hat{\mV}_{\mathrm{opt}}^\top \vh$ across all three experiments.}
 Solid lines show individual feature contributions; the dashed line shows
 the combined $R^2$ from regressing on all features jointly (see
-Eq.~\eqref{eq:ch5:clr} for the CLR definition used in \texttt{E1} and
+Equation~\eqref{eq:ch5:clr} for the CLR definition used in \texttt{E1} and
 \texttt{E3}).
 \textbf{(a) \texttt{E1} (Dice):} current token dominates early
 ($R^2 \approx 0.81$ at layer~0) and decays, while unigram CLR rises from
@@ -3157,152 +3503,85 @@ $\operatorname{col}(\mU_\perp)$ stores the running Bayesian predictive
 estimate that drives extrapolative in-context learning.
 
 % ---------------------------------------------------------------------------
-\section{Experiment Details}\label{app:ch5:experiment-details}
-% ---------------------------------------------------------------------------
 
-\subsection{Training distribution details}\label{app:ch5:training-mixture}
+% ===========================================================================
+\section{Non-Markovian Case: Dyck Path Experiment (\texttt{E4}) Details}%
+\label{app:ch5:dyck-section}\label{app:ch5:dyck}
+% ===========================================================================
 
-The major/minor training mixture used in Section~\ref{sec:ch5:ortho-geometry}
-is constructed as follows.
-Before training, two disjoint task pools are sampled from the task-specific
-prior and held fixed throughout:
-\begin{itemize}
-  \item \textbf{Major pool.}
-    Three tasks $\{z^{\mathrm{maj}}_1, z^{\mathrm{maj}}_2, z^{\mathrm{maj}}_3\}$
-    drawn from the prior $\pi$ (e.g.\ $\mathrm{Dir}(\alpha\mathbf{1})$ for
-    \texttt{E1} and \texttt{E3}, $\mathcal{N}(\vzero, \mI_D)$ for \texttt{E2}).
-  \item \textbf{Minor pool.}
-    $N_{\mathrm{min}} = 2^m$ tasks drawn from the same prior, conditioned on
-    being disjoint from the major pool.
-\end{itemize}
+This section reports the prefix-probe analysis of the planted Dyck
+experiment (\texttt{E4}) introduced in Section~\ref{sec:ch5:dyck},
+showing that the model memorizes the full Dyck prefix rather than a
+compressed statistic, in contrast to the compact task-vector representations
+seen in \texttt{E1}--\texttt{E3}.
 
-Each training sequence is generated by (1) selecting the minor pool with
-probability $p_{\mathrm{minor}} = 0.1$ and the major pool otherwise, then
-(2) sampling a task uniformly from the selected pool.
-This gives each individual minor task weight $0.1 / 2^m$---negligible for
-large $m$.
-The experiments in Figure~\ref{fig:ch5:ood-r2} use
-$m \in \{0, 3, 6, 8\}$ for \texttt{E1},
-$m \in \{0, 2, 4, 8\}$ for \texttt{E2}, and
-$m \in \{0, 2, 5, 10\}$ for \texttt{E3}.
+\paragraph{Prefix probe.}
+At each sequence position, the \emph{Dyck prefix length} $l$ is the number
+of planted bracket characters observed so far.
+Two tasks that share the same first $l$ planted characters are
+indistinguishable given the observed Dyck prefix; we group tasks by their
+length-$l$ prefix and call this the \emph{prefix class}.
+The number of distinct prefix classes grows with $l$: $l = 1$ yields 2
+classes, while $l = 7$ yields 35 classes.
 
-At evaluation time, OOD tasks are sampled freshly from the prior, conditioned
-on being disjoint from both the major and minor pools, ensuring that OOD
-performance reflects genuine generalization.
-
-\subsection{Architecture and training hyperparameters}\label{app:ch5:hyperparams}
-
-Tables~\ref{tab:ch5:app-arch} and~\ref{tab:ch5:app-training} list the full
-architecture and training hyperparameters used in all experiments.
-
-\begin{table}[h]
-\centering
-\small
-\caption{Architecture hyperparameters.
-All models are decoder-only transformers with pre-layer-norm and $4\times$
-MLP expansion.}
-\label{tab:ch5:app-arch}
-\begin{tabular}{lccccccc}
-\toprule
- & Layers & Heads & $d$ & FF dim & $T$ & Pos.\ enc. & Batch \\
-\midrule
-Biased dice       & 6  & 2 & 128 & 512 & 128 & rotary & 128 \\
-Markov chains     & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
-Planted Dyck      & 6  & 2 & 128 & 512 & 192 & rotary & 128 \\
-Linear regression & 16 & 2 & 128 & 512 & 128 & rotary & 256 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
-\centering
-\small
-\caption{Training hyperparameters.
-All experiments use the AdamW optimizer.
-The triangle schedule linearly increases the learning rate during warmup and
-then linearly decays it to the minimum; the cosine schedule uses cosine
-annealing after warmup.}
-\label{tab:ch5:app-training}
-\begin{tabular}{lccccccc}
-\toprule
- & Steps & LR & Weight decay & Warmup & Schedule & Grad clip & Min LR \\
-\midrule
-Biased dice       & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$
-  & 15\,k & triangle & --- & $10^{-5}$ \\
-Markov chains     & 30\,k & $4\!\times\!10^{-4}$ & $4\!\times\!10^{-4}$
-  & 15\,k & triangle & --- & $10^{-5}$ \\
-Planted Dyck      & 32\,k & $2\!\times\!10^{-4}$ & $2\!\times\!10^{-4}$
-  & 8\,k  & cosine   & 0.4 & $2\!\times\!10^{-5}$ \\
-Linear regression & 30\,k & $2\!\times\!10^{-4}$ & $1\!\times\!10^{-4}$
-  & 15\,k & triangle & --- & $10^{-5}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% ---------------------------------------------------------------------------
-\section{Pretrained LLM Experiments}\label{app:ch5:real-llm}
-% ---------------------------------------------------------------------------
-
-To test whether the two-mode geometry extends beyond synthetic settings,
-we apply the task-vector analysis to a pretrained large language model
-(Qwen2.5-7B; \citealp{qwen2025qwen25technicalreport}).
-
-\paragraph{Tasks.}
-We use three in-distribution word-function tasks: English$\to$French translation,
-Antonyms, and Present$\to$Past tense conversion.
-Each prompt provides $n$ demonstrations of the form
-$(x_1, f(x_1), x_2, f(x_2), \ldots, x_n)$ where $f$ is the word function.
-Three out-of-distribution tasks use unnatural word mappings (random permutations
-of a fixed vocabulary) that the model has not seen during pretraining.
-
-\paragraph{Task vector extraction.}
-Task vectors are extracted at layer~20 by averaging the centered hidden states
-over 128 independent prompts for each in-distribution task.
-Simplex projections are computed as in Section~\ref{app:ch5:lambda-computation}.
+We train a linear probe consisting of a shared 2-dimensional linear
+projection $W \in \R^{2 \times d}$ followed by a separate two-layer
+MLP classifier per prefix length.
+The probe is trained jointly across all prefix lengths $l = 1, \ldots, 7$
+using hidden states extracted from the final layer.
 
 \paragraph{Results.}
-Figure~\ref{fig:ch5:real-llm-traj} (right panel) shows that the two-mode
-geometry observed in synthetic experiments transfers to the pretrained model:
-in-distribution prompts converge toward the corresponding task-vector vertex,
-while out-of-distribution prompts produce hidden states with small projection
-$R^2$ onto the task-vector subspace, confirming near-orthogonality.
-
-\paragraph{Posterior alignment in a pretrained LLM.}
-In the synthetic experiments of Section~\ref{sec:ch5:task-vectors}, we showed
-that the affine coefficients $\beta_{t,k}$---obtained by projecting $\vh_t$
-onto the task-vector simplex---track the Bayesian posterior over tasks as
-context accumulates (property \texttt{P3}, Eq.~\eqref{eq:ch5:bayes-align}).
-To test an analogous hypothesis for the real LLM, we compute unconstrained
-affine coefficients $\beta_{t,k}$ (with $\sum_k \beta_{t,k} = 1$ but no
-nonnegativity constraint) at each shot position $t$ and at each layer, using
-an extended basis of $K = 6$ task vectors (the three ID tasks above plus
-\texttt{singular\_to\_plural}, \texttt{landmark\_to\_country}, and
-\texttt{english\_to\_spanish}, whose task vectors are extracted identically).
-
-Figure~\ref{fig:ch5:real-llm-lambda-id} shows the mean $\beta_{t,k}$ at
-layer~20 for ID evaluation prompts.
-For each ID task (column), the coefficient for the correct task rises
-steeply toward~1 as demonstrations accumulate, while all other task
-coefficients remain near~0.
-This mirrors property \texttt{P3}: even without access to ground-truth
-Bayesian posteriors, the interpolation coefficients concentrate on the true
-task, providing evidence that Bayesian task retrieval is mediated by the
-same task-vector subspace in a pretrained LLM.
+The probe achieves near-perfect validation accuracy ($> 95\%$) for all prefix
+lengths up to $l = 7$ (the longest tested), reaching $98.6\%$ at $l = 7$
+despite the rapid growth in the number of classes.
+Figure~\ref{fig:ch5:dyck-proj} shows the shared 2-dimensional linear
+projection at $l = 7$, where the $35$ distinct prefix classes form
+well-separated clusters.
+Points are colored by the number of unmatched left parentheses, and the
+shaded regions depict the decision boundaries of the per-length \texttt{MLP}
+classifier.
+This visualization is identical to the right panel of
+Figure~\ref{fig:ch5:dyck} in projection and coloring; the only difference is
+that here each cluster is labeled by its literal bracket prefix, whereas the
+main-text panel encodes the same prefixes as compact hexadecimal codes for
+legibility.
+The hexadecimal encoding is obtained by mapping each step to a bit
+($\text{`('}\!\to\!1$, $\text{`)'}\!\to\!0$), dropping the leading `(' (which
+is always present), padding the remaining bits to a multiple of~$4$, and
+converting to hexadecimal: for example, the length-$7$ prefix $(()())($
+yields bits $1,0,1,0,0,1$ after dropping the first `(', and padding to
+$8$ bits gives $10100100_2 = \texttt{A4}$.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.65\textwidth]%
-  {chapters/figs/ch5/real_llm_lambda_id_l20.png}%
-  {Six-panel line plot showing mean affine coefficient beta versus shot position for Qwen2.5-7B at layer 20. Each panel corresponds to one ID task (columns), with one line per task k. The coefficient for the correct task rises sharply toward 1 as the number of demonstrations grows, while all other task coefficients remain near 0.}
-\caption{\textbf{Posterior alignment analog in Qwen2.5-7B (layer~20), ID
-prompts.}
-Each panel shows one of the $K = 6$ ID tasks (columns).
-Lines show the mean affine coefficient $\beta_{t,k}$ for each task $k$ as
-a function of shot position $t$.
-For each ID task, $\beta_{t,k}$ for the correct task~$k$ (matching column
-colour) rises toward~1 as demonstrations accumulate, while coefficients
-for other tasks remain near~0, analogous to the Bayesian posterior
-alignment observed in synthetic transformers
-(Figure~\ref{fig:ch5:beta-alpha}).}
-\label{fig:ch5:real-llm-lambda-id}
+\imgalt[width=0.55\linewidth]%
+  {chapters/figs/ch5/dyck_projection.png}%
+  {Two-dimensional scatter plot of final-layer hidden states at Dyck prefix length 7. Thirty-five well-separated clusters appear, each labeled by its literal bracket prefix and colored by the number of unmatched left parentheses. Background shading shows the decision boundaries of the per-length MLP classifier.}
+\caption{\textbf{Hidden-state geometry for the planted Dyck language
+(\texttt{E4}).}
+Two-dimensional projection of final-layer hidden states at prefix length
+$l = 7$ ($35$ distinct Dyck prefixes).
+Points form well-separated clusters; both clusters and induced decision
+regions are colored by the number of unmatched left parentheses.
+The clear separation across all prefix classes indicates that the
+representation preserves the full Dyck prefix history, rather than
+compressing it to a low-dimensional summary statistic.
+This is the same projection (and the same coloring) as the right panel of
+Figure~\ref{fig:ch5:dyck}; the only difference is that each cluster is
+annotated here with its literal bracket prefix, whereas the main-text
+panel encodes the same prefixes as compact hexadecimal codes for
+legibility at smaller figure size.}
+\label{fig:ch5:dyck-proj}
 \end{figure}
+
+This result has two implications.
+First, the hidden states encode a representation of the full Dyck prefix,
+not a compressed statistic such as the running bracket difference (which
+would yield only $l + 1$ states at length $l$, not the $C_l$
+Catalan-number-many classes observed).
+Second, because the prefix is recoverable through a shared 2-dimensional
+projection, the prefix information is arranged along consistent directions
+across different prefix lengths and mask realizations, even though no such
+structure was imposed during training.
+
+% ---------------------------------------------------------------------------

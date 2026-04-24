@@ -1,9 +1,12 @@
 %\subsection{Task Vector Estimation}
 
 
+Having specified the residual-stream extraction recipe above, we now describe how the task-vector estimates $\hat{\vtheta}_k$ themselves are computed from the extracted hidden states.
+This averaging-based estimator produces every $\hat{\vtheta}_k$ used in the empirical evaluations of \Secref{app:additive-separability}--\Secref{app:posterior-alignment-layers} and in the simplex-/orthogonal-subspace interventions of \Secref{app:alpha_injection} and \Secref{app:intervention_perlayer}; it is faithful to Definition~\ref{def:task-vec} in the long-context limit.
+
 \paragraph{Estimation by averaging.} \label{app:task-vec-extract}
 We estimate task vectors directly from the definition in~Eq.~\ref{eq:task-vec:defn}.
-For each layer $\ell$ and a set of late positions $\mathcal{T}_{\mathrm{est}}$ (chosen so that the posterior has largely concentrated), we pool hidden states across positions and sequences for each task $k$:
+For each layer $\ell$ and a window of late context positions $\mathcal{T}_{\mathrm{est}}$, we pool hidden states across positions and sequences for each task $k$:
 \[
 \hat{\vtheta}_k
 \;=\;
@@ -16,6 +19,18 @@ For each layer $\ell$ and a set of late positions $\mathcal{T}_{\mathrm{est}}$ (
 where the sums over $i$ run over all $B$ sequences assigned to each task.
 By construction $\sum_{k} \hat{\vtheta}_k = \vzero$.
 %We use $n_{\mathrm{samples}} = 1{,}000$ sequences in total.
+$\mathcal{T}_{\mathrm{est}}$ is a contiguous window of $\approx 15$--$30$ \emph{late} context positions, chosen so that the Bayesian posterior $\P(z\mid s_{\le t})$ has largely concentrated and $\E[\vh_t\mid z=k]$ approximates its long-context limit (Eq.~\ref{eq:task-vec:defn}); empirically, this is the regime where \texttt{P0}--\texttt{P1} hold to high accuracy (\Secref{app:additive-separability}, Figure~\ref{fig:task_vector_r2}).
+%For direct cross-experiment comparison, our main figures use the \emph{same} window across \texttt{E1}--\texttt{E3}: positions $\{40,\ldots,59\}$ for the posterior-alignment trajectories (Figure~\ref{fig:beta_alpha_traj}) and $\{25,\ldots,39\}$ for the simplex-injection panels (Figure~\ref{fig:injection_simplex}); the exact indices used in every figure are recorded in the released scripts.
+
+%\paragraph{Subtleties.}
+%A few choices in Eq.~\ref{eq:task-vec:defn} above deserve attention.
+%\emph{(a)~Grand mean.}
+%We center using the uniform mean over the $K$ task-conditional means rather than the marginal mean of $\vh_t$; this enforces $\sum_k \hat{\vtheta}_k = \vzero$ exactly and is unbiased only under the balanced major-task design (which holds in our setting by construction).
+%\emph{(b)~Pooled vs.\ per-position centering.}
+%Pooling across $t \in \mathcal{T}_{\mathrm{est}}$ assumes \texttt{P0} (long-context stability), so that the position-conditional grand mean $\mu_t$ varies little within the window; downstream analyses that probe individual positions (e.g.\ trajectory plots) instead use a per-position grand mean $\mu_t$, controlled by the \texttt{per\_position\_mean} flag in the released code.
+%\emph{(c)~Task--token confounding (\texttt{E3}).}
+%Under the latent-Markov design the token distribution $\P(s_t\mid z)$ depends on the task, so plain averaging mixes the task and token effects.
+%For \texttt{E3} we therefore additionally provide a balanced estimator that takes per-token cell means before averaging over tokens (equivalent to the task main effect in a two-way ANOVA); both estimators yield essentially the same $\hat{\vtheta}_k$ for our trained models because the token-effect direction is largely orthogonal to the task subspace.
 
 \iffalse{
 \paragraph{Diagnostic: joint linear probe.}

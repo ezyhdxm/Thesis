@@ -1,10 +1,14 @@
 \subsection{Simplex trajectories of hidden state projections}
 \label{app:traj-simplex}
 
-Figure~\ref{fig:ood_r2_combined} in \Secref{sec:representation_geometry} summarises the orthogonality of OOD representations via a scalar $R^2$ curve.
-Here we provide a complementary geometric view that makes the separation between major-task and OOD representations explicit.
+\Secref{sec:representation_geometry} (Figure~\ref{fig:ood_r2_combined}) summarizes the orthogonality between OOD and major-task representations through a single scalar---the projection $R^2$ of OOD hidden states onto the task subspace $\operatorname{col}(\hat{\mTheta})$, tracked over the course of training.
+This subsection provides a complementary geometry-resolved view: instead of reporting how much OOD variance lies in $\operatorname{col}(\hat{\mTheta})$, we plot \emph{where} batch-averaged hidden states sit within the affine simplex $\Delta^2$ spanned by the three major-task vectors as the in-context length grows.
+This adds three pieces of information beyond Figure~\ref{fig:ood_r2_combined}:
+(i) the within-sequence analog of the across-training $R^2$ separation, namely that major-task trajectories converge to the corresponding simplex vertices as context accumulates;
+(ii) a check that $\operatorname{col}(\hat{\mTheta})$ genuinely captures major-task structure rather than merely accommodating it as a linear span, since the affine projections of major-task hidden states fall approximately inside $\Delta^2$ even though no nonnegativity constraint is imposed;
+(iii) a direct geometric picture of OOD orthogonality across diversity regimes---OOD trajectories drift far outside the simplex at high task diversity, whereas at low diversity they remain inside the simplex with $R^2$ comparable to that of major tasks.
 
-We extract hidden states from the post-\texttt{MLP} residual stream (cf.\ Appendix~\ref{sec:extracting-hiddens}) at an intermediate layer chosen per experiment: layer~$3$ of~$6$ for \texttt{E1}, layer~$10$ of~$16$ for \texttt{E2}, and layer~$4$ of~$6$ for \texttt{E3} (0-indexed).
+We extract hidden states from the post-\texttt{MLP} residual stream (cf.\ \Secref{sec:extracting-hiddens}) at an intermediate layer chosen per experiment: layer~$3$ of~$6$ for \texttt{E1}, layer~$10$ of~$16$ for \texttt{E2}, and layer~$4$ of~$6$ for \texttt{E3} (0-indexed).
 Two objects are computed from these hidden states.
 
 \emph{Task vectors} (simplex vertices).
@@ -14,13 +18,15 @@ These serve as the three vertices of the reference simplex $\Delta^2$.
 \emph{Trajectories} (plotted curves).
 Separately, for each task group---whether a major task or an OOD task---and each in-context position $t$, we average hidden states across the $B=64$ sequences to obtain a single \emph{batch-mean} hidden vector, then subtract the grand mean.
 This averaging over multiple samples greatly reduces the variability introduced by different token realisations, so that the remaining structure reflects the task-level signal rather than token-level noise.
-For each position $t$ we apply the same affine, sum-to-one projection described in Appendix~\ref{app:lambda-computation} (Step~1) to this centered batch-mean vector, obtaining coordinates $\beta_{t,k}$ that are visualised as a point in the barycentric frame of the simplex $\Delta^2$.
+For each position $t$ we apply the same affine, sum-to-one projection described in \Secref{app:lambda-computation} (Step~1) to this centered batch-mean vector, obtaining coordinates $\beta_{t,k}$ that are visualized as a point in the barycentric frame of the simplex $\Delta^2$.
 Because no nonnegativity is enforced, coordinates may be negative; nevertheless, major-task hidden states tend to fall \emph{roughly inside} the simplex, confirming that $\operatorname{col}(\hat{\mTheta})$ genuinely captures their structure.
 Marker size encodes the projection $R^2$; lines trace the trajectory as context grows, with positions sub-sampled for clarity.
 
-\paragraph{Results.}
-Figure~\ref{fig:traj_simplex_combined} shows results for \texttt{E1}--\texttt{E3} under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$ minor tasks).
-As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and major-task representations becomes pronounced: OOD projections (red dashed lines) move to coordinates far outside the simplex and carry smaller $R^2$, indicating that OOD hidden states are increasingly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
+\paragraph{Major-task convergence and OOD drift across diversity regimes.}
+Figure~\ref{fig:traj_simplex_combined} shows the simplex trajectories for \texttt{E1}--\texttt{E3} at the two endpoints of the diversity range used in Figure~\ref{fig:ood_r2_combined}: the low-diversity model ($N_{\mathrm{min}}=0$, no minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$ minor tasks).
+Across all three experiments, the high-diversity panels exhibit two coupled signatures of mode separation: (a) major-task trajectories (solid blue shades) converge toward the corresponding simplex vertices as in-context length grows, and (b) OOD trajectories (red dashed lines) move to coordinates well outside $\Delta^2$ and carry smaller $R^2$, indicating that OOD hidden states are nearly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
+The low-diversity panels show neither signature: trajectories are diffuse, both major and OOD coordinates carry low $R^2$, and OOD points sit \emph{inside} the simplex alongside the major-task trajectories, mirroring the high-$R^2$ regime in Figure~\ref{fig:ood_r2_combined} at small $k$.
+The geometric view therefore confirms that the orthogonality reported by the scalar $R^2$ curve corresponds to a literal spatial separation of OOD representations from the task-vector simplex, and that this separation emerges only at high task diversity.
 
 \begin{figure}[!htbp]
   \centering

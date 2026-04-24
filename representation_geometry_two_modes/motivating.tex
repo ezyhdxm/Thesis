@@ -3,9 +3,7 @@
 \section{Non-Markovian case: when hidden states don't summarize context}\label{sec:motivating-example}
 
 %Empirical studies of ICL find that transformers can infer latent tasks internally via task vectors \cite{hendel2023context}, effectively summarizing the context into a hidden state. However, we will show below that context summarization is not an innate property of the models. Thus, a rigorous analysis of representation geometry require principled evaluation, which we establish in later sections.
-\HLY{}
-The Markov property underpins our theoretical framework in \Secref{sec:math}. Here we present a non-Markovian example showing even the basic property \texttt{P0} fails to hold. Thus, task-vector geometry is not innate to language models, but rather depends critically on data distributions, which justifies why theory-grounded analyses are for crucial for evaluation and interpretations. 
-
+As shown in \Secref{sec:math}, the Markov property is implicitly relied upon by heuristic approaches to defining and extracting task vectors. We present a non-Markovian counterexample in which even \texttt{P0} fails, showing that the validity of these heuristics depends sensitively on the data-generating assumptions and motivating the principled framework developed below.
 
 \begin{figure}[t]
 \centering
@@ -20,23 +18,23 @@ The Markov property underpins our theoretical framework in \Secref{sec:math}. He
 %    \includegraphics[width=\linewidth]%{Figs/dyck_prefix_scatter_l7.png}
 %    \label{fig:dyck_prefix_scatter}
 %\end{subfigure}
-\includegraphics[width=0.6\linewidth]{Figs/dyck_combined.png}
+\includegraphics[width=0.6\linewidth]{Figs/dyck_combined_color.png}
 \caption{\textbf{Planted Dyck language (\texttt{E4}) exhibits long-context dependence and prefix memorization.}
 \textbf{\textit{Left}}: proportion of variance of $\vh_t$ explained by conditioning on $z$ and the last 3 planted characters at each Dyck position $j$. Unlike experiments \texttt{E1}--\texttt{E3}, latent task $z$ together with a local context window does not fully explain hidden states, with pronounced drops at positions requiring long-range bracket matching.
-\textbf{\textit{Right}}: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes). The well-separated clusters show that the model encodes the full Dyck prefix history rather than a low-dimensional summary. %(see Appendix~\ref{app:dyck} for probe details and cluster annotations).
-}
-\vspace{-10pt}
+\textbf{\textit{Right}}: 2D projection of final-layer hidden states at Dyck prefix length $l=7$ ($35$ distinct prefix classes). The well-separated clusters show that the model encodes the full Dyck prefix history. Cluster labels are compact hexadecimal codes for the corresponding bracket prefix (encoding scheme detailed in Appendix~\ref{app:dyck}); see Appendix~\ref{app:dyck} (Figure~\ref{fig:dyck_proj}) for the prefix-probe construction, quantitative validation accuracies at every length $l=1,\ldots,7$, and the same projection annotated with the literal bracket prefixes.
+} 
+\vspace{-15pt}
 \label{fig:dyck_combined}
 \end{figure}
 
 \textbf{Planted Dyck language.} A Dyck language (Dyck-1) is the collection of all balanced string of brackets, the skeleton underlying arithmetic expressions and programming code. For example, a Dyck language of length $6$ consists of $5$ distinct strings:
-\begin{equation*}
+$
 ((())), ~~ (()()), ~~(())(), ~~()(()), ~~ ()()().
-\end{equation*}
+$
 We view latent $z$ as one string in the Dyck language of length $2L$. Conditioning on $z$, we first sample a background sequence of $T$ tokens i.i.d.\ uniformly from $\{0,1,\ldots,V-1\}$. We then select each position independently with probability $\rho = 0.25$ and plant the next character of $z$ there, overwriting the background token. In other words, we plant $z$ into a pure-noise background of $S$ uniformly random symbols. As an example, with $S=3$ and latent $z = (()())$, one possible sequence is
-$$
-0, 1, (, 0, (, 1, 1), 0, (, 1, 1, ), )
-$$
+$
+0, 1, (, 0, (, 1, 1), 0, (, 1, 1, ), ).
+$
 We fix $V=6$, $L = 10$ in this paper. The number of possible latents is Catalan number $C_{10} = 16796$. 
 
-\textbf{Long-context dependence.} We train a small transformer autoregressively until reaching near-optimal loss. Then on test sequences, we calculate the variance of hidden state $\vh_t$ \textit{conditioning on} the latent $z$ and a local window of tokens preceding token position $t$. In Figure~\ref{fig:dyck_combined} (left), the $x$-axis shows \emph{Dyck position}~$j$, which is the $j$-th planted bracket character. The residual variance ratio (the proportion of hidden-state variance \emph{not} explained by $z$ and the last~3 planted characters) spikes to nearly~$1$ at Dyck positions requiring long-range bracket matching, while dropping to near zero elsewhere. Figure~\ref{fig:dyck_combined} (right) shows that the model does not learn any simple summary statistics such as the running sum of opening and closing brackets; instead, it resorts to a brute-force approach by memorizing the full Dyck prefix at each position. See Appendix~\ref{app:dyck} for experimental details.
+\textbf{Long-context dependence.} We train a small autoregressive transformer to near-optimal loss and, on held-out sequences, measure the variance of $\vh_t$ conditioned on the latent $z$ and a local window of preceding tokens. In Figure~\ref{fig:dyck_combined} (left), the $x$-axis indexes \emph{Dyck position}~$j$ (the $j$-th planted bracket). The residual variance ratio---hidden-state variance \emph{not} explained by $z$ and the last~3 planted characters---spikes to nearly~$1$ at positions requiring long-range bracket matching and drops to near zero elsewhere. The 2D projection in Figure~\ref{fig:dyck_combined} (right) further shows that the model encodes the full Dyck prefix at each position rather than a simple summary such as the running open-minus-close count; see Appendix~\ref{app:dyck} for the prefix-probe construction, quantitative validation accuracies at every prefix length, and the same projection annotated with the literal bracket prefixes.

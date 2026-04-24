@@ -1,4 +1,4 @@
-\section{Conditional variance bounds and rate separation}
+\section{Conditional variance bounds and rate separation \YZ{Do we need this result in this paper? If not relevant to the main text, consider removing it?}}
 \label{app:variance-capture-rate}
 
 
@@ -14,7 +14,7 @@ The goal of this appendix is to argue that even when the task-vector subspace do
 The intuition is that, whereas \texttt{M1} enjoys strong long-context stability~\texttt{P0}, \texttt{M2} is markedly less stable: under \texttt{M2} the hidden representation is theoretically subject to much larger fluctuations, and at finite context length these fluctuations cannot in general be confined to a low-dimensional task-vector subspace.
 
 \paragraph{Notation.}
-We use the same notation as Appendix~\ref{sec:simplex-packing-obstruction} and introduce the additional symbols below as needed.
+We use the same notation as \Secref{sec:simplex-packing-obstruction} and introduce the additional symbols below as needed.
 
 We now formalize the above intuition. 
 Define the conditional variance: for any square-integrable random vector $\mX_t \in \R^m$, let
@@ -605,7 +605,7 @@ The variance-rate separation predicted by
 Theorems~\ref{thm:retrieval-exp-variance} and~\ref{thm:context-one-over-t}
 (transferred to $\vh_t$ via Corollary~\ref{cor:hidden-state-one-over-t}) is
 directly observed in the ANOVA decomposition of
-Appendix~\ref{app:anova-major-minor}: for major (memorized) tasks, where
+\Secref{app:anova-major-minor}: for major (memorized) tasks, where
 inference proceeds via \texttt{M1}, the cell-means $R^2$ converges to~$1$
 with depth and context length, consistent with exponential collapse of
 $\sigma^2_t$; for minor (unmemorized) tasks, where the model must rely on

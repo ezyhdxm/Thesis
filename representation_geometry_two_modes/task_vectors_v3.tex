@@ -222,10 +222,10 @@ Additional details and baseline comparisons are provided in Appendix~\ref{app:al
 %Causal intervention via $\alpha$-injection on the task-vector subspace.
 In experiments \texttt{E1, E2, E3}, we steer the model output by substituting the interpolation coefficients $\beta_{t,k}$ with randomly drawn $\alpha_{t,k}^*$, effectively changing to a new representation in the task-vector simplex. Under various new task mixtures (points in simplex plots), steered model outputs are much more aligned with theoretical target outputs compared with the unsteered model outputs.  % unsteered / steered
 %Each row shows three simplex plots (unmodified, $\alpha$-injected, mode task $k^\star$)
-%coloured by KL divergence (or RMSE for \texttt{E2}) between the model output and the
+%colored by KL divergence (or RMSE for \texttt{E2}) between the model output and the
 %target mixture $q_\alpha = \sum_k \alpha_k\, p_k$.
 %Top: Dice. Middle: latent Markov. Bottom:  linear regression.
-%Low KL in the $\alpha$-injected panel indicates that the task-vector subspace causally controls the model's mixture behaviour.
+%Low KL in the $\alpha$-injected panel indicates that the task-vector subspace causally controls the model's mixture behavior.
 }
 \label{fig:injection_simplex}
 \end{figure}

@@ -1,5 +1,5 @@
 %% ——————————————————————————————————————————————————————————
-\section{Approximate Bayesian Solutions}\label{app:approx-posterior}
+\section{Details About Extrapolative Task Learning Mode: Explicit Formulas \YZ{Have we defined ``approximate Bayesian Solutions'' in the main text? If not, we can just say ``Details about extrapolative task learning mode: explicit formulas''.}}\label{app:approx-posterior}
 
 In addition to the exact Bayesian posterior over the training support
 $\gZ_{\mathrm{train}}$ (Eq.~\ref{eq:bayes}), the main text considers a family
@@ -12,9 +12,9 @@ space yields a predictor that combines memorized tasks with a context
 statistic---the empirical unigram in \texttt{E1}, the ridge solution in
 \texttt{E2}, and the empirical bigram in \texttt{E3}. Although simpler than
 the exact posterior under $\pi_{\mathrm{train}}$, each approximate predictor is
-itself an exact Bayesian solution under the extended prior.
+itself an exact Bayesian solution under the extended prior. \YZ{What does ``approximate'' mean here? Why `\{ \text{new} \}'????? In the main text, we mentioned that replacing the prior over $\mathcal{Z}_{\mathrm{train}}$ to a uniform prior over the entire $\mathcal{Z}$. Now we are talking about the majority/minority setting?} 
 
-\paragraph{Approximate solution for biased dice (\texttt{E1}).}
+\paragraph{Biased dice (\texttt{E1}).}
 We extend the latent space to
 $\gZ_{\mathrm{train}} \cup \{\mathrm{new}\}$. Each training task
 $z \in \gZ_{\mathrm{train}}$ retains its known probability vector~$\vp_z$;
@@ -43,7 +43,7 @@ isotropic Gaussian prior
 \]
 with the same likelihood
 $y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw, \sigma^2)$.
-The posterior mean under this prior is the ridge solution
+The posterior mean under this prior is the ridge solution \YZ{cite prior work?}
 \[
 \hat{\vw}_{\mathrm{ridge}}(t)
 =
@@ -90,7 +90,7 @@ naturally as the context statistics underlying \texttt{M2}.
 %All posterior computations are performed in log-space to avoid numerical
 %underflow.  Specifically, we maintain unnormalised log-weights
 %$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
-%and normalise via the log-sum-exp operation:
+%and normalize via the log-sum-exp operation:
 %\[
 %\log \alpha_{t,k} = \ell_k^{(t)} - \log\!\Bigl(\sum_{k'} \exp(\ell_{k'}^{(t)})\Bigr).
 %\]

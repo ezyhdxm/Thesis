@@ -2,11 +2,13 @@
 \subsection{Long-context stability and decoupling \texttt{P0-P1}}
 \label{app:additive-separability}
 
-This subsection provides the empirical details behind the long-context properties \texttt{P0}--\texttt{P1}.
-We first present the residual variance ratio across context positions, showing that task identity and the current token account for most of the variance in hidden states (\Secref{app:residual-variance}).
-We then test whether the conditional mean decomposes additively via ANOVA\,/\,ANCOVA (\Secref{app:additive-sep-test}), and provide a complementary OLS probe decomposition for \texttt{E3} (\Secref{app:ols-probe-e3}).
+This subsection provides the empirical details behind the long-context properties \texttt{P0}--\texttt{P1}: we report the residual variance ratio across context positions (\Secref{app:residual-variance}), showing that task identity and the current token account for most of the variance in hidden states, and we test whether the conditional mean decomposes additively via ANOVA\,/\,ANCOVA (\Secref{app:additive-sep-test}).
 
 \subsubsection{Residual variance ratio}\label{app:residual-variance}
+
+We measure long-context stability (\texttt{P0}) and decoupling (\texttt{P1}) jointly through the residual variance ratio $\widehat{\mathrm{Var}}(\vh_t \mid z, s_t) / \widehat{\mathrm{Var}}(\vh_t)$, the fraction of hidden-state variance that is \emph{not} explained by the task identity $z$ together with the current token $s_t$.
+A small ratio at large $t$ indicates that the task and current token jointly account for almost all variation in $\vh_t$, which is the empirical content of \texttt{P0}--\texttt{P1}.
+This complements Table~\ref{tab:p0_p1_combined}(a) in the main text---which only reports the value at the last position---by displaying the full layer-by-layer trajectory across context positions for \texttt{E1}--\texttt{E3}.
 
 \begin{figure}[h]
 \centering
@@ -18,7 +20,7 @@ The ratio decreases as context grows (the model gradually infers the latent) and
 \label{fig:task_vector_r2}
 \end{figure}
 
-Figure~\ref{fig:task_vector_r2} reports the full residual-ratio curves across context positions; Table~\ref{tab:p0_p1_combined}(a) (main text) summarises the values at the last position.
+Figure~\ref{fig:task_vector_r2} reports the full residual-ratio curves across context positions; Table~\ref{tab:p0_p1_combined}(a) (main text) summarizes the values at the last position.
 
 \subsubsection{Testing additive separability}\label{app:additive-sep-test}
 

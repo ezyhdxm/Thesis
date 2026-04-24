@@ -1,8 +1,10 @@
 \subsection{Major/Minor Training Mixture}
 \label{app:training-mixture}
 
-We describe the training distribution used in the co-existing-modes experiments
-of \secref{sec:representation_geometry}.
+%\YZ{I think this section should go right before the detailed empirical evidence for two two inference modes, as the experiments are tailored to Section 6.}
+
+This subsection describes the major/minor task-mixture training distribution used throughout \Secref{app:two-modes-evidence} for the coexistence-of-modes experiments of \Secref{sec:two-modes} and \Secref{sec:representation_geometry}.
+The size $N_{\mathrm{minor}} = 2^m$ of the minor pool is the central experimental knob: small $m$ allows every task to be memorized (favoring \texttt{M1}), while large $m$ makes individual minor tasks unmemorizable and forces the model toward in-context generalization (favoring \texttt{M2}).
 
 \paragraph{Task pools.}
 Before training begins, two disjoint task pools are sampled once from the
@@ -39,13 +41,13 @@ $p_{\mathrm{minor}}/N_{\mathrm{min}} = 0.1/2^m$---vanishingly small for large $m
 At evaluation time, OOD tasks are sampled freshly from $\pi$, conditioned on
 being disjoint from both the major and minor training pools.  They are never seen
 during training and are not held fixed across evaluation calls.  This ensures
-that OOD performance reflects genuine out-of-distribution generalisation rather
-than minor-task memorisation.
+that OOD performance reflects genuine out-of-distribution generalization rather
+than minor-task memorization.
 
 \paragraph{Relation to task diversity.}
 When $m = 0$ the minor pool contains a single task, which the model can readily
-memorise; for small $m$ the model essentially extends task-retrieval behaviour to
+memorize; for small $m$ the model essentially extends task-retrieval behavior to
 the minor pool.  As $m$ grows, the per-task training weight $0.1/2^m$ becomes
-negligible and no individual minor task can be memorised, forcing the model to
-develop a context-based generalisation strategy.  The transition in representation
+negligible and no individual minor task can be memorized, forcing the model to
+develop a context-based generalization strategy.  The transition in representation
 geometry visible in Figure~\ref{fig:ood_r2_combined} reflects this shift.

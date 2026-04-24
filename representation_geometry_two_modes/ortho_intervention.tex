@@ -22,31 +22,31 @@ More details are discussed in Appendix~\ref{app:intervention_perlayer}.
 \paragraph{Orthogonal Subspace Intervention.}
 We next examine whether OOD in-context learning resides in directions orthogonal
 to the task subspace.
-Following Appendix~\ref{app:orth_ablation}, we optimise a low-rank subspace
+Following Appendix~\ref{app:orth_ablation}, we optimize a low-rank subspace
 $\hat{\mV}_\mathrm{opt}$ (rank varies per experiment; see Appendix~\ref{app:orth_ablation})
 lying in the orthogonal complement of both the task and token subspaces via
-gradient-based optimisation on OOD sequences to maximally disrupt minor-task
+gradient-based optimization on OOD sequences to maximally disrupt minor-task
 prediction, and apply the intervention
 $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$,
 shown in the right half of Table~\ref{tab:interventions}.
 As a control, we instead sample random directions of the same rank (without
-optimisation) from this orthogonal complement and apply the same intervention.
-The optimised directions induce large and selective increases in loss for OOD
+optimization) from this orthogonal complement and apply the same intervention.
+The optimized directions induce large and selective increases in loss for OOD
 tasks, approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$, while
 the major-task loss remains near zero across all layers and settings. 
 %We next ask whether OOD %and minor 
 %in-context learning resides in the orthogonal complement of the task subspace.
-%Following Appendix~\ref{app:orth_ablation}, we optimise directions
+%Following Appendix~\ref{app:orth_ablation}, we optimize directions
 %$\hat{\mV}_\mathrm{opt}$ orthogonal to both task and token subspace to maximally
 %disrupt minor prediction, and apply
 %$\vh \leftarrow \vh - \gamma\hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top\vh$
 %(right half of Table~\ref{tab:interventions}).
 %As a control, we repeat with random same-rank directions from
 %$\operatorname{col}(\mU_\perp)$.
-%The optimised directions produce large, selective loss increases for OOD tasks---approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$---while
+%The optimized directions produce large, selective loss increases for OOD tasks---approaching or exceeding $g_\mathrm{ood}$ and $g_\mathrm{min}$---while
 %major-task loss remains near zero across all layers and settings.
 %{\color{blue} The random baseline is an order of magnitude smaller, confirming the effect is
-%specific to the optimised subspace rather than a generic consequence of orthogonal projections. 
+%specific to the optimized subspace rather than a generic consequence of orthogonal projections. 
 %Appendix~\ref{app:orth_decomp} provides detailed investigation into what information the orthogonal directions encode. We found that the orthogonal directions mostly encode prediction information.} 
 \YZ{What is the rank of the orthogonal subspace. Say that the orthogonal subspace is discovered via XXX optimization which admits an interpretable structure using separately-held training samples (thus no overfitting).} 
 
@@ -54,7 +54,7 @@ the major-task loss remains near zero across all layers and settings.
 Linear probes fitted on separately-held samples show that
 $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes prediction-relevant context
 statistics with high held-out $R^2$ across layers, confirming the effect is not
-an artefact of overfitting.
+an artifact of overfitting.
 This suggests that the orthogonal complement stores a running predictive estimate
 that drives extrapolative task learning, consistent with the statistical induction
 head mechanism studied in \citet{edelman2024evolution}.
@@ -66,7 +66,7 @@ Full details are in Appendix~\ref{app:orth_decomp}.\YZ{Briefly explain. Either p
 %the task subspace $\operatorname{col}(\hat{\mTheta})$ causally supports
 %major-task inference and is causally irrelevant to OOD and minor-task performance,
 %while the orthogonal complement $\operatorname{col}(\mU_\perp)$ causally supports
-%OOD and minor-task generalisation and is irrelevant to major-task performance.
+%OOD and minor-task generalization and is irrelevant to major-task performance.
 %This causal double dissociation confirms the representational geometry identified
 %in %\secref{sec:representation_geometry} and provides a mechanistic account of how
 %the two inference modes co-exist without mutual interference.

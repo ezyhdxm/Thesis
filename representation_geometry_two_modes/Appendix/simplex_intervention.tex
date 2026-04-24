@@ -1,0 +1,52 @@
+\subsection{Simplex Intervention Details}
+\label{app:alpha_injection}
+
+This subsection details the simplex-intervention experiment of \Secref{sec:task-vec:interv}: at a chosen layer $\ell$ we replace the task-subspace component of the residual stream with an arbitrary point $\sum_k \alpha_{t,k}^{*}\hat{\vtheta}_k$ in the task-vector simplex (with $\valpha_t^{*}$ drawn from $\Delta^{K-1}$), leave the orthogonal complement untouched, and measure how closely the steered model's output matches the Bayesian mixture prediction that $\valpha_t^{*}$ dictates.
+The purpose is causal: the alignment between $\beta_{t,k}$ and $\alpha_{t,k}$ established by Property~\texttt{P3} (\Secref{sec:emp-task-vector}) is observational, and could in principle reflect a hard task-selection rule rather than a true continuous interpolation.
+The simplex steering, paired with the \emph{mode-output} baseline introduced below, addresses both points: it shows that the model's output tracks $\valpha_t^{*}$ throughout the simplex (not merely near vertices), supporting the main-text claim that the task-vector subspace is the variable through which the model interpolates between training tasks.
+%\YZ{Fix}
+Let
+\[
+\mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
+\]
+denote the orthogonal projector onto the task subspace, where $\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.  
+We substitute the task-subspace component with a target interpolation, replacing the model's original coefficients $\beta_{t,k}$ with coefficients $\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
+\[
+\vh_t^{(\ell),\mathrm{int}}
+=
+\hat{\vmu}_t
++ \sum_{k=1}^K \alpha_{t,k}^{*}\, \hat{\vtheta}_k
++ (\mI - \mP_{\mathrm{task}})\bigl(\vh_t^{(\ell)} - \hat{\vmu}_t\bigr).
+\]
+This steers the hidden representation to a chosen point in the task-vector simplex while leaving the orthogonal complement unchanged.  
+The model then completes the forward pass from layer~$\ell$ onward using the modified hidden state.
+
+\paragraph{\YZ{Comparing with an additional baseline: Mode-output}.}
+A central claim of \Secref{sec:task-vec:interv} is that task vectors implement a \emph{continuous interpolation} over tasks rather than a discrete selection of the most likely one.
+The natural alternative hypothesis is a \emph{hard-selection} (nearest-neighbour) mechanism: the model identifies the dominant task $k^{*} = \arg\max_k \alpha_{t,k}^{*}$ and predicts as if that task were certain.
+To rule this out, we compare simplex steering against a \emph{mode-output} baseline that realizes this hard-selection rule using the oracle Bayesian posterior over tasks. \YZ{Briefly state the conclusion, and how it strengthens our claim in the main text.}
+\emph{Across all three experiments, simplex steering tracks the target mixture uniformly across $\Delta^{K-1}$, while the mode baseline matches the model only near the vertices and degrades sharply in the interior.}
+This shows that task vectors cannot be reduced to a nearest-neighbour or hard-assignment mechanism, strengthening the main-text conclusion that they encode and combine task information continuously across the simplex.
+
+
+\paragraph{Mode-output baseline.}
+Given target coefficients $\valpha_t^{*}$, the dominant task is
+\[
+k^{*} \;=\; \arg\max_k \alpha_{t,k}^{*},
+\]
+and the mode-output prediction is the Bayesian-optimal next-token distribution under that single task, $\P(\cdot \mid Z = k^{*}, s)$.
+This baseline is computed entirely from the ground-truth generative model and does \emph{not} involve a forward pass through the trained model; as such, it provides the strongest realisation of the hard-selection alternative defined above and an upper bound on the performance any nearest-neighbour mechanism in task space could achieve.
+
+\paragraph{Empirical comparison.}
+Figure~\ref{fig:injection_simplex_compare} reports the prediction error (KL divergence or RMSE, depending on the experiment) of simplex steering and the mode-output baseline against the target mixture across $\Delta^{K-1}$ for \texttt{E1}--\texttt{E3}.
+Simplex steering attains uniformly low error throughout the simplex, including the interior region where multiple tasks contribute comparably and any hard-selection rule must discard substantial posterior mass.
+The mode baseline, by contrast, matches the target only near the vertices and degrades sharply toward the interior, with error growing roughly with the entropy of $\valpha_t^{*}$.
+This pattern is precisely what the interpolation hypothesis predicts and what the hard-selection hypothesis cannot accommodate.
+
+\begin{figure}[H] \centering 
+%\begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/coin_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/linear_mode_injection_compare.png} \end{subfigure} \begin{subfigure}{0.32\linewidth} \centering \includegraphics[width=\linewidth]{Figs/latent_mode_injection_compare.png} \end{subfigure} 
+\includegraphics[width=\linewidth]{Figs/mode_task_comparison_combined.png}
+\caption{\textbf{Simplex steering outperforms the mode-output baseline across the entire task simplex.}
+Each panel pair shows error (KL divergence or RMSE) under simplex steering (\emph{Steered}) and the mode-output baseline (\emph{Mode task $k^{*}$}) for \texttt{E1} (left), \texttt{E2} (middle), and \texttt{E3} (right).
+Simplex steering achieves uniformly low error throughout the simplex interior, whereas the mode baseline (which selects the pure-task output for the dominant task, and is equivalent to an idealised hard-selection task-vector injection) performs well only near the vertices and degrades in the interior, where task mixtures are more balanced.}
+\label{fig:injection_simplex_compare} \end{figure}

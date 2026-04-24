@@ -1,8 +1,13 @@
-\section{Proofs of property implications}
+\subsection{Proofs of property implications \YZ{Theoretical relationship between properties \texttt{P0}---\texttt{P3}}}
 \label{app:property-proofs}
 
-This appendix establishes the chain of implications among Properties~\texttt{P0}--\texttt{P3} stated in \Secref{sec:task-retrieval}.
-We show that \texttt{P3} $\Rightarrow$ \texttt{P2}, that \texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit, and that \texttt{P1} $\Rightarrow$ \texttt{P0}.
+This subsection establishes the implication chain among the four geometric properties \texttt{P0}--\texttt{P3} introduced in \Secref{sec:task_retrieval}: \YZ{Fix}
+\[
+\texttt{P3} \;\Rightarrow\; \texttt{P2}, \qquad
+\texttt{P3} \;\Rightarrow\; \texttt{P1}\ \text{in the long-context limit}, \qquad
+\texttt{P1} \;\Rightarrow\; \texttt{P0}.
+\]
+This justifies treating the empirical evidence for \texttt{P3} reported in \Secref{sec:emp-task-vector} as evidence for the weaker properties \texttt{P0}--\texttt{P2} as well.
 
 \begin{prop}[\texttt{P3} $\Rightarrow$ \texttt{P2}]
 \label{prop:p3-implies-p2}
@@ -16,7 +21,7 @@ This is precisely the simplex constraint required by \texttt{P2}.
 
 \begin{prop}[\texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit]
 \label{prop:p3-implies-p1}
-If \texttt{P3} holds and the latent-variable model is identifiable (i.e., the emission distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then \texttt{P1} holds in the limit $t \to \infty$.
+If \texttt{P3} holds and the latent-variable data generation is identifiable (i.e., the emission distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then \texttt{P1} holds in the limit $t \to \infty$.
 \end{prop}
 \begin{proof}
 Under identifiability, Bayesian posterior consistency guarantees that $\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$ denotes the true latent.

@@ -2,12 +2,11 @@
 \label{app:id-ood-loss}
 
 To complement the KL-based comparison in \Secref{sec:two-mode}, we also examine the training dynamics of in-distribution (ID) and out-of-distribution (OOD) loss.
-These plots provide a direct performance-based view of the same transition: as task diversity increases, the model enters a regime in which it obtains strong OOD performance even though its predictions are no longer best described by the exact Bayesian posterior over the full memorized task set.
+These plots provide a direct performance-based view of the same \texttt{M1}-to-\texttt{M2} transition: as task diversity increases, the model enters a regime in which it obtains strong OOD performance even though its predictions are no longer best described by \texttt{M1} (the exact Bayesian posterior over the memorized task set).
 
 Figure~\ref{fig:id_ood_loss_combined} reports ID and OOD loss curves for \texttt{E1}, \texttt{E2} and \texttt{E3}.
-The main qualitative pattern is that OOD loss remains low, or improves substantially during training, in the same region
-where the KL comparison favors the approximate solution. 
-This supports the interpretation that the approximate regime is not merely a worse fit to the exact Bayes baseline, but rather a distinct inference mode that supports effective OOD prediction.
+The main qualitative pattern is that OOD loss remains low, or improves substantially during training, in the same region where the KL comparison favors \texttt{M2}.
+This supports the interpretation that \texttt{M2} is not merely a worse fit to the \texttt{M1} baseline but a distinct inference mode that supports effective OOD prediction.
 
 \begin{figure}[h]
 \centering
@@ -31,6 +30,6 @@ This supports the interpretation that the approximate regime is not merely a wor
 \includegraphics[width=0.7\linewidth]{Figs/id_ood_loss_combined_c6.png}
 \caption{\textbf{Training dynamics of in-distribution and out-of-distribution loss.}
 Panels (top to bottom): \texttt{E1}, \texttt{E2}, \texttt{E3}. Each panel compares ID and OOD performance over training.
-Strong OOD performance in the later training regime of high task diversity is consistent with the emergence of the approximate, context-based solution discussed in the main text.}
+Strong OOD performance in the later training regime of high task diversity is consistent with the emergence of the extrapolative inference mode \texttt{M2} (cf.\ \Secref{sec:two-mode}). \YZ{Change to \texttt{M2} mode?}}
 \label{fig:id_ood_loss_combined}
 \end{figure}

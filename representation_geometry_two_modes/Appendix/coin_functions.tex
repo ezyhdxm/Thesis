@@ -42,14 +42,14 @@ Bayes' rule gives the posterior after $t$ tokens:
   = \frac{\pi_k \prod_{v} p_k(v)^{\,n_v^{(t)}}}
          {\sum_{j=1}^{K_{\mathrm{tot}}} \pi_j \prod_{v} p_j(v)^{\,n_v^{(t)}}}.
 \end{equation}
-Taking logarithms, the unnormalised log-posterior is
+Taking logarithms, the unnormalized log-posterior is
 \[
   \log \pi_k + \sum_{v=0}^{V-1} n_v^{(t)} \log p_k(v),
 \]
 so the posterior depends on the data only through the sufficient statistic
 $\vn^{(t)} = (n_0^{(t)}, \ldots, n_{V-1}^{(t)})$.
 In practice we compute~Eq.~\ref{eq:coin_posterior} incrementally via cumulative
-counts and log-sum-exp normalisation for numerical stability.
+counts and log-sum-exp normalization for numerical stability.
 
 \paragraph{Representation model.}
 We adopt the additive decomposition
@@ -105,12 +105,12 @@ and the normalized P1 variance
 Low values of $\widehat{\mathrm{P1Var}}(l,t)$ indicate that $\vh^{(l,b)}_{k,t}$
 is (nearly) determined by the pair $(k,x_t)$, consistent with~Eq.~\ref{eq:p1_limit}.
 
-\Figref{fig:p1_variance} shows $\widehat{\mathrm{P1Var}}(l,t)$ versus position~$t$ for layers $l \in \{2,3,4,5\}$, computed on a model trained with $K_{\mathrm{maj}} = 3$ major tasks and $K_{\mathrm{min}} = 8$ minor tasks ($k = 3$, so $n_{\mathrm{minor}} = 2^3$), using $B = 32$ batch samples per (task, token, position) triple. At all layers, the normalised P1~variance decreases with position, confirming that the residual~$\vepsilon$ diminishes as the model observes more tokens. Later layers exhibit lower P1~variance throughout, indicating that deeper representations more rapidly converge to a function of $(x_t, k)$ alone.
+\Figref{fig:p1_variance} shows $\widehat{\mathrm{P1Var}}(l,t)$ versus position~$t$ for layers $l \in \{2,3,4,5\}$, computed on a model trained with $K_{\mathrm{maj}} = 3$ major tasks and $K_{\mathrm{min}} = 8$ minor tasks ($k = 3$, so $n_{\mathrm{minor}} = 2^3$), using $B = 32$ batch samples per (task, token, position) triple. At all layers, the normalized P1~variance decreases with position, confirming that the residual~$\vepsilon$ diminishes as the model observes more tokens. Later layers exhibit lower P1~variance throughout, indicating that deeper representations more rapidly converge to a function of $(x_t, k)$ alone.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.65\textwidth]{Figs/p1_variance_coin_3.png}
-  \caption{Normalised P1 variance Eq.~\ref{eq:p1var_def} versus position $t$ for
+  \caption{Normalized P1 variance Eq.~\ref{eq:p1var_def} versus position $t$ for
   layers 2--5 when $K_{\text{min}} = 8$. The decrease toward zero supports (P1):
   residual variance diminishes as evidence accumulates, with deeper layers
   converging faster.}
@@ -176,7 +176,7 @@ representation converging toward the linear decomposition~Eq.~\ref{eq:linear_dec
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.65\textwidth]{Figs/p2_variance_coin_3.png}
-  \caption{Normalised task-centered variance~Eq.~\ref{eq:taskvar_def} versus
+  \caption{Normalized task-centered variance~Eq.~\ref{eq:taskvar_def} versus
   position~$t$ for layers 2--5 when $K_{\text{min}} = 8$. Deeper layers exhibit
   lower variance, supporting the linear task--token
   decomposition~Eq.~\ref{eq:linear_decomp}.}
@@ -259,7 +259,7 @@ This yields $N \times P$ training pairs $(\vh_{l,t},\, \vp^*_t)$.
 We fit
 $\hat{\vp}(Z \mid \vh) = \softmax(\mW \vh + \vb)$
 with $\mW \in \R^{K_{\mathrm{tot}} \times D}$, $\vb \in \R^{K_{\mathrm{tot}}}$,
-minimising the KL divergence
+minimizing the KL divergence
 \[
   \gL = \KL\bigl(\vp^* \,\|\, \hat{\vp}\bigr)
       = \sum_{k} p^*_k \log \frac{p^*_k}{\hat{p}_k}
@@ -423,7 +423,7 @@ signal to help disambiguate tasks.
 \end{figure}
 
 \paragraph{Posterior-plane trajectory projection.}
-To visualise how the model's internal representation of task identity evolves
+To visualize how the model's internal representation of task identity evolves
 over a sequence, we project hidden-state trajectories onto a two-dimensional
 plane derived from the posterior--hidden linear fit.
 
@@ -432,7 +432,7 @@ From the reverse linear probe (fitted in major mode at late positions
 $t \in \{100, \ldots, 127\}$), we obtain the weight matrix
 $\mW \in \R^{K_{\mathrm{maj}} \times D}$ mapping the major-task posterior
 to hidden space.
-We define the final task vectors as the centred rows
+We define the final task vectors as the centered rows
 $\bm{\tau}_j = \mW_j - \bar{\mW}$,
 $j \in \{1, \ldots, K_{\mathrm{maj}}\}$,
 where $\bar{\mW} = \frac{1}{K_{\mathrm{maj}}}\sum_j \mW_j$,
@@ -463,7 +463,7 @@ We evaluate at layer~4 with $B = 64$ batch samples per task.
 \Figref{fig:traj_proj} shows two settings.
 In the first ($k = -1$, no minor tasks, panel~a), we generate $32$ OOD tasks
 (fresh Dirichlet draws).
-The three major-task trajectories (blue shades) start near the centre and
+The three major-task trajectories (blue shades) start near the center and
 converge cleanly to their respective reference stars, with $R^2$ values
 growing from~${\sim}0.66$ to~${\sim}0.96$ along the trajectory.
 The OOD trajectories (red, dashed) fan out across the interior of the
@@ -478,7 +478,7 @@ The major-task trajectories still converge to their reference stars, but the
 $R^2$ values are markedly lower (${\sim}0.03$--$0.14$), indicating that the
 posterior plane explains only a small fraction of the hidden-state variance.
 The OOD (red) and minor (green, dotted) trajectories cluster tightly in the
-centre of the simplex rather than spreading toward individual corners.
+center of the simplex rather than spreading toward individual corners.
 This reflects the richer task structure: with 2048~minor tasks the model's
 representation encodes a high-dimensional posterior that cannot be well
 approximated by a 3-dimensional major-task plane.
@@ -582,7 +582,7 @@ This is a \emph{misspecified} Bayesian inference: the likelihood model assumes
 the data come from one of the major tasks, but the true generating distribution
 $\vp_{\mathrm{ood}}$ lies outside this family.
 Consequently the posterior need not concentrate on a single task;
-it can oscillate as the observed token counts happen to favour different
+it can oscillate as the observed token counts happen to favor different
 major tasks at different positions.
 
 The projected coefficients track this uncertainty:
@@ -626,7 +626,7 @@ we evaluate two complementary projection bases at each training checkpoint and
 each layer.
 
 \emph{Two projection bases.}
-The \emph{major basis} consists of the centred rows of $\mW$ from the reverse
+The \emph{major basis} consists of the centered rows of $\mW$ from the reverse
 linear probe (re-fitted at each checkpoint, since the model's representations
 evolve during training), defining the $K_{\mathrm{maj}}$-dimensional posterior
 subspace.
@@ -685,7 +685,7 @@ settles near~$0.55$.
 
 \emph{OOD loss} (panel~e).
 The OOD next-token prediction loss decreases monotonically with~$k$: models
-trained with more minor tasks achieve better OOD generalisation
+trained with more minor tasks achieve better OOD generalization
 (${\sim}1.81$ for $k = 12$ vs.\ ${\sim}1.97$ for $k = 4$), confirming that
 exposure to a richer task pool during training improves out-of-distribution
 performance.

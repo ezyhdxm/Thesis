@@ -3,15 +3,13 @@
 
 How can a model infer \(\vz' \notin \gZ\) from context and achieve OOD generalization? One possibility is that it applies Eq.~(\ref{eq:bayes}) with a uniform prior over the full latent space \(\gZ\) rather than only the training support, extrapolating beyond seen latents. We call this the \textbf{extrapolative task-learning mode} (\texttt{M2}).
 
-In our experiments, \texttt{M2} relies on context statistics---the empirical unigram (\texttt{E1}), ridge solution (\texttt{E2}), and empirical bigram (\texttt{E3})---rather than memorized task vectors (Appendix~\ref{app:approx-posterior}).
+In our experiments, \texttt{M2} relies on context statistics---the empirical unigram (\texttt{E1}), ridge solution (\texttt{E2}), and empirical bigram (\texttt{E3})---rather than memorized task vectors (\Secref{app:approx-posterior}).
 %The key question is whether such extrapolation can be implemented using only the task-vector subspace as in \texttt{M1}. 
 The key question is whether such extrapolative inference behavior is enabled by a different geometry compared with \texttt{M1}. 
 %Empirically, \texttt{M2} is carried by nearly orthogonal subspaces to the task-vector subspace (Sec.~\ref{sec:two-modes}).
 %Empirically, \texttt{M2} is carried by hidden-state directions nearly orthogonal to the task-vector subspace (Sec.~\ref{sec:two-modes}). 
 %We give a quantitative reason:
-We give a theoretical result: whenever the latent dimensions $d_0$ required for OOD prediction map is higher than the task-vector subspace dimension $k_\star$, 
-%a model with a regular decoder cannot implement \texttt{M2} while keeping its representation arbitrarily close to the task-vector subspace.
-a model approximately implementing \texttt{M2} cannot confine its representations  close to the task-vector subspace.
+We give a theoretical result: when the OOD prediction map has intrinsic dimension $d_0 > k_\star$, where $k_\star$ is the task-vector subspace dimension, a model implementing \texttt{M2} cannot confine its representations to the task-vector subspace.
 Sec.~\ref{sec:two-modes} will show a stronger empirical result: \texttt{M2} is implemented by a nearly orthogonal subspace.
 
 %Roughly speaking, if $\gZ$ has a high dimension, then the task-vector subspace does not have enough capacity to operate \texttt{M2}.
@@ -36,7 +34,7 @@ and the shifted task subspace
 $
 \calS:=\vnu_{a_\star}+\calT.
 $
-Let \(d_0\) denote the latent degrees of freedom that affect \(\vp(\vz)\) near some \(\vz_0\in\operatorname{int}(\gZ)\).
+Let \(d_0\) denote the latent degrees of freedom that affect \(\vp(\vz)\) near some \(\vz_0\in\operatorname{int}(\gZ)\). \YZ{change}
 %and
 %$
 %\varepsilon_U:=\inf_{\vz\in U} \inf_{\vc \in \calS} \|\vmu_\star(\vz)-\vc\|_2
@@ -85,10 +83,6 @@ and \(\{\vmu_\star(\vz):\vz\in U\}\) is bounded. Then there exist local constant
 \]
 \end{thm}
 
-See Appendix~\ref{sec:simplex-packing-obstruction} for the formal theorem and %proof %(Theorem~\ref{thm:finite-context-packing-clean}); Corollary~\ref{cor:task-distance-lower-formal} therein is the precise restatement of Theorem~\ref{thm:task-distance-lower} above. 
-Appendix~\ref{app:variance-capture-rate} for more discussion.
-The dependence on the dimension decays exponentially in \(d_0/k_\star\). If \(d_0 \gg k_\star\), the model cannot implement \texttt{M2} accurately while staying close to $\calS$. 
-Smoother decoding (smaller \(L\)) forces a larger deviation from \(\calS\). 
-This result confirms that implementing \texttt{M2} with a sufficiently smooth internal-external mapping requires components outside the task-vector subspace. 
-%It turns out that empirically, a model uses a near-orthogonal subspace to implement \texttt{M2}; see Sec.~\ref{sec:two-modes}.
-This provides a theoretical basis for a model to use near-orthogonal subspaces for representing \texttt{M2}.
+See \Secref{sec:simplex-packing-obstruction} for the formal theorem. % and %proof %(Theorem~\ref{thm:finite-context-packing-clean}); Corollary~\ref{cor:task-distance-lower-formal} therein is the precise restatement of Theorem~\ref{thm:task-distance-lower} above. 
+%Appendix~\ref{app:variance-capture-rate} for more discussion.
+The bound decays exponentially in \(d_0/k_\star\), so when \(d_0 \gg k_\star\) the model cannot implement \texttt{M2} accurately while staying close to $\calS$; smoother decoding (smaller \(L\)) forces a larger deviation. This provides a theoretical basis for a model to use near-orthogonal subspaces for representing \texttt{M2}.
