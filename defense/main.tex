@@ -1205,11 +1205,11 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
   % Extracted task vector
   \node[font=\small\bfseries\color{BrownTOL},
         draw=BrownTOL, fill=BrownTOL!20, rounded corners=2pt,
-        inner xsep=4pt, inner ysep=2pt] (theta) at (3.0, 1.30) {$\vtheta$};
+        inner xsep=4pt, inner ysep=2pt] (theta) at (3.0, 1.30) {$\hat\vtheta$};
   \draw[tarr] (al.east) -- (theta.west);
 
   \node[font=\scriptsize\bfseries\color{BlueTOL}, anchor=north]
-    at (0,-1.30) {(a) Extract $\vtheta$};
+    at (0,-1.30) {(a) Extract $\hat\vtheta$};
 
   % ===== Panel (b) — Patch (visible on slide 4+) =====
   \begin{scope}[visible on=<4->]
@@ -1244,7 +1244,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
     (bL.north) -- (yel.south);
 
   \node[font=\scriptsize\bfseries\color{BrownTOL}, anchor=north]
-    at (\bx,-1.30) {(b) Patch $\vtheta$};
+    at (\bx,-1.30) {(b) Patch $\hat\vtheta$};
   \end{scope}
 
 \end{tikzpicture}%
@@ -1257,7 +1257,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
         inner xsep=6pt, inner ysep=4pt,
         text width=\dimexpr\linewidth-12pt\relax,
         align=left, font=\footnotesize] (boxa) {
-    \textbf{(a) Extract $\vtheta$}
+    \textbf{(a) Extract $\hat\vtheta$}
 
     Demonstrations induce a middle-layer hidden direction that identifies the task.
   };
@@ -1271,7 +1271,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
         inner xsep=6pt, inner ysep=4pt,
         text width=\dimexpr\linewidth-12pt\relax,
         align=left, font=\footnotesize] (boxb) {
-    \textbf{(b) Patch $\vtheta$}
+    \textbf{(b) Patch $\hat\vtheta$}
 
     Injecting that direction alone retrieves the color task and yields ``Yellow.''
   };
@@ -1290,7 +1290,7 @@ The model hedges across many plausible tasks --- industrial, culinary, evolution
         inner xsep=4pt, inner ysep=4pt, text width=0.96\textwidth, font=\small] (anova) {
     By the Markov property, $\Pr(s_{t+1}\mid z, s_{\le t})$ depends on the
     history only through $(z, s_t)$ $\;\Rightarrow\;$
-    \textbf{two-way ANOVA decomposition} of $\vh_t$ by task $z{=}k$ and
+    \textbf{two-way ANOVA decomposition} of $\vh_t$ by task $z{=}k$ ($\gZ_{\mathrm{train}} = [K]$) and
     token $s_t{=}a$. For large~$t$:
     \vspace{-0.2em}
     \[
@@ -1393,8 +1393,8 @@ Two steps from the ANOVA decomposition.}
   \textbf{\color{BrownTOL}Project onto simplex}
   \par\vspace{4pt}
   \centerline{$\displaystyle
-    \boldsymbol{\beta}_t \;=\; \arg\min_{\lambda \in \Delta^{K-1}}
-    \bigl\| \vh_t - \boldsymbol{\mu}_t - {\textstyle\sum_k}\lambda_k\,\hat{\vtheta}_k \bigr\|^2
+    \hat{\boldsymbol{\beta}}_t \;=\; \arg\min_{\lambda \in \Delta^{K-1}}
+    \bigl\| \vh_t - \hat{\boldsymbol{\mu}}_t - {\textstyle\sum_k}\lambda_k\,\hat{\vtheta}_k \bigr\|^2
   $}
   \par\vspace{6pt}
   {\scriptsize Closest non-negative convex combination of $\{\hat{\vtheta}_k\}$ to the centered $\vh_t$.}
@@ -1426,10 +1426,9 @@ $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$, derived analytically from the data-g
       text width=\dimexpr0.95\textwidth-16pt\relax, align=left,
       font=\scriptsize] (setup) {%
 \textbf{\color{BrownTOL}Setup}\;
-\texttt{E3} (Markov chains), training pool $\gZ_{\mathrm{train}}{=}\{1,2,3\}$ ($K{=}3$ tasks).\;
-For \textbf{each evaluation sequence}: fix the ground-truth task $z{=}1\in\gZ_{\mathrm{train}}$ and draw
-$s_{1:T}\!\sim\!\mP_1$; at every prefix length $t$, extract $\vh_t$ from the trained transformer and compute $\boldsymbol{\beta}_t$ via the two steps above.\;
-Aggregate over $1024$ sequences.};
+(1) \texttt{E3} Markov chains with training pool $\gZ_{\mathrm{train}}{=}\{1,2,3\}$ ($K{=}3$ tasks).\;
+(2) For evaluation, fix latent task $z{=}1\in\gZ_{\mathrm{train}}$ and draw $s_{1:T}\!\sim\!\mP_1$.\;
+(3) At each position $t$, extract $\vh_t$ from the trained transformer and compute $\hat{\boldsymbol{\beta}}_t$ via the two steps above.};
 \end{tikzpicture}
 \end{center}
 
@@ -1489,11 +1488,9 @@ the \emph{true generative distribution on}~$z$ as the prior.
 \onslide<4->{%
 \begin{alertblock}{From \texttt{M1} to \texttt{M2}: controlled by task diversity~$K$}
 {\footnotesize
-For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs
-retrieval (\Mone); as $K$ grows, knowing every task individually becomes
-infeasible and the model must switch to \Mtwo.\;
-This $\Mone\leftrightarrow\Mtwo$ \textbf{phase transition} is observed
-empirically across all three experiments along the (training step,~$K$) plane.}
+(1) For small $K$, the model memorizes $\gZ_{\mathrm{train}}$ and performs retrieval (\Mone).\;
+(2) As $K$ grows, knowing every task individually becomes infeasible and the model must switch to \Mtwo.\;
+(3) This $\Mone\leftrightarrow\Mtwo$ \textbf{phase transition} is observed empirically across all three experiments along the (training step,~$K$) plane.}
 \end{alertblock}}
 
 \onslide<5->{%
@@ -1504,7 +1501,7 @@ empirically across all three experiments along the (training step,~$K$) plane.}
       rounded corners=4pt, inner xsep=10pt, inner ysep=5pt,
       text width=\dimexpr0.95\textwidth-20pt\relax, align=left,
       font=\footnotesize] {%
-\textbf{\color{BlueTOL}Goal of the rest of this chapter}\;
+\textbf{\color{BlueTOL}Goal for the rest of the talk}\;
 Understand the \textbf{geometric relation between \Mone and \Mtwo} inside the model's representation space. Whether \Mtwo is implemented in a similar way to \Mone or in a different way};
 \end{tikzpicture}
 \end{center}}
@@ -1616,7 +1613,7 @@ This setting lets us ask how these two inference modes are related geometrically
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
   \item<2-> \textbf{Vertices} ($\star$): task vectors $\hat{\vtheta}_k$ of the $3$ \emph{majority} tasks (\emph{E2:} $3$ training weights $\vw_k$;\, \emph{Qwen2.5-7B:} en$\to$fr, antonyms, present$\to$past). Span $\mathcal{S}=\mathrm{span}\{\hat{\vtheta}_k\}$ shown as a dashed simplex.
   \item<3-> \textbf{Project} the hidden representation at each position onto $\mathcal{S}$ by unconstrained least squares\, $\Rightarrow\, \boldsymbol{\beta}_t \in \R^{K}$.
-  \item<4-> \textbf{Trace} $\boldsymbol{\beta}_t$ across context length $t$; marker size $\propto R^2$ (portion of $\bar{\vh}_t^{(k)}$ inside $\mathcal{S}$).
+  \item<4-> \textbf{Trace} $\boldsymbol{\beta}_t$ at selected positions across context length $t$.
 \end{itemize}
 }
 \end{beamercolorbox}}%
@@ -1628,8 +1625,8 @@ This setting lets us ask how these two inference modes are related geometrically
 \textbf{Majority tasks (\Mone)}
 \begin{itemize}\setlength\itemsep{5pt}\setlength\topsep{2pt}\setlength\parskip{0pt}
   \item<5-> Blue paths start near the centroid (uniform prior) and walk steadily toward the true task vertex as $t$ grows.
-  \item<6-> Marker size grows with $R^2$, climbing to $\approx 0.6$ by the end of the context\, $\Rightarrow\,$ a substantial portion of $\bar{\vh}_t^{(k)}$ lives inside $S$.
-  \item<7-> Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
+  \item<6-> Mirrors Bayesian inference under \Mone: $\boldsymbol{\beta}_t$ tracks the posterior $\alpha_{t,k}$ collapsing onto the true task.
+  \item<7-> Marker size grows with $R^2$ (the portion of $\bar{\vh}_t^{(k)}$ inside $\mathcal{S}$), climbing to $\approx 0.6$ by the end of the context.
 \end{itemize}
 }
 \end{beamercolorbox}}%
@@ -1690,7 +1687,7 @@ $\displaystyle \vmu_\star(z)\;:=\;\lim_{t\to\infty}\E\left[\vh_t \,\big|\, z,\,a
 
 \smallskip
 \textbf{Under mild regularity on the decoder $\hat \vp$}
-{\scriptsize\textcolor{BlueTOL!60}{(Lipschitz \& bounded; decoding error $\delta$; latent rank $d_0:=\operatorname{rank}\nabla_z\vp(z_0)$)}},
+{\scriptsize\textcolor{BlueTOL!60}{($L$-Lipschitz \& bounded; decoding error $\delta$; latent rank $d_0:=\operatorname{rank}\nabla_z\vp(z_0)$)}},
 a packing argument gives, for any subspace $\mathcal{S}$ with $\dim\mathcal{S}=k_\star$:
 \pause
 
@@ -1884,8 +1881,8 @@ Not full orthogonality, but a \textbf{partial theoretical answer} that mirrors t
 \setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
 \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=1.1ex,leftskip=1ex,rightskip=1ex]{block body alerted}
 {\footnotesize \textbf{\color{TealTOL!75!black}Connecting thread:}\;
-the same Part~I concepts --- \emph{subspaces, projections, orthogonality, phase transitions} ---
-form the analysis backbone for nonlinear representations in Part~II.}
+Across both parts, latent statistical structure becomes geometric structure in representations:
+linear embeddings make this analyzable exactly, while transformer hidden states reveal the same principle through task subspaces, projections, and phase transitions.}
 \end{beamercolorbox}}}
 
 % Final card: elegant centered TikZ node — restrained, not shouty.
