@@ -47,7 +47,7 @@ Writing $L = \exp\{-b^2/(2\sigma^2)\}\E_{\vtheta\sim\Unif(b\bbS^{k-1})}\exp\{\si
 \begin{equation*}
 \E_0 L^2 = \E_{\vv,\tilde\vv\sim\Unif(\bbS^{k-1})}\exp\{b^2\vv^\top\tilde\vv/\sigma^2\}.
 \end{equation*}
-Setting $\vx=\sqrt k\vv$, Theorem~3.4.6 of \cite{vershynin2018HDP} shows $\vx$ is sub-Gaussian with constant norm, so for any fixed $\tilde\vv\in\bbS^{k-1}$ the sub-Gaussian MGF bound gives $\E\exp\{b^2\vx^\top\tilde\vv/(\sqrt k\sigma^2)\} \le \exp\{Cb^4/(k\sigma^4)\}$, completing the proof.
+Setting $\vx=\sqrt k\vv$, Theorem~3.4.6 of \cite{vershynin2018high} shows $\vx$ is sub-Gaussian with constant norm, so for any fixed $\tilde\vv\in\bbS^{k-1}$ the sub-Gaussian MGF bound gives $\E\exp\{b^2\vx^\top\tilde\vv/(\sqrt k\sigma^2)\} \le \exp\{Cb^4/(k\sigma^4)\}$, completing the proof.
 \end{proof}
 
 \begin{lemma} \label{lem:likelihood:second-moment:beta}
@@ -63,7 +63,7 @@ Let $f_i$ be the probability density of $\vy$ under hypothesis $H_i$ for $i=0,1$
 \end{lemma}
 \begin{proof}
 The same Fubini/Gaussian-MGF computation as in the proof of Lemma~\ref{lem:likelihood:second-moment} reduces $\E_0 L^2$ to $\E_{\vtheta,\tilde\vtheta\sim\beta\Unif(\{\pm 1\}^k)}\exp\{\vtheta^\top\tilde\vtheta/\sigma^2\}$.
-By Lemma~3.4.2 of \cite{vershynin2018HDP}, $\vtheta$ is sub-Gaussian with norm $\lesssim\beta$, so $\vtheta^\top\tilde\vtheta$ is sub-Gaussian with norm $\lesssim\beta^2\sqrt k$ (conditional on $\tilde\vtheta$), giving $\E_0 L^2 \le \exp(C\beta^4 k/\sigma^4)$.
+By Lemma~3.4.2 of \cite{vershynin2018high}, $\vtheta$ is sub-Gaussian with norm $\lesssim\beta$, so $\vtheta^\top\tilde\vtheta$ is sub-Gaussian with norm $\lesssim\beta^2\sqrt k$ (conditional on $\tilde\vtheta$), giving $\E_0 L^2 \le \exp(C\beta^4 k/\sigma^4)$.
 \end{proof}
 
 \begin{lemma}\label{lem:minimax:risk}
@@ -133,11 +133,11 @@ Letting $\mu_k = \E(k-1)$ and splitting on $\{k-1\le\log n\}$, $\{\log n < k-1 \
 \E e^{a/k} \le e^a P_1 + e^{a/(1+\log n)} P_2 + e^{a/((1-\delta)\mu_k+1)},
 \end{equation}
 where $P_1 = \Pr(k-1\le\log n)$ and $P_2 = \Pr(k-1\le(1-\delta)\mu_k)$.
-For $X = \sum_{j\ne i}\eta_j \sim \Binom(n-1, m'/n)$, Chernoff's large-deviation bound \citep[Theorem~2.3.1]{vershynin2018HDP} gives, for $n$ large enough so that $n-1-\log n > en/3$,
+For $X = \sum_{j\ne i}\eta_j \sim \Binom(n-1, m'/n)$, Chernoff's large-deviation bound \citep[Theorem~2.3.1]{vershynin2018high} gives, for $n$ large enough so that $n-1-\log n > en/3$,
 \begin{equation*}
 P_1 = \Pr(X\ge n-1-\log n) \le \left(\tfrac{3m'}{n}\right)^{2n/3} = \exp\{-\tfrac{2n}{3}\log(n/(3m'))\}.
 \end{equation*}
-Since $k-1\sim\Binom(n-1, 1-m'/n)$, Chernoff's small-deviation bound \citep[Exercise~2.3.5]{vershynin2018HDP} yields $P_2 \le \exp(-\delta^2 n/6)$ under $m' < n/3$.
+Since $k-1\sim\Binom(n-1, 1-m'/n)$, Chernoff's small-deviation bound \citep[Exercise~2.3.5]{vershynin2018high} yields $P_2 \le \exp(-\delta^2 n/6)$ under $m' < n/3$.
 Substituting into Equation~\eqref{eq:exp-expect-upper-1} with $\delta=1/2$ and absorbing constants gives the claim.
 \end{proof}
 

@@ -5,8 +5,8 @@ complementary vantage points: fine-grained spectral estimation theory for
 single observations (Chapters~2 and~3), joint estimation across multiple
 related datasets (Chapter~4), and the empirical geometry of learned
 representations in deep models (Chapter~5).
-Across these settings---from symmetric spiked matrices to transformer
-hidden states---what unites the analyses is a focus on the embedding's
+Across these settings, from symmetric spiked matrices to transformer
+hidden states, what unites the analyses is a focus on the embedding's
 fine-grained structure: coordinate-level errors, the separability
 of shared from localized components, and the faithfulness of learned
 directions all determine what can be reliably recovered, compared,
@@ -25,8 +25,8 @@ itself as an architecture-agnostic analysis object whose geometry
 supplies a common analytical vocabulary.
 
 \paragraph{Coherence as a recurring barrier.}
-The role of coherence---the extent to which latent directions
-concentrate on a small subset of coordinates---is a unifying concern
+The role of coherence, the extent to which latent directions
+concentrate on a small subset of coordinates, is a unifying concern
 across the linear chapters.
 In Chapter~2, coherence limits the spectral estimator but can be
 overcome algorithmically; below BBP, it becomes a genuine statistical
@@ -40,18 +40,18 @@ from the shared structure.
 
 \paragraph{Instance diversity changes the regime, not just the rate.}
 A recurring finding is that having access to several related
-instances of latent structure---repeated observations of the same network in Chapter~4, many distinct tasks drawn from a common prior in Chapter~5---can change what is statistically achievable, not merely how precisely it is achieved.
+instances of latent structure, such as repeated observations of the same network in Chapter~4 or many distinct tasks drawn from a common prior in Chapter~5, can change what is statistically achievable, not merely how precisely it is achieved.
 In Chapter~4, a second treatment observation eliminates a distributional assumption that is provably necessary in the single-observation case.
-In Chapter~5, task diversity---the number of training latents---governs a qualitative phase transition between inference modes: at low diversity the model memorizes individual tasks, while at high diversity it develops
+In Chapter~5, task diversity, the number of training latents, governs a qualitative phase transition between inference modes: at low diversity the model memorizes individual tasks, while at high diversity it develops
 a complementary extrapolative mode operating in a near-orthogonal subspace.
 In both cases, related-but-distinct instances of shared structure do not merely sharpen existing estimates but enable estimation or inference modes that a single instance cannot support.
 
 \paragraph{The embedding as a unified analysis object.}
 A recurring observation is that the embedding can be treated as a single analysis object, whether produced by a spectral decomposition of a noisy matrix or by the hidden-state pipeline of a trained transformer.
-A small geometric vocabulary---subspaces, projections, separability, the identification of specific directions---supplies a common analytical lens.
+A small geometric vocabulary, including subspaces, projections, separability, and the identification of specific directions, supplies a common analytical lens.
 This lens is largely agnostic to the system that generated the embedding: in the linear setting it is sharpened by perturbation bounds, minimax risk, and coherence conditions; in the nonlinear setting it appears empirically through task-vector subspaces, orthogonal inference modes, and direction-level interventions.
 The point is not that the two settings are formally equivalent; making any such correspondence precise remains open.
-But the same geometric questions---which directions are reliably identified, when can two components be separated, how is structure distributed across coordinates---are well posed and admit meaningful answers in both.
+But the same geometric questions, namely which directions are reliably identified, when can two components be separated, and how is structure distributed across coordinates, are well posed and admit meaningful answers in both.
 
 % ===================================================================
 \section{Future Directions}
@@ -64,29 +64,29 @@ research, organized below by the linear and nonlinear settings.
 
 \paragraph{Closing the gap in fine-grained spectral estimation.}
 The logarithmic factors separating the upper bounds of Chapters~2 and~3 from the corresponding minimax lower bounds may be removable through more refined analysis.
-The current results also rely on technical assumptions---such as the symmetry of the noise distribution in Chapter~3---and exhibit suboptimal dependence on auxiliary parameters including the condition number $\kappa$ and the eigengap.
+The current results also rely on technical assumptions, such as the symmetry of the noise distribution in Chapter~3, and exhibit suboptimal dependence on auxiliary parameters including the condition number $\kappa$ and the eigengap.
 A promising avenue for sharpening these bounds is to move beyond the Neumann expansion and matrix-moment machinery used in Chapter~3 and instead work with the resolvent directly, leveraging leave-one-out techniques unique to resolvent analysis to obtain tighter coordinate-level control.
-The present analysis also assumes independent noise entries; extending it to noise matrices with structured dependence---row-wise correlations, sparse dependency graphs, or temporal correlations---would substantially broaden its applicability.
+The present analysis also assumes independent noise entries; extending it to noise matrices with structured dependence, such as row-wise correlations, sparse dependency graphs, or temporal correlations, would substantially broaden its applicability.
 
 \paragraph{The below-BBP, high-coherence regime.}
 The joint role of signal strength and coherence in fine-grained
 eigenvector estimation is now largely understood in two regimes: above the BBP threshold, where the two-phase algorithm of Chapter~2 and the concentration machinery of Chapter~3 yield coherence-free $\ell_\infty$ and $\ell_{2,\infty}$ rates; and below BBP under low coherence, where the classical spectral estimator is essentially rate-optimal.
 The remaining open case is below BBP under high coherence.
 Chapter~2 derives an improved minimax lower bound in this regime via a new metric entropy bound for the coherence-constrained Stiefel manifold, removing the spurious $\sqrt{r/n}$ floor of the classical lower bound; however, no matching upper bound is currently available.
-Closing this gap---and determining whether the improved rate can be attained by any polynomial-time estimator---would complete the picture of how signal strength and coherence jointly govern fine-grained recovery.
+Closing this gap, and determining whether the improved rate can be attained by any polynomial-time estimator, would complete the picture of how signal strength and coherence jointly govern fine-grained recovery.
 
 \paragraph{Generalizations to richer linear models.}
-A natural question is whether the coherence-correction methods developed in Chapters~2 and~3 carry over to estimation problems beyond the basic signal-plus-noise model---for example, principal component analysis with structured covariance, or time-series factor models, where fine-grained perturbation bounds are needed but the
+A natural question is whether the coherence-correction methods developed in Chapters~2 and~3 carry over to estimation problems beyond the basic signal-plus-noise model, for example principal component analysis with structured covariance or time-series factor models, where fine-grained perturbation bounds are needed but the
 noise and signal structure are substantially more involved.
-The multiple-network model of Chapter~4 is also deliberately simple, with a clean control--treatment split and independent observations within each group; extending the framework to richer generative models---time-series networks, multilayer networks with shared latent dynamics, or hierarchical designs---would substantially broaden its scope and bring it closer to the kinds of multi-network data encountered in neuroscience and the social sciences.
+The multiple-network model of Chapter~4 is also deliberately simple, with a clean control--treatment split and independent observations within each group; extending the framework to richer generative models, such as time-series networks, multilayer networks with shared latent dynamics, or hierarchical designs, would substantially broaden its scope and bring it closer to the kinds of multi-network data encountered in neuroscience and the social sciences.
 
 \paragraph{Distributional limits of fine-grained estimation.}
 Chapters~2 and~3 establish point-estimation guarantees, but downstream
 tasks such as hypothesis testing and confidence-interval construction
 require distributional characterizations of the estimation error.
 Deriving entry-level central limit theorems for the debiased estimators
-introduced in Chapters~2 and~4---and quantifying the rate at which the
-normal approximation takes hold---would enable valid statistical
+introduced in Chapters~2 and~4, and quantifying the rate at which the
+normal approximation takes hold, would enable valid statistical
 inference on individual eigenvector entries and network effects.
 
 \subsection{Nonlinear embedding}
@@ -101,7 +101,7 @@ Third, can the phase transition between inference modes
 \paragraph{Context compression and the limits of transformer memory.}
 A lesson from the hidden-state analysis of Chapter~5 is that transformers do not always compress their input context into compact internal representations.
 This is a practically consequential observation: compressing long contexts is increasingly central to modern large language models, where the cost of attending to ever-longer sequences has motivated alternative architectures based on recurrent and state-space mechanisms~\citep{gu2022efficiently,peng2023rwkv,gu2023mamba}.
-The non-Markovian Dyck experiment of Section~\ref{sec:ch5:dyck} provides a useful microcosm for studying this issue: rather than performing a genuine context summary---for instance, by tracking the running counts of open and closed parentheses---the transformer appears to memorize entire input sequences in a brute-force manner, consistent with broader theoretical limitations identified for self-attention on formal languages~\citep{hahn2020theoretical}.
+The non-Markovian Dyck experiment of Section~\ref{sec:ch5:dyck} provides a useful microcosm for studying this issue: rather than performing a genuine context summary, for instance by tracking the running counts of open and closed parentheses, the transformer appears to memorize entire input sequences in a brute-force manner, consistent with broader theoretical limitations identified for self-attention on formal languages~\citep{hahn2020theoretical}.
 A natural future direction is to use synthetic non-Markovian tasks of this kind to characterize when and how transformers acquire compact context-summarization mechanisms, and whether the recurrent or state-space architectures now being incorporated into large language models develop qualitatively different latent geometries that better support such summarization.
 
 \paragraph{Connecting linear and nonlinear latent geometry.}

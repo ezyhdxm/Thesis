@@ -31,7 +31,7 @@ This motivates two central questions: \textit{How do hidden states summarize con
 \centering
 \imgalt[width=0.88\linewidth]%
   {chapters/figs/ch5/overview_diagram.pdf}%
-  {Schematic diagram of the chapter's setup. Left: an unobserved latent $z$, drawn from a Dirichlet prior, parameterizes a per-task token distribution that generates training sequences (illustrated with the rolling biased dice experiment). Middle: a transformer trained on the resulting mixture forms task vectors in an intermediate-layer hidden state, organizing distinct latents along distinct directions in the task-vector subspace. Right: two near-orthogonal subspaces---a task-vector subspace supporting Bayesian retrieval of training tasks and a complementary subspace supporting extrapolative generalization to out-of-distribution latents---together determine the model's inference mode.}
+  {Schematic diagram of the chapter's setup. Left: an unobserved latent $z$, drawn from a Dirichlet prior, parameterizes a per-task token distribution that generates training sequences (illustrated with the rolling biased dice experiment). Middle: a transformer trained on the resulting mixture forms task vectors in an intermediate-layer hidden state, organizing distinct latents along distinct directions in the task-vector subspace. Right: two near-orthogonal subspaces, a task-vector subspace supporting Bayesian retrieval of training tasks and a complementary subspace supporting extrapolative generalization to out-of-distribution latents, together determine the model's inference mode.}
 \caption{\textbf{Connections between data distribution and representation
 geometry.}
 The diagram illustrates the synthetic \emph{rolling biased dice} experiment
@@ -45,7 +45,7 @@ model's inference mode and generalization behavior.}
 
 To investigate these questions, %TODO: "these external behaviors" suggests that you were just talking about external behaviors, but you were just talking about... hidden representations? maybe you mean "To understand the the behavior of in-context learning models" or something like that?
 %HY: changed "To understand these external behaviors" to "To investigate these questions" so that the antecedent is the two italicized questions immediately above, rather than the external behaviors mentioned a paragraph earlier.
-researchers have analyzed internal representations, broadly centering on the idea of the \textit{linear representation hypothesis} (LRH) \citep{mikolov-etal-2013-linguistic, mikolov2013distributed, parklinear}, which posits that hidden states encode concepts as linear subspaces. 
+researchers have analyzed internal representations, broadly centering on the idea of the \textit{linear representation hypothesis} (LRH) \citep{mikolov-etal-2013-linguistic, mikolov2013distributed, park2024linear}, which posits that hidden states encode concepts as linear subspaces. 
 For example, \cite{hendel2023context} discovered that in ICL, LLMs use in-context examples internally to form task-encoding vectors, commonly called \textit{task vectors}. 
 Concretely, given a prompt 
 $$
@@ -58,7 +58,7 @@ Internally, the hidden state at an intermediate transformer layer of the LLM %TO
 contains a task-specific component $\vtheta_f$ that steers the model toward the correct continuation.
 
 \paragraph{Rigorous foundations for representation geometry.} While prior work on internal representations provides valuable insights \citep{geva2021transformer, bricken2023monosemanticity}, the mechanistic analysis is often model-dependent and its applicability is rarely verified.
-For example, various notions of task vectors are proposed \citep{hendel2023context, toddfunction, merullo2024languagemodelsimplementsimple}, sometimes leading to competing interpretations.
+For example, various notions of task vectors are proposed \citep{hendel2023context, todd2024function, merullo2024languagemodelsimplementsimple}, sometimes leading to competing interpretations.
 A central missing piece is a rigorous analysis of the data distribution and the resulting representation geometry, which is often absent in the mechanistic analysis of pretrained LLMs.
 Due to this gap, %TODO: word choice. "detachment" usually means like a person is distant from something or that two things have been unlinked. Maybe you mean a "gap" or "Due to these competing frameworks" or something like that? 
 %HY: changed ``detachment'' to ``gap''
@@ -94,7 +94,7 @@ Each informs our analysis, yet none on its own connects the data distribution to
 This is the gap this chapter aims to fill.
 
 \paragraph{Task vectors in language models.}
-Task vectors have emerged as a prominent paradigm for explaining how language models extract task information from context and use it to steer subsequent predictions. However, where such vectors should be obtained from, and which internal activations truly constitute task vectors, remains underexplored and still somewhat controversial in the literature. Existing work typically extracts task vectors using heuristic procedures such as dummy task prompts \citep{hendel2023context}, averaging across multiple task prompts\citep{toddfunction}, or opaque optimization-based selection\citep{li2024incontextlearningstatevector}, and does so from sources including intermediate ICL hidden states \citep{liu2024incontextvectorsmakingcontext}, attention-head outputs \citep{yin2025attention}, and MLP activations \citep{merullo2024languagemodelsimplementsimple}. However, these construction procedures are largely ad hoc: candidate vectors are typically selected from a small set of layers or components and validated mainly by intervention outcomes, rather than derived from a principled characterization of the underlying data distribution or representation geometry.
+Task vectors have emerged as a prominent paradigm for explaining how language models extract task information from context and use it to steer subsequent predictions. However, where such vectors should be obtained from, and which internal activations truly constitute task vectors, remains underexplored and still somewhat controversial in the literature. Existing work typically extracts task vectors using heuristic procedures such as dummy task prompts \citep{hendel2023context}, averaging across multiple task prompts\citep{todd2024function}, or opaque optimization-based selection\citep{li2024incontextlearningstatevector}, and does so from sources including intermediate ICL hidden states \citep{liu2024incontextvectorsmakingcontext}, attention-head outputs \citep{yin2025attention}, and MLP activations \citep{merullo2024languagemodelsimplementsimple}. However, these construction procedures are largely ad hoc: candidate vectors are typically selected from a small set of layers or components and validated mainly by intervention outcomes, rather than derived from a principled characterization of the underlying data distribution or representation geometry.
 
 \paragraph{Bayesian inference and out-of-distribution generalization.}
 Empirical studies have observed that transformers can operate in two distinct
@@ -177,7 +177,9 @@ Section~\ref{sec:ch5:dyck}), the model has
 For \texttt{E2}, following \citet{akyurek2022learning}, we increase to 16
 layers with all other hyperparameters unchanged.
 All models are trained autoregressively with AdamW~\citep{loshchilov2018decoupled}
-for 30k steps with linear warmup followed by triangle decay.
+using experiment-specific schedules: \texttt{E1}, \texttt{E2}, and \texttt{E3}
+use 30k training steps with linear warmup followed by triangle decay, while
+\texttt{E4} uses the separate planted-Dyck schedule described in the appendix.
 Full hyperparameter details are provided in Section~\ref{app:ch5:hyperparams}.
 
 % ---------------------------------------------------------------------------
@@ -218,9 +220,13 @@ retrieval succeeds.
 \paragraph{P0.~Long-context stability.}
 The residual in Eq.~\eqref{eq:ch5:cell-means} vanishes asymptotically:
 $\E\|\boldsymbol{\varepsilon}_t\|^2 \to 0$ as $t \to \infty$. %TODO: as I mentioned in notes on your slides, it's worth making this more precise.
-%HY: reverted to the original inline form per request; the displayed-equation rewrite (with explicit joint expectation under $\pi_{\mathrm{train}} \otimes p_z$ and $L^2$ phrasing) is left for a future pass.
-In other words, the hidden state becomes a deterministic function of $(z, s_t)$,
-meaning the model has successfully summarized the context.
+%HY: add a sentence explain the idea behind the limit. 
+This mirrors Bayesian posterior concentration over the finite training tasks:
+as the context length grows, uncertainty about the underlying task vanishes, and the hidden state should converge to a deterministic vector determined by the
+task and current token.
+In this sense, the model has successfully summarized the context.
+This stability is also what makes task-vector extraction meaningful: without it, averaging hidden states at long context would not isolate a persistent task-dependent direction.
+The non-Markovian example in Section~\ref{sec:ch5:dyck} illustrates this failure mode.
 
 \paragraph{P1.~Long-context decoupling.}
 Given \texttt{P0}, we can further ask how the cell means $\vmu_{t,k,a}$ are
@@ -342,7 +348,7 @@ Concretely, the explicit \texttt{M2} predictors derived in
 Section~\ref{app:ch5:approx-posterior} are the smoothed empirical unigram
 in \texttt{E1}, the ridge solution in \texttt{E2}, and the smoothed
 empirical bigram in \texttt{E3}. %TODO: I substantially rewrote this previous sentence. Please verify that it still communitcates your intended meaning.
-%HY: verified against the closed-form derivations in Section~\ref{app:ch5:approx-posterior}: the M2 posterior predictive is exactly $(n_a(t)+\alpha)/(t+V\alpha)$ for E1, the ridge regressor $(\mX^\top\mX+\tau^2\mI)^{-1}\mX^\top\vy$ for E2, and $(N_{ab}(t)+\alpha)/(N_{a\cdot}(t)+V\alpha)$ for E3. Added the qualifier ``smoothed'' for E1 and E3 since the Dirichlet-prior pseudocount $\alpha$ regularises the raw empirical estimator. Meaning is preserved: M2 is implementable from context statistics without storing task-specific vectors.
+%HY: verified.
 Since \texttt{M2} does not leverage memorized knowledge, its long-context
 convergence is slower than that of \texttt{M1}.
 
@@ -371,8 +377,7 @@ $\mathcal{S} := \vnu_{a_\star} + \mathcal{T}$ be the shifted task subspace.
 Fix $a_\star \in \gV$ and $z_0 \in \operatorname{int}(\gZ)$.
 Assume \texttt{P0} and denote the limit cell mean
 $\vmu_\star(z) := \lim_{t \to \infty} \vmu_{t,z,a_\star}$.
-Let $d_0$ denote the latent degrees of freedom that affect
-$\Pr(\cdot \mid z, a_\star)$ near $z_0$.
+Let $d_0$ be the local intrinsic dimension of $\Pr(\cdot \mid z, a_\star)$ at $z_0$ in the interior of $\gZ$, defined as the rank of its Jacobian at $z_0$.
 
 \begin{theorem}[Distance to task subspace lower bound; informal]%
 \label{thm:ch5:simplex-escape}
@@ -490,7 +495,7 @@ and validating~\texttt{P1}.
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Hidden-state variance decomposition at the final context position.
+\caption[Hidden-state variance decomposition at the final context position]{Hidden-state variance decomposition at the final context position.
 \textit{(a)}~Residual variance ratio
 $\mathrm{SS}_{\mathrm{within}}/\mathrm{SS}_{\mathrm{total}}$: unexplained
 variance; lower is better.
@@ -535,7 +540,7 @@ $\beta_{t,k} \ge 0$, $\sum_k \beta_{t,k} = 1$
 Across all three experiments, $R^2$ is close to~1 in most layers and positions.
 Late layers of \texttt{E2} and \texttt{E3}, however, develop task-specific token
 encodings (large $\eta^2_{\mathrm{interaction}}$ in
-Table~\ref{tab:ch5:p0-p1-combined}(b)), causing $R^2$ to degrade---for instance,
+Table~\ref{tab:ch5:p0-p1-combined}(b)), causing $R^2$ to degrade; for instance,
 plateauing at 0.60 and 0.52 in the last two layers of \texttt{E3}.
 Section~\ref{app:ch5:ols-probe} provides a finer-grained variance decomposition
 showing that the unique contribution of task identity peaks at the middle layer
@@ -939,8 +944,8 @@ be verified, not as architectural guarantees.
 % ---------------------------------------------------------------------------
 
 \paragraph{Connection to the dissertation's latent-geometry theme.}
-The core concepts of this chapter---low-dimensional embeddings, subspace
-structure, orthogonality, and phase transitions---are shared with
+The core concepts of this chapter, including low-dimensional embeddings, subspace
+structure, orthogonality, and phase transitions, are shared with
 Chapters~2--4, though the objects they describe are qualitatively different.
 In the linear setting, latent positions are fixed vectors whose pairwise
 inner products determine observed data; here, task vectors are learned
@@ -954,8 +959,8 @@ grows (Figure~\ref{fig:ch5:kl-transition}) is an analogue of the
 signal-detection thresholds studied in Chapters~2 and~3: in both cases, a
 qualitative change in a statistical parameter triggers a discrete shift in
 the structure that can be recovered.
-The common thread is that latent geometry---whether estimated via spectral
-methods or learned by a neural network---organizes itself into
+The common thread is that latent geometry, whether estimated via spectral
+methods or learned by a neural network, organizes itself into
 low-dimensional subspaces whose arrangement governs what information is
 recoverable.
 

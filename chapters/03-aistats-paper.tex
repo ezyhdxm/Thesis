@@ -81,7 +81,7 @@ susceptible to noise.
 \begin{remark}
   \label{rem:ch3:coh-def}
   We remind the reader of an alternative incoherence definition
-  \citep{candes2012exact}:
+  \citep{candes2009exact}:
   \[
     \mu = \frac{n}{r}\|\mUstar\|_{2,\infty}^2 \in [1, n/r],
   \]
@@ -193,7 +193,7 @@ suppress this dependence for brevity.
 \begin{remark} \label{rem:ch3:assump}
 Conditions~\ref{assump:center}--\ref{assump:mag} follow
 \citet{chen2021asymmetry} and are standard in the literature
-\citep{cheng2021tackling,zhou2023deflated}.
+\citep{cheng2021tackling,zhou2025deflated}.
 The symmetry condition~\ref{assump:symm} simplifies the moment structure 
 used in Theorem~\ref{thm:ch3:moment} and Lemma~\ref{lem:ch3:catalan}.
 We expect similar results to hold without Condition~\ref{assump:symm}, 
@@ -320,11 +320,14 @@ large $n$,
   \E\bigl(\vx^\top\mH^k\vy - \E\,\vx^\top\mH^k\vy\bigr)^p
   &\;\lesssim\;
   2^{(k+1)p}(kp)^{kp}\,p\,(\|\vx\|_\infty\|\vy\|_\infty)^p \\
-  &\quad\times \max\!\left\{
-    \left(\frac{\sigma^2 n}{kp}\right)^{\!kp/2}
-    \left(\frac{\|\vx\|_0\|\vy\|_0}{n}\right)^{\!p/2}\!,\;
-    L^{(p-2)k}\!\left(\frac{\sigma^2 n}{kp}\right)^{\!k}
-    \frac{\|\vx\|_0\|\vy\|_0}{n}
+  &\quad\times
+  \max\!\left\{
+  \begin{aligned}
+    &\left(\frac{\sigma^2 n}{kp}\right)^{\!kp/2}
+      \left(\frac{\|\vx\|_0\|\vy\|_0}{n}\right)^{\!p/2}\!,\\
+    &L^{(p-2)k}\!\left(\frac{\sigma^2 n}{kp}\right)^{\!k}
+      \frac{\|\vx\|_0\|\vy\|_0}{n}
+  \end{aligned}
   \right\},
 \end{aligned}
 \end{equation}
@@ -540,7 +543,7 @@ The main challenge is the bias $\E\vx^\top\mW^k\vy$, which dominates
 the deviation term and arises primarily from the diagonal of $\mW^k$
 (cf.\ Equation~\eqref{eq:ch3:poff-zero}).
 Higher-order diagonal deletion, a standard technique for $k = 2$
-\citep{zhang2022heteroskedastic,zhou2023deflated,xie2024biascorrected},
+\citep{zhang2022heteroskedastic,zhou2025deflated,xie2024bias},
 or bias estimation via Equation~\eqref{eq:ch3:iid-mean} under i.i.d.\
 entries, are natural reduction strategies.
 \end{remark}
@@ -812,7 +815,7 @@ Equation~\eqref{eq:ch3:eigenvalue}.
   \centering
   \imgalt[width=0.6\linewidth]{aistats2025/figs/ev_gauss.png}%
     {Log-log line plot of eigenvalue estimation error versus dimension n under heteroscedastic Gaussian noise. Four colored lines represent coherence levels from O(1) to O(n). All lines remain flat in the range 0.6 to 0.8, demonstrating no coherence dependence. Shaded bands show 95 percent bootstrap confidence intervals.}
-  \caption{Eigenvalue estimation error by the sample eigenvalue of $\mM$ as
+  \caption[Eigenvalue estimation error by the sample eigenvalue of $\mM$]{Eigenvalue estimation error by the sample eigenvalue of $\mM$ as
   a function of $n$. Different colors represent different levels of coherence
   $\mu_0 \in \{O(1), O(n^{1/4}), O(n^{1/2}), O(n)\}$. Each point represents
   the average error over $300$ independent trials. Shaded bands indicate

@@ -35,7 +35,7 @@ Baik--Ben Arous--P\'{e}ch\'{e} (BBP) threshold, and shows that coherence is a ge
 
 The entrywise and row-wise behavior of the spectral estimator has attracted
 considerable attention
-\citep{fan2018ell_,cape2019two-to-infinity,lei2019unified,abbe2020entrywise,agterberg2022estimating,bhardwaj2024matrix}.
+\citep{fan2018ell_,cape2019two-to-infinity,lei2019unified,abbe2020entrywise,agterberg2024estimating,bhardwaj2024matrix}.
 Estimation error bounds in $\ell_\infty$ or $\ell_{2,\infty}$ distance matter
 whenever the coordinates of the estimated eigenspace carry scientific meaning in
 their own right, as in network embedding
@@ -164,7 +164,7 @@ intrinsic dependence on $\mu$, which becomes especially pronounced when
 $\mu$ is large and $|\lambdastar| = \Theta(\sigma\sqrt{n\log n})$.
 Large $\mu$ means that $\vustar$ concentrates on a small subset of
 coordinates, so the bulk of the signal in $\mMstar$ is supported on a
-correspondingly small block of rows and columns---a structural property
+correspondingly small block of rows and columns, a structural property
 defined relative to the standard basis.
 The spectral estimator cannot leverage this structure because it is
 orthogonally invariant: replacing $\mM$ with $\mO\mM\mO^\top$ for any
@@ -209,7 +209,7 @@ problems, including sparse PCA \citep{cai2013sparse,vu2013minimax}, matrix
 denoising \citep{cai2018rate-optimal}, and linear functions of eigenvectors
 \citep{li2021minimax,cheng2021tackling}.
 Far fewer papers have considered lower bounds directly under 
-$d_{2,\infty}$ \citep{cai2021subspace,agterberg2022estimating},
+$d_{2,\infty}$ \citep{cai2021subspace,agterberg2024estimating},
 and these are derived via the trivial inequality
 \begin{equation}
   \dtti{\mUhat}{\mUstar}
@@ -710,8 +710,8 @@ $\sqrt{r/n}$ uniformly over $\bbKrmu$ when $\mu = \omega(1)$.
 The lower bound holds for $|\lambdastar| \leq c\sigma\sqrt{n}$, i.e., below
 the BBP threshold. This regime is not well studied, since the BBP transition
 implies that spectral methods fail; other algorithms might in principle
-achieve the lower bound---for example, signal detection is possible if
-additional structure is present \citep{ahmed2020fundamental}---but any such
+achieve the lower bound, for example, signal detection is possible if
+additional structure is present \citep{ahmed2020fundamental}, but any such
 algorithm is likely to be computationally expensive, given the general belief
 that no polynomial-time algorithm can succeed when $|\lambdastar| \leq \sigma\sqrt{n}$
 \citep{krzakala2016mutual,banks2018information}. We leave further exploration
@@ -744,7 +744,7 @@ We observe $\mM = \mMstar + \mW = \lambdastar\vustar{\vustar}^\top + \mW$ and
 wish to recover $\vustar \in \bbS^{n-1}$. We take $\lambdastar = \sqrt{n\log n}$
 in all experiments, matching the rate in Remark~\ref{rem:ch2:lambda}, and
 $\sigma^2 = 1$. The entries of $\mW$ are drawn from one of three
-distributions---Gaussian, Rademacher, or Laplace---all scaled to variance
+distributions, Gaussian, Rademacher, or Laplace, all scaled to variance
 one. We set a random entry of $\vustar$ to $a \in \{0.3, 0.55, 0.8\}$ and
 generate the remaining entries by one of two schemes:
 \begin{enumerate}
@@ -871,8 +871,8 @@ spiked Wigner model under sub-Gaussian noise. The central findings are:
     BBP phase transition forces $\dinf{\vu}{\vustar} \gtrsim
     \sigma^2\sqrt{n\mu}/|\lambdastar|^2$ almost surely for the worst-case
     signal direction.
-  \item A two-phase algorithm---spectral initialization followed by a
-    column-sum refinement over a data-driven large-entry subset---eliminates
+  \item A two-phase algorithm, spectral initialization followed by a
+    column-sum refinement over a data-driven large-entry subset, eliminates
     coherence dependence entirely in the above-BBP regime, achieving the
     minimax-optimal rate $\sigma(\log n)^{5/2}/|\lambdastar|$.
   \item In the below-BBP regime, a new metric entropy bound for $\bbKrmu$
@@ -900,7 +900,7 @@ variances: observed entries carry noise of variance $\sigma^2$, while
 missing entries contribute zero.
 Community detection in weighted networks similarly produces entry-varying
 noise variances.
-The natural question---whether coherence dependence can be reduced or
-eliminated when entry variances differ---motivates Chapter~\ref{ch:aistats},
+The natural question, whether coherence dependence can be reduced or
+eliminated when entry variances differ, motivates Chapter~\ref{ch:aistats},
 which develops a general concentration inequality under heteroscedastic noise
 and uses it to obtain improved eigenvector and eigenvalue perturbation bounds.

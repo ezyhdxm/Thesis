@@ -33,6 +33,7 @@
 \doublespacing
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -529,7 +530,7 @@ dissertation develops fine-grained theory, estimation, and
 interpretation for latent space embeddings along three lines.
 
 The first concerns entrywise recovery from a single noisy matrix.
-A recurring obstacle is coherence---the extent to which eigenvectors concentrate on a small set of entries. 
+A recurring obstacle is coherence, the extent to which eigenvectors concentrate on a small set of entries.
 The classical spectral estimator carries an intrinsic coherence-dependent error bound.
 On the upper-bound side, new concentration inequalities for bilinear forms of powers of
 heteroscedastic noise matrices identify precisely when standard
@@ -541,9 +542,9 @@ low-signal regime.
 
 The second concerns multiple symmetric weighted networks across
 groups or conditions, each modeled as a shared low-rank structure
-plus a node-sparse, condition-specific perturbation. A three-stage procedure---spectral initialization,
+plus a node-sparse, condition-specific perturbation. A three-stage procedure, spectral initialization,
 semidefinite programming for support recovery, and debiased
-refinement---attains minimax-optimal rates for both entrywise
+refinement, attains minimax-optimal rates for both entrywise
 estimation of the shared signal and detection of node-level
 perturbations. Multiple observations confer a qualitative benefit
 beyond variance reduction: paired treatment observations remove the
@@ -583,6 +584,7 @@ admits fine-grained statistical characterization.
 \input{chapters/04-multiple-networks}
 
 \chapter{Latent Tasks and Hidden-State Geometry: How Transformers Infer Tasks from Context}
+\label{ch:task-vectors}
 \input{chapters/05-task-vectors}
 
 \chapter{Conclusion and Future Work}
@@ -590,13 +592,13 @@ admits fine-grained statistical characterization.
 
 \appendix
 
-\chapter{Supplementary Material for Chapter 2}
+\chapter{Supplementary Material for Chapter~\ref{ch:neurips}}
 \input{chapters/appendix-neurips}
 
-\chapter{Proofs and Supplementary Material for Chapter 4}
+\chapter{Proofs and Supplementary Material for Chapter~\ref{ch:multinet}}
 \input{chapters/appendix-networks}
 
-\chapter{Supplementary Material for Chapter 5}
+\chapter{Supplementary Material for Chapter~\ref{ch:task-vectors}}
 \input{chapters/appendix-task-vectors}
 
 \singlespacing
