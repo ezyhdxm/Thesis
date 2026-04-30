@@ -355,7 +355,7 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 \begin{minipage}[t][5.3cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
 {\footnotesize
 \textbf{Signal:} $\mMstar = \lstar\,\vustar{\vustar}^\top$ (rank-1).\; \\
-\textbf{Noise:} $\mH_{ij}$ symmetric and ind subgaussian, var $\sigma^2$.\;\\
+\textbf{Noise:} $\mW$ symmetric and ind.~subgaussian, var $\sigma^2$.\;\\
 \textbf{BBP Threshold:} $|\lstar|\!\approx\!\sigma\sqrt{n}$.} %TODO: pause here to explain BBP.
 
 \smallskip
@@ -389,9 +389,8 @@ Downstream tasks---perfect clustering, entrywise confidence intervals, multiple 
 \onslide<4->{%
 \begin{alertblock}{Heteroscedastic noise {\scriptsize\citep{yan2025improved}}}
 \begin{minipage}[t][5.3cm][t]{\dimexpr\linewidth-1.5ex\relax}\sloppy\emergencystretch=1em
-{\footnotesize Independent $\mH_{ij}$;\;
-$\sigma^2\!=\!\max\operatorname{Var}(\mH_{ij})$,\;
-$L\!=\!\max|\mH_{ij}|$.}
+{\footnotesize \textbf{Noise:} Independent $\mH$;\\
+$$\sigma^2\!=\!\max_{1\leq i,j \leq n}\operatorname{Var}(H_{ij}), \quad L\!=\!\max_{1\leq i,j \leq n}|H_{ij}|.$$}
 
 \vspace{1.5em}
 {\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Key tool: resolvent concentration}}}
@@ -410,7 +409,7 @@ $L\!=\!\max|\mH_{ij}|$.}
 \vspace{-1.0em}}
 
 \smallskip
-{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Consequence}}\;\;sharp $\ell_{2\to\infty}$ eigenvector bounds with explicit, near-optimal $(\sigma,L,\mu)$-dependence.}
+{\footnotesize\textcolor{BrownTOL}{$\blacktriangleright$ \textbf{Consequence:}}\;\;sharp $\ell_{2\to\infty}$ eigenvector bounds with explicit, near-optimal $(\sigma,L,\mu)$-dependence.}
 \end{minipage}
 \end{alertblock}}
 
@@ -838,9 +837,9 @@ In each setting, the sequence distribution $\Pr(s_{1:T})$ is specified by a \emp
 
 \begin{exampleblock}{Pretraining data from a latent task}
 {\small
-\textbf{Once:} draw a fixed task pool
+\textbf{Once:} draw a fixed set of latent variables
 $\gZ_{\mathrm{train}} := \{z_1,\dots,z_K\}$ with
-$z_k \overset{\text{iid}}{\sim} \Pr_z$.
+$z_k \overset{\text{iid}}{\sim} \Pr_z$; write $\gZ_{\mathrm{train}}=[K]$.
 
 \smallskip
 \textbf{Each sequence:} sample $z \sim \mathrm{Unif}(\gZ_{\mathrm{train}})$,
@@ -858,7 +857,7 @@ $s_t \sim \Pr(\,\cdot \mid s_{<t}, z)$.
   text width=0.56\textwidth, align=left,
   minimum height=1.35cm] (e2) {%
 {\bfseries\color{BlueTOL}\texttt{E2}\;---\;linear regression}\par\smallskip
-\textbf{Once:}\; $\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.\par\smallskip
+\textbf{Once:}\; $\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,I)$.\par\smallskip
 \textbf{Each seq.:}\; $\vw \sim \mathrm{Unif}(\gZ_{\mathrm{train}})$,\; then
 $y_t = \vx_t^\top \vw + \varepsilon_t$.};}
 \end{center}
@@ -919,7 +918,7 @@ $};}
   rounded corners=3pt, inner xsep=6pt, inner ysep=4pt,
   text width=\dimexpr\linewidth-12pt\relax, align=left,
   minimum height=1.4cm] (a1) {%
-{\bfseries\color{BlueTOL}Averaged over\,:} latent task $z$ and the sequence
+{\bfseries\color{BlueTOL}Averaged over:} latent task $z$ and the sequence
 $s_{1:T}$ --- the full data-generating process.};}
 
 \column{0.49\textwidth}
@@ -927,7 +926,7 @@ $s_{1:T}$ --- the full data-generating process.};}
   rounded corners=3pt, inner xsep=6pt, inner ysep=4pt,
   text width=\dimexpr\linewidth-12pt\relax, align=left,
   minimum height=1.4cm] (a2) {%
-{\bfseries\color{BrownTOL}Per-token loss\,:} generic loss comparing the
+{\bfseries\color{BrownTOL}Per-token loss:} generic loss comparing the
 transformer's next-token prediction with the realized token $s_t$.};}
 \end{columns}}
 \end{alertblock}}
@@ -935,13 +934,10 @@ transformer's next-token prediction with the realized token $s_t$.};}
 \only<4>{%
 {\setbeamercolor{block title alerted}{fg=white, bg=BrownTOL}%
 \setbeamercolor{block body alerted}{fg=BlueTOL, bg=BrownTOL!6}%
-\begin{alertblock}{Training $\Psi$ via online mini-batch gradient descent}
-\vspace{2pt}
 {\footnotesize
-% --- Objective banner: target population loss to minimize ---
 \begin{center}
 \tikz[baseline=(obj.base)]{\node[fill=white, draw=BrownTOL!50, line width=0.5pt,
-  rounded corners=3pt, inner xsep=8pt, inner ysep=4pt] (obj) {%
+  rounded corners=3pt, inner xsep=8pt, inner ysep=3pt] (obj) {%
 $\displaystyle\textbf{Goal:}\;\;
   \min_{\Psi}\; L(\Psi),\qquad
   L(\Psi)
@@ -949,7 +945,21 @@ $\displaystyle\textbf{Goal:}\;\;
   \mathrm{loss}(\hat q_t, s_t)\right]$};}
 \end{center}
 
-\vspace{2pt}
+\vspace{-2pt}
+
+\begin{alertblock}{Training $\Psi$ via online mini-batch gradient descent}
+\vspace{0pt}
+
+% --- Initialization banner: replaces the old in-block goal card ---
+{\centering
+\tikz[baseline=(init.base)]{\node[fill=TealTOL!10, draw=TealTOL!60, line width=0.5pt,
+  rounded corners=3pt, inner xsep=7pt, inner ysep=5pt,
+  text width=0.62\textwidth, align=left] (init) {%
+{\bfseries\color{TealTOL!75!black}\textcircled{\scriptsize 0}\;Initialize}\;
+Draw $\gZ_{\mathrm{train}}$ and initialize transformer weights $\Psi \leftarrow \Psi_0$.};}
+\par}
+
+\vspace{4pt}
 
 % --- Two-step procedure laid out as a left/right card pair (height-aligned) ---
 \begin{columns}[T,onlytextwidth]
@@ -958,7 +968,7 @@ $\displaystyle\textbf{Goal:}\;\;
   rounded corners=3pt, inner xsep=7pt, inner ysep=5pt] (s1) {%
 \begin{minipage}[t][2.55cm][t]{\dimexpr\linewidth-14pt\relax}
 {\bfseries\color{BlueTOL}\textcircled{\scriptsize 1}\;Sample a fresh mini-batch}\par\smallskip
-Draw $B$ sequences $\{s_{1:T}^{(b)}\}_{b=1}^{B}$ from the recipe above and form
+Draw $B$ sequences $\{s_{1:T}^{(b)}\}_{b=1}^{B}$ from the DGP and form
 the empirical loss\par\smallskip
 \centerline{$\displaystyle
   \hat q_t^{(b)}
@@ -997,9 +1007,8 @@ At each iteration, take a step\par\smallskip
 with step size $\eta>0$,\; until convergence.
 \end{minipage}};}
 \end{columns}
-}
 \end{alertblock}}
-}%
+}}%
 \only<5>{%
 {\setbeamercolor{block body alerted}{fg=BlueTOL, bg=TealTOL!10}%
 \setbeamercolor{block title alerted}{fg=white, bg=TealTOL}%
@@ -1008,7 +1017,7 @@ with step size $\eta>0$,\; until convergence.
 \textbf{\color{TealTOL}Why we like this setup}\;
 The \textbf{Bayes-optimal next-token predictor}
 \[
-  \Pr(s_{T+1} \mid s_{1:T},\, z)
+  \Pr(s_{T+1} \mid s_{1:T})
 \]
 \vspace{-1.4em}
 
@@ -1034,9 +1043,10 @@ Two natural priors on $z$ $\Rightarrow$ two Bayesian solutions $\Rightarrow$ two
 \begin{exampleblock}{Pretraining data generation (recap)}
 {\footnotesize
 Pool $\gZ_{\mathrm{train}} = \{\vw_1,\dots,\vw_K\}$ with
-$\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,\tau^2 I)$.
+$\vw_k \overset{\text{iid}}{\sim} \mathcal{N}(\boldsymbol{0},\,I)$.
 Each sequence samples $\vw \sim \mathrm{Uniform}(\gZ_{\mathrm{train}})$ and generates
-$(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon_t)$ for $t = 1,\dots,T$.
+$(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon_t)$ with
+$\varepsilon_t \sim \mathcal{N}(0,\sigma^2)$ for $t = 1,\dots,T$.
 }
 \end{exampleblock}}%
 \only<3>{%
@@ -1047,7 +1057,7 @@ $(\vx_t,\, y_t = \vx_t^\top \vw + \varepsilon_t)$ for $t = 1,\dots,T$.
 Prior literature reveals that the model implements these two modes \citep{raventos2023pretraining,lu2025asymptotic}. 
 \begin{enumerate}\setlength\itemsep{1pt}\setlength\topsep{0pt}
   \item How are they implemented in the hidden representation $\vh_t$?
-  \item How do the two modes \emph{relate} geometrically?
+  \item How do the two modes relate geometrically?
 \end{enumerate}
 }
 \end{alertblock}}}%
@@ -1085,13 +1095,12 @@ $\Pr(\vw) = \tfrac{1}{K}\textstyle\sum_{k=1}^{K}\delta_{\vw_k}$.
 \begin{block}{Mode \texttt{M2} --- Extrapolative task learning}
 {\footnotesize
 \textbf{Prior = generative distribution} (continuous):
-$\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\tau^2 \mI)$ on $\R^{D}$.
+$\Pr(\vw) = \mathcal{N}(\boldsymbol{0},\,\mI)$ on $\R^{D}$.
 
 \textbf{Bayes-optimal estimator} = \textbf{ridge regression estimator}:
 \vspace{-0.2em}
 \[
-  \hat\vw_T = (\mX_T^{\!\top}\mX_T + \lambda \mI)^{-1}\mX_T^{\!\top}\vy_T,
-  \;\; \lambda = \tfrac{\sigma^2}{\tau^2}.
+  \hat\vw_T = (\mX_T^{\!\top}\mX_T + \sigma^2 \mI)^{-1}\mX_T^{\!\top}\vy_T.
 \]
 \vspace*{1.7em}
 
@@ -1446,7 +1455,7 @@ $\alpha_{t,k} = \Pr(z{=}k \mid s_{\le t})$, derived analytically from the data-g
 {\scriptsize\textbf{\color{BlueTOL}Reading the plot:}\;
 One panel per task $k\in\{1,2,3\}$ vs.\ prefix length $t$. \,
 {\color{BlueTOL}\textbf{- - -}}\;$\alpha_k{=}\Pr(z{=}k\mid s_{\le t})$ exact posterior\,/\,
-{\color{BlueTOL}\textbf{---$\bullet$---}}\;$\beta_k$ estimated coefficients (markers $=$ mean, bars $=$ 10--90\,\%).\;
+{\color{BlueTOL}\textbf{---$\bullet$---}}\;$\beta_k$ estimated coefficients (markers $=$ mean, bars $=$ 10--90\%).\;
 Since the true task is $z{=}1$, both should rise to $1$ for $k{=}1$ and decay to $0$ for $k{=}2,3$.}
 \end{minipage}
 \end{center}
@@ -1502,7 +1511,7 @@ the \emph{true generative distribution on}~$z$ as the prior.
       text width=\dimexpr0.95\textwidth-20pt\relax, align=left,
       font=\footnotesize] {%
 \textbf{\color{BlueTOL}Goal for the rest of the talk}\;
-Understand the \textbf{geometric relation between \Mone and \Mtwo} inside the model's representation space. Whether \Mtwo is implemented in a similar way to \Mone or in a different way};
+Understand the \textbf{geometric relation between \Mone and \Mtwo} inside the model's representation space and determine whether \Mtwo is implemented in a similar way to \Mone or in a different way};
 \end{tikzpicture}
 \end{center}}
 
@@ -1526,7 +1535,7 @@ To investigate the relation between \Mone and \Mtwo, we design the following dat
 \begin{itemize}\setlength\itemsep{4pt}
   \item<1-> Construct two disjoint task pools and keep them fixed throughout training.
   \item<2-> \textbf{Majority pool:} 3 tasks, sampled with total probability $0.9$.
-  \item<3-> \textbf{Minority pool:} $N_{\mathrm{minor}} = 2^m$ tasks, sampled with total probability $0.1$.
+  \item<3-> \textbf{Minority pool:} $2^m$ tasks, sampled with total probability $0.1$.
 \end{itemize}
 }
 \end{minipage}
@@ -1541,8 +1550,8 @@ To investigate the relation between \Mone and \Mtwo, we design the following dat
 {\small
 \begin{itemize}\setlength\itemsep{4pt}
   \item<4-> The majority tasks are frequent enough for the model to form a clear majority-task subspace and perform \textbf{Bayesian task retrieval} (\Mone).
-  \item<5-> As $m$ grows, the model increasingly relies on \textbf{extrapolative task learning} for minority tasks rather than Bayesian task retrieval for majority
-  tasks (\Mtwo).
+  \item<5-> As $m$ grows, the model increasingly relies on \textbf{extrapolative task learning} (\Mtwo) for minority tasks rather than Bayesian task retrieval for majority
+  tasks.
 \end{itemize}
 }
 \end{minipage}
