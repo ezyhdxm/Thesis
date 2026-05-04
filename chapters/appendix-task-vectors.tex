@@ -254,21 +254,24 @@ satisfying~\texttt{P2}.
 
 \begin{proposition}[\texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit]
 \label{prop:ch5:p3-implies-p1}
-If \texttt{P3} holds and the latent-variable model is identifiable (i.e.,
-the distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then
-\texttt{P1} holds in the limit $t \to \infty$.
+Suppose \texttt{P3} holds and the posterior concentrates on the true latent,
+i.e.\ $\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where
+$z$ denotes the true latent.
+Then \texttt{P1} holds in the limit $t \to \infty$.
 \end{proposition}
 \begin{proof}
-Under identifiability, Bayesian posterior consistency gives
-$\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$
-is the true latent.
-Substituting into the \texttt{P3} representation,
+Substituting $\alpha_{t,k} \to \delta_{k,z}$ into the \texttt{P3}
+representation,
 \[
   \vh_t \;\approx\; \vmu_t + \sum_{k \le K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
   \;\longrightarrow\;
   \vmu_t + \vtheta_z + \vnu_{s_t},
 \]
 which is exactly the additive decomposition required by \texttt{P1}.
+The hypothesis $\alpha_{t,k} \to \delta_{k,z}$ a.s.\ holds in our experiments
+by the ergodic theorem for finite-state Markov chains (\texttt{E1},
+\texttt{E3}) and an analogous argument for
+\texttt{E2}~\citep[e.g.,][Ch.~10]{vandervaart1998asymptotic}.
 \end{proof}
 
 \begin{proposition}[\texttt{P1} $\Rightarrow$ \texttt{P0}]
@@ -306,18 +309,21 @@ where the convergence is given by \texttt{P1}
 
 This section provides the formal statement and proof of
 Theorem~\ref{thm:ch5:bayes-realization}, which shows that posterior-aligned
-representations (properties \texttt{P2}--\texttt{P3}) suffice for a
-transformer to implement Bayesian prediction.
+representations (properties \texttt{P2}--\texttt{P3}) are sufficient for a
+transformer to approximate the Bayesian predictive distribution under the
+task-retrieval mode \texttt{M1}.
 The high-level idea is that, once the residual stream encodes the posterior
 weights $\alpha_{t,k}$ as the coefficients in front of the task vectors
 $\vtheta_k$, the remaining Bayesian computation
 \[
 \vq_{t+1} \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vp_{k,s_t}
 \]
-reduces to two operations that can each be realized by a single transformer
-block: (i) a finite lookup that mixes the per-pair conditionals $\vp_{k,a}$
-into the residual stream, followed by (ii) an approximate coordinatewise
-logarithm whose softmax recovers $\vq_{t+1}$.
+reduces to two operations, each realizable by one transformer block: (i) a
+finite lookup that mixes the per-pair conditionals $\vp_{k,a}$ into the
+residual stream, followed by (ii) an approximate coordinatewise logarithm
+whose softmax recovers $\vq_{t+1}$.
+The output unembedding is also part of the construction below, so the
+theorem does not assume any property of a pre-existing unembedding matrix.
 The full construction is given in
 Section~\ref{app:ch5:thm-statement-proof}.
 It relies on two technical lemmas, proved in
@@ -333,446 +339,449 @@ into calibrated next-token predictions.
 \subsubsection{Detailed Statement of Theorem~\ref{thm:ch5:bayes-realization} and Proof}%
 \label{app:ch5:thm-statement-proof}
 
+We now state the formal version of Theorem~\ref{thm:ch5:bayes-realization},
+an \emph{expressivity} statement.
+Posterior-aligned residuals (\texttt{P2}--\texttt{P3}) together with the
+structural conditions (i)--(iv) below suffice for two appended transformer
+blocks to approximate the Bayesian predictive $\vq_{t+1}$ within
+$\ell_\infty$ tolerance $\delta$.
+The lookup MLP in Block~1 has hidden width $KV$.
+Block~2 has hidden width $m_{\log}(\delta, \varepsilon, V) + 2V$, where
+$m_{\log}$ is the width of a coordinatewise ReLU spline approximation to
+$\log$ on $[\varepsilon, 1]$ at the accuracy used below.
+These are constructive upper bounds; we do not claim width optimality, nor
+do we address whether training finds this configuration or whether
+conditions~(i)--(iv) hold for arbitrary trained models.
+
 \begin{theorem}[Internal geometry mirrors Bayesian inference; formal version
   of Theorem~\ref{thm:ch5:bayes-realization}]
 \label{thm:ch5:bayes-realization-formal}
-Consider a transformer (without LayerNorm) with residual-stream
-dimension~$d$, vocabulary~$\gV$, training latent set
-$\gZ_{\mathrm{train}} = [K]$, and full-row-rank unembedding matrix
-$\mW_{\mathrm{U}} \in \R^{V \times d}$.
+Consider a LayerNorm-free transformer with residual-stream
+dimension~$d$, vocabulary $\gV$ of size $V$ (identified with $[V]$), and
+training latent set $\gZ_{\mathrm{train}} = [K]$.
 Suppose the following conditions hold.
 \begin{enumerate}[label=(\roman*)]
-\item \textbf{Posterior-aligned representation.}
-At some layer~$\ell$ and position~$t$, the residual stream satisfies
+\item \textbf{Uniform posterior-aligned representation.}
+At some layer~$\ell$, fix a set of positions $\mathcal{I}$.
+For every $t \in \mathcal{I}$, the residual stream satisfies
 \[
 \vh_t
 =
-\sum_{k=1}^{K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t},
+\vmu_t + \sum_{k=1}^{K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t},
 \qquad
 \alpha_{t,k} = \Pr(z = k \mid s_{\le t}),
 \]
-where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors and
 $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors
 (cf.\ properties \texttt{P2}--\texttt{P3} in
 Section~\ref{sec:ch5:task-retrieval}).
 
+\item \textbf{Shared centering map.}
+Let
+\[
+\mathcal{M}_{\mathcal{I}} := \operatorname{span}\{\vmu_t : t \in \mathcal{I}\},
+\qquad
+\mathcal{U} := \operatorname{span}\bigl(\{\vtheta_k\}_{k \le K}
+  \cup \{\vnu_a\}_{a \in \gV}\bigr).
+\]
+Assume $\mathcal{M}_{\mathcal{I}} \cap \mathcal{U} = \{\vzero\}$.
+Equivalently, there exists a fixed linear map $\mC : \R^d \to \R^d$ such
+that
+\[
+\mC \vmu_t = \vzero,
+\qquad
+\mC \vtheta_k = \vtheta_k,
+\qquad
+\mC \vnu_a = \vnu_a
+\]
+for all $t \in \mathcal{I}$, $k \le K$, and $a \in \gV$.
+We call such a map a shared centering map.
+
 \item \textbf{Linear independence.}
-The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly
-independent in~$\R^d$; in particular $d \ge K + V$.
+The family $\{\vtheta_1, \dots, \vtheta_K, \vnu_1, \dots, \vnu_V\}$ is
+linearly independent in $\R^d$; in particular $d \ge K + V$.
 
 \item \textbf{Bounded-away transition probabilities.}
-There exists $\varepsilon \in (0,1/V)$ such that
+There exists $\varepsilon \in (0, 1/V)$ such that
 \[
-\Pr(s_{t+1} = x \mid z = k,\, s_t = a) \ge \varepsilon
-\qquad \text{for all } x \in \gV,\; k \in [K],\; a \in \gV.
+\Pr(s_{t+1} = b \mid z = k,\, s_t = a) \ge \varepsilon
+\qquad \text{for all } t \in \mathcal{I},\, b \in \gV,\, k \in [K],\,
+a \in \gV.
 \]
 \end{enumerate}
 
-Then for every $\delta > 0$, there exist two additional transformer blocks
-(each comprising an attention sublayer and a two-layer ReLU MLP sublayer)
-appended after layer~$\ell$ such that the model's next-token prediction
-$\hat{\vp}_{t+1} \in \R^V$ satisfies
+Then for every $\delta > 0$, there exist an output unembedding
+$\mW_{\mathrm{U}} \in \R^{V \times d}$ and two additional transformer
+blocks, all shared across $t \in \mathcal{I}$ and appended after
+layer~$\ell$, such that for every $t \in \mathcal{I}$ the model's
+next-token prediction $\hat{\vp}_{t+1} \in \R^V$ satisfies
 \[
-\bigl\|\hat{\vp}_{t+1} - \vq_{t+1}\bigr\|_\infty
-<
-\delta,
+\bigl\|\hat{\vp}_{t+1} - \vq_{t+1}\bigr\|_\infty < \delta,
 \]
-where $\vq_{t+1} \in \R^V$ is the Bayesian predictive distribution
+where
 \[
 \vq_{t+1}
 :=
 \sum_{k=1}^{K} \alpha_{t,k}\,\vp_{k,s_t},
 \qquad
-\vp_{k,a} := \bigl(\Pr(s_{t+1} = x \mid z = k,\, s_t = a)\bigr)_{x \in \gV}.
+\vp_{k,a} := \bigl(\Pr(s_{t+1} = b \mid z = k,\, s_t = a)\bigr)_{b \in \gV}.
 \]
+Moreover, the first appended MLP has hidden width $KV$, and the second
+has hidden width $m_{\log}(\delta, \varepsilon, V) + 2V$.
 \end{theorem}
 
 \begin{proof}
+We first fix a gauge for the construction.
+Although task and token effects are defined earlier in a centered gauge,
+the lookup construction is most convenient in an uncentered gauge.
+In particular, we do not impose $\sum_{k=1}^K \vtheta_k = \vzero$ or
+$\sum_{a \in \gV} \vnu_a = \vzero$, since either constraint would create a
+nontrivial linear dependence and conflict with condition~(iii).
+All structural assumptions in the theorem, including the shared-centering
+map $\mC$, are understood in this uncentered gauge.
+This is only a change of coordinates at the level of represented states:
+setting
+\[
+\bar{\vtheta} := K^{-1} \sum_{k=1}^K \vtheta_k,
+\qquad
+\bar{\vnu} := V^{-1} \sum_{a \in \gV} \vnu_a,
+\]
+and replacing
+\[
+(\vmu_t, \vtheta_k, \vnu_a)
+\;\mapsto\;
+(\vmu_t + \bar{\vtheta} + \bar{\vnu},\; \vtheta_k - \bar{\vtheta},\;
+ \vnu_a - \bar{\vnu})
+\]
+leaves $\vmu_t + \sum_k \alpha_k \vtheta_k + \vnu_a$ unchanged for every
+$\valpha \in \Delta^{K-1}$ and token $a$.
+
 We append two transformer blocks after layer~$\ell$.
-Each block has the standard residual-connection architecture: for input~$\vx$,
-the attention sublayer outputs $\vx + \texttt{Attn}(\vx)$ and the MLP
-sublayer outputs $\vx + \texttt{MLP}(\vx)$.
-For brevity, write $\vu := \vh_t$ for the input to the first block, and
-recall that
-\[
-\vu \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
-\;=\; \sum_{k=1}^K \alpha_{t,k}\,(\vtheta_k + \vnu_{s_t})
-\;=\; \sum_{k=1}^K \alpha_{t,k}\,\vu_{k,s_t},
-\]
-where $\vu_{k,a} := \vtheta_k + \vnu_a$ and we used $\sum_k \alpha_{t,k} = 1$.
-Thus $\vu$ is a convex combination, in the latent index $k$, of the discrete
-points $\{\vu_{k,s_t}\}_{k=1}^K$, which is exactly the regime in which
-Lemma~\ref{lem:ch5:mlp-lookup-convex} applies.
+In both blocks, set the attention output projection to zero, so each
+attention sublayer contributes only the residual identity.
+It remains to construct the two MLP sublayers and the output unembedding.
 
-\paragraph{Step 1: Disable attention.}
-In both blocks, set the attention output projection to zero.
-By the residual connection, the input to each MLP sublayer then equals the
-input to the corresponding attention sublayer, so the attention contributes
-nothing and may be ignored in the analysis below.
+Let $\vx_t := \vh_t$ be the input to the first appended block and set
+\[
+\vu_t := \mC \vx_t.
+\]
+By conditions~(i)--(ii),
+\[
+\vu_t
+=
+\sum_{k=1}^K \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
+=
+\sum_{k=1}^K \alpha_{t,k}\,(\vtheta_k + \vnu_{s_t}).
+\]
+Write $\vu_{k,a} := \vtheta_k + \vnu_a$.
+Also define the token-embedding matrix
+\[
+\mE := (\vnu_1, \ldots, \vnu_V) \in \R^{d \times V}.
+\]
+By condition~(iii), $\mE$ has full column rank.
 
-\paragraph{Step 2: Build the predictive mixture (first block).}
-Since $d \ge K + V > V$ by condition~(ii), we may choose a full-column-rank
-matrix $\mE \in \R^{d \times V}$.
-Define the target lookup function
+\paragraph{Step 1: Build the Bayesian mixture while keeping $\vmu_t$.}
+Define
 \[
-\vf(k,a) \;:=\; \mE\,\vp_{k,a} - \vtheta_k - \vnu_a \;\in\; \R^d
-\qquad \bigl((k,a) \in [K] \times [V]\bigr),
+\vf(k, a) := \mE\,\vp_{k,a} - \vu_{k,a}
+= \mE\,\vp_{k,a} - \vtheta_k - \vnu_a.
 \]
-where the subtractions $-\vtheta_k - \vnu_a$ pre-cancel the residual
-connection (which will add $\vu_{k,a} = \vtheta_k + \vnu_a$ back).
-By condition~(ii) and Lemma~\ref{lem:ch5:mlp-lookup-convex}, there exists a
-two-layer ReLU MLP $\texttt{MLP}_{\mathrm{mix}} : \R^d \to \R^d$ of hidden
-width $2KV$ such that $\texttt{MLP}_{\mathrm{mix}}(\vu_{k,a}) = \vf(k,a)$
-for every $(k,a)$ and, by convex-linearity in the latent index,
+By Lemma~\ref{lem:ch5:mlp-lookup-convex}, there is a width-$KV$ two-layer
+ReLU MLP $\texttt{MLP}_{\mathrm{lookup}} : \R^d \to \R^d$ such that, for
+$\vu_t = \sum_k \alpha_{t,k}\,\vu_{k,s_t}$,
 \[
-\texttt{MLP}_{\mathrm{mix}}(\vu)
-\;=\;
-\sum_{k=1}^K \alpha_{t,k}\,\vf(k,s_t)
-\;=\;
-\mE\,\vq_{t+1} \;-\; \sum_{k=1}^K \alpha_{t,k}\,\vtheta_k \;-\; \vnu_{s_t}
-\;=\;
-\mE\,\vq_{t+1} - \vu.
+\texttt{MLP}_{\mathrm{lookup}}(\vu_t)
+=
+\sum_{k=1}^K \alpha_{t,k}\,\vf(k, s_t)
+=
+\mE \sum_{k=1}^K \alpha_{t,k}\,\vp_{k,s_t} - \vu_t
+=
+\mE\,\vq_{t+1} - \vu_t.
 \]
-The residual connection then yields, as the output of the first block,
+Composing the first-layer affine forms with $\mC$, the map
+$\vx_t \mapsto \texttt{MLP}_{\mathrm{lookup}}(\mC \vx_t)$ is still a
+two-layer ReLU MLP with hidden width $KV$.
+Therefore the first residual block outputs
 \[
-\vu + \texttt{MLP}_{\mathrm{mix}}(\vu) \;=\; \mE\,\vq_{t+1}.
+\vy_t
+:=
+\vx_t + \texttt{MLP}_{\mathrm{lookup}}(\mC \vx_t)
+=
+\vmu_t + \vu_t + (\mE\,\vq_{t+1} - \vu_t)
+=
+\vmu_t + \mE\,\vq_{t+1}.
 \]
+Thus Block~1 does not cancel the nuisance component $\vmu_t$.
+It carries $\vmu_t$ forward and only converts the task/token component
+into the embedded Bayesian predictive $\mE\,\vq_{t+1}$.
 
-\paragraph{Step 3: Convert to output probabilities (second block).}
-By condition~(iii), $\vq_{t+1} \in \Delta_V^\varepsilon$.
-The full-row-rank condition on $\mW_{\mathrm{U}}$ is easily met in this
-constructive theorem: since $d \ge K + V > V$, one may choose the first $V$
-columns of $\mW_{\mathrm{U}}$ to form $\mI_V$.
-Together with the full column rank of $\mE$, this puts us in the setting of
-Lemma~\ref{lem:ch5:approx-recover-prob-subspace}: for any $\delta > 0$ there
-is a two-layer ReLU MLP $\texttt{MLP}_* : \R^d \to \R^d$ such that
+\paragraph{Step 2: Read out $\vq_{t+1}$, cancel only at the logits, and apply softmax.}
+Since
+$\operatorname{col}(\mE) = \operatorname{span}\{\vnu_a : a \in \gV\}
+\subset \mathcal{U}$ and
+$\mathcal{M}_{\mathcal{I}} \cap \mathcal{U} = \{\vzero\}$, we have
 \[
-\sup_{\vp \in \Delta_V^\varepsilon}
-\bigl\|\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}_*(\mE\,\vp)\bigr)
-  - \vp\bigr\|_\infty
-\;<\; \delta.
+\mathcal{M}_{\mathcal{I}} \cap \operatorname{col}(\mE) = \{\vzero\}.
 \]
-Define the second block's MLP by
+By condition~(iv), $\vq_{t+1} \in \Delta_V^\varepsilon$.
+Applying Lemma~\ref{lem:ch5:approx-recover-prob-subspace} with
+$\mathcal{M} = \mathcal{M}_{\mathcal{I}}$ gives a constructed unembedding
+$\mW_{\mathrm{U}} \in \R^{V \times d}$ and a width-$m_{\log}(\delta,
+\varepsilon, V) + 2V$ two-layer ReLU MLP
+$\texttt{MLP}_{\mathrm{out}} : \R^d \to \R^d$ such that, for
+$\vy_t = \vmu_t + \mE\,\vq_{t+1}$,
 \[
-\texttt{MLP}_{\mathrm{out}}(\vx) \;:=\; \texttt{MLP}_*(\vx) - \vx,
+\bigl\|
+\softmax\!\bigl(\mW_{\mathrm{U}}\bigl(\vy_t
+  + \texttt{MLP}_{\mathrm{out}}(\vy_t)\bigr)\bigr)
+- \vq_{t+1}
+\bigr\|_\infty
+< \delta.
 \]
-where the linear term $-\vx$ pre-cancels the residual connection and is
-realizable within the same two-layer ReLU architecture, after augmenting the
-hidden layer if necessary, via the identity $x = \sigma(x) - \sigma(-x)$.
-Feeding the first block's output $\mE\,\vq_{t+1}$ into the second block, the
-residual connection yields
-\[
-\mE\,\vq_{t+1} + \texttt{MLP}_{\mathrm{out}}(\mE\,\vq_{t+1})
-\;=\;
-\texttt{MLP}_*(\mE\,\vq_{t+1}).
-\]
-The model's prediction is therefore
-\[
-\hat{\vp}_{t+1}
-\;=\;
-\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}_*(\mE\,\vq_{t+1})\bigr),
-\]
-and Lemma~\ref{lem:ch5:approx-recover-prob-subspace} (applied at
-$\vp = \vq_{t+1} \in \Delta_V^\varepsilon$) gives
-$\|\hat{\vp}_{t+1} - \vq_{t+1}\|_\infty < \delta$, as desired.
+Using this MLP as the second block's MLP sublayer proves the claim.
+All maps used above, namely $\mC$, $\mE$, $\texttt{MLP}_{\mathrm{lookup}}$,
+$\mW_{\mathrm{U}}$, and $\texttt{MLP}_{\mathrm{out}}$, are fixed across
+$t \in \mathcal{I}$, so the construction is uniform over positions.
 \end{proof}
 
 \subsubsection{Technical Lemmas and Proofs}%
 \label{app:ch5:transformer-lemmas}
 
-\begin{lemma}[Exact lookup and convex-linearity in $k$ via a two-layer
-  ReLU MLP]
+This subsection states and proves the two technical lemmas invoked in the
+construction of Section~\ref{app:ch5:thm-statement-proof}:
+Lemma~\ref{lem:ch5:mlp-lookup-convex} is used in the first appended block,
+and Lemma~\ref{lem:ch5:approx-recover-prob-subspace} is used in the second.
+Both isolate a single capability of a two-layer ReLU MLP and are stated in
+self-contained form, independent of the transformer setting.
+
+\begin{lemma}[Width-$KV$ lookup and convex-linearity in the latent index]
 \label{lem:ch5:mlp-lookup-convex}
 Let $K, V, d_{\mathrm{out}} \in \N$.
-Let $\{\vtheta_k\}_{k=1}^K$ and $\{\vnu_a\}_{a=1}^V$ be vectors in $\R^d$
-such that the family
+Suppose
 \[
-\{\vtheta_1, \dots, \vtheta_K, \vnu_1, \dots, \vnu_V\}
+\{\vtheta_1, \ldots, \vtheta_K, \vnu_1, \ldots, \vnu_V\} \subset \R^d
 \]
-is linearly independent. Define
+is linearly independent, and define
 \[
-\vu_{k,a} \;=\; \vtheta_k + \vnu_a, \qquad (k,a) \in [K] \times [V].
-\]
-Then for any mapping $\vf : [K] \times [V] \to \R^{d_{\mathrm{out}}}$, there
-exist matrices
-\[
-\mW_1 \in \R^{2KV \times d},
+\vu_{k, a} := \vtheta_k + \vnu_a,
 \qquad
-\mW_2 \in \R^{d_{\mathrm{out}} \times 2KV},
+(k, a) \in [K] \times [V].
 \]
-and bias vectors
+For any map $\vf : [K] \times [V] \to \R^{d_{\mathrm{out}}}$, there exists
+a two-layer ReLU MLP $L : \R^d \to \R^{d_{\mathrm{out}}}$ with hidden
+width $KV$ such that
 \[
-\vb_1 \in \R^{2KV},
-\qquad
-\vb_2 \in \R^{d_{\mathrm{out}}},
+L(\vu_{k, a}) = \vf(k, a)
 \]
-such that the two-layer ReLU MLP
+for all $(k, a)$, and, more generally,
 \[
-\texttt{MLP}(\vu)
-\;=\;
-\mW_2\,\sigma(\mW_1 \vu + \vb_1) + \vb_2,
-\qquad \sigma(t) = \max\{t, 0\},
+L\!\left(\sum_{k=1}^K \alpha_k\,\vu_{k, a}\right)
+=
+\sum_{k=1}^K \alpha_k\,\vf(k, a)
 \]
-satisfies
-\begin{align*}
-\texttt{MLP}(\vu_{k,a}) &= \vf(k,a)
-\quad \text{for all }(k,a) \in [K] \times [V], \\
-\texttt{MLP}\!\left(\sum_{k=1}^K \alpha_k \vu_{k,a}\right)
-&=
-\sum_{k=1}^K \alpha_k \vf(k,a)
-\quad \text{for all } a \in [V],
-\end{align*}
-for any coefficients $\{\alpha_k\}_{k=1}^K$ with
-\[
-\alpha_k \ge 0 \quad\text{and}\quad \sum_{k=1}^K \alpha_k = 1.
-\]
-The hidden width is $2KV$.
+for every fixed $a \in [V]$ and every
+$\valpha \in \Delta^{K-1}
+:= \{\valpha \in \R^K : \alpha_k \ge 0,\, \sum_k \alpha_k = 1\}$.
 \end{lemma}
 
 \begin{proof}
-The construction proceeds in five steps.
-Step~1 uses linear independence to build linear functionals that detect each
-pair $(k,a)$.
-Step~2 turns these functionals into exact $\{0,1\}$-valued indicators via a
-ReLU difference.
-Step~3 realizes these indicators in the first layer of the MLP.
-Step~4 builds the second layer so that the network stores the values
-$\vf(k,a)$ and achieves exact lookup on the discrete set $\{\vu_{k,a}\}$.
-Step~5 verifies that the same construction is linear on convex combinations
-$\sum_k \alpha_k \vu_{k,a}$ at fixed $a$, producing $\sum_k \alpha_k \vf(k,a)$.
-
-\paragraph{Step 1: Linear probes for the pair $(k,a)$.}
-Since $\{\vtheta_k\}_{k=1}^K \cup \{\vnu_a\}_{a=1}^V$ is linearly
-independent, it admits a biorthogonal dual family
-$\{\vtheta_k^*\}_{k=1}^K \cup \{\vnu_a^*\}_{a=1}^V$ in $\R^d$ satisfying
+By linear independence, there is a biorthogonal dual family
+\[
+\{\vtheta_1^*, \ldots, \vtheta_K^*, \vnu_1^*, \ldots, \vnu_V^*\}
+\subset \R^d
+\]
+satisfying
 \[
 \langle \vtheta_i^*, \vtheta_k\rangle = \mathbf{1}\{i = k\},
 \qquad
 \langle \vtheta_i^*, \vnu_a\rangle = 0,
 \]
+and
 \[
 \langle \vnu_j^*, \vnu_a\rangle = \mathbf{1}\{j = a\},
 \qquad
 \langle \vnu_j^*, \vtheta_k\rangle = 0.
 \]
-For each $(i,j) \in [K] \times [V]$, set
-$\vphi_{ij} := \vtheta_i^* + \vnu_j^*$.
-Then for every $(k,a) \in [K] \times [V]$,
+For each pair $(i, j) \in [K] \times [V]$, define
 \[
-\langle \vphi_{ij}, \vu_{k,a}\rangle
-\;=\;
-\mathbf{1}\{i = k\} + \mathbf{1}\{j = a\} \;\in\; \{0, 1, 2\},
-\]
-with equality to $2$ if and only if $(i,j) = (k,a)$.
-Thus the scalar $\langle \vphi_{ij}, \vu_{k,a}\rangle$ detects whether the
-input pair is exactly $(i,j)$.
-
-\paragraph{Step 2: Turn each probe into an exact indicator via ReLU.}
-For each $(i,j)$, define
-\[
-h_{ij}(\vu)
-\;:=\;
-\sigma\!\bigl(\langle \vphi_{ij}, \vu\rangle - 1\bigr)
-\;-\;
-\sigma\!\bigl(\langle \vphi_{ij}, \vu\rangle - 2\bigr).
-\]
-Since
-\[
-\sigma(t - 1) - \sigma(t - 2)
-\;=\;
-\begin{cases}
-0, & t \in \{0, 1\}, \\
-1, & t = 2,
-\end{cases}
-\]
-the scalar $h_{ij}(\vu_{k,a})$ equals $1$ if $(i,j) = (k,a)$ and $0$
-otherwise.
-Hence $h_{ij}$ is the exact indicator of the pair $(i,j)$ on the finite set
-$\{\vu_{k,a}\}$.
-
-\paragraph{Step 3: Realize the indicators with the first layer.}
-Allocate two hidden units per pair $(i,j)$, indexing the $2KV$ hidden units
-by triples $(i,j,r)$ with $r \in \{1, 2\}$.
-Take the first-layer weight matrix and bias to be
-\[
-\mW_1^\top
-\;=\;
-\bigl(\vphi_{11}, \vphi_{11}, \vphi_{12}, \vphi_{12}, \cdots,
-\vphi_{KV}, \vphi_{KV}\bigr)
-\in \R^{d \times 2KV},
-\quad
-b_{1,(i,j,1)} = -1,\;\;
-b_{1,(i,j,2)} = -2.
-\]
-The two hidden units associated with $(i,j)$ are then
-\[
-z_{ij}^{(1)}(\vu) = \sigma\!\bigl(\langle \vphi_{ij}, \vu\rangle - 1\bigr),
-\qquad
-z_{ij}^{(2)}(\vu) = \sigma\!\bigl(\langle \vphi_{ij}, \vu\rangle - 2\bigr),
-\]
-so that $h_{ij}(\vu) = z_{ij}^{(1)}(\vu) - z_{ij}^{(2)}(\vu)$.
-
-\paragraph{Step 4: Store the table $\vf$ in the second layer.}
-Set $\vb_2 = \vzero$ and choose $\mW_2$ so that its column for hidden unit
-$(i,j,1)$ is $\vf(i,j)$ and its column for $(i,j,2)$ is $-\vf(i,j)$, that is,
-\[
-\mW_2
-\;=\;
-\bigl(\vf(1,1), -\vf(1,1), \vf(1,2), -\vf(1,2), \cdots,
-\vf(K,V), -\vf(K,V)\bigr)
-\in \R^{d_{\mathrm{out}} \times 2KV}.
+\vphi_{ij} := \vtheta_i^* + \vnu_j^*.
 \]
 Then
 \[
-\texttt{MLP}(\vu)
-\;=\;
-\sum_{i=1}^K \sum_{j=1}^V
-\bigl(z_{ij}^{(1)}(\vu) - z_{ij}^{(2)}(\vu)\bigr)\,\vf(i,j)
-\;=\;
-\sum_{i=1}^K \sum_{j=1}^V h_{ij}(\vu)\,\vf(i,j).
+\langle \vphi_{ij}, \vu_{k, a}\rangle
+=
+\mathbf{1}\{i = k\} + \mathbf{1}\{j = a\}.
 \]
-Evaluating at $\vu_{k,a}$ and using the indicator property of $h_{ij}$ yields
-$\texttt{MLP}(\vu_{k,a}) = \vf(k,a)$, which is the exact-lookup claim.
-
-\paragraph{Step 5: Convex-linearity at fixed $a$.}
-Fix $a \in [V]$ and coefficients $\alpha_1, \dots, \alpha_K \ge 0$ with
-$\sum_k \alpha_k = 1$, and set
+Define one hidden unit per pair:
+\[
+h_{ij}(\vu) := \sigma\!\bigl(\langle \vphi_{ij}, \vu\rangle - 1\bigr),
+\qquad
+\sigma(r) := \max\{r, 0\}.
+\]
+On the vertices $\vu_{k, a}$, this gives
+\[
+h_{ij}(\vu_{k, a}) = \mathbf{1}\{i = k,\, j = a\}.
+\]
+Now fix a token $a$ and a simplex vector $\valpha$.
+For
 \[
 \vu_a^{(\valpha)}
-\;:=\;
-\sum_{k=1}^K \alpha_k\,\vu_{k,a}
-\;=\;
-\sum_{k=1}^K \alpha_k\,\vtheta_k + \vnu_a.
+:=
+\sum_{k=1}^K \alpha_k\,\vu_{k, a}
+=
+\sum_{k=1}^K \alpha_k\,\vtheta_k + \vnu_a,
 \]
-By the biorthogonality relations from Step~1,
+we have
 \[
 \langle \vphi_{ij}, \vu_a^{(\valpha)}\rangle
-\;=\;
+=
 \alpha_i + \mathbf{1}\{j = a\}.
 \]
-We split on whether $j = a$:
-\begin{itemize}
-\item If $j = a$, then
-$\langle \vphi_{ia}, \vu_a^{(\valpha)}\rangle = \alpha_i + 1 \in [1, 2]$, and
-since $\alpha_i \in [0, 1]$,
+Therefore,
 \[
-h_{ia}(\vu_a^{(\valpha)})
-\;=\;
-\sigma(\alpha_i) - \sigma(\alpha_i - 1)
-\;=\;
-\alpha_i.
+h_{ij}(\vu_a^{(\valpha)})
+=
+\begin{cases}
+\sigma(\alpha_i) = \alpha_i, & j = a, \\
+\sigma(\alpha_i - 1) = 0, & j \neq a,
+\end{cases}
 \]
-\item If $j \neq a$, then
-$\langle \vphi_{ij}, \vu_a^{(\valpha)}\rangle = \alpha_i \in [0, 1]$, so
-$h_{ij}(\vu_a^{(\valpha)}) = \sigma(\alpha_i - 1) - \sigma(\alpha_i - 2) = 0$.
-\end{itemize}
-Substituting into the formula from Step~4,
+because $0 \le \alpha_i \le 1$.
+Finally define
 \[
-\texttt{MLP}(\vu_a^{(\valpha)})
-\;=\;
-\sum_{i=1}^K h_{ia}(\vu_a^{(\valpha)})\,\vf(i,a)
-\;=\;
-\sum_{i=1}^K \alpha_i\,\vf(i,a),
+L(\vu) := \sum_{i=1}^K \sum_{j=1}^V h_{ij}(\vu)\,\vf(i, j).
 \]
-which is the convex-linearity claim and completes the proof.
+This is a two-layer ReLU MLP with hidden width $KV$, output weights
+$\vf(i, j)$, and zero output bias.
+The vertex and convex-linearity claims follow from the displayed
+identities.
 \end{proof}
 
 \begin{remark}[Connection to key--value memory]
 The construction above can be interpreted through the lens of key--value
 memory, as discussed in \citet{geva2021transformer}.
 In our setting, the vectors $\{\vphi_{ij}\}$ play the role of \emph{keys},
-which are used to detect whether the input corresponds to a specific pair
-$(i,j)$ via inner products and thresholding.
-The second layer then associates each key with a \emph{value} $\vf(i,j)$,
-and the \texttt{MLP} output is obtained by aggregating the retrieved values.
+which detect whether the input corresponds to a specific pair $(i, j)$ via
+inner products and thresholding.
+The second layer associates each key with a \emph{value} $\vf(i, j)$, and
+the \texttt{MLP} output is obtained by aggregating the retrieved values.
 \end{remark}
 
-\begin{lemma}[Approximate recovery of an embedded probability vector]
+\begin{lemma}[Probability recovery with a constructed unembedding]
 \label{lem:ch5:approx-recover-prob-subspace}
-Let $V \in \N$ and $\varepsilon \in (0, 1/V)$. Define
+Let $\mathcal{M} \subset \R^d$ be a linear subspace, let
+$\mE \in \R^{d \times V}$ have full column rank, and assume
+\[
+\mathcal{M} \cap \operatorname{col}(\mE) = \{\vzero\}.
+\]
+For every $\varepsilon \in (0, 1/V)$ and $\delta > 0$, there exist an
+output unembedding $\mW_{\mathrm{U}} \in \R^{V \times d}$ and a two-layer
+ReLU MLP $F : \R^d \to \R^d$ of hidden width
+$m_{\log}(\delta, \varepsilon, V) + 2V$ such that
+\[
+\sup_{\vm \in \mathcal{M},\, \vp \in \Delta_V^\varepsilon}
+\bigl\|
+\softmax\!\bigl(\mW_{\mathrm{U}}\bigl(\vm + \mE\,\vp
+  + F(\vm + \mE\,\vp)\bigr)\bigr) - \vp
+\bigr\|_\infty
+< \delta,
+\]
+where
 \[
 \Delta_V^\varepsilon
 :=
 \Bigl\{
-\vp \in \R^V :
-p_x \ge \varepsilon \text{ for all } x \in [V],\
-\sum_{x=1}^V p_x = 1
+\vp \in \R^V : p_b \ge \varepsilon \text{ for all } b \in [V],\
+\sum_{b=1}^V p_b = 1
 \Bigr\}.
-\]
-Let $\mE \in \R^{d \times V}$ be a full-column-rank matrix, and let
-$\mW_{\mathrm{U}} \in \R^{V \times d}$ have full row rank.
-Then for every $\delta > 0$ there exists a two-layer ReLU network
-$\texttt{MLP} : \R^d \to \R^d$ such that
-\[
-\sup_{\vp \in \Delta_V^\varepsilon}
-\bigl\|\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)\bigr) - \vp\bigr\|_\infty
-<
-\delta.
 \]
 \end{lemma}
 
 \begin{proof}
-The argument has three steps.
-Step~1 records that the coordinatewise logarithm produces logits whose
-softmax recovers $\vp$ exactly.
-Step~2 approximates this logarithm uniformly on $\Delta_V^\varepsilon$ with a
-two-layer ReLU network.
-Step~3 lifts the approximation to a network on $\R^d$ by extracting $\vp$
-via a left inverse of $\mE$ and re-embedding via a right inverse of
-$\mW_{\mathrm{U}}$.
+Because $\mathcal{M} \cap \operatorname{col}(\mE) = \{\vzero\}$, we have
+$\mathcal{M} + \operatorname{col}(\mE)
+= \mathcal{M} \oplus \operatorname{col}(\mE)$.
+Thus every vector in this sum has a unique decomposition $\vm + \mE\,\vr$
+with $\vm \in \mathcal{M}$ and $\vr \in \R^V$.
+Define a linear map
+$\mathcal{P} : \mathcal{M} \oplus \operatorname{col}(\mE) \to \R^V$ by
+\[
+\mathcal{P}(\vm + \mE\,\vr) = \vr.
+\]
+Extend $\mathcal{P}$ linearly to all of $\R^d$, and set
+\[
+\mW_{\mathrm{U}} := \mathcal{P}.
+\]
+Then
+\[
+\mW_{\mathrm{U}}\,\vm = \vzero \quad (\vm \in \mathcal{M}),
+\qquad
+\mW_{\mathrm{U}}\,\mE = \mI_V.
+\]
+In particular, the required unembedding is constructed from the
+decomposition; no pre-existing output head is assumed.
 
-\paragraph{Step 1: Logarithm yields exact logits.}
-For $\vp \in \Delta_V^\varepsilon$, write
-$\log \vp := (\log p_1, \dots, \log p_V)$.
-Then $\softmax(\log \vp) = \vp$.
-
-\paragraph{Step 2: Approximate $\log$ coordinatewise.}
-Because $p_x \ge \varepsilon > 0$ for every $x$, the map
-$\vp \mapsto \log \vp$ is continuous on the compact set
-$\Delta_V^\varepsilon$.
-By the universal approximation theorem for single-hidden-layer networks
-(e.g., \citet{pinkus1999approximation}), for any $\eta > 0$ there is a
-two-layer ReLU network
-$\widetilde{\texttt{MLP}} : \R^V \to \R^V$ with
+Choose $\eta > 0$ such that $e^{2\eta} - 1 < \delta$.
+Let $G : \R^V \to \R^V$ be a two-layer ReLU network satisfying
 \[
 \sup_{\vp \in \Delta_V^\varepsilon}
-\|\widetilde{\texttt{MLP}}(\vp) - \log \vp\|_\infty
-\;<\;
-\eta.
+\|G(\vp) - \log \vp\|_\infty < \eta.
 \]
+Such a $G$ can be obtained coordinatewise by a piecewise-linear ReLU
+spline approximation to $\log$ on the compact interval $[\varepsilon, 1]$;
+equivalently, this follows from standard single-hidden-layer approximation
+results such as \citet{pinkus1999approximation}.
+Let $m_{\log}(\delta, \varepsilon, V)$ denote the width of this
+coordinatewise approximation.
 
-\paragraph{Step 3: Lift to the residual space and apply softmax.}
-Because $\mE$ has full column rank, it admits the left inverse
-$\mP := (\mE^\top \mE)^{-1} \mE^\top \in \R^{V \times d}$ with
-$\mP \mE = \mI_V$.
-Because $\mW_{\mathrm{U}}$ has full row rank, it admits the right inverse
-$\mW_{\mathrm{U}}^{\dagger}
-:= \mW_{\mathrm{U}}^\top (\mW_{\mathrm{U}} \mW_{\mathrm{U}}^\top)^{-1}
-\in \R^{d \times V}$ with $\mW_{\mathrm{U}} \mW_{\mathrm{U}}^{\dagger} = \mI_V$.
-Define $\texttt{MLP} : \R^d \to \R^d$ by
+Define
 \[
-\texttt{MLP}(\vx)
-\;:=\;
-\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\mP\,\vx);
+F(\vy) := \mE\,G(\mW_{\mathrm{U}}\,\vy) - \mE\,\mW_{\mathrm{U}}\,\vy.
 \]
-since $\mP$ and $\mW_{\mathrm{U}}^{\dagger}$ are linear, $\texttt{MLP}$ is
-again a two-layer ReLU network.
-For $\vx = \mE\,\vp$ we have $\mP\,\vx = \mP \mE\,\vp = \vp$, so
+The first term is a two-layer ReLU MLP of width
+$m_{\log}(\delta, \varepsilon, V)$, obtained by composing the input layer
+of $G$ with $\mW_{\mathrm{U}}$ and the output layer with $\mE$.
+The second term $-\mE\,\mW_{\mathrm{U}}\,\vy$ is a rank-at-most-$V$ linear
+map, so it can be represented exactly using at most $2V$ ReLU hidden units.
+Indeed, if $\mE\,\mW_{\mathrm{U}} = \mA\mB$ with $\mB \in \R^{r \times d}$,
+$\mA \in \R^{d \times r}$, and $r \le V$, then
 \[
-\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)
-\;=\;
-\mW_{\mathrm{U}}\,\mW_{\mathrm{U}}^{\dagger}\,\widetilde{\texttt{MLP}}(\vp)
-\;=\;
-\widetilde{\texttt{MLP}}(\vp).
+-\mE\,\mW_{\mathrm{U}}\,\vy
+=
+-\mA\bigl(\sigma(\mB\,\vy) - \sigma(-\mB\,\vy)\bigr).
 \]
-Combining the two displays with $\softmax(\log \vp) = \vp$ and the
-continuity of $\softmax$, taking $\eta$ small enough gives
+Concatenating the hidden units for the two terms gives a two-layer ReLU
+MLP of width $m_{\log}(\delta, \varepsilon, V) + 2V$.
+
+For $\vy = \vm + \mE\,\vp$ with $\vm \in \mathcal{M}$ and
+$\vp \in \Delta_V^\varepsilon$, we have $\mW_{\mathrm{U}}\,\vy = \vp$.
+Therefore
 \[
-\sup_{\vp \in \Delta_V^\varepsilon}
-\bigl\|\softmax\!\bigl(\mW_{\mathrm{U}}\,\texttt{MLP}(\mE\,\vp)\bigr) - \vp\bigr\|_\infty
-\;<\;
-\delta. \qedhere
+\mW_{\mathrm{U}}\bigl(\vy + F(\vy)\bigr)
+=
+\mW_{\mathrm{U}}\,\vy + \mW_{\mathrm{U}}\,\mE\,G(\mW_{\mathrm{U}}\,\vy)
+- \mW_{\mathrm{U}}\,\mE\,\mW_{\mathrm{U}}\,\vy
+=
+G(\vp),
 \]
+where we used $\mW_{\mathrm{U}}\,\mE = \mI_V$.
+The output distribution is therefore $\softmax(G(\vp))$.
+Write $G(\vp) = \log \vp + \ve$ with $\|\ve\|_\infty < \eta$.
+For each coordinate $b$,
+\[
+\softmax(G(\vp))_b
+=
+\frac{p_b\,e^{e_b}}{\sum_{c=1}^V p_c\,e^{e_c}}.
+\]
+Since $e^{-\eta} \le e^{e_c} \le e^\eta$ for every $c$, the ratio
+$\softmax(G(\vp))_b / p_b$ lies in $[e^{-2\eta}, e^{2\eta}]$.
+Thus
+\[
+\bigl|\softmax(G(\vp))_b - p_b\bigr|
+\le e^{2\eta} - 1
+< \delta.
+\]
+Taking the maximum over $b$ proves the lemma.
 \end{proof}
 
 % ---------------------------------------------------------------------------
@@ -792,23 +801,23 @@ For each of \texttt{E1}--\texttt{E3}, conjugacy of this prior with the per-token
 The derivations below thus pin down the concrete predictive targets that a model implementing \texttt{M2} must encode; whether the trained model actually encodes them, and where in the residual stream, is a separate empirical question taken up in the orthogonal-subspace decomposition of Section~\ref{app:ch5:ortho-decomp}.
 
 \paragraph{Biased dice (\texttt{E1}).}
-Each latent task $z \in \gZ$ is sampled from the distribution
-$\mathrm{Dir}(\mathbf{1}_V)$.
-Recall that for $z \in \Delta^{V-1}$ from the symmetric Dirichlet distribution $\mathrm{Dir}(\alpha \mathbf{1}_V)$, its probability density function is given by
+Each latent task $z = \vp \in \gZ = \Delta^{V-1}$ is sampled from the
+symmetric Dirichlet prior $\mathrm{Dir}(\boldsymbol{1}_V)$.
+More generally, for $\vp \in \Delta^{V-1}$ drawn from
+$\mathrm{Dir}(\alpha_0 \boldsymbol{1}_V)$, the probability density function is
 $$
-f\left(z_1, \ldots, z_V ; \alpha\right)=\frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1}.
+f\left(p_1, \ldots, p_V ; \alpha_0\right)=\frac{\Gamma(\alpha_0 V)}{\Gamma(\alpha_0)^V} \prod_{a=1}^V p_a^{\alpha_0-1}.
 $$
 Let $n_a(t) := \sum_{\tau=1}^{t} \mathbf{1}\{s_\tau = a\}$ denote the count of token $a$ in the first $t$ symbols.
-The posterior predictive after observing $s_{1:t}$ is
+The posterior predictive after observing $s_{\le t}$ is
 \[
 \begin{aligned}
-    \Pr(s_{t+1}=a \mid s_{1:t}) 
-    &= \int_{z \in \gZ} \Pr(s_{t+1}=a \mid z, s_{1:t})\,\Pr(z \mid s_{1:t})\,\mathrm{d}z \\
-    &= \frac{\int_{z \in \gZ} \Pr(s_{t+1}=a \mid z)\,\Pr(s_{1:t} \mid z)\,\Pr(z)\,\mathrm{d}z}{\int_{z \in \gZ} \Pr(s_{1:t} \mid z)\,\Pr(z)\,\mathrm{d}z} \\
-    &= \frac{\int_{z \in \gZ}  z_a \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1}\,\mathrm{d}z}{\int_{z \in \gZ} \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1}\,\mathrm{d}z} \\
-    &= \frac{\Gamma(n_a(t)+\alpha+1) \prod_{b\neq a}^V \Gamma(n_b(t)+\alpha)}{\Gamma(t + V\alpha + 1)} \cdot \frac{\Gamma(t + V\alpha)}{\prod_{b=1}^V \Gamma(n_b(t)+\alpha)}\\
-    %&= \int_{z \in \gZ} \Pr(s_{t+1}=a \mid z) \frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1} .\\
-    &=\frac{n_a(t)+\alpha}{t + V\alpha},
+    \Pr(s_{t+1}=a \mid s_{\le t})
+    &= \int_{\vp \in \gZ} \Pr(s_{t+1}=a \mid \vp, s_{\le t})\,\Pr(\vp \mid s_{\le t})\,\mathrm{d}\vp \\
+    &= \frac{\int_{\vp \in \gZ} \Pr(s_{t+1}=a \mid \vp)\,\Pr(s_{\le t} \mid \vp)\,\Pr(\vp)\,\mathrm{d}\vp}{\int_{\vp \in \gZ} \Pr(s_{\le t} \mid \vp)\,\Pr(\vp)\,\mathrm{d}\vp} \\
+    &= \frac{\int_{\vp \in \gZ}  p_a \prod_{b=1}^V p_{b}^{n_b(t) + \alpha_0 - 1}\,\mathrm{d}\vp}{\int_{\vp \in \gZ} \prod_{b=1}^V p_{b}^{n_b(t) + \alpha_0 - 1}\,\mathrm{d}\vp} \\
+    &= \frac{\Gamma(n_a(t)+\alpha_0+1) \prod_{b\neq a}^V \Gamma(n_b(t)+\alpha_0)}{\Gamma(t + V\alpha_0 + 1)} \cdot \frac{\Gamma(t + V\alpha_0)}{\prod_{b=1}^V \Gamma(n_b(t)+\alpha_0)}\\
+    &=\frac{n_a(t)+\alpha_0}{t + V\alpha_0},
 \end{aligned}
 \]
 which is a smoothed empirical unigram estimator.
@@ -822,27 +831,27 @@ which matches the generative prior of Section~\ref{sec:ch5:setup} when $\tau^2 =
 Conditional on $\vw$, inputs are i.i.d.\ $\vx_t \sim \mathcal{N}(\vzero, \mI_D)$ and
 $y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw,\, \sigma^2)$.
 For the prediction of $y_{t+1}$ at a fresh covariate $\vx_{t+1}$, let
-$\mX_{1:t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t\times D}$ and
-$\vy_{1:t} = (y_1,\ldots,y_t)^\top \in \R^t$ collect the observed pairs.
+$\mX_{\le t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t\times D}$ and
+$\vy_{\le t} = (y_1,\ldots,y_t)^\top \in \R^t$ collect the observed pairs.
 By Gaussian--Gaussian conjugacy, the posterior over $\vw$ is again Gaussian:
 \[
-\vw \mid \mX_{1:t}, \vy_{1:t}
+\vw \mid \mX_{\le t}, \vy_{\le t}
 \;\sim\;
 \mathcal{N}\!\left(\hat{\vw}_{\mathrm{ridge}}(t),\; \sigma^2\,\mSigma_t\right),
 \qquad
-\mSigma_t := \bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1},
+\mSigma_t := \bigl(\mX_{\le t}^\top \mX_{\le t} + \tau^2 \mI_D\bigr)^{-1},
 \]
 where $\hat{\vw}_{\mathrm{ridge}}(t)$ is the ridge solution \citep{xieexplanation,raventos2023pretraining,akyurek2022learning}
 \[
 \hat{\vw}_{\mathrm{ridge}}(t)
 \;=\;
-\bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1} \mX_{1:t}^\top \vy_{1:t}.
+\bigl(\mX_{\le t}^\top \mX_{\le t} + \tau^2 \mI_D\bigr)^{-1} \mX_{\le t}^\top \vy_{\le t}.
 \]
 Marginalising $\vw$ yields the posterior predictive
 \[
 \begin{aligned}
-\Pr\bigl(y_{t+1} \mid \vx_{t+1}, \mX_{1:t}, \vy_{1:t}\bigr)
-&= \int_{\R^D} \Pr(y_{t+1} \mid \vx_{t+1}, \vw)\,\Pr(\vw \mid \mX_{1:t}, \vy_{1:t})\,\mathrm{d}\vw \\
+\Pr\bigl(y_{t+1} \mid \vx_{t+1}, \mX_{\le t}, \vy_{\le t}\bigr)
+&= \int_{\R^D} \Pr(y_{t+1} \mid \vx_{t+1}, \vw)\,\Pr(\vw \mid \mX_{\le t}, \vy_{\le t})\,\mathrm{d}\vw \\
 &= \mathcal{N}\!\left(\vx_{t+1}^\top \hat{\vw}_{\mathrm{ridge}}(t),\;\, \sigma^2\bigl(1 + \vx_{t+1}^\top \mSigma_t\, \vx_{t+1}\bigr)\right).
 \end{aligned}
 \]
@@ -856,10 +865,10 @@ Each latent task $z = \mP \in \gZ = (\Delta^{V-1})^V$ is a row-stochastic
 $V \times V$ transition matrix, with each row drawn independently from the
 symmetric Dirichlet prior used to generate the training tasks (Section~\ref{sec:ch5:setup}):
 \[
-\mP_{a, \cdot} \;\stackrel{\text{i.i.d.}}{\sim}\; \mathrm{Dir}(\alpha \mathbf{1}_V),
+\mP_{a, \cdot} \;\stackrel{\text{i.i.d.}}{\sim}\; \mathrm{Dir}(\alpha_0 \boldsymbol{1}_V),
 \qquad a = 1, \ldots, V.
 \]
-For a Markov sequence $s_{1:t}$ generated under $\mP$ from a uniform initial
+For a Markov sequence $s_{\le t}$ generated under $\mP$ from a uniform initial
 distribution, let
 \[
 N_{ab}(t) \;:=\; \sum_{\tau = 2}^{t} \mathbf{1}\{s_{\tau-1} = a,\, s_{\tau} = b\}
@@ -871,32 +880,32 @@ N_{a\cdot}(t) \;:=\; \sum_{b=1}^{V} N_{ab}(t)
 denote the count of $a \to b$ transitions and the row total, respectively.
 The likelihood factorises across rows,
 \[
-\Pr(s_{1:t} \mid \mP) \;=\; \prod_{a=1}^{V} \prod_{b=1}^{V} P_{a,b}^{N_{ab}(t)},
+\Pr(s_{\le t} \mid \mP) \;=\; \prod_{a=1}^{V} \prod_{b=1}^{V} P_{a,b}^{N_{ab}(t)},
 \]
 which is a product of multinomial likelihoods. Combined with the
 row-independent Dirichlet prior, Dirichlet--multinomial conjugacy gives a
 posterior that factorises across rows,
 \[
-\mP_{a, \cdot} \mid s_{1:t}
+\mP_{a, \cdot} \mid s_{\le t}
 \;\sim\;
-\mathrm{Dir}\!\left(\alpha + N_{a1}(t),\, \ldots,\, \alpha + N_{aV}(t)\right),
+\mathrm{Dir}\!\left(\alpha_0 + N_{a1}(t),\, \ldots,\, \alpha_0 + N_{aV}(t)\right),
 \qquad a = 1, \ldots, V.
 \]
 The posterior predictive at the next position, given current state $s_t = a$,
 is then
 \[
 \begin{aligned}
-\Pr\bigl(s_{t+1} = b \mid s_t = a,\, s_{1:t}\bigr)
-&= \int_{\gZ} P_{a, b}\,\Pr(\mP \mid s_{1:t})\,\mathrm{d}\mP \\
-&= \E\!\left[ P_{a, b} \mid s_{1:t} \right] \\
-&= \frac{N_{ab}(t) + \alpha}{N_{a\cdot}(t) + V\alpha},
+\Pr\bigl(s_{t+1} = b \mid s_t = a,\, s_{\le t}\bigr)
+&= \int_{\gZ} P_{a, b}\,\Pr(\mP \mid s_{\le t})\,\mathrm{d}\mP \\
+&= \E\!\left[ P_{a, b} \mid s_{\le t} \right] \\
+&= \frac{N_{ab}(t) + \alpha_0}{N_{a\cdot}(t) + V\alpha_0},
 \end{aligned}
 \]
 where the last equality uses the mean of a Dirichlet distribution.
 This is a smoothed empirical bigram estimator, exactly analogous to the
 smoothed empirical unigram derived for \texttt{E1}: it pools every observed
 transition out of state $a$ and interpolates with the uniform prior at rate
-controlled by~$\alpha$.
+controlled by~$\alpha_0$.
 
 \paragraph{Summary.}
 In all three experiments, the predictor underlying \texttt{M2} is the exact
@@ -947,10 +956,15 @@ $\{\vtheta_k\}_{k \le K}$ and $\{\vnu_a\}_{a \in \gV}$ are the task vectors
 and token-encoding vectors (Definition~\ref{def:ch5:task-vector});
 $\vmu_{t,k,a} := \E[\vh_t \mid z = k,\, s_t = a]$ are the cell means
 (Equation~\eqref{eq:ch5:cell-means}).
-Under assumption~\texttt{P0}, the limiting cell mean
+We assume \texttt{P0} together with the existence of the limiting cell mean
 $\vmu(z, a) := \lim_{t \to \infty} \vmu_{t,z,a}$
-is well-defined, and the (long-context) decoder maps $\vmu(z, a)$ to the
-Bayes-optimal next-token distribution $\Pr(\cdot \mid z, a)$.
+for each $(z, a)$ in the neighborhood of interest.
+(Note that \texttt{P0} alone controls only the conditional residual variance
+$\E\|\vh_t - \vmu_{t,z,s_t}\|^2$ and does not by itself guarantee convergence
+of $\vmu_{t,z,a}$; we therefore impose the existence of the limit
+explicitly.) Under these assumptions the (long-context) decoder maps
+$\vmu(z, a)$ to the Bayes-optimal next-token distribution
+$\Pr(\cdot \mid z, a)$.
 
 \paragraph{Setup.}
 We now introduce the symbols specific to the simplex-confinement question,
@@ -974,9 +988,35 @@ and set $k_\star := \dim(\calT) \le K - 1$.
 We assume $k_\star \ge 1$, as otherwise $\calS$ is a singleton and the
 conclusions are trivial.
 
+\paragraph{Discrete-output scope.}
+The theorem is stated for finite discrete output spaces:
+$a_\star \in \gV$ and $\vp(z) = \Pr(\cdot \mid z, a_\star) \in \Delta^{V-1}$.
+It therefore directly covers the discrete-output settings \texttt{E1} and
+\texttt{E3}.
+The linear-regression setting \texttt{E2} is an empirical continuous-output
+analogue; a formal continuous-output version would require replacing the
+simplex-valued map $\vp$ by an appropriate notion of distance between
+posterior-predictive regression distributions, which we omit for simplicity.
+
+\paragraph{Gauge convention.}
+The affine anchor in $\calS = \vnu_{a_\star} + \calT$ is a gauge choice.
+The proof below uses only the affine set $\calS$ and distances
+$\operatorname{dist}(\vmu_\star(z), \calS)$, not the separate decomposition of
+its anchor into global-mean and token components.
+Indeed, if \texttt{P1} is written in the centered gauge
+$\vh_t \approx \vmu_t + \vtheta_z + \vnu_{s_t}$ and
+$\vmu_t \to \vmu_\infty$, then the long-context in-distribution cell means at
+anchor token $a_\star$ lie in $\vmu_\infty + \vnu_{a_\star} + \calT$.
+We absorb this common translate into the affine anchor, equivalently writing
+$\bar{\vnu}_{a_\star} := \vmu_\infty + \vnu_{a_\star}$ and
+$\calS = \bar{\vnu}_{a_\star} + \calT$, then dropping the bar.
+This is only a notational convention for interpreting $\calS$ under
+\texttt{P1}; Theorem~\ref{thm:ch5:packing-formal} itself assumes only the
+limiting cell means $\vmu(z, a)$ specified above.
+
 \begin{definition}[Local regularity setup]
 \label{def:ch5:local-regularity}
-Fix a base point $z_0 \in \operatorname{int}(\calZ)$ and assume that
+Fix a base point $z_0 \in \operatorname{int}(\gZ)$ and assume that
 $\vp$ is $C^1$ on a neighborhood of $z_0$. Let
 \[
 \mJ_0 := \nabla_{z}\vp(z_0),
@@ -988,7 +1028,7 @@ d_0 := \operatorname{rank}(\mJ_0) \ge 1,
 \calE := (\ker \mJ_0)^\perp,
 \]
 where $s_{d_0}(\mJ_0)$ denotes the smallest nonzero singular value of $\mJ_0$.
-Choose a radius $r_0 > 0$ with $B(z_0, r_0) \subseteq \calZ$, and define
+Choose a radius $r_0 > 0$ with $B(z_0, r_0) \subseteq \gZ$, and define
 \[
 U_{\calE,0} := (z_0 + \calE) \cap B(z_0, r_0).
 \]
@@ -1011,7 +1051,7 @@ $\calS$, and we collect the regularity assumptions used in the theorem.
 \label{def:ch5:local-decoder-regularity}
 Let $\hat{\vp}(z)$ be the predictor obtained by passing $\vmu_\star(z)$
 through the model's decoder. We say the setup is
-\emph{$(M, L, \delta)$-regular on a neighborhood} $\calU \subseteq \calZ$ of
+\emph{$(M, L, \delta)$-regular on a neighborhood} $\calU \subseteq \gZ$ of
 $z_0$ if there exist constants $M < \infty$, $L > 0$, and $\delta \ge 0$
 such that, for all $z, z' \in \calU$,
 \begin{align}
@@ -1038,7 +1078,7 @@ task subspace on $\calU$,
 Assume the setup of Definition~\ref{def:ch5:local-regularity} and that the
 $(M, L, \delta)$-regularity of
 Definition~\ref{def:ch5:local-decoder-regularity} holds on a neighborhood
-$\calU \subseteq \calZ$ of $z_0$.
+$\calU \subseteq \gZ$ of $z_0$.
 Then there exists $r_{\mathrm{loc}} \in (0, r_0]$ such that
 \[
 U_{\calE} := (z_0 + \calE) \cap B(z_0, r_{\mathrm{loc}})
@@ -2380,10 +2420,10 @@ Tokens $s_1,s_2,\ldots$ are drawn i.i.d.\ from
 $\mathrm{Categorical}(\vp_k)$.
 The posterior at position $t$ factorizes as
 \[
-\Pr(z = k \mid s_{1:t})
+\Pr(z = k \mid s_{\le t})
 \;=\;
-\frac{\Pr(s_{1:t} \mid z=k)}
-     {\sum_{k'=1}^K \Pr(s_{1:t} \mid z=k')}
+\frac{\Pr(s_{\le t} \mid z=k)}
+     {\sum_{k'=1}^K \Pr(s_{\le t} \mid z=k')}
 \;=\;
 \frac{\prod_{\tau=1}^t p_{k,s_\tau}}
      {\sum_{k'=1}^K \prod_{\tau=1}^t p_{k',s_\tau}}.
@@ -2396,7 +2436,7 @@ n_a(t) := \sum_{\tau=1}^t \mathbf{1}\{s_\tau = a\}
 be the count of token $a$ in the first $t$ tokens.
 The log-likelihood is
 \[
-\log \Pr(s_{1:t} \mid z = k)
+\log \Pr(s_{\le t} \mid z = k)
 \;=\;
 \sum_{a=1}^{V} n_a(t)\,\log p_{k,a}.
 \]
@@ -2417,11 +2457,11 @@ $\vx_t \sim \mathcal{N}(\vzero,\mI_D)$ and
 $y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
 $\varepsilon_t \sim \mathcal{N}(0,\sigma^2)$ independently.
 At position $t$, define
-$\mX_{1:t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t \times D}$
-and $\vy_{1:t} = (y_1,\ldots,y_t)^\top \in \R^t$.
+$\mX_{\le t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t \times D}$
+and $\vy_{\le t} = (y_1,\ldots,y_t)^\top \in \R^t$.
 The cumulative log-likelihood under task $k$ is
 \[
-\log p(\vy_{1:t} \mid \mX_{1:t}, z = k)
+\log p(\vy_{\le t} \mid \mX_{\le t}, z = k)
 \;=\;
 -\frac{t}{2}\log(2\pi\sigma^2)
 \;-\;
@@ -2462,10 +2502,10 @@ For $t > 1$, each new token $s_t$ provides a likelihood contribution
 \]
 The posterior accumulates these contributions:
 \[
-\Pr(z = k \mid s_{1:t})
+\Pr(z = k \mid s_{\le t})
 \;=\;
-\frac{\Pr(s_{1:t} \mid z=k)}
-     {\sum_{k'=1}^{K}\Pr(s_{1:t} \mid z=k')},
+\frac{\Pr(s_{\le t} \mid z=k)}
+     {\sum_{k'=1}^{K}\Pr(s_{\le t} \mid z=k')},
 \]
 which yields
 \begin{equation}\label{eq:app:latent-posterior}
@@ -2593,11 +2633,12 @@ Right: latent Markov (\texttt{E3}, layer~5).}
 \label{fig:ch5:beta-alpha-later}
 \end{figure}
 
-\paragraph{Unconstrained coefficients.}
-For completeness, we also report the unconstrained coefficients
-$\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection
+\paragraph{Affine (pre-projection) coefficients.}
+For completeness, we also report the affine coefficients
+$\beta_{t,k}^{\mathrm{aff}}$, obtained by the same affine projection
 described in Section~\ref{app:ch5:lambda-computation} but without the
-simplex step (coefficients may be negative or exceed~1).
+simplex step (sum-to-one is enforced, but coefficients may be negative or
+exceed~1).
 The close match with the posterior even before simplex projection confirms
 that the alignment is not an artifact of the projection procedure.
 
@@ -2605,8 +2646,8 @@ that the alignment is not an artifact of the projection procedure.
 \centering
 \imgalt[width=0.85\linewidth]%
   {chapters/figs/ch5/beta_alpha_traj_c3_l9_t3_nosimplex.png}%
-  {Combined three-panel line plot showing unconstrained projection coefficients beta-raw versus Bayesian posterior for experiments E1 (layer 3), E2 (layer 9), and E3 (layer 3). Without the simplex projection, coefficients may be negative or exceed one, but the alignment with the posterior remains close.}
-\caption[Unconstrained projection coefficients vs.\ Bayesian posterior]{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$
+  {Combined three-panel line plot showing affine projection coefficients beta-aff versus Bayesian posterior for experiments E1 (layer 3), E2 (layer 9), and E3 (layer 3). Without the simplex projection, coefficients may be negative or exceed one, but the alignment with the posterior remains close.}
+\caption[Affine projection coefficients vs.\ Bayesian posterior]{Affine projection coefficients $\beta_{t,k}^{\mathrm{aff}}$
 (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed
 lines with shaded percentile bands).
 No simplex projection is applied; coefficients may be negative or
@@ -2614,17 +2655,19 @@ exceed~1.
 Left: Dice (\texttt{E1}, layer~3).
 Middle: linear regression (\texttt{E2}, layer~9).
 Right: latent Markov (\texttt{E3}, layer~3).}
-\label{fig:ch5:beta-alpha-raw}
+\label{fig:ch5:beta-alpha-aff}
 \end{figure}
 
 \paragraph{Summary.}
 Taken together, Figures~\ref{fig:ch5:beta-alpha-later}
-and~\ref{fig:ch5:beta-alpha-raw} show that posterior alignment
+and~\ref{fig:ch5:beta-alpha-aff} show that posterior alignment
 $\beta_{t,k}\approx\alpha_{t,k}$ is not contingent on the specific layer chosen
 for visualization in the main text, nor on the simplex-projection step in the
 estimator.
-The alignment persists at later layers, where it tightens, and survives when
-nonnegativity and sum-to-one constraints are removed.
+The alignment persists at later layers (where it tightens) and survives when
+the nonnegativity step is removed (Figure~\ref{fig:ch5:beta-alpha-aff} uses
+$\beta_{t,k}^{\mathrm{aff}}$ in place of the simplex-projected
+$\beta_{t,k}$).
 
 \subsection{Simplex intervention details}%
 \label{app:ch5:alpha-injection}
@@ -2645,13 +2688,13 @@ The simplex steering, paired with the mode-output baseline below, addresses
 this alternative by testing whether the model's output tracks
 $\boldsymbol{\alpha}_t^{*}$ throughout the simplex, not merely near vertices.
 Let
-\[
-\mP_{\mathrm{task}} = \hat{\mTheta}^\top
-  (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
-\]
+\begin{equation}\label{eq:ch5:task-projection}
+\mP_{\mathrm{task}} = \hat{\mTheta}\,
+  (\hat{\mTheta}^\top\hat{\mTheta})^{\dagger}\hat{\mTheta}^\top
+\end{equation}
 denote the orthogonal projector onto the task subspace, where
-$\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and
-$\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.
+$\hat{\mTheta} \in \R^{d \times K}$ stacks the centered task vectors as
+columns and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.
 We substitute the task-subspace component with a target interpolation,
 replacing the model's original coefficients $\beta_{t,k}$ with coefficients
 $\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
@@ -2682,7 +2725,7 @@ To rule out this explanation, we compare simplex steering against a
 \emph{mode-output} baseline that realizes the hard-selection rule using the
 oracle generative model:
 \[
-  \Pr(\cdot \mid Z = k^\star,\, s).
+  \Pr(\cdot \mid z = k^\star,\, s_t).
 \]
 This baseline is computed entirely from the ground-truth data-generating
 distribution and does \emph{not} involve a forward pass through the trained
@@ -2774,10 +2817,11 @@ layerwise pattern depending on the experiment.
 This subsection describes the major/minor task-mixture training distribution
 used throughout Section~\ref{app:ch5:two-modes-appendix} for the
 coexistence-of-modes experiments of Section~\ref{sec:ch5:two-modes}.
-The size $N_{\mathrm{minor}} = 2^m$ of the minor pool is the central
-experimental knob: small $m$ allows every task to be memorized, favoring
-\texttt{M1}, while large $m$ makes individual minor tasks unmemorizable and
-pushes the model toward in-context generalization, favoring \texttt{M2}.
+The minor-pool size $N_{\mathrm{minor}}$ is the central experimental knob:
+small $N_{\mathrm{minor}}$ allows every task to be memorized, favoring
+\texttt{M1}, while large $N_{\mathrm{minor}}$ makes individual minor tasks
+unmemorizable and pushes the model toward in-context generalization, favoring
+\texttt{M2}.
 
 \paragraph{Task pools.}
 Before training begins, two disjoint task pools are sampled once from the
@@ -2785,21 +2829,27 @@ task-specific prior and held fixed throughout:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Major pool.} Three tasks
     $\{z^{\mathrm{maj}}_1, z^{\mathrm{maj}}_2, z^{\mathrm{maj}}_3\}$
-    drawn from the prior $\pi$ (e.g.\ $\mathrm{Dir}(\alpha\mathbf{1})$ for
+    drawn from the prior $\pi$ (e.g.\ $\mathrm{Dir}(\boldsymbol{1}_V)$ for
     \texttt{E1} and \texttt{E3}, $\mathcal{N}(\vzero,\mI_D)$ for \texttt{E2}).
-  \item \textbf{Minor pool.} $N_{\mathrm{minor}} = 2^m$ tasks
-    $\{z^{\mathrm{min}}_1,\ldots,z^{\mathrm{min}}_{N_{\mathrm{minor}}}\}$
+  \item \textbf{Minor pool.} $N_{\mathrm{minor}}$ tasks
+    $\{z^{\mathrm{minor}}_1,\ldots,z^{\mathrm{minor}}_{N_{\mathrm{minor}}}\}$
     drawn independently from the same prior $\pi$, conditioned on being
     disjoint from the major pool.
+    We allow $N_{\mathrm{minor}} = 0$ as a degenerate case in which the minor
+    pool is empty and all sequences are drawn from the major pool only.
 \end{itemize}
-The exponent $m$ is the primary control variable.
-The experiments in Figure~\ref{fig:ch5:ood-r2} use
-$m \in \{0, 3, 6, 8\}$ for \texttt{E1},
-$m \in \{0, 2, 4, 8\}$ for \texttt{E2}, and
-$m \in \{0, 2, 5, 10\}$ for \texttt{E3}.
+The minor-pool size $N_{\mathrm{minor}}$ is the primary control variable.
+The full diversity sweep
+(Section~\ref{app:ch5:hyperparams}) covers
+$N_{\mathrm{minor}} \in \{0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024\}$;
+Figure~\ref{fig:ch5:ood-r2} displays the five-value subset
+$N_{\mathrm{minor}} \in \{0, 1, 4, 16, 1024\}$ in all three panels
+(\texttt{E1}, \texttt{E2}, \texttt{E3}), so that the legend values match
+exactly across experiments.
 
 \paragraph{Sequence sampling.}
-Each training sequence is generated by the following two-stage procedure:
+For $N_{\mathrm{minor}} \ge 1$, each training sequence is generated by the
+following two-stage procedure:
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Pool selection.} With probability
     $p_{\mathrm{minor}} = 0.1$, draw from the minor pool; with probability
@@ -2807,10 +2857,14 @@ Each training sequence is generated by the following two-stage procedure:
   \item \textbf{Task selection.} Sample a task $z$ uniformly at random from the
     selected pool, then generate a sequence of length $T$ from $p_z$.
 \end{enumerate}
-This gives major tasks a dominant $9{:}1$ weight over minor tasks regardless of
-pool size $N_{\mathrm{minor}}$, so each individual minor task receives weight
-$p_{\mathrm{minor}}/N_{\mathrm{minor}} = 0.1/2^m$, which is vanishingly small
-for large $m$.
+For the degenerate case $N_{\mathrm{minor}} = 0$ the minor pool is empty: the
+Bernoulli pool-selection step is skipped and every sequence is drawn from the
+major pool (equivalently, the effective $p_{\mathrm{minor}}$ collapses to $0$).
+For $N_{\mathrm{minor}} \ge 1$, this gives major tasks a dominant $9{:}1$
+weight over the minor pool regardless of $N_{\mathrm{minor}}$, so each
+individual minor task receives weight
+$p_{\mathrm{minor}}/N_{\mathrm{minor}} = 0.1/N_{\mathrm{minor}}$, which is
+vanishingly small for large $N_{\mathrm{minor}}$.
 
 \paragraph{OOD tasks.}
 Each OOD task is obtained by drawing a fresh sample from the same task-specific
@@ -2826,12 +2880,14 @@ This ensures that OOD performance reflects genuine out-of-distribution
 generalization rather than minor-task memorization.
 
 \paragraph{Relation to task diversity.}
-When $m=0$, the minor pool contains a single task, which the model can readily
-memorize; for small $m$, the model essentially extends task-retrieval behavior
+When $N_{\mathrm{minor}} \in \{0, 1\}$, the minor pool is empty or contains a
+single task, which the model can readily memorize; for small
+$N_{\mathrm{minor}}$, the model essentially extends task-retrieval behavior
 to the minor pool.
-As $m$ grows, the per-task training weight $0.1/2^m$ becomes negligible and no
-individual minor task can be memorized, forcing the model to develop a
-context-based generalization strategy.
+As $N_{\mathrm{minor}}$ grows, the per-task training weight
+$0.1/N_{\mathrm{minor}}$ becomes negligible and no individual minor task can
+be memorized, forcing the model to develop a context-based generalization
+strategy.
 The transition in representation geometry visible in
 Figure~\ref{fig:ch5:ood-r2} reflects this shift.
 
@@ -3014,9 +3070,11 @@ estimated by pooling major-task hidden states across all $B=64$ sequences and
 a late-context window, then centering by the grand mean.
 For each position $t$ we apply the affine, sum-to-one projection described in
 Section~\ref{app:ch5:lambda-computation} (Step~1) to the batch-mean centered
-hidden state, obtaining barycentric coordinates $\beta_{t,k}$ visualized as
-a point in the frame of $\Delta^2$ with vertices at
-$\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
+hidden state, obtaining the affine coordinates $\beta_{t,k}^{\mathrm{aff}}$
+(sum-to-one, no nonnegativity constraint, distinct from the
+simplex-projected $\beta_{t,k}$ used for posterior alignment in the main
+text) that are visualized as a point in the frame of $\Delta^2$ with vertices
+at $\hat{\vtheta}_1, \hat{\vtheta}_2, \hat{\vtheta}_3$.
 No nonnegativity constraint is imposed, so coordinates may fall outside the
 simplex.
 For trajectories, we average over $B=64$ independently sampled sequences for
@@ -3027,17 +3085,18 @@ grows.
 
 \paragraph{Results.}
 Figure~\ref{fig:ch5:traj-simplex} shows results for \texttt{E1}--\texttt{E3}
-under two diversity regimes: the low-diversity model ($N_{\mathrm{min}}=0$, no
-minor tasks) and the high-diversity model ($N_{\mathrm{min}}=2^{10}=1024$
-minor tasks).
+under two diversity regimes: the low-diversity model ($N_{\mathrm{minor}}=0$,
+no minor tasks) and the high-diversity model
+($N_{\mathrm{minor}}=2^{10}=1024$ minor tasks).
 At low diversity, neither major nor OOD trajectories have yet developed a
-clear task-simplex organization: points are diffuse, have low $R^2$, and OOD
-trajectories remain inside the same affine region as the major tasks.
-As $N_{\mathrm{min}}$ increases, the orthogonality between OOD and major-task
-representations becomes pronounced: major-task trajectories converge toward
-the corresponding simplex vertices, whereas OOD projections move to
-coordinates far outside the simplex and carry smaller $R^2$, indicating that
-OOD hidden states are increasingly orthogonal to
+clear task-simplex organization: trajectories are diffuse and OOD points
+remain inside or near the same affine simplex as the major tasks, with
+$R^2$ comparable to the major-task trajectories.
+As $N_{\mathrm{minor}}$ increases, the orthogonality between OOD and
+major-task representations becomes pronounced: major-task trajectories
+converge toward the corresponding simplex vertices, whereas OOD projections
+move to coordinates far outside the simplex and carry smaller $R^2$,
+indicating that OOD hidden states are increasingly orthogonal to
 $\operatorname{col}(\hat{\mTheta})$.
 
 \begin{figure}[!htbp]
@@ -3047,7 +3106,7 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/coin_traj_0.png}%
       {Simplex trajectory plot for E1 with no minor tasks. Representations are diffuse with low R-squared for all tasks.}
-    \caption*{\texttt{E1}, $N_{\mathrm{min}}=0$}
+    \caption*{\texttt{E1}, $N_{\mathrm{minor}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.38\linewidth}
@@ -3055,7 +3114,7 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/coin_traj_1024.png}%
       {Simplex trajectory plot for E1 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories fall far outside the simplex.}
-    \caption*{\texttt{E1}, $N_{\mathrm{min}}=1024$}
+    \caption*{\texttt{E1}, $N_{\mathrm{minor}}=1024$}
   \end{subfigure}
 
   \medskip
@@ -3065,7 +3124,7 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/linear_traj_0.png}%
       {Simplex trajectory plot for E2 with no minor tasks. Representations are diffuse with low R-squared.}
-    \caption*{\texttt{E2}, $N_{\mathrm{min}}=0$}
+    \caption*{\texttt{E2}, $N_{\mathrm{minor}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.38\linewidth}
@@ -3073,7 +3132,7 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/linear_traj_1024.png}%
       {Simplex trajectory plot for E2 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories project far outside.}
-    \caption*{\texttt{E2}, $N_{\mathrm{min}}=1024$}
+    \caption*{\texttt{E2}, $N_{\mathrm{minor}}=1024$}
   \end{subfigure}
 
   \medskip
@@ -3083,7 +3142,7 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/latent_traj_0.png}%
       {Simplex trajectory plot for E3 with no minor tasks. Representations are diffuse with low R-squared.}
-    \caption*{\texttt{E3}, $N_{\mathrm{min}}=0$}
+    \caption*{\texttt{E3}, $N_{\mathrm{minor}}=0$}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.38\linewidth}
@@ -3091,14 +3150,15 @@ $\operatorname{col}(\hat{\mTheta})$.
     \imgalt[width=\linewidth]%
       {chapters/figs/ch5/latent_traj_1024.png}%
       {Simplex trajectory plot for E3 with 1024 minor tasks. Major-task trajectories converge to vertices; OOD trajectories are nearly orthogonal.}
-    \caption*{\texttt{E3}, $N_{\mathrm{min}}=1024$}
+    \caption*{\texttt{E3}, $N_{\mathrm{minor}}=1024$}
   \end{subfigure}
 
   \caption{%
     \textbf{Affine projection trajectories onto the task-vector simplex
     for \texttt{E1}--\texttt{E3}.}
     Each panel plots the affine OLS coordinates
-    $(\beta_{t,1},\beta_{t,2},\beta_{t,3})$ (sum-to-one, no
+    $(\beta_{t,1}^{\mathrm{aff}},\beta_{t,2}^{\mathrm{aff}},
+    \beta_{t,3}^{\mathrm{aff}})$ (sum-to-one, no
     nonnegativity constraint) of the batch-mean centered hidden state at an
     intermediate layer onto the barycentric frame defined by the three
     task vectors $\hat{\vtheta}_1,\hat{\vtheta}_2,\hat{\vtheta}_3$ (simplex
@@ -3106,9 +3166,10 @@ $\operatorname{col}(\hat{\mTheta})$.
     Solid lines (blue shades) trace each major task's trajectory as context
     grows; dashed red lines show OOD trajectories.
     Marker size encodes projection $R^2$.
-    \emph{Left column} ($N_{\mathrm{min}}=0$): representations are diffuse
-    with low $R^2$ for all tasks.
-    \emph{Right column} ($N_{\mathrm{min}}=1024$): major-task trajectories
+    \emph{Left column} ($N_{\mathrm{minor}}=0$): representations are diffuse
+    and not cleanly mode-separated; OOD points remain inside or near the
+    major-task simplex with $R^2$ comparable to major-task trajectories.
+    \emph{Right column} ($N_{\mathrm{minor}}=1024$): major-task trajectories
     converge toward the simplex vertices with high $R^2$; OOD coordinates
     fall far outside the simplex with smaller $R^2$, directly reflecting
     their near-orthogonality to $\operatorname{col}(\hat{\mTheta})$ at high
@@ -3220,10 +3281,9 @@ layer~20 for ID evaluation prompts.
 For each ID task (column), the coefficient for the correct task rises
 steeply toward~1 as demonstrations accumulate, while all other task
 coefficients remain near~0.
-This mirrors property \texttt{P3}: even without access to ground-truth
-Bayesian posteriors, the interpolation coefficients concentrate on the true
-task, providing evidence that Bayesian task retrieval is mediated by the
-same task-vector subspace in a pretrained LLM.
+This provides a posterior-alignment analog in a pretrained LLM: without
+a ground-truth Bayesian posterior, the affine coefficients nevertheless
+concentrate on the prompted task as demonstrations accumulate.
 
 \begin{figure}[h]
 \centering
@@ -3476,12 +3536,18 @@ for \texttt{E3}, $25$ for \texttt{E2}), with early stopping after $50$
 consecutive steps without improvement in a smoothed objective (EMA
 coefficient $0.1$).
 At each step the intervention directions are
-$\mV_Q = \mathrm{QR}(\mU_\perp \mG)$, giving the intervention
+$\mV_Q = \mathrm{QR}(\mU_\perp \mG)$, giving the suppression intervention
 \[
   \vh' \;=\; \vh - \gamma\,\mV_Q\mV_Q^\top\vh,
 \]
 with $\gamma = 2.5$ for \texttt{E1} and \texttt{E3}, and $\gamma = 2$ for
 \texttt{E2}, applied via a forward hook at layer~$l$.
+We use $\gamma > 1$ (\emph{over-subtraction}) rather than the strict
+ablation $\gamma = 1$ because at intermediate layers the targeted content
+is not perfectly confined to $\mV_Q$; over-subtracting both removes the
+projected component and pushes the residual stream past zero along these
+directions, yielding a cleaner separation of major from OOD/minor losses
+than $\gamma = 1$ in practice.
 The objective is maximized over batches of size $B_{\mathrm{opt}} = 256$
 drawn from the minor-task distribution.
 An exponential moving average of $\mG$ with decay $0.99$ is maintained; the
@@ -3526,46 +3592,73 @@ question: \emph{what} information does $\hat{\mV}_{\mathrm{opt}}$ concretely
 encode?
 
 \paragraph{Method.}
-For each layer~$l$ and experiment we collect hidden states $\vh^{(l)}$ from
+For each layer~$\ell$ and experiment we collect hidden states $\vh$ from
 OOD/minor-task sequences and compute the low-dimensional projection
-$z = \hat{\mV}_{\mathrm{opt}}^\top \vh \in \R^s$.
-We regress $z$ onto individual observable features constructed solely from
+$\vz = \hat{\mV}_{\mathrm{opt}}^\top \vh \in \R^r$.
+We regress $\vz$ onto individual observable features constructed solely from
 the context $(s_1, \ldots, s_t)$ for \texttt{E1}/\texttt{E3}, or the
 input--output pairs for \texttt{E2}, then report the combined $R^2$ from
 fitting all features jointly (dashed line in figures).
 For experiments \texttt{E1} and \texttt{E3} we use the \emph{centred
-log-ratio} (CLR) transform.
-Given a $K$-dimensional count vector $\vf$ with strictly positive entries,
+log-ratio} (CLR) transform of \citet{aitchison1986statistical}, applied to
+empirical token frequencies over the $V$-symbol vocabulary.
+Raw empirical frequencies can contain zero entries (a symbol may not yet
+have appeared in the prefix, and most rows of the empirical bigram table
+are zero at small~$t$), and CLR requires strictly positive arguments.
+We therefore first apply additive (Dirichlet) smoothing with the
+Krichevsky--Trofimov prior $\alpha = \tfrac{1}{2}$, then take the centred
+log-ratio of the resulting strictly positive frequency vector
+$\vf \in \Delta^{V-1}_{>0}$:
 \begin{equation}
-  \operatorname{CLR}(\vf)_k
+  \operatorname{CLR}(\vf)_a
   \;=\;
-  \log f_k \;-\; \frac{1}{K}\sum_{j=1}^{K}\log f_j,
+  \log f_a \;-\; \frac{1}{V}\sum_{b=1}^{V}\log f_b,
+  \qquad a = 1, \ldots, V.
   \label{eq:ch5:clr}
 \end{equation}
-which maps the simplex to a zero-sum subspace of $\R^K$ and removes the
+This maps $\Delta^{V-1}_{>0}$ to the zero-sum hyperplane in $\R^V$, removing
 overall scale while preserving relative frequency information.
+The smoothing constant $\alpha = \tfrac{1}{2}$ is a feature hyperparameter
+chosen by convention and is distinct from the generative Dirichlet
+hyperparameter $\alpha_0$ used in
+Section~\ref{app:ch5:approx-posterior}.
 \begin{itemize}
   \item \textbf{\texttt{E1}:}
-    \emph{Unigram CLR}: $\operatorname{CLR}(\hat{\vp}_t)$, where
-    $\hat{p}_{t,k} = \tfrac{1}{t}\sum_{\tau=1}^{t}\mathbf{1}[s_\tau = k]$ is
-    the empirical unigram frequency accumulated from the prefix;
-    \emph{Current token}: one-hot encoding $\ve_{s_t} \in \R^K$;
+    \emph{Unigram CLR}: $\operatorname{CLR}(\tilde{\vp}_t)$, where the
+    $V$-vector $\tilde{\vp}_t \in \Delta^{V-1}_{>0}$ has entries
+    $\tilde{p}_{t,a} = (n_a(t) + \alpha) / (t + \alpha V)$ for
+    $a = 1, \ldots, V$, with the unigram count $n_a(t)$ defined in
+    Equation~\eqref{eq:app:token-count};
+    \emph{Current token}: one-hot encoding $\ve_{s_t} \in \R^V$;
     \emph{Position}: fractional sequence position $t/T$.
   \item \textbf{\texttt{E3}:}
-    \emph{Bigram CLR}: $\operatorname{CLR}(\hat{\vq}_t)$, where
-    $\hat{q}_{t,k}$ is the empirical conditional frequency of symbol $k$
-    given the current token $s_t$, i.e.\ the empirical bigram distribution
-    $P(\cdot \mid s_t)$ accumulated from the prefix;
+    \emph{Bigram CLR}: $\operatorname{CLR}(\tilde{\vq}_t)$, where the
+    $V$-vector $\tilde{\vq}_t \in \Delta^{V-1}_{>0}$ is the smoothed
+    conditional frequency of the next symbol given the current
+    token~$s_t$,
+    $\tilde{q}_{t,b} = (N_{s_t,b}(t) + \alpha) / (N_{s_t,\cdot}(t) + \alpha V)$
+    for $b = 1, \ldots, V$, with the bigram counts $N_{ab}(t)$ and row
+    marginal $N_{a\cdot}(t)$ defined in
+    Section~\ref{app:ch5:approx-posterior};
     \emph{Current token}: one-hot encoding $\ve_{s_t}$;
     \emph{Position}: fractional sequence position $t/T$.
   \item \textbf{\texttt{E2}:}
-    $\hat{\vbeta}_t$ (running OLS estimate),
-    $\vx_t$ (current input),
-    $\vx_t \cdot \hat{\vbeta}_t$ (prediction score),
-    $\|\vx_t\|^2$ (input norm).
+    $\hat{\vw}_t := \hat{\vw}_{\mathrm{ridge}}(t-1)$, the running ridge
+    estimator from Section~\ref{app:ch5:approx-posterior} that defines the
+    extrapolative \texttt{M2} predictor; with noise scale $\sigma = 0.5$
+    and ridge penalty $\tau^2 = \sigma^2$, this gives $\tau^2 = 0.25$,
+    matching the unit-variance prior of Section~\ref{sec:ch5:setup}.
+    The estimate is updated online using only the completed pairs
+    $(\vx_1, y_1), \ldots, (\vx_{t-1}, y_{t-1})$ that are causally
+    available at the extraction position $\vx_t$ (the prediction location
+    for $y_t$); by convention $\hat{\vw}_{\mathrm{ridge}}(0) = \vzero$.
+    Other features:
+    $\vx_t$ (current input);
+    $\vx_t^\top \hat{\vw}_t$ (diagnostic prediction score);
+    $\|\vx_t\|_2^2$ (input norm).
 \end{itemize}
-We report held-out OLS $R^2$ (80/20 split) for each individual feature and
-for the combined set.
+We report held-out linear-probe $R^2$ (80/20 split) for each individual
+feature and for the combined set.
 To test the causal significance of the linearly accessible content, we
 extract the \emph{filtered} subspace $\mV_{\mathrm{filt}}$: fit a linear
 map from the combined features to $z$, take the SVD of the fitted values,
@@ -3597,7 +3690,7 @@ $\hat{\mV}_{\mathrm{opt}}$ and compare the resulting loss increases.
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/linear_ols_probe_r2.png}%
-    {Per-feature R-squared for E2 (Linear Regression). Current input x dominates at early layers; the prediction score x dot beta dominates at middle-to-late layers; the running estimate beta contributes negligibly.}
+    {Per-feature R-squared for E2 (Linear Regression). Current input x dominates at early layers; the prediction score x dot w-hat dominates at middle-to-late layers; the running ridge estimate w-hat contributes negligibly.}
   \caption*{(c) \texttt{E2} (Linear Regression)}
 \end{subfigure}
 \caption{\textbf{Per-feature $R^2$ predicting
@@ -3615,9 +3708,9 @@ at layers~0--2, rising to ${\approx}0.61$ at layer~3 and $0.79$--$0.85$ at
 layers~4--5; bigram CLR becomes the dominant predictor
 ($R^2 \approx 0.75$ at layer~5).
 \textbf{(c) \texttt{E2} (Linear Regression):} $\vx_t$ peaks at
-$R^2 \approx 0.78$ near layer~3; $\vx_t \cdot \hat{\vbeta}_t$ rises to
-${\approx}0.80$ near layers~10--12; $\|\vx_t\|^2$ contributes moderately
-early ($R^2 \approx 0.44$ at layer~0); $\hat{\vbeta}_t$ stays near zero;
+$R^2 \approx 0.78$ near layer~3; $\vx_t^\top \hat{\vw}_t$ rises to
+${\approx}0.80$ near layers~10--12; $\|\vx_t\|_2^2$ contributes moderately
+early ($R^2 \approx 0.44$ at layer~0); $\hat{\vw}_t$ stays near zero;
 combined $R^2$ ranges $0.40$--$0.88$.}
 \label{fig:ch5:ols-probe-r2}
 \end{figure}
@@ -3676,18 +3769,18 @@ and~\ref{fig:ch5:filtered-intervention}(c) show the results for \texttt{E2}.
 The $R^2$ plot (Figure~\ref{fig:ch5:ols-probe-r2}(c)) reveals a clear
 per-feature progression: the current input $\vx_t$ dominates in early
 layers (peaking at $R^2 \approx 0.78$ near layer~3), while
-$\vx_t \cdot \hat{\vbeta}_t$, the inner product of the current input with
-the running OLS estimate, which measures how well the input aligns with
+$\vx_t^\top \hat{\vw}_t$, the inner product of the current input with
+the running ridge estimate, which measures how well the input aligns with
 the estimated task direction, rises to dominate in middle-to-late layers
 (peaking at ${\approx}0.80$ near layer~12).
-The running estimate $\hat{\vbeta}_t$ itself contributes negligibly,
+The running estimate $\hat{\vw}_t$ itself contributes negligibly,
 confirming that the compressed orthogonal direction tracks the scalar
 prediction score rather than the full posterior.
-The input norm $\|\vx_t\|^2$ provides an additional moderate contribution
+The input norm $\|\vx_t\|_2^2$ provides an additional moderate contribution
 in early layers ($R^2 \approx 0.44$ at layer~0) before fading at depth.
 The combined $R^2$ ranges from ${\approx}0.40$ to ${\approx}0.88$, with a
 notable dip at layer~4 coinciding with the transition between the
-$\vx_t$- and $\vx_t \cdot \hat{\vbeta}_t$-dominated regimes.
+$\vx_t$- and $\vx_t^\top \hat{\vw}_t$-dominated regimes.
 The filtered intervention (Figure~\ref{fig:ch5:filtered-intervention}(c))
 closely reproduces $\hat{\mV}_{\mathrm{opt}}$'s causal effect on OOD and
 minor losses across virtually all 16~layers, with filtered and full bars

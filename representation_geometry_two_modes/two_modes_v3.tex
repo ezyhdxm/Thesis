@@ -1,0 +1,46 @@
+
+%We now study how representations accommodate both inference modes. To contrast the  under the training mixture $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$ described in \Secref{app:training-mixture}, where 3 major tasks in $\gZ_{\mathrm{major}}$ receive prior probability 0.9 and $N_{\mathrm{minor}}=2^m$ minor tasks share the remaining 0.1.
+%Having shown that task-vector geometry implements Bayesian retrieval for memorized tasks, we now turn to the complementary question: what geometry supports out-of-distribution task learning?
+\Secref{sec:task-vectors} established that task-vector geometry implements Bayesian retrieval for memorized tasks. We now ask whether extrapolative task learning can coexist with retrieval, and what geometry supports it.
+Sec.~\ref{sec:bayesian-mode} and~\ref{sec:generalization-mode} hinted that increasing the support of $\gZ_{\mathrm{train}}$ shifts the model toward \texttt{M2} mode, since the task-vector subspace alone cannot carry task inference over a high-dimensional latent space.
+%specifically, \texttt{M2} mode emerges when the task-vector subspace cannot contain the internal computation. 
+To investigate this, we consider the training mixture $\gZ_{\mathrm{train}} = \gZ_{\mathrm{major}} \cup \gZ_{\mathrm{minor}}$: 3 major tasks in $\gZ_{\mathrm{major}}$ receive prior 0.9 and $N_{\mathrm{minor}}=2^m$ minor tasks share 0.1, as described in \Secref{app:training-mixture}.
+%\YZ{change writing to emphasize more on Mode \texttt{M2}.}
+This split underlies the geometric analysis of \Secref{sec:representation_geometry}: the major tasks fix a task-vector subspace, and we test whether \texttt{M2} operates within it by projecting OOD representations onto this subspace. That geometric question is meaningful only if both modes arise, so we first verify behaviorally that sweeping the diversity exponent $m$ drives the predicted \texttt{M1}-to-\texttt{M2} transition.
+
+\textbf{Task diversity drives the model's inference mode.} We train transformers under varying $m$ and measure each model's predictive distribution against the ideal predictions from both \texttt{M1} and \texttt{M2} (Eq.~\ref{eq:bayes}), yielding two KL divergences under varying $m$ and training steps. %In this setting, we take $\pi_{\mathrm{train}}$ to be a uniform prior over $\gZ_{\mathrm{train}}$. 
+Plotting $\log(\mathrm{KL}_{\mathrm{bayesian}}/\mathrm{KL}_{\mathrm{extrapolative}})$ in Figure~\ref{fig:kl_combined} reveals clear phase transitions across \texttt{E1}--\texttt{E3}: early in training and at low diversity the model is better described by \texttt{M1}, whereas later in training and at higher diversity it is better described by \texttt{M2}. The diagonal boundary indicates that greater task diversity induces the shift earlier in training; red regions also coincide with stronger OOD performance (Sec.~\ref{app:id-ood-loss}).
+%Together with the strong OOD performance reported in Appendix~\ref{app:id-ood-loss}, 
+These results indicate that increasing task diversity drives a transition from Bayesian task retrieval toward extrapolative task learning, echoing the results in \cite{raventos2023pretraining, lu2025asymptotic, park2025competition}. 
+%\YZ{cite}. \HY{cite some linear regression paper}
+%At the representation level, an ANOVA decomposition confirms that the cell-means model (Eq.~\ref{eq:cell-means}) explains substantially more hidden-state variance for memorized tasks than for unmemorized tasks (Appendix~\ref{app:anova-major-minor}), consistent with the prediction that \texttt{P0} degrades under \texttt{M2} (Theorem~\ref{thm:conditional-variance-informal}).
+
+\begin{figure}[t]
+    \centering
+    
+    %\begin{subfigure}[b]{0.31\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/kl_two_bayes_coin.png}
+    %    \label{fig:kl_coin}
+    %\end{subfigure}
+    %\hfill
+    %\begin{subfigure}[b]{0.31\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/kl_two_bayes_linear.png}
+    %    \label{fig:kl_linear}
+    %\end{subfigure}
+    %\hfill
+    %\begin{subfigure}[b]{0.32\linewidth}
+    %    \centering
+    %    \includegraphics[width=\linewidth]{Figs/kl_two_bayes_latent.png}
+    %    \label{fig:kl_latent}
+    %\end{subfigure}
+    \includegraphics[width=0.8\linewidth]{Figs/kl_transition_combined_logx.png}
+    \caption{\textbf{Phase transition between two inference modes.} Panels (left to right): \texttt{E1}, \texttt{E2}, \texttt{E3}. 
+    %The horizontal axis is training step and the vertical axis is task diversity. Color encodes $\log(\mathrm{KL}_{\mathrm{exact}}/\mathrm{KL}_{\mathrm{approx}})$: 
+    {\color{blue} Blue} (negative) indicates that the model is closer to Bayesian task retrieval \texttt{M1}, {\color{red} red} (positive) indicates closer to the extrapolative task learning \texttt{M2}, and white indicates no clear preference. Higher task diversity generally promotes \texttt{M2}. %Across all three settings, the model moves from the exact regime toward the approximate regime as training and task diversity increase.
+    %\YZ{Do we use uniform prior or majority-minority prior?} \HY{This is still majority-minority prior} \YZ{Change the starting scale in x-axis?} \HY{fixed}
+    } 
+    \vspace{-10pt}
+    \label{fig:kl_combined}
+\end{figure}

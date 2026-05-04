@@ -13,14 +13,14 @@
 
 This subsection complements the aggregate analysis in \Secref{sec:emp-task-vector} with a layerwise variance decomposition of the hidden states in \texttt{E3}.
 The simplex-projected interpolation $R^2$ (Figure~\ref{fig:averaging_r2}) plateaus at $0.60$ and $0.52$ in the last two layers, and the ANOVA interaction proportion (Table~\ref{tab:p0_p1_combined}(b)) flags a parallel breakdown of additivity, but neither metric identifies what the residual interaction encodes.
-We regress each hidden state on three factors---the task label, the current token, and the model's own output logits---and use the logits as a diagnostic for residual-stream directions aligned with the next-token distribution.
-Including the logits absorbs essentially all of the late-layer interaction, indicating that \emph{the apparent breakdown of additivity is not a genuine task--token interaction but reflects hidden-state components devoted to computing the next-token prediction}.
+We regress each hidden state on three factors (the task label, the current token, and the model's own output logits) and use the logits as a diagnostic for residual-stream directions aligned with the next-token distribution.
+Including the logits absorbs essentially all of the late-layer interaction, indicating that the apparent breakdown of additivity is \emph{not a genuine task--token interaction} but reflects hidden-state components devoted to computing the next-token prediction.
 The decomposition further shows that task identity is most cleanly represented in middle layers and is progressively subsumed into the next-token signal in later layers, providing a quantitative account of why task vectors are best extracted from middle layers~\citep{hendel2023context}.
 
 \paragraph{Probe construction.}
-We regress the residual-stream representation $\vh_t$ on three feature groups computed from the same forward pass: the task label $z$, the current token $s_t$, and the model's output logit $\hat{\vp}_t$.
+We regress the residual-stream representation $\vh_t$ on three feature groups computed from the same forward pass: the task label $z$, the current token $s_t$, and the model's output logit $\hat{\boldsymbol{\ell}}_t$.
 The first two are the variables that property~\texttt{P1} predicts to enter $\vh_t$ additively, so any contribution to the late-layer interaction must be absorbed by the third.
-We use $\hat{\vp}_t$ because it is precisely the direction of the residual stream that the unembedding reads off, and therefore serves as a known summary of the next-token-prediction signal carried by $\vh_t$.
+We use $\hat{\boldsymbol{\ell}}_t$ because it is precisely the direction of the residual stream that the unembedding reads off, and therefore serves as a known summary of the next-token-prediction signal carried by $\vh_t$.
 Before fitting we subtract the per-position mean across sequences, $\bar{\vh}_t \coloneqq \vh_t - \bar{\vh}_{\cdot,t}$, to suppress position-dependent variation induced by the rotary positional code.
 The OLS model is
 \begin{equation}
@@ -30,14 +30,14 @@ The OLS model is
   \;+\;
   \mW_s\,\tilde{\ve}_{s_t}
   \;+\;
-  \mW_\ell\,\hat{\vp}_t
+  \mW_{\mathrm{logit}}\,\hat{\boldsymbol{\ell}}_t
   \;+\;
   \vb
   \;+\;
   \vepsilon_t,
   \label{eq:ols-probe}
 \end{equation}
-where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ and $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ are the one-hot encodings of $z\in[K]$ and $s_t$ with the last column dropped (to avoid collinearity with the intercept), $\hat{\vp}_t\in\R^V$ is the output logit vector, and $\vb\in\R^d$ is an intercept.
+where $\tilde{\ve}_z\in\{0,1\}^{K-1}$ and $\tilde{\ve}_{s_t}\in\{0,1\}^{V-1}$ are the one-hot encodings of $z\in[K]$ and $s_t$ with the last column dropped (to avoid collinearity with the intercept), $\hat{\boldsymbol{\ell}}_t\in\R^V$ is the output logit vector, and $\vb\in\R^d$ is an intercept.
 We fit on $2^{13}$ sequences from the fully trained model for experiment \texttt{E3} ($K{=}3$ major tasks, no minor tasks), evaluated at positions $t\in[170,190)$.
 
 \paragraph{Marginal and partial \texorpdfstring{$R^2$}{R2}.}
@@ -49,7 +49,7 @@ For a feature group $A$, the \emph{marginal $R^2$} is the $R^2$ from regressing 
   \label{eq:partial-r2}
 \end{equation}
 quantifies the unique contribution of $A$, where $R^2_{-A}$ is the $R^2$ of the reduced model obtained from Eq.~\ref{eq:ols-probe} by dropping the regressors in $A$ while keeping the intercept and the other two groups.
-Reporting both is necessary because the regressors overlap: $\hat{\vp}_t$ is a deterministic function of the deepest hidden state, so it shares variance with both the task label ($R^2_{\mathrm{task}\leftrightarrow\mathrm{logit}}{=}0.36$) and the current token ($R^2_{\mathrm{token}\leftrightarrow\mathrm{logit}}{=}0.35$); the task and token indicators are nearly orthogonal ($R^2_{\mathrm{task}\leftrightarrow\mathrm{token}}{=}0.028$).
+Reporting both is necessary because the regressors overlap: $\hat{\boldsymbol{\ell}}_t$ is a deterministic linear function of the deepest hidden state, so it shares variance with both the task label ($R^2_{\mathrm{task}\leftrightarrow\mathrm{logit}}{=}0.36$) and the current token ($R^2_{\mathrm{token}\leftrightarrow\mathrm{logit}}{=}0.35$); the task and token indicators are nearly orthogonal ($R^2_{\mathrm{task}\leftrightarrow\mathrm{token}}{=}0.028$).
 The partial $R^2$'s for task and logits should therefore be read as contributions conditional on the linear span of the other groups.
 
 \begin{figure}[H]
@@ -65,11 +65,11 @@ Results are shown layer-by-layer (post-MLP, layers~$0$--$5$) at context position
 \end{figure}
 
 \paragraph{Layerwise findings.}
-The decomposition pinpoints the source of the late-layer non-additivity: \emph{the next-token-prediction signal $\hat{\vp}_t$ progressively dominates the residual stream at deeper layers, absorbing both task and token information and thereby driving the apparent breakdown of additivity flagged by Table~\ref{tab:p0_p1_combined}(b) and Figure~\ref{fig:averaging_r2}}.
+The decomposition pinpoints the source of the late-layer non-additivity: the next-token-prediction signal $\hat{\boldsymbol{\ell}}_t$ \emph{progressively dominates the residual stream at deeper layers}, absorbing both task and token information and thereby driving the apparent breakdown of additivity flagged by Table~\ref{tab:p0_p1_combined}(b) and Figure~\ref{fig:averaging_r2}.
 As a corollary, the task label is encoded as a near-independent direction only at middle layers (2--3), while the current token retains a dominant unique contribution at all depths.
 Quantitatively, the joint model attains $R^2_{\mathrm{joint}}\in[0.92,0.97]$ at every layer, so the three groups together give a near-complete linear account of $\bar{\vh}_t$.
-The next-token-prediction signal $\hat{\vp}_t$ rises monotonically with depth: $\Delta R^2 \approx 0.04$--$0.05$ at layers~0--1, jumping to $0.36$ at layer~2 and reaching $0.86$ at layer~5.
+The next-token-prediction signal $\hat{\boldsymbol{\ell}}_t$ rises monotonically with depth: $\Delta R^2 \approx 0.04$--$0.05$ at layers~0--1, jumping to $0.36$ at layer~2 and reaching $0.86$ at layer~5.
 The task label has negligible unique contribution at layers~0--1 ($\Delta R^2 \approx 0.03$--$0.05$), peaks at layers~2--3 ($\Delta R^2 \approx 0.70$--$0.71$), and decays to $\sim\!0.42$ by layer~5.
 The current token carries the largest unique contribution at all depths (partial $R^2 \approx 0.89$--$0.94$ through layer~3, declining to $\sim\!0.73$ at layer~5), consistent with property~\texttt{P1}.
-The mechanism is now transparent: as $\vh_t$ approaches the unembedding, $\hat{\vp}_t$ absorbs information about both $z$ and $s_t$, the task label becomes redundant given $\hat{\vp}_t$, and the additive interpolation model of Eq.~\ref{eq:additive_interp_main} (which has no access to $\hat{\vp}_t$) loses fitting capacity---which both explains the late-layer non-additivity and identifies layers~2--3 as the natural depth for task-vector extraction~\citep{hendel2023context}.
+The mechanism is now transparent: as $\vh_t$ approaches the unembedding, $\hat{\boldsymbol{\ell}}_t$ absorbs information about both $z$ and $s_t$, the task label becomes redundant given $\hat{\boldsymbol{\ell}}_t$, and the additive interpolation model of Eq.~\ref{eq:additive_interp_main} (which has no access to $\hat{\boldsymbol{\ell}}_t$) loses fitting capacity, which both explains the late-layer non-additivity and identifies layers~2--3 as the natural depth for task-vector extraction~\citep{hendel2023context}.
 

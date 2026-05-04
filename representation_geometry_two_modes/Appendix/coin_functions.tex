@@ -462,7 +462,8 @@ clustering.
 We evaluate at layer~4 with $B = 64$ batch samples per task.
 \Figref{fig:traj_proj} shows two settings.
 In the first ($k = -1$, no minor tasks, panel~a), we generate $32$ OOD tasks
-(fresh Dirichlet draws).
+(fresh Dirichlet draws disjoint from the training pools; see
+\Secref{app:training-mixture} for the OOD sampling procedure).
 The three major-task trajectories (blue shades) start near the center and
 converge cleanly to their respective reference stars, with $R^2$ values
 growing from~${\sim}0.66$ to~${\sim}0.96$ along the trajectory.
@@ -624,6 +625,9 @@ seen during training.
 To track how the model's internal task representations develop during training,
 we evaluate two complementary projection bases at each training checkpoint and
 each layer.
+OOD tasks are fresh draws from the task prior, almost surely disjoint from
+both the major and minor training pools; see
+\Secref{app:training-mixture} for the precise sampling procedure.
 
 \emph{Two projection bases.}
 The \emph{major basis} consists of the centered rows of $\mW$ from the reverse

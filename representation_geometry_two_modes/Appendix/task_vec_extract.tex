@@ -5,7 +5,7 @@ This subsection records the precise procedure used to extract residual-stream hi
 The extraction recipe and averaging-based estimator below are reused without modification by every empirical analysis in \Secref{app:task-vec-computation} (variance and additivity tests, simplex-projection coefficients $\beta_{t,k}$, simplex interventions) and by the orthogonal-subspace interventions in \Secref{app:two-modes-evidence}.
 We write $\mH^{(\ell)} = [\vh_1^{(\ell)}, \dots, \vh_T^{(\ell)}]^\top$ for the
 collection of residual stream representations across positions.
-We consider a Pre-LayerNorm (LN) decoder-only transformer, where each layer updates a residual stream $\mH^{(\ell-1)} \in \R^{T \times D}$ via
+We consider a Pre-LayerNorm (LN) decoder-only transformer, where each layer updates a residual stream $\mH^{(\ell-1)} \in \R^{T \times d}$ via
 \begin{align*}
 \widetilde{\mH}^{(\ell)}
 &= \mH^{(\ell-1)} + \texttt{MHA}\bigl(\texttt{LN}(\mH^{(\ell-1)})\bigr),
@@ -16,7 +16,7 @@ We consider a Pre-LayerNorm (LN) decoder-only transformer, where each layer upda
 
 We extract representations from the residual stream after the full layer
 update, i.e., from $\mH^{(\ell)}$, and for each position $t$ collect the
-layer-wise trajectory $\{\vh_t^{(\ell)}\}_{\ell=1}^L$.
+layer-wise trajectory $\{\vh_t^{(\ell)}\}_{\ell=0}^{L-1}$.
 
 \paragraph{Extraction positions.}
 For discrete-token tasks (\texttt{E1}, \texttt{E3}, \texttt{E4}), the input

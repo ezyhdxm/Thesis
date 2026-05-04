@@ -16,9 +16,14 @@ Let $\gZ$ denote the latent space with training set $\gZ_{\mathrm{train}}=[K]$.
 At a fixed layer, $\vh_t\in\R^d$ is the hidden state at position~$t$;
 $\{\vtheta_k\}_{k\le K}$ and $\{\vnu_a\}_{a\in\gV}$ are the task vectors and token-encoding vectors (Definition~\ref{def:task-vec});
 $\vmu_{t,k,a}:=\E[\vh_t\mid z{=}k,\,s_t{=}a]$ are the cell means (Eq.~\ref{eq:cell-means}).
-Under assumption~\texttt{P0}, the limiting cell mean
-\(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,\vz,a}\)
-is well-defined, and the (long-context) decoder maps \(\vmu(\vz,a)\) to the Bayes-optimal next-token distribution \(\P(\cdot\mid \vz,a)\).
+We assume \texttt{P0} together with the existence of the limiting cell mean
+\(\vmu(\vz,a):=\lim_{t\to\infty}\vmu_{t,\vz,a}\) for each \((\vz,a)\) in the
+neighborhood of interest. (Note that \texttt{P0} alone controls only the
+conditional residual variance \(\E\|\vh_t-\vmu_{t,z,s_t}\|^2\) and does not by
+itself guarantee convergence of \(\vmu_{t,\vz,a}\); we therefore impose the
+existence of the limit explicitly.) Under these assumptions the (long-context)
+decoder maps \(\vmu(\vz,a)\) to the Bayes-optimal next-token distribution
+\(\P(\cdot\mid \vz,a)\).
 
 \paragraph{Setup.}
 We now introduce the symbols specific to the simplex-confinement question, augmenting the notation of Sec.~\ref{sec:generalization-mode}. Fix an anchor token \(a_\star\in\gV\) and write
@@ -35,9 +40,31 @@ for the conditional next-token distribution and the limiting cell mean at \(a_\s
 \]
 denote the task-vector subspace and its affine translate at \(\vnu_{a_\star}\), and set \(k_\star:=\dim(\calT)\le K-1\). We assume \(k_\star\ge 1\), as otherwise \(\calS\) is a singleton and the conclusions are trivial.
 
+\paragraph{Discrete-output scope.}
+The theorem is stated for finite discrete output spaces: \(a_\star \in \mathcal V\) and
+\(\vp(z)=\P(\cdot \mid z,a_\star)\in\Delta^{V-1}\). It therefore directly covers the discrete-output settings \texttt{E1} and \texttt{E3}. The linear-regression setting E2 is an empirical continuous-output analogue. A formal continuous-output version would require replacing the simplex-valued map \(\vp\) by an appropriate notion of distance between posterior-predictive regression distributions. We omit this extension for simplicity.
+
+\paragraph{Gauge convention} The affine anchor in \(\calS=\vnu_{a_\star}+\calT\) is a gauge choice. The proof below uses only the affine set \(\calS\) and distances \(\operatorname{dist}(\vmu_\star(z), \calS)\), not the separate decomposition of its anchor into global-mean and token components. Indeed, if \texttt{P1} is written in the centered gauge
+\[
+    \vh_t \approx \vmu_t+\vtheta_z+\vnu_{s_t}
+\]
+and \(\vmu_t\to\vmu_\infty\), then the long-context ID cell means at anchor token
+\(a_\star\) lie in
+\[
+    \vmu_\infty+\vnu_{a_\star}+\calT .
+\]
+We absorb this common translate into the affine anchor, equivalently writing
+\[
+    \bar{\vnu}_{a_\star}:=\vmu_\infty+\vnu_{a_\star},
+    \qquad
+    \calS=\bar{\vnu}_{a_\star}+T,
+\]
+and then drop the bar. This is only a notational convention for interpreting \(\calS\)
+under \texttt{P1}; Theorem~\ref{thm:task-distance-lower} itself assumes only the limiting cell means \(\vmu(z,a)\) specified above.
+
 \begin{defn}[Local regularity setup]
 \label{def:local-regularity}
-Fix a base point \(\vz_0\in \operatorname{int}(\calZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Let
+Fix a base point \(\vz_0\in \operatorname{int}(\gZ)\) and assume that \(\vp\) is \(C^1\) on a neighborhood of \(\vz_0\). Let
 \[
 \mJ_0:=\nabla_{\vz}\vp(\vz_0),
 \qquad
@@ -47,7 +74,7 @@ d_0:=\operatorname{rank}(\mJ_0)\ge 1,
 \qquad
 \mathcal E:=(\ker \mJ_0)^\perp,
 \]
-where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of \(\mJ_0\). Choose a radius \(r_0>0\) with \(B(\vz_0,r_0)\subseteq \calZ\), and define
+where \(s_{d_0}(\mJ_0)\) denotes the smallest nonzero singular value of \(\mJ_0\). Choose a radius \(r_0>0\) with \(B(\vz_0,r_0)\subseteq \gZ\), and define
 \[
 U_{\mathcal E,0}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_0).
 \]
@@ -62,7 +89,7 @@ for the Euclidean distance from a point \(\vx\in\R^d\) to the affine set \(\calS
 
 \begin{defn}[Local decoder regularity]
 \label{def:local-decoder-regularity}
-Let \(\hat{\vp}(\vz)\) be the predictor obtained by passing \(\vmu_\star(\vz)\) through the model's decoder. We say the setup is \emph{\((M,L,\delta)\)-regular on a neighborhood} \(\mathcal U\subseteq\calZ\) of \(\vz_0\) if there exist constants \(M<\infty\), \(L>0\), and \(\delta\ge 0\) such that, for all \(\vz,\vz'\in \mathcal U\),
+Let \(\hat{\vp}(\vz)\) be the predictor obtained by passing \(\vmu_\star(\vz)\) through the model's decoder. We say the setup is \emph{\((M,L,\delta)\)-regular on a neighborhood} \(\mathcal U\subseteq\gZ\) of \(\vz_0\) if there exist constants \(M<\infty\), \(L>0\), and \(\delta\ge 0\) such that, for all \(\vz,\vz'\in \mathcal U\),
 \begin{align}
 \|\vmu_\star(\vz)-\vmu_\star(\vz')\|_2 &\le M,
 \label{eq:local-mu-diameter}\\
@@ -84,7 +111,7 @@ We further define the worst-case distance from \(\vmu_\star\) to the affine task
 \label{thm:finite-context-packing-clean}
 Assume the setup of Definition~\ref{def:local-regularity} and that the
 \((M,L,\delta)\)-regularity of Definition~\ref{def:local-decoder-regularity}
-holds on a neighborhood \(\mathcal U\subseteq\calZ\) of \(\vz_0\).
+holds on a neighborhood \(\mathcal U\subseteq\gZ\) of \(\vz_0\).
 Then there exists \(r_{\mathrm{loc}}\in(0,r_0]\) such that
 \[
 U_{\mathcal E}:=(\vz_0+\mathcal E)\cap B(\vz_0,r_{\mathrm{loc}})

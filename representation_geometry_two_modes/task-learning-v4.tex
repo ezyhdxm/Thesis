@@ -1,40 +1,37 @@
 \subsection{Task learning: OOD inference operates outside task-vector subspace}
 \label{sec:generalization-mode}
 
-How can a model infer \(\vz' \notin \gZ\) from context and achieve OOD generalization? One possibility is that it applies Eq.~(\ref{eq:bayes}) with a uniform prior over the full latent space \(\gZ\) rather than only the training support, extrapolating beyond seen latents. We call this the \textbf{extrapolative task-learning mode} (\texttt{M2}).
+How can a model infer \(\vz' \notin \gZ_{\mathrm{train}}\) from context and achieve OOD generalization? One possibility is that it applies Eq.~\ref{eq:bayes} with an uninformative prior over the full space \(\gZ\) rather than only the training support, extrapolating beyond seen latents. We call this the \textbf{extrapolative task-learning mode} (\texttt{M2}).
 
-In our experiments, \texttt{M2} relies on context statistics---the empirical unigram (\texttt{E1}), ridge solution (\texttt{E2}), and empirical bigram (\texttt{E3})---rather than memorized task vectors (\Secref{app:approx-posterior}).
+\texttt{M2} relies on context statistics (empirical unigram for \texttt{E1}, ridge solution for \texttt{E2}, and empirical bigram for \texttt{E3}) rather than memorized task vectors (\Secref{app:approx-posterior}).
 %The key question is whether such extrapolation can be implemented using only the task-vector subspace as in \texttt{M1}. 
 The key question is whether such extrapolative inference behavior is enabled by a different geometry compared with \texttt{M1}. 
 %Empirically, \texttt{M2} is carried by nearly orthogonal subspaces to the task-vector subspace (Sec.~\ref{sec:two-modes}).
 %Empirically, \texttt{M2} is carried by hidden-state directions nearly orthogonal to the task-vector subspace (Sec.~\ref{sec:two-modes}). 
 %We give a quantitative reason:
-We give a theoretical result: when the OOD prediction map has intrinsic dimension $d_0 > k_\star$, where $k_\star$ is the task-vector subspace dimension, a model implementing \texttt{M2} cannot confine its representations to the task-vector subspace.
-Sec.~\ref{sec:two-modes} will show a stronger empirical result: \texttt{M2} is implemented by a nearly orthogonal subspace.
+We give a theoretical result: when the OOD prediction map has intrinsic dimension $d_0 > k_\star$, where $k_\star$ is the task-vector subspace dimension, a model implementing \texttt{M2} cannot confine its representations to that subspace.
+
 
 %Roughly speaking, if $\gZ$ has a high dimension, then the task-vector subspace does not have enough capacity to operate \texttt{M2}.
-More formally, fix \(a_\star\in\gV\) and write
-$
-\vp(\vz):=\P(\cdot\mid \vz,a_\star)
-$
-as the optimal next-token prediction distribution. 
-Assume \texttt{P0} and denote the limit cell mean as
-$
-\vmu_\star(\vz):=\lim_{t\to\infty}\vmu_{t,\vz,a_\star}.
-$
-Define
-$
-\calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1)
-$
-with
-$
-k_\star:=\dim(\calT)
-$
-and the shifted task subspace
-$
-\calS:=\vnu_{a_\star}+\calT.
-$
-Let \(d_0\) denote the latent degrees of freedom that affect \(\vp(\vz)\) near some \(\vz_0\in\operatorname{int}(\gZ)\). \YZ{change}
+%More formally, consider $\gV$ to be discrete and fix \(a_\star\in\gV\). Let
+%$\vp(\vz):=\P(\cdot\mid \vz,a_\star)$ be the next-token distribution. 
+%Assume \texttt{P0} and that the limit
+%$\vmu_\star(\vz):=\lim_{t\to\infty}\vmu_{t,\vz,a_\star}$
+%exists for $\vz$ near $\vz_0$ for an interior point \(\vz_0\in\gZ\).
+%Define the task subspace
+%$\calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1)$, $k_\star:=\dim\calT$, $\calS:=\vnu_{a_\star}+\calT$, and let $d_0:=\operatorname{rank}\nabla\vp(\vz_0)$ be the local intrinsic dimension of $\vp$ at $\vz_0$.
+
+More formally, suppose $\gV$ is discrete and fix \(a_\star\in\gV\). Let
+$\vp(\vz):=\P(\cdot\mid \vz,a_\star)$ denote the next-token distribution.
+Assume \texttt{P0} holds and that, for $\vz$ near an interior point
+\(\vz_0\in\gZ\), the limit
+$\vmu_\star(\vz):=\lim_{t\to\infty}\vmu_{t,\vz,a_\star}$ exists. Define the
+task subspace
+$\calT:=\operatorname{span}(\vtheta_2-\vtheta_1,\dots,\vtheta_K-\vtheta_1)$,
+set $k_\star:=\dim\calT$ and $\calS:=\vnu_{a_\star}+\calT$. Let
+$d_0:=\operatorname{rank}\nabla\vp(\vz_0)$ be the local intrinsic dimension
+of $\vp$ at $\vz_0$.
+%\YZ{change}
 %and
 %$
 %\varepsilon_U:=\inf_{\vz\in U} \inf_{\vc \in \calS} \|\vmu_\star(\vz)-\vc\|_2
@@ -85,4 +82,8 @@ and \(\{\vmu_\star(\vz):\vz\in U\}\) is bounded. Then there exist local constant
 
 See \Secref{sec:simplex-packing-obstruction} for the formal theorem. % and %proof %(Theorem~\ref{thm:finite-context-packing-clean}); Corollary~\ref{cor:task-distance-lower-formal} therein is the precise restatement of Theorem~\ref{thm:task-distance-lower} above. 
 %Appendix~\ref{app:variance-capture-rate} for more discussion.
-The bound decays exponentially in \(d_0/k_\star\), so when \(d_0 \gg k_\star\) the model cannot implement \texttt{M2} accurately while staying close to $\calS$; smoother decoding (smaller \(L\)) forces a larger deviation. This provides a theoretical basis for a model to use near-orthogonal subspaces for representing \texttt{M2}.
+The second term in the lower bound decays exponentially in \(d_0/k_\star\), so when \(d_0 \gg k_\star\) the model cannot implement \texttt{M2} accurately while staying close to $\calS$; smoother decoding (smaller \(L\)) forces a larger deviation. This provides a theoretical basis for \texttt{M2} representations to leave the task subspace. %for a model to operate outside the task subspace for implementing \texttt{M2}.
+%use near-orthogonal subspaces for representing \texttt{M2}. 
+Sec.~\ref{sec:two-modes} will in fact show a stronger empirical result: \texttt{M2} is implemented by a near-orthogonal subspace.
+
+%\textbf{From theory to evaluation.} We will conduct theory-motivated evaluation in the next two sections.

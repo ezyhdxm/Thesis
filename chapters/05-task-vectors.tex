@@ -1,8 +1,10 @@
 % !TEX root = ../thesis.tex
 
-% \chapterpreface{This chapter is based on joint work with Haolin Yang and Yiqiao Zhong,
-% currently in preparation. The experiments and analysis presented here were conducted
-% by the author in collaboration with the co-authors.}
+\noindent\emph{This chapter is based on joint work with Haolin Yang and
+Yiqiao Zhong, currently in preparation. The experiments and analysis
+presented here were conducted by the author in collaboration with the
+co-authors.}
+\medskip
 
 \noindent
 The first four chapters of this dissertation have studied latent geometry through the lens of linear embeddings, where the latent structure of interest is encoded in the leading spectral directions of a low-rank signal matrix and the relationship between observations is mediated by inner-product similarities in a low-dimensional latent space~\citep{sussman2013consistent,athreya2018statistical,covington2016deep,candes2009exact}.
@@ -112,7 +114,7 @@ settings, yet no analysis of the internal representations is provided.
 
 \paragraph{Near-orthogonal representation geometry.}
 Work in mechanistic interpretability has proposed the \emph{superposition principle}~\citep{elhage2022superposition}: models accommodate many features in near-orthogonal positions, echoing classical ideas in sparse coding~\citep{donoho1989uncertainty} and compressed sensing~\citep{donoho2006compressed,candes2006robust}.
-Near-orthogonal geometry has been empirically confirmed in transformers~\citep{song2023uncovering,shai2026transformers}, and underpins recent work in mechanistic interpretability~\citep{bricken2023monosemanticity,templeton2024scaling}.
+Near-orthogonal geometry has been empirically confirmed in transformers~\citep{song2023uncovering,shai2026transformers}, and underpins recent work in mechanistic interpretability~\citep{bricken2023monosemanticity,templeton2024scaling,park2025the,gurnee2026models}.
 However, near-orthogonality has not been established as a geometric foundation for the coexistence of in-distribution and out-of-distribution inference modes.
 
 % ---------------------------------------------------------------------------
@@ -247,7 +249,7 @@ Property \texttt{P1} requires that the cell means decompose additively into task
 and token components.
 There exist token-encoding vectors $\{\vnu_a\}_{a \in \gV} \subset \R^d$ such that
 \begin{equation}\label{eq:ch5:lc-decoupling}
-  \Bigl\|\vh_t -
+  \E \Bigl\|\vh_t -
     \bigl(\underbrace{\vmu_t}_{\text{global mean}}
     + \underbrace{\vtheta_z}_{\text{task vector}}
     + \underbrace{\vnu_{s_t}}_{\text{token encoding}}\bigr)
@@ -309,25 +311,27 @@ The optimal prediction under \texttt{M1} is
           p_z(s_{\le t})\,\pi_{\mathrm{train}}(z)\,\mathrm{d}z}.
     \nonumber
 \end{align}
-Here $p(z \mid s_{\le t})$ gives the exact formula for $\alpha_{t,k}$ in
+Here $p(z \mid s_{\le t})$ is the exact $\alpha_{t,k}$ from
 Equation~\eqref{eq:ch5:bayes-align}.
-In light of Equations~\eqref{eq:ch5:interp} and~\eqref{eq:ch5:bayes-align},
-the hidden state bears a similar form
-$\sum_{k \le K} \alpha_{t,k}(\vtheta_k + \vnu_{s_t} + \vmu_t)$.
-The internal-external link is theoretically feasible if the model's upper layers
-can represent the map
-$\vtheta_k + \vnu_{s_t} + \vmu_t \mapsto \Pr(\cdot \mid k, s_t)$.
+By Equations~\eqref{eq:ch5:interp} and~\eqref{eq:ch5:bayes-align}, $\vh_t$
+carries the same posterior weights as
+Equation~\eqref{eq:ch5:bayes}: after a shared centering map removes
+$\vmu_t$, the informative component is
+$\sum_{k \le K}\alpha_{t,k}(\vtheta_k + \vnu_{s_t})$.
+Thus Bayesian retrieval reduces to a finite lookup-and-mix computation:
+look up $\Pr(\cdot \mid z = k, s_t)$ from the task/token anchors, and mix the
+results with weights $\alpha_{t,k}$.
+Section~\ref{app:ch5:transformer-construct} gives the constructive proof.
 
 \begin{theorem}[Task-vector subspace can implement Bayesian inference; informal]%
 \label{thm:ch5:bayes-realization}
-Suppose that the hidden state $\vh_t$ satisfies \texttt{P0}--\texttt{P3} for
-all~$t$.
-Then under certain conditions, there exist transformer layers on top of
-$\vh_t$ such that the prediction probability on in-distribution sequences
-approximates Equation~\eqref{eq:ch5:bayes}.
+Suppose that at some layer $\vh_t$ satisfies \texttt{P0}--\texttt{P3}.
+Under the structural conditions formalized in
+Section~\ref{app:ch5:transformer-construct}, two additional transformer
+blocks and a suitable unembedding can make the in-distribution prediction
+distribution approximate the Bayesian predictive distribution in
+Equation~\eqref{eq:ch5:bayes}.
 \end{theorem}
-\noindent
-The formal statement and proof are in Section~\ref{app:ch5:transformer-construct}.
 
 \subsection{Task learning: out-of-distribution inference operates outside the
   task-vector subspace}%
@@ -455,12 +459,12 @@ where by the law of total variance,
   \underbrace{\hat{\E}\|\vh_t - \hat{\vmu}_t\|^2}_{
     \mathrm{SS}_{\mathrm{total}}}
   &=
-  \underbrace{(KS)^{-1}\!\sum_{k,a}
+  \underbrace{(KV)^{-1}\!\sum_{k,a}
     \hat{\E}\bigl[\|\hat{\vmu}_{t,k,a} - \hat{\vmu}_t\|^2\bigr]}_{
     \mathrm{SS}_{\mathrm{between}}}
   \\
   &\quad+
-  \underbrace{(KS)^{-1}\!\sum_{k,a}
+  \underbrace{(KV)^{-1}\!\sum_{k,a}
     \hat{\E}\bigl[\|\vh_t - \hat{\vmu}_{t,k,a}\|^2
     \mid z{=}k,\, s_t{=}a\bigr]}_{
     \mathrm{SS}_{\mathrm{within}}}.
@@ -699,7 +703,7 @@ Higher task diversity generally promotes \texttt{M2}.}
 \label{fig:ch5:kl-transition}
 \end{figure}
 
-\subsection{Co-existing orthogonal subspaces}\label{sec:ch5:ortho-geometry}
+\subsection{Coexisting near-orthogonal subspaces}\label{sec:ch5:ortho-geometry}
 
 \begin{tcolorbox}
 \textbf{Near-orthogonal representation hypothesis}: a transformer internally
@@ -754,18 +758,21 @@ near-orthogonal representation hypothesis.}
 \label{fig:ch5:ood-r2}
 \end{figure}
 
-\paragraph{Visualizing hidden-state trajectories.}
-Figure~\ref{fig:ch5:real-llm-traj} shows simplex trajectories of hidden states
-in a trained transformer (\texttt{E3}) and a pretrained LLM
+\paragraph{Hidden-state trajectories.}
+Figure~\ref{fig:ch5:real-llm-traj} shows hidden-state simplex trajectories in a
+trained transformer (\texttt{E3}) and a pretrained LLM
 (Qwen2.5-7B, layer~20; \citealp{qwen2025qwen25technicalreport}).
 For the LLM, we use three in-distribution word-function tasks
 (English$\to$French, Antonyms, Present$\to$Past) and three out-of-distribution
-tasks with unnatural word mappings.
+tasks with unnatural mappings.
 In both models, in-distribution prompts converge toward the true task vertex as
 context accumulates, while out-of-distribution prompts yield hidden states
-nearly orthogonal to the task subspace (small $R^2$), confirming that the
-two-mode geometry extends to pretrained LLMs.
-Full experimental details are in Section~\ref{app:ch5:real-llm}.
+nearly orthogonal to the task subspace (small $R^2$), suggesting analogous
+two-mode geometry in a pretrained LLM (details in
+Section~\ref{app:ch5:real-llm}).
+The LLM experiment provides a qualitative external validation of our two-mode
+framework, although a full characterization of representations on
+natural-language texts is beyond the scope of this chapter.
 
 \begin{figure}[t]
 \centering
@@ -786,10 +793,10 @@ Full experimental details are in Section~\ref{app:ch5:real-llm}.
 Qwen2.5-7B (right).}
 Task vectors corresponding to 3 tasks form a triangle, and we project hidden
 states onto this task-vector subspace.
-In-distribution prompts: hidden state $\vh(s)$ converges toward the true task
-vertex as sequence length grows.
-Out-of-distribution prompts: hidden states yield near-orthogonal projections
-(small $R^2$) throughout the trajectory.}
+In-distribution prompts: hidden state $\vh_t$ converges toward the true task
+vertex as $t$ grows.
+Out-of-distribution prompts: hidden states remain near-orthogonal to the task
+subspace (small $R^2$) throughout the trajectory.}
 \label{fig:ch5:real-llm-traj}
 \end{figure}
 
@@ -802,26 +809,27 @@ $m \in \{\mathrm{maj},\, \mathrm{ood}\}$, where $g_m$ is the total in-context
 loss reduction, so that $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$.
 
 \paragraph{Task subspace intervention.}
-Suppressing the task subspace via
-$\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$
-substantially degrades major-task performance while leaving out-of-distribution
-losses near zero or slightly decreased (Table~\ref{tab:ch5:interventions}, left),
-confirming that $\operatorname{col}(\hat{\mTheta})$ is causally responsible for
-Bayesian task retrieval.
+With $\mP_{\mathrm{task}}$ projecting onto $\operatorname{col}(\hat{\mTheta})$,
+the suppression
+$\vh \leftarrow \vh - \gamma\,\mP_{\mathrm{task}}\vh$
+selectively degrades major-task performance while largely preserving
+out-of-distribution losses (Table~\ref{tab:ch5:interventions}, left), showing
+that Bayesian task retrieval depends on $\operatorname{col}(\hat{\mTheta})$.
 Per-layer breakdowns are in Section~\ref{app:ch5:perlayer-interventions}.
 
 \paragraph{Orthogonal subspace intervention.}
 Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace
-$\hat{\mV}_{\mathrm{opt}}$ via optimization on held-out data and apply the
-analogous suppression
+$\hat{\mV}_{\mathrm{opt}}$ via optimization on held-out minor-task data and
+apply
 $\vh \leftarrow \vh
-  - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^\top\vh$.
+  - \gamma\hat{\mV}_{\mathrm{opt}}\hat{\mV}_{\mathrm{opt}}^\top\vh$
+with $\gamma > 1$.
 Table~\ref{tab:ch5:interventions} (right) shows large and selective loss
-increases for out-of-distribution tasks, approaching or exceeding
-$g_{\mathrm{ood}}$, while major-task loss and a random same-rank baseline both
+increases for out-of-distribution tasks, approaching $100\%$ of the OOD
+in-context gain, while major-task loss and a random same-rank baseline both
 remain near zero.
-This double dissociation establishes that extrapolative task learning is driven
-by a distinct orthogonal mechanism.
+This double dissociation establishes a near-orthogonal mechanism for
+extrapolative task learning.
 Section~\ref{app:ch5:ortho-ablation} provides implementation details, and
 Section~\ref{app:ch5:ortho-decomp} shows that
 $\hat{\mV}_{\mathrm{opt}}^\top\vh$ linearly encodes running context statistics
@@ -891,7 +899,14 @@ Conditioning on~$z$, a background of $T$ tokens is drawn i.i.d.\
 from a vocabulary of size $V = 6$, and then each position is
 independently selected with probability $\rho = 0.25$ to receive the
 next character of~$z$, overwriting the background token.
-We fix $L = 10$; the total number of latents is the Catalan number
+If more than $2L$ positions are selected by the Bernoulli planting mask,
+only the first $2L$ selected positions are overwritten by the Dyck string;
+later selected positions retain their background tokens.
+We fix $T = 192$ and $L = 10$, so the expected number of selected positions
+is $\rho T = 48 \gg 2L$; the full Dyck string is therefore planted with high
+probability and the suffix after the $2L$-th planted character is pure
+background.
+The total number of latents is the Catalan number
 $C_{10} = 16{,}796$.
 
 \paragraph{Long-context dependence.}
@@ -917,11 +932,11 @@ See Section~\ref{app:ch5:dyck} for experimental details.
   {Two-panel figure for the planted Dyck language experiment E4. Left panel: line plot of residual variance ratio across layers 0--5 at each Dyck position, showing pronounced spikes at positions requiring long-range bracket matching. Right panel: 2D scatter plot of final-layer hidden states at Dyck prefix length 7, with 35 well-separated clusters labeled by hexadecimal prefix codes and colored by the number of unmatched left parentheses (1 through 7) using a viridis colorbar.}
 \caption{\textbf{Planted Dyck language (\texttt{E4}) exhibits long-context
 dependence and prefix memorization.}
-\textit{Left}: proportion of variance of $\vh_t$ explained by conditioning
-on $z$ and the last 3 planted characters at each Dyck position $j$.
-Unlike experiments \texttt{E1}--\texttt{E3}, latent task $z$ together with a
-local context window does not fully explain hidden states, with pronounced
-drops at positions requiring long-range bracket matching.
+\textit{Left}: residual variance ratio of $\vh_t$ after conditioning on
+$z$ and the last 3 planted characters at each Dyck position $j$.
+Unlike experiments \texttt{E1}--\texttt{E3}, $z$ together with a local
+context window leaves substantial residual variance, with pronounced spikes
+at positions requiring long-range bracket matching.
 \textit{Right}: 2D projection of final-layer hidden states at Dyck prefix
 length $l = 7$ (35 distinct prefix classes), with clusters and induced
 decision regions colored by the number of unmatched left parentheses.

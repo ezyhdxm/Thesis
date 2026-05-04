@@ -1,12 +1,19 @@
-\subsection{Co-existing orthogonal subspaces}
+\subsection{Coexisting near-orthogonal subspaces}
 \label{sec:representation_geometry}
 
-Since Theorem~\ref{thm:task-distance-lower} shows that \texttt{M2} requires dimensions beyond the task-vector subspace, %together with the tangential relationship between OOD and ID tasks, 
-we propose the following hypothesis. 
+%Since Theorem~\ref{thm:task-distance-lower} shows that \texttt{M2} requires dimensions beyond the task-vector subspace, we propose the following hypothesis. 
 %for how a transformer internally supports these two inference modes.
+We hypothesize a stronger geometry for the \texttt{M2} inference mode than Theorem~\ref{thm:task-distance-lower} suggests.
 
 \begin{tcolorbox}
-\textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces---Bayesian task retrieval via the task-vector subspace, and extrapolative task learning via a nearly orthogonal subspace. 
+%[
+%  boxrule=0.4pt,
+%  arc=1pt,
+%  boxsep=1pt,
+%[left=3pt,right=3pt,top=2pt,bottom=2pt,
+%before skip=3pt,after skip=3pt]
+%]
+\textbf{Near-orthogonal representation hypothesis}: a transformer internally encodes both inference modes via subspaces, with Bayesian task retrieval carried by the task-vector subspace and extrapolative task learning by a nearly orthogonal subspace. 
 \end{tcolorbox}
 To test this hypothesis, we train transformers for varying $m$ and extract task vectors as in \Secref{sec:task-vectors}. For averaged hidden states from OOD sequences, we compute the projection $R^2$ onto the major task subspace $\operatorname{col}(\hat{\mTheta})$: $R^2=0$ indicates orthogonality, $R^2=1$ full alignment.
 
@@ -14,12 +21,12 @@ To test this hypothesis, we train transformers for varying $m$ and extract task 
 Figure~\ref{fig:ood_r2_combined} reports $R^2$ over training for varying $N_{\mathrm{minor}}$.
 At low diversity (small $N_{\mathrm{minor}}$), $R^2$ remains high: the major task subspace still explains partial computation under OOD sequences.
 As $m$ grows, $R^2$ drops consistently across \texttt{E1}--\texttt{E3}; at large diversity, OOD representations are nearly orthogonal to $\operatorname{col}(\hat{\mTheta})$.
-Such separation is \emph{learned}: early in training all curves cluster at high $R^2$, and the drop emerges progressively only for large $k$ (see also Appendix~\ref{app:traj-simplex} for a complementary simplex-trajectory view).
-Comparing Figures~\ref{fig:kl_combined} and~\ref{fig:ood_r2_combined} reveals a two-phase dynamic consistent across \texttt{E1}--\texttt{E3}: an initial undifferentiated phase (no KL preference between \texttt{M1}/\texttt{M2}, uniformly higher $R^2$) followed by diversity-driven specialization in which high-$m$ models transition toward \texttt{M2} and $R^2$ drops toward zero; the ID and OOD loss curves exhibit the same two-phase pattern (Appendix~\ref{app:id-ood-loss}). This staged pattern, consolidation of a common scaffold followed by mode specialization, echoes the two-phase dynamics observed in grokking~\citep{wang2024grokked} and progressive attention-head differentiation~\citep{wang2024differentiation}.
+Such separation is \emph{learned}: early in training all curves cluster at high $R^2$, and the drop emerges progressively only for large $N_{\mathrm{minor}}$ (see also Sec.~\ref{app:traj-simplex} for a complementary simplex-trajectory view).
+Comparing Figures~\ref{fig:kl_combined} and~\ref{fig:ood_r2_combined} reveals a two-phase dynamic consistent across \texttt{E1}--\texttt{E3}: an initial undifferentiated phase (no KL preference between \texttt{M1}/\texttt{M2}, uniformly higher $R^2$) followed by diversity-driven specialization in which high-$m$ models transition toward \texttt{M2} and $R^2$ drops toward zero; the ID and OOD loss curves exhibit the same two-phase pattern (\Secref{app:id-ood-loss}). This staged pattern, consolidation of a common scaffold followed by mode specialization, echoes the two-phase dynamics observed in grokking~\citep{wang2024grokked} and progressive attention-head differentiation~\citep{wang2024differentiation}.
 
-\textbf{Visualizing hidden state trajectories.}
-Figure~\ref{fig:real_llm_traj} shows simplex trajectories of hidden states in a trained transformer (\texttt{E3}) and a pretrained LLM (Qwen2.5-7B, layer 20; \citealp{qwen2025qwen25technicalreport}). For the latter, we use three ID word-function tasks (English$\to$French, Antonyms, Present$\to$Past) and three OOD tasks with unnatural word mappings.
-In both models, ID prompts converge toward the true task vertex as context accumulates, while OOD prompts yield hidden states nearly orthogonal to the task subspace (small $R^2$), confirming that the two-mode geometry extends to pretrained LLMs. Full experimental details are in Appendix~\ref{app:real_llm}.
+\textbf{Hidden-state trajectories.}
+Figure~\ref{fig:real_llm_traj} shows hidden-state simplex trajectories in a trained transformer (\texttt{E3}) and a pretrained LLM (Qwen2.5-7B, layer 20; \citep{qwen2025qwen25technicalreport}). For the latter, we use three ID word-function tasks (English$\to$French, Antonyms, Present$\to$Past) and three OOD tasks with unnatural mappings.
+In both models, ID prompts converge toward the true task vertex as context accumulates, while OOD prompts yield hidden states nearly orthogonal to the task subspace (small $R^2$), suggesting analogous two-mode geometry in a pretrained LLM (details in \Secref{app:real_llm}). The LLM experiment provides a qualitative external validation of our two-mode framework, although a full characterization of representations on natural-language texts is beyond the scope of this paper.
 
 \begin{figure}[t]
     \centering
@@ -43,7 +50,7 @@ In both models, ID prompts converge toward the true task vertex as context accum
 \end{subfigure}
 \caption{
 \textbf{Task-subspace trajectories for \texttt{E3} (left) and Qwen2.5-7B (right).} Task vectors corresponding to 3 tasks form a triangle, and we project hidden states onto this task-vector subspace.
-ID prompts: Hidden state $\vh(s)$ converges toward the true task vertex as sequence length grows. OOD prompts: OOD prompts yield near-orthogonal hidden states (small $R^2$) throughout trajectories.
+ID prompts: hidden state $\vh_t$ converges toward the true task vertex as $t$ grows. OOD prompts: hidden states remain near-orthogonal to the task subspace (small $R^2$) throughout the trajectory.
 }
 \vspace{-10pt}
 \label{fig:real_llm_traj}

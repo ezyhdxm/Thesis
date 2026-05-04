@@ -6,10 +6,10 @@ The purpose is causal: the alignment between $\beta_{t,k}$ and $\alpha_{t,k}$ es
 The simplex steering, paired with the \emph{mode-output} baseline introduced below, addresses both points: it shows that the model's output tracks $\valpha_t^{*}$ throughout the simplex (not merely near vertices), supporting the main-text claim that the task-vector subspace is the variable through which the model interpolates between training tasks.
 %\YZ{Fix}
 Let
-\[
-\mP_{\mathrm{task}} = \hat{\mTheta}^\top (\hat{\mTheta}\hat{\mTheta}^\top)^{\dagger}\hat{\mTheta}
-\]
-denote the orthogonal projector onto the task subspace, where $\hat{\mTheta} \in \R^{K \times d}$ stacks the centered task vectors and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.  
+\begin{equation} \label{eq:task-projection}
+    \mP_{\mathrm{task}} = \hat{\mTheta}\,(\hat{\mTheta}^\top\hat{\mTheta})^{\dagger}\hat{\mTheta}^\top
+\end{equation}
+denote the orthogonal projector onto the task subspace, where $\hat{\mTheta} \in \R^{d \times K}$ stacks the centered task vectors as columns and $\mA^{\dagger}$ denotes the pseudoinverse of the matrix $\mA$.  
 We substitute the task-subspace component with a target interpolation, replacing the model's original coefficients $\beta_{t,k}$ with coefficients $\alpha_{t,k}^{*}$ randomly drawn from the simplex $\Delta^{K-1}$:
 \[
 \vh_t^{(\ell),\mathrm{int}}
@@ -21,12 +21,12 @@ We substitute the task-subspace component with a target interpolation, replacing
 This steers the hidden representation to a chosen point in the task-vector simplex while leaving the orthogonal complement unchanged.  
 The model then completes the forward pass from layer~$\ell$ onward using the modified hidden state.
 
-\paragraph{\YZ{Comparing with an additional baseline: Mode-output}.}
+\paragraph{Comparing with an additional baseline: Mode-output.}
 A central claim of \Secref{sec:task-vec:interv} is that task vectors implement a \emph{continuous interpolation} over tasks rather than a discrete selection of the most likely one.
-The natural alternative hypothesis is a \emph{hard-selection} (nearest-neighbour) mechanism: the model identifies the dominant task $k^{*} = \arg\max_k \alpha_{t,k}^{*}$ and predicts as if that task were certain.
-To rule this out, we compare simplex steering against a \emph{mode-output} baseline that realizes this hard-selection rule using the oracle Bayesian posterior over tasks. \YZ{Briefly state the conclusion, and how it strengthens our claim in the main text.}
-\emph{Across all three experiments, simplex steering tracks the target mixture uniformly across $\Delta^{K-1}$, while the mode baseline matches the model only near the vertices and degrades sharply in the interior.}
-This shows that task vectors cannot be reduced to a nearest-neighbour or hard-assignment mechanism, strengthening the main-text conclusion that they encode and combine task information continuously across the simplex.
+The natural alternative hypothesis is a \emph{hard-selection} (nearest-neighbor) mechanism: the model identifies the dominant task $k^{*} = \arg\max_k \alpha_{t,k}^{*}$ and predicts as if that task were certain.
+To rule this out, we compare simplex steering against a \emph{mode-output} baseline that realizes this hard-selection rule using the oracle Bayesian posterior over tasks. %\YZ{Briefly state the conclusion, and how it strengthens our claim in the main text.}
+Across all three experiments, simplex steering tracks the target mixture \emph{uniformly across $\Delta^{K-1}$}, while the mode baseline matches the model \emph{only near the vertices} and degrades sharply in the interior.
+This shows that task vectors cannot be reduced to a nearest-neighbor or hard-assignment mechanism, strengthening the main-text conclusion that they encode and combine task information continuously across the simplex.
 
 
 \paragraph{Mode-output baseline.}
@@ -34,8 +34,8 @@ Given target coefficients $\valpha_t^{*}$, the dominant task is
 \[
 k^{*} \;=\; \arg\max_k \alpha_{t,k}^{*},
 \]
-and the mode-output prediction is the Bayesian-optimal next-token distribution under that single task, $\P(\cdot \mid Z = k^{*}, s)$.
-This baseline is computed entirely from the ground-truth generative model and does \emph{not} involve a forward pass through the trained model; as such, it provides the strongest realisation of the hard-selection alternative defined above and an upper bound on the performance any nearest-neighbour mechanism in task space could achieve.
+and the mode-output prediction is the Bayesian-optimal next-token distribution under that single task, $\P(\cdot \mid z = k^{*}, s_t)$.
+This baseline is computed entirely from the ground-truth generative model and does \emph{not} involve a forward pass through the trained model; as such, it provides the strongest realization of the hard-selection alternative defined above and an upper bound on the performance any nearest-neighbor mechanism in task space could achieve.
 
 \paragraph{Empirical comparison.}
 Figure~\ref{fig:injection_simplex_compare} reports the prediction error (KL divergence or RMSE, depending on the experiment) of simplex steering and the mode-output baseline against the target mixture across $\Delta^{K-1}$ for \texttt{E1}--\texttt{E3}.

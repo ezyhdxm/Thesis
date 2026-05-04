@@ -1,23 +1,23 @@
 \subsection{Per-Layer Intervention Results}
 \label{app:intervention_perlayer}
 
-This subsection reports the per-layer breakdown of the two complementary causal interventions introduced in \Secref{sec:orth_ablation_main}---ablating the optimized orthogonal directions $\hat{\mV}_\mathrm{opt}$, and removing the task subspace $\operatorname{col}(\hat{\mTheta})$. The layer-resolved curves confirm that the major-vs-OOD/minor double dissociation aggregated in Table~\ref{tab:interventions} is a genuine middle-layer phenomenon rather than an averaging artifact, and reveal a structured three-phase depth profile that the main-text average hides.
+This subsection reports the per-layer breakdown of the two complementary causal interventions introduced in \Secref{sec:orth_ablation_main} (suppressing the optimized orthogonal directions $\hat{\mV}_\mathrm{opt}$, and suppressing the task subspace $\operatorname{col}(\hat{\mTheta})$). The layer-resolved curves confirm that the major-vs-OOD/minor double dissociation aggregated in Table~\ref{tab:interventions} is a genuine middle-layer phenomenon rather than an averaging artifact, and reveal a structured three-phase depth profile that the main-text average hides.
 
-\paragraph{Orthogonal subspace intervention.} Table~\ref{tab:interventions} in the main text reports $\Delta\gL_m / g_m$
+\paragraph{Orthogonal subspace intervention.} Table~\ref{tab:interventions} in the main text reports $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}}$
 averaged over the middle-layer ranges where orthogonal separation is cleanest;
 Figure~\ref{fig:perlayer_all} shows the full per-layer breakdown.
 The pattern across all layers follows a three-phase progression.
 In \emph{early layers}, computation is shared across major, OOD,
-and minor tasks---the model has not yet separated task-specific from
-prediction-specific representations---so ablating any direction in the
+and minor tasks (the model has not yet separated task-specific from
+prediction-specific representations), so suppressing any direction in the
 orthogonal complement affects all three loss types simultaneously
 (e.g.\ layers~0--4 of \texttt{E2}, where major loss reaches
 ${\approx}95$--$253\%$ alongside large OOD and minor disruption).
 In \emph{middle layers}, the orthogonal separation emerges cleanly: the model
 has routed task-identity information into the protected subspace and
 prediction-relevant information into the orthogonal complement, so
-ablating $\hat{\mV}_\mathrm{opt}$ selectively disrupts OOD and minor
-inference while leaving major-task performance near the random baseline---
+suppressing $\hat{\mV}_\mathrm{opt}$ selectively disrupts OOD and minor
+inference while leaving major-task performance near the random baseline;
 these are the layers whose averages appear in Table~\ref{tab:interventions}.
 In \emph{final layers}, the residual stream feeds directly into the output
 head and must encode the next-token prediction regardless of task type;
@@ -45,8 +45,8 @@ and the intervention again affects all three losses
 \end{subfigure}
 \caption{%
 \textbf{Per-layer orthogonal-subspace intervention across all three experiments.}
-Each bar shows $\Delta\gL_m / g_m \times 100\%$ when $\hat{\mV}_\mathrm{opt}$
-is ablated at that layer; error bars are the inter-quartile range over evaluation
+Each bar shows $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}} \times 100\%$ when $\hat{\mV}_\mathrm{opt}$
+is suppressed at that layer; error bars are the inter-quartile range over evaluation
 batches; the shaded band and horizontal dashed line mark the random same-rank
 baseline and the 100\% reference respectively.
 \textbf{(a) \texttt{E1} (Dice):}
@@ -67,14 +67,22 @@ at layers~7 and 14--15; layers~5--6 show a transient dip in OOD disruption
 \label{fig:perlayer_all}
 \end{figure}
 
-\paragraph{Task subspace removal.}
+\paragraph{Task subspace suppression.}
+The intervention applied here is
+$\vh' = \vh - \gamma\,\mP_{\mathrm{task}}\vh$, with experiment-specific
+$\gamma = 1.5$ for \texttt{E1}, $\gamma = 2$ for \texttt{E2}, and
+$\gamma = 2.5$ for \texttt{E3}.
+As with the orthogonal subspace intervention, $\gamma = 1$ would correspond
+to ordinary projection removal; since all values used here satisfy
+$\gamma > 1$, the intervention is an amplified suppression
+(over-subtraction) of the task component rather than a pure ablation.
 The layer-averaged results for this intervention appear in the left block of
 Table~\ref{tab:interventions} in the main text
 (\Secref{sec:orth_ablation_main}).
 Figure~\ref{fig:task_removal_all} provides the full per-layer breakdown.
-In \texttt{E1} (Dice, panel~(a)), removing the task subspace devastates major
+In \texttt{E1} (Dice, panel~(a)), suppressing the task subspace devastates major
 loss (${\approx}113$--$362\%$, increasing with depth) while OOD and minor losses
-remain low (${\approx}5$--$60\%$), with the gap widening in later layers---
+remain low (${\approx}5$--$60\%$), with the gap widening in later layers,
 consistent with the $211\%$ / ${\approx}12\%$ contrast reported in
 Table~\ref{tab:interventions}.
 In \texttt{E3} (Latent Markov, panel~(b)), major loss rises sharply from
@@ -108,11 +116,11 @@ $84\%$ / ${\approx}{-}1\%$ pattern shown in Table~\ref{tab:interventions}.
   \includegraphics[width=0.66\linewidth]{Figs/linear_task_subspace.png}
 \end{subfigure}
 \caption{%
-\textbf{Per-layer task subspace removal across all three experiments.}
-Each bar shows $\Delta\gL_m / g_m \times 100\%$ when the task subspace
-$\operatorname{col}(\hat{\mTheta})$ is ablated at that layer.
+\textbf{Per-layer task subspace suppression across all three experiments.}
+Each bar shows $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}} \times 100\%$ when the task subspace
+$\operatorname{col}(\hat{\mTheta})$ is suppressed at that layer.
 This is the complementary intervention to Figure~\ref{fig:perlayer_all}:
-removing the task subspace selectively disrupts major-task performance
+suppressing the task subspace selectively disrupts major-task performance
 while leaving OOD and minor losses largely intact, confirming that the two
 subspaces carry functionally distinct information.
 \textbf{(a) \texttt{E1} (Dice):}
@@ -135,16 +143,18 @@ phase (layers~1--5) but drop to near zero from layer~8 onwards.
 \label{app:orth_ablation}
 
 This appendix gives a self-contained algorithmic description of the orthogonal
-subspace intervention introduced in \secref{sec:orth_ablation_main}.
+subspace intervention introduced in \Secref{sec:orth_ablation_main}.
 
 Recall that the training distribution mixes a small set of
 \emph{major tasks} $\gZ_{\mathrm{major}}$ (probability~$0.9$) with a large
-pool of \emph{minor tasks} $\gZ_{\mathrm{minor}}$ (probability~$0.1$).
+pool of \emph{minor tasks} $\gZ_{\mathrm{minor}}$ (probability~$0.1$);
+OOD tasks are fresh prior draws disjoint from both pools (see
+\Secref{app:training-mixture}).
 At high diversity ($N_{\mathrm{minor}} \gg 1$), each individual minor task
 receives negligible weight and cannot be memorized; the model must instead
 rely on in-context demonstrations, just as it does for OOD tasks.
 We exploit this similarity by using minor-task sequences to search for directions in the orthogonal complement
-whose removal maximally disrupts next-token prediction.
+whose suppression maximally disrupts next-token prediction.
 Crucially, \emph{no major-task data enters the optimization}, so the procedure
 provides no explicit guarantee that major-task performance will be preserved.
 The finding that major-task loss nonetheless remains near zero across a range
@@ -155,54 +165,55 @@ All evaluation metrics are computed on independently sampled held-out
 sequences that are disjoint from the data used to find optimization
 directions, avoiding overfitting.
 
-We extract hidden states $\vh^{(l,b)}_{k,t} \in \R^d$ from layer~$l$ of the
+We extract hidden states $\vh^{(\ell,b)}_{k,t} \in \R^d$ from layer~$\ell$ of the
 frozen model at batch sample~$b$, task~$k$, and sequence position~$t$.
-All operations below are performed independently per layer~$l$; we suppress
-the superscript~$l$ for readability.
+All operations below are performed independently per layer~$\ell$; we suppress
+the superscript~$\ell$ for readability.
 
 \paragraph{Step 1: Task and token subspace estimation.}
-The task subspace basis $\hat{\mTheta} \in \R^{d \times r}$ is obtained from
+The task subspace basis $\hat{\mTheta} \in \R^{d \times K}$ is obtained from
 the averaging-based task vectors
-$\hat{\vtheta}_1,\dots,\hat{\vtheta}_{N_{\mathrm{maj}}}$
+$\hat{\vtheta}_1,\dots,\hat{\vtheta}_{K}$
+(stacked as columns; $K=3$ is the number of major tasks)
 exactly as in \Secref{sec:extracting-hiddens}.
 In addition, we estimate \emph{token encoding vectors}
 $\hat{\vnu}_v \in \R^d$ as the token main effects from the same two-way
 (token~$\times$~task) ANOVA used for the separability analysis
 (\Secref{sec:emp-task-vector}): after forming cell means
-$\bar{\mH} \in \R^{V' \times N_{\mathrm{maj}} \times d}$
+$\bar{\mH} \in \R^{V \times K \times d}$
 from token-conditioned hidden states and removing positional effects,
-$\hat{\vnu}_v = \frac{1}{N_{\mathrm{maj}}}\sum_k \bar{\mH}_{v,k} - \bar{\vh}$.
+$\hat{\vnu}_v = \frac{1}{K}\sum_k \bar{\mH}_{v,k} - \bar{\vh}$.
 
 \paragraph{Step 2: Protected subspace construction.}
 Next-token prediction in \texttt{E1}--\texttt{E3} depends on the current
 token~$s_t$ (e.g.\ the bigram structure in \texttt{E3} or the input
-$\vx_t$ in \texttt{E2}), so ablating directions that encode token identity
+$\vx_t$ in \texttt{E2}), so suppressing directions that encode token identity
 would trivially degrade predictions for \emph{all} task types and render
 the intervention uninformative.
 We therefore protect the token subspace alongside the task subspace.
-The token encoding vectors $\mW_{\mathrm{tok}} \in \R^{V' \times d}$
+The token encoding vectors $\mW_{\mathrm{tok}} \in \R^{V \times d}$
 (rows $\{\hat{\vnu}_v\}$) are projected onto
 $\operatorname{col}(\hat{\mTheta})^\perp$ via
-$\mW_{\mathrm{res}} = \mW_{\mathrm{tok}}^\top
-  - \hat{\mTheta}(\hat{\mTheta}^\top \mW_{\mathrm{tok}}^\top)$,
-and the top-$\rho$ left singular vectors of $\mW_{\mathrm{res}}$ are retained
+$\mW_{\mathrm{res}} = (\mI
+  -  \mP_{\mathrm{task}})\mW_{\mathrm{tok}}^\top$, where $\mP_{\mathrm{task}}$ is given in Equation~\eqref{eq:task-projection}.
+The top-$\rho$ left singular vectors of $\mW_{\mathrm{res}}$ are retained
 as token-protection directions.
-The task and token directions are concatenated and re-orthonormalised via
+The task and token directions are concatenated and re-orthonormalized via
 compact SVD to yield $\mU_{\mathrm{prot}} \in \R^{d \times p}$, and the
 orthogonal complement basis
 \[
-  \mU_\perp \;\in\; \R^{d \times m},
-  \qquad m = d - p,
+  \mU_\perp \;\in\; \R^{d \times q},
+  \qquad q = d - p,
 \]
 is extracted as the eigenvectors of
 $\mP_\perp = \mI_d - \mU_{\mathrm{prot}}\mU_{\mathrm{prot}}^\top$
 with eigenvalue exceeding $\tfrac{1}{2}$.
 
 \paragraph{Step 3: Direction optimization.}
-We search for a rank-$s$ subspace within $\operatorname{col}(\mU_\perp)$
-whose removal maximally disrupts minor-task prediction
-($s = 6$ for \texttt{E1} and \texttt{E3}; $s = 2$ for \texttt{E2}).
-The learnable parameter $\mG \in \R^{m \times s}$ is initialised as a
+We search for a rank-$r$ subspace within $\operatorname{col}(\mU_\perp)$
+whose suppression maximally disrupts minor-task prediction
+($r = 6$ for \texttt{E1} and \texttt{E3}; $r = 2$ for \texttt{E2}).
+The learnable parameter $\mG \in \R^{q \times r}$ is initialized as a
 random unit-norm matrix and updated with Adam (learning rate $0.01$,
 gradient clip norm $1.0$) for up to $N_{\mathrm{opt}}$ steps
 ($80$ for \texttt{E1}, $90$ for \texttt{E3}, $25$ for \texttt{E2}),
@@ -215,7 +226,12 @@ giving the intervention
   \vh' \;=\; \vh - \gamma\,\mV_Q\mV_Q^\top\vh,
 \]
 with $\gamma = 2.5$ for \texttt{E1} and \texttt{E3}, and $\gamma = 2$ for
-\texttt{E2}, applied via a forward hook at layer~$l$.
+\texttt{E2}, applied via a forward hook at layer~$\ell$.
+Here \(\gamma=1\) would correspond to ordinary orthogonal projection removal. Since the
+values above satisfy \(\gamma>1\), the intervention is an amplified suppression
+(over-subtraction) of the selected component rather than a pure ablation; the optimized
+directions and the random same-rank baseline use the same \(\gamma\) within each
+experiment.
 The objective is maximized over batches of size $B_{\mathrm{opt}} = 256$
 drawn from the minor-task distribution.
 An exponential moving average of $\mG$ with decay $0.99$ is maintained; the
@@ -226,10 +242,10 @@ All evaluation is performed on \emph{independently sampled} sequences that are
 disjoint from the batches used during Step~3.
 On held-out batches of size $B$ from the major-task, OOD, and minor-task
 distributions, we record the baseline and intervened loss at all evaluation
-positions $t \in \gT_{\mathrm{eval}}$ and report $\Delta\gL_m$ for
-$m \in \{\mathrm{maj}, \mathrm{ood}, \mathrm{min}\}$ as defined in
-\secref{sec:orth_ablation_main}.
-As a sanity check, the same intervention is applied with $s$ random orthogonal
+positions $t \in \gT_{\mathrm{eval}}$ and report $\Delta\gL_{\mathrm{mode}}$ for
+$\mathrm{mode} \in \{\mathrm{maj}, \mathrm{ood}, \mathrm{minor}\}$ as defined in
+\Secref{sec:orth_ablation_main}.
+As a sanity check, the same intervention is applied with $r$ random orthogonal
 directions sampled uniformly from $\operatorname{col}(\mU_\perp)$, and the
 resulting loss increase is compared against $\Delta\gL_\mathrm{ood}$ to confirm
 that the optimized directions are non-trivially better than chance.
@@ -253,8 +269,8 @@ $N_{\mathrm{probe}} = 1024$ probe samples.
 \subsection{Decomposition of Orthogonal Directions}
 \label{app:orth_decomp}
 
-Together, the two complementary interventions above---ablating
-$\hat{\mV}_\mathrm{opt}$ and removing $\operatorname{col}(\hat{\mTheta})$---
+Together, the two complementary interventions above (suppressing
+$\hat{\mV}_\mathrm{opt}$ and suppressing $\operatorname{col}(\hat{\mTheta})$)
 establish a clean double dissociation: directions in
 $\operatorname{col}(\mU_\perp)$ are \emph{causally} responsible for OOD and
 minor-task inference, while the task subspace carries major-task information.
@@ -263,45 +279,88 @@ question: \emph{what} information does $\hat{\mV}_\mathrm{opt}$ concretely
 encode?
 
 \paragraph{Method.}
-For each layer~$l$ and experiment we collect hidden states $\vh^{(l)}$ from
+For each layer~$\ell$ and experiment we collect hidden states $\vh$ from
 OOD/minor-task sequences and compute the low-dimensional projection
-$\vz = \hat{\mV}_\mathrm{opt}^\top\vh \in \R^s$.
+$\vz = \hat{\mV}_\mathrm{opt}^\top\vh \in \R^r$.
 We regress $\vz$ onto individual observable features constructed solely from
 the context $(s_1,\ldots,s_t)$ for \texttt{E1}/\texttt{E3}, or the input--output pairs for \texttt{E2}, then report the combined $R^2$ from
 fitting all features jointly (dashed line in figures).
-For experiments \texttt{E1} and \texttt{E3} we use the \emph{centered
-log-ratio} (CLR) transform.
-Given a $K$-dimensional count vector $\vf$ with strictly positive entries,
+For experiments \texttt{E1} and \texttt{E3} we use the \emph{centred
+log-ratio} (CLR) transform of \citet{aitchison1986statistical}, applied to
+empirical token frequencies over the $V$-symbol vocabulary.
+Raw empirical frequencies can contain zero entries (a symbol may not yet
+have appeared in the prefix, and most rows of the empirical bigram table
+are zero at small~$t$), and CLR requires strictly positive arguments. We
+therefore first apply additive (Dirichlet) smoothing with the
+Krichevsky--Trofimov prior $\alpha = \tfrac{1}{2}$, then take the centred
+log-ratio of the resulting strictly positive frequency vector
+$\vf \in \Delta^{V-1}_{>0}$:
 \begin{equation}
-  \operatorname{CLR}(\vf)_k
+  \operatorname{CLR}(\vf)_a
   \;=\;
-  \log f_k \;-\; \frac{1}{K}\sum_{j=1}^{K}\log f_j,
+  \log f_a
+  \;-\;
+  \frac{1}{V}\sum_{b=1}^{V}\log f_b,
+  \qquad
+  a = 1,\ldots,V.
   \label{eq:clr}
 \end{equation}
-which maps the simplex to a zero-sum subspace of $\R^K$ and removes the
+This maps $\Delta^{V-1}_{>0}$ to the zero-sum hyperplane in $\R^{V}$, removing
 overall scale while preserving relative frequency information.
+In implementation a numerical floor of $10^{-12}$ is additionally applied
+inside the logarithm to guard against underflow; with $\alpha=\tfrac{1}{2}$
+this floor is never active in practice and is purely defensive.
+Note that $V$ here is the symbol-alphabet size (cf.\ \Secref{sec:setup}); the
+smoothing constant $\alpha$ is a feature hyperparameter chosen by convention
+and is distinct from the generative Dirichlet hyperparameter $\alpha_0$ used
+in \Secref{app:approx-posterior}.
 \begin{itemize}
   \item \textbf{\texttt{E1}:}
-    \emph{Unigram CLR} — $\operatorname{CLR}(\hat{\vp}_t)$, where
-    $\hat{p}_{t,k} = \frac{1}{t}\sum_{\tau=1}^{t}\mathbf{1}[s_\tau = k]$ is the
-    empirical unigram frequency accumulated from the prefix;
-    \emph{Current token} — one-hot encoding $\ve_{s_t}\in\R^K$;
-    \emph{Position} — fractional sequence position $t/T$.
+    \emph{Unigram CLR}: $\operatorname{CLR}(\tilde{\vp}_t)$, where the
+    $V$-vector $\tilde{\vp}_t \in \Delta^{V-1}_{>0}$ has entries
+    \[
+      \tilde{p}_{t,a}
+      \;=\;
+      \frac{n_a(t) + \alpha}{t + \alpha V},
+      \qquad a = 1,\ldots,V,
+    \]
+    with the unigram count $n_a(t)$ defined in Eq.~\eqref{eq:token-count};
+    \emph{Current token}: one-hot encoding $\ve_{s_t}\in\R^V$;
+    \emph{Position}: fractional sequence position $t/T$.
   \item \textbf{\texttt{E3}:}
-    \emph{Bigram CLR} — $\operatorname{CLR}(\hat{\vq}_t)$, where
-    $\hat{q}_{t,k}$ is the empirical conditional frequency of symbol $k$
-    given the current token $s_t$, i.e.\ the empirical bigram distribution
-    $P(\cdot\mid s_t)$ accumulated from the prefix;
-    \emph{Current token} — one-hot encoding $\ve_{s_t}$;
-    \emph{Position} — fractional sequence position $t/T$.
+    \emph{Bigram CLR}: $\operatorname{CLR}(\tilde{\vq}_t)$, where the
+    $V$-vector $\tilde{\vq}_t \in \Delta^{V-1}_{>0}$ is the smoothed conditional
+    frequency of the next symbol given the current token~$s_t$,
+    \[
+      \tilde{q}_{t,b}
+      \;=\;
+      \frac{N_{s_t,\,b}(t) + \alpha}{N_{s_t,\cdot}(t) + \alpha V},
+      \qquad b = 1,\ldots,V,
+    \]
+    with the bigram counts $N_{ab}(t)$ and row marginal $N_{a\cdot}(t)$ defined
+    as in \Secref{app:approx-posterior};
+    \emph{Current token}: one-hot encoding $\ve_{s_t}$;
+    \emph{Position}: fractional sequence position $t/T$.
   \item \textbf{\texttt{E2}:}
-    $\hat{\vbeta}_t$ (running OLS estimate),
-    $\vx_t$ (current input),
-    $\vx_t\cdot\hat{\vbeta}_t$ (prediction score),
-    $\|\vx_t\|^2$ (input norm).
+    $\hat{\vw}_t := \hat{\vw}_{\mathrm{ridge}}(t-1)
+    = \bigl(\mX_{<t}^\top \mX_{<t} + \tau^2 \mI_D\bigr)^{-1}
+      \mX_{<t}^\top \vy_{<t}$,
+    the running ridge estimator from \Secref{app:approx-posterior} that
+    defines the extrapolative \texttt{M2} predictor. The ridge penalty is set
+    to $\tau^2 = \sigma^2$ to match the unit-variance prior of
+    \Secref{sec:setup} (cf.\ \Secref{app:approx-posterior}); with noise scale
+    $\sigma = 0.5$ this gives $\tau^2 = 0.25$. The estimate is updated
+    online using only the \emph{completed} pairs
+    $(\vx_1,y_1),\ldots,(\vx_{t-1},y_{t-1})$ that are causally available at
+    the extraction position $\vx_t$ (the prediction location for $y_t$;
+    cf.\ \Secref{sec:extracting-hiddens}); by convention
+    $\hat{\vw}_{\mathrm{ridge}}(0) = \vzero$ (the prior mean).
+    $\vx_t$ (current input);
+    $\vx_t^\top \hat{\vw}_t$ (diagnostic prediction score);
+    $\|\vx_t\|_2^2$ (input norm).
 \end{itemize}
-We report held-out OLS $R^2$ (80/20 split) for each individual feature and
-for the combined set.
+We report held-out linear-probe $R^2$ (80/20 split) for each individual
+feature and for the combined set.
 To test the causal significance of the linearly accessible content, we extract
 the \emph{filtered} subspace $\mV_\mathrm{filt}$: fit a linear map from the
 combined features to $\vz$, take the SVD of the fitted values, and retain
@@ -342,10 +401,14 @@ combined $R^2 \approx 0.01$--$0.04$ at layers~0--2, rising to $\approx 0.61$
 at layer~3 and $0.79$--$0.85$ at layers~4--5;
 bigram CLR becomes the dominant predictor ($R^2 \approx 0.75$ at layer~5).
 \textbf{(c) \texttt{E2} (Linear Regression):}
-$\vx_t$ peaks at $R^2 \approx 0.78$ near layer~3;
-$\vx_t\cdot\hat{\vbeta}_t$ rises to $\approx 0.80$ near layers~10--12;
-$\|\vx_t\|^2$ contributes moderately early ($R^2 \approx 0.44$ at layer~0);
-$\hat{\vbeta}_t$ stays near zero; combined $R^2$ ranges $0.40$--$0.88$.
+in early layers, the input statistics dominate, with $\vx_t$ peaking at
+$R^2 \approx 0.64$ at layer~0 and $\|\vx_t\|^2$ peaking at
+$R^2 \approx 0.77$ at layer~2;
+from layer~5 onward, the (causal) prediction score
+$\vx_t\cdot\hat{\vw}_t$ takes over and peaks at $R^2 \approx 0.76$ at
+layer~9 and $R^2 \approx 0.83$ at layer~12;
+$\hat{\vw}_t$ stays near zero throughout; combined $R^2$ ranges from
+$\approx 0.21$ at the layer-4 transition dip up to $\approx 0.93$ at layer~12.
 }
 \label{fig:r2_all}
 \end{figure}
@@ -367,9 +430,9 @@ Figure~\ref{fig:filt_all}(a) confirms this causally: the filtered bars are
 nearly indistinguishable from $\hat{\mV}_\mathrm{opt}$ at every layer
 (${\approx}75$--$135\%$ for both OOD and minor), reproducing its causal
 effect almost exactly.
-This shows that what the orthogonal directions encode changes across layers ---
+This shows that what the orthogonal directions encode changes across layers,
 shifting from raw token identity in early layers to the running empirical
-frequency distribution in later layers --- but the content is linearly
+frequency distribution in later layers, but the content is linearly
 accessible from observable statistics throughout.
 
 
@@ -401,26 +464,44 @@ orthogonal directions develop a linearly readable bigram-based predictor.
 \paragraph{Results: Linear Regression (\texttt{E2}).}
 Figures~\ref{fig:r2_all}(c) and~\ref{fig:filt_all}(c) show the results for
 \texttt{E2}.
-The $R^2$ plot (Figure~\ref{fig:r2_all}(c)) reveals a clear per-feature
-progression: the current input $\vx_t$ dominates in early layers
-(peaking at $R^2 \approx 0.78$ near layer~3), while $\vx_t \cdot \hat{\vbeta}_t$
---- the inner product of the current input with the running OLS estimate,
-which measures how well the input aligns with the estimated task direction ---
-rises to dominate in middle-to-late layers (peaking at ${\approx}0.80$ near
-layer~12).
-The running estimate $\hat{\vbeta}_t$ itself contributes negligibly, confirming
-that the compressed orthogonal direction tracks the scalar prediction score
-rather than the full posterior.
-The input norm $\|\vx_t\|^2$ provides an additional moderate contribution in early
-layers ($R^2 \approx 0.44$ at layer~0) before fading at depth.
-The combined $R^2$ ranges from ${\approx}0.40$ to ${\approx}0.88$, with a
-notable dip at layer~4 coinciding with the transition between the $\vx_t$- and
-$\vx_t\cdot\hat{\vbeta}_t$-dominated regimes.
+The $R^2$ plot (Figure~\ref{fig:r2_all}(c)) reveals a two-phase per-feature
+progression separated by a sharp transition.
+In the early layers (0--3) the input statistics dominate: the current
+input $\vx_t$ peaks at $R^2 \approx 0.64$ at layer~0 (with a secondary peak
+of $\approx 0.55$ at layer~3), and the input norm $\|\vx_t\|^2$ peaks at
+$R^2 \approx 0.77$ at layer~2, indicating that the orthogonal direction
+in this regime tracks the raw current input together with its scale.
+From layer~5 onward, the prediction score
+$\vx_t \cdot \hat{\vw}_t$ (the inner product of the current input with
+the causal running ridge estimate, which measures how well the input
+aligns with the estimated task direction) takes over as the dominant
+feature, peaking at $R^2 \approx 0.76$ at layer~9 and
+$R^2 \approx 0.83$ at layer~12;
+$\|\vx_t\|^2$ persists as a moderate secondary contributor in the deeper
+layers (with sporadic peaks of $\approx 0.23$--$0.37$ at layers~10--11 and
+13).
+The running estimate $\hat{\vw}_t$ itself contributes negligibly throughout,
+confirming that the compressed orthogonal direction tracks the scalar
+prediction score rather than the full ridge/weight estimate.
+The combined $R^2$ ranges from $\approx 0.21$ at the layer-4 transition dip
+to $\approx 0.93$ at layer~12, with a notable dip at layer~4 coinciding
+with the transition between the input-statistics-dominated and
+$\vx_t \cdot \hat{\vw}_t$-dominated regimes.
 The filtered intervention (Figure~\ref{fig:filt_all}(c)) closely reproduces
 $\hat{\mV}_\mathrm{opt}$'s causal effect on OOD and minor losses across
-virtually all 16~layers, with filtered and full bars nearly indistinguishable
-throughout, confirming that the causally active content is well explained by
-these observable statistics.
+most layers, with filtered and full bars essentially indistinguishable at
+every layer except layer~4.
+At the layer-4 transition, the combined probe $R^2$ dips to ${\approx}0.21$
+and the $R^2{\ge}0.05$ filter retains only one of the two $V_\mathrm{opt}$
+directions (with low joint $R^2$); the filtered bar consequently collapses
+to ${\approx}12\%$ even though $\hat{\mV}_\mathrm{opt}$ itself disrupts
+${\approx}182\%$ of the ICL gain.
+This single-layer outlier coincides exactly with the
+input-statistics-to-prediction-score regime change identified in the
+$R^2$ analysis above, and the filtered subspace recovers
+$\hat{\mV}_\mathrm{opt}$'s causal effect once the joint $R^2$ rises again
+at deeper layers, confirming that the causally active content elsewhere
+is well explained by these observable statistics.
 
 \begin{figure}[!htbp]
 \centering
@@ -456,7 +537,12 @@ partial at layers~0 and 2--3 (${\approx}25$--$56\%$); closely match
 $\hat{\mV}_\mathrm{opt}$ at layers~4--5 (${\approx}65$--$85\%$),
 confirming a developmental transition in linear accessibility.
 \textbf{(c) \texttt{E2} (Linear Regression):}
-filtered bars closely match $\hat{\mV}_\mathrm{opt}$ across all 16~layers.
+filtered bars closely match $\hat{\mV}_\mathrm{opt}$ at every layer
+except layer~4; the layer-4 filtered bar collapses to ${\approx}12\%$
+because the combined probe $R^2$ dips to ${\approx}0.21$ at the
+input-statistics-to-prediction-score transition and the $R^2{\ge}0.05$
+filter retains a direction with low joint explanatory power, missing the
+causally active component there.
 }
 \label{fig:filt_all}
 \end{figure}
@@ -478,15 +564,18 @@ Correspondingly, the filtered intervention is near zero at layer~1 and
 partial at layers~0 and 2--3, only reproducing the full causal effect at
 layers~4--5; the large early-layer effects of $\hat{\mV}_\mathrm{opt}$ are
 not linearly explainable by observable token statistics.
-In \texttt{E2} (Linear Regression), the dominant feature shifts from $\vx_t$
-(peak $R^2 \approx 0.78$ at layer~3) to the prediction score
-$\vx_t\cdot\hat{\vbeta}_t$ in later layers (peak $R^2 \approx 0.80$ near
-layers~10--12), with $\|\vx_t\|^2$ contributing additionally in the early layers.
+In \texttt{E2} (Linear Regression), the dominant feature shifts from input
+statistics in the early layers, where $\vx_t$ peaks at $R^2 \approx 0.64$
+at layer~0 and $\|\vx_t\|^2$ peaks at $R^2 \approx 0.77$ at layer~2, to
+the (causal) prediction score $\vx_t \cdot \hat{\vw}_t$ from layer~5
+onward (peak $R^2 \approx 0.83$ at layer~12), with $\hat{\vw}_t$
+contributing negligibly throughout.
 The filtered subspace accounts for the causal effect on OOD and minor tasks
-across virtually all layers.
+across most layers, with the exception of the layer-4 R\textsuperscript{2}
+transition dip where the filter discards the causally active directions.
 In all cases, the filtered subspace $\mV_\mathrm{filt}$ reproduces essentially
 all of $\hat{\mV}_\mathrm{opt}$'s causal power once the combined $R^2$ is
 appreciable, directly confirming that $\operatorname{col}(\mU_\perp)$ stores
-the running Bayesian predictive estimate that drives extrapolative in-context
-learning.
+linearly accessible running prediction statistics that drive extrapolative
+in-context learning.
 

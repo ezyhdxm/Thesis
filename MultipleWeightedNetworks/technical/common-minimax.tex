@@ -77,10 +77,13 @@ For distinct $\vomega,\vomega'$, the first-row block bound combined with Equatio
 Let $\Promega_N$ be the law of $\{\mM_l = \mMomega + \mW_l\}_{l\in[N]}$.
 By the Gaussian KLD decomposition and the same definitions,
 \begin{equation*}
-\KLD{\Promega_N}{\Promegap_N} \le \frac{N\|\mMomega-\mMomegap\|_\F^2}{\sigma_{\min}^2}
-\le \frac{N(\lambdastar)^2 \|\vuomega-\vuomegap\|_2^2}{\sigma_{\min}^2}
-= \frac{4c_1^2\|\vomega-\vomega'\|_0}{\sigma_{\min}^2}
+\begin{aligned}
+\KLD{\Promega_N}{\Promegap_N}
+&\le \frac{N\|\mMomega-\mMomegap\|_\F^2}{\sigma_{\min}^2}
+\le \frac{N(\lambdastar)^2 \|\vuomega-\vuomegap\|_2^2}{\sigma_{\min}^2} \\
+&= \frac{4c_1^2\|\vomega-\vomega'\|_0}{\sigma_{\min}^2}
 \le \frac{8c_1^2 d}{\sigma_{\min}^2}.
+\end{aligned}
 \end{equation*}
 Thus, combining the above display with Equation~\eqref{eq:diff:Momega}, by Lemma~\ref{lem:gFano}, we have 
 \begin{equation*} \begin{aligned}

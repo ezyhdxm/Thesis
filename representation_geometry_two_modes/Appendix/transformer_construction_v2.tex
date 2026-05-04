@@ -1,0 +1,427 @@
+This subsection provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden} from \Secref{sec:bayesian-mode}, which shows that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement the exact Bayesian predictive distribution under the task-retrieval mode \texttt{M1}.
+The high-level idea is that, once the residual stream encodes the posterior weights $\alpha_{t,k}$ as the coefficients in front of the task vectors $\vtheta_k$, the remaining Bayesian computation
+\[
+\vq_{t+1} \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vp_{k,s_t}
+\]
+reduces to two operations that can each be realized by a single transformer block: (i) a finite lookup that mixes the per-pair conditionals $\vp_{k,a}$ into the residual stream, followed by (ii) an approximate coordinatewise logarithm whose softmax recovers $\vq_{t+1}$.
+The full construction is given in \Secref{sec:thm-statement-proof} and relies on two technical lemmas stated and proved in \Secref{sec:technical-lemmas}.
+
+\subsubsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
+\label{sec:thm-statement-proof}
+
+We now state the formal version of Theorem~\ref{thm:bayes_realization_from_hidden} from \Secref{sec:bayesian-mode}, an expressivity statement: posterior-aligned residuals (\texttt{P2}--\texttt{P3}) together with the structural conditions (i)--(iv) below suffice for two appended transformer blocks to approximate the Bayesian predictive $q_{t+1}$ within $\ell_{\infty}$ tolerance $\delta$. 
+The lookup MLP in Block 1 has width $KV$. Block 2 has width $m_{\log}(\delta, \varepsilon, V) + 2V$, where $m_{\log}$ is the width of a coordinatewise \texttt{ReLU} spline approximation to $\log$ on $[\varepsilon, 1]$. These are constructive upper bounds; we do not claim width optimality, nor do we address whether training finds this configuration or whether (i)--(iv) hold for arbitrary trained models.
+
+\begin{thm}[Internal geometry mirrors Bayesian inference; formal version of Theorem~\ref{thm:bayes_realization_from_hidden}]
+Consider a LayerNorm-free transformer with residual-stream dimension $d$, vocabulary size $V$, training latent set $Z_{\rm train}=[K]$. Suppose the following conditions hold. 
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Uniform posterior-aligned representation.} At some layer \(\ell\), fix a set of positions \(I\). For every \(t\in I\), the residual stream satisfies
+$$
+    \vh_t = \vmu_t+\sum_{k=1}^K \alpha_{t,k}\vtheta_k+\vnu_{s_t},
+    \qquad
+    \alpha_{t,k}=P(z=k\mid s_{\le t}),
+$$
+where \(\{\vtheta_k\}_{k=1}^K\subset\mathbb{R}^d\) are task vectors and \(\{\vnu_a\}_{a=1}^V\subset\mathbb{R}^d\) are token-encoding vectors.
+
+\item \textbf{Shared centering map.} 
+Let
+$$
+    M_I:=\operatorname{span}\{\vmu_t:t\in I\},\qquad
+    U:=\operatorname{span}\bigl(\{\vtheta_k\}_{k=1}^K\cup\{\vnu_a\}_{a=1}^V\bigr).
+$$
+Assume \(M_I\cap U=\{0\}\). Equivalently, there exists a fixed linear map \(\mC:\mathbb{R}^d\to\mathbb{R}^d\) such that
+$$
+\mC\vmu_t=0, \qquad \mC\vtheta_k=\vtheta_k,\qquad \mC\vnu_a=\vnu_a
+$$
+for all \(t\in I\), \(k\le K\), and \(a\le V\).
+\item \textbf{Linear independence.} The family
+\[
+\{\vtheta_1,\ldots,\vtheta_K,\vnu_1,\ldots,\vnu_V\}
+\]
+is linearly independent in \(\mathbb{R}^d\).
+
+\item \textbf{Bounded-away transition probabilities.} 
+There exists
+\(\epsilon\in(0,1/V)\) such that
+\[
+\P(s_{t+1}=b\mid z=k,s_t=a)\ge \epsilon
+\]
+for all \(t\in I\), \(b\in[V]\), \(k\in[K]\), and \(a\in[V]\).
+\end{enumerate}
+
+Then for every \(\delta>0\), there exist two additional transformer blocks, shared across all \(t\in I\), appended after layer \(\ell\), such that for every \(t\in I\) the model's next-token prediction \(\widehat \vp_{t+1}\in\mathbb{R}^V\)
+satisfies
+$$
+    \|\widehat \vp_{t+1}-\vq_{t+1}\|_\infty<\delta,
+$$
+where
+$$
+    \vq_{t+1}:=\sum_{k=1}^K \alpha_{t,k} \vp_{k,s_t},
+    \qquad
+    \vp_{k,a}:=\bigl(\P(s_{t+1}=b \mid z=k,s_t=a)\bigr)_{b=1}^V .
+$$
+Moreover, the first appended MLP has hidden width \(KV\), and the second has hidden width \(m_{\log}(\delta,\epsilon,V)+2V\).
+\end{thm}
+
+
+\begin{proof}
+We work in the same uncentered gauge as the lookup construction. That is, we do
+not impose \(\sum_k\vtheta_k=0\) or \(\sum_a\vnu_a=0\), since either centering
+constraint would create a linear dependence and conflict with condition (iii).
+This is only a gauge choice: replacing
+\[
+\bar\vtheta:=K^{-1}\sum_k\vtheta_k,\qquad
+\bar\vnu:=V^{-1}\sum_a\vnu_a
+\]
+and
+\[
+(\vmu_t,\vtheta_k,\vnu_a)
+\mapsto
+(\vmu_t+\bar\vtheta+\bar\vnu,\vtheta_k-\bar\vtheta,\vnu_a-\bar\vnu)
+\]
+leaves \(\vmu_t+\sum_k\alpha_k\vtheta_k+\vnu_a\) unchanged for every
+\(\valpha\in\Delta^{K-1}\) and token \(a\).
+
+We append two transformer blocks. In both blocks, set the attention output projection to zero, so each attention sublayer contributes only the residual identity. 
+It remains to construct the two MLP sublayers.
+
+Let \(\vx_t:=\vh_t\) be the input to the first appended block and set
+\[
+\vu_t :=\mC \vx_t.
+\]
+By conditions (i)--(ii),
+\[
+\vu_t
+=
+\sum_{k=1}^K\alpha_{t,k}\vtheta_k+\vnu_{s_t}
+=
+\sum_{k=1}^K\alpha_{t,k}(\vtheta_k+\vnu_{s_t}).
+\]
+Write
+\[
+\vu_{k,a}:=\vtheta_k+\vnu_a.
+\]
+Also define the token-embedding matrix
+\[
+\mE:=(\vnu_1,\ldots,\vnu_V)\in\mathbb{R}^{d\times V}.
+\]
+By condition (iii), \(\mE\) has full column rank.
+
+\textbf{Step 1: Build the Bayesian mixture while keeping \(\vmu_t\).}
+Define
+\[
+\vf(k,a):= \mE \vp_{k,a} - \vu_{k,a}
+       = \mE \vp_{k,a}-\vtheta_k - \vnu_a.
+\]
+By Lemma 1 below, there is a width-\(KV\) two-layer ReLU MLP
+\(\texttt{MLP}_{\rm lookup}:\mathbb{R}^d\to\mathbb{R}^d\) such that, for
+\(\vu_t = \mC \vx_t= \sum_k\alpha_{t,k} \vu_{k,s_t}\),
+\[
+\texttt{MLP}_{\rm lookup}(\vu_t)
+=
+\sum_{k=1}^K\alpha_{t,k} \vf(k,s_t)
+=
+\mE \sum_{k=1}^K \alpha_{t,k} \vp_{k,s_t} - \vu_t
+=
+\mE \vq_{t+1} - \vu_t .
+\]
+Composing the first-layer affine forms with \(\mC\), the map
+\(\vx_t\mapsto \texttt{MLP}_{\rm lookup}(\mC \vx)\) is still a two-layer ReLU MLP with
+the same hidden width \(KV\). Therefore the first residual block outputs
+\[
+\vy
+:=
+\vx+\texttt{MLP}_{\rm lookup}(\mC \vx)
+=
+\vmu_t+ \vu_t + (\mE \vq_{t+1} - \vu_t)
+=
+\vmu_t + \mE \vq_{t+1}.
+\]
+The key point is that we do \emph{not} cancel the \(\vmu_t\) component in Block 1;
+we simply carry it forward.
+
+\textbf{Step 2: Read out \(\vq_{t+1}\), cancel only at the logits, and apply softmax.}
+Since \(\operatorname{col}(\mE)=\operatorname{span}\{\vnu_a:a\in[V]\}\subset U\)
+and \(M_I\cap U=\{0\}\), we have
+\[
+M_I\cap \operatorname{col}(\mE)=\{0\}.
+\]
+Hence every vector in \(M_I+\operatorname{col}(\mE)\) has a unique decomposition
+\(\vm +\mE \vp\), with \(\vm \in M_I\). Therefore, there exists a linear map
+\(\mP:\mathbb{R}^d\to\mathbb{R}^V\) such that
+\[
+\mP \vmu_t=0 \quad(t\in I),\qquad \mP \mE = \mI_V.
+\]
+Indeed, define \(\mP(\vm + \mE \vr)= \vr\) on \(M_I\oplus \operatorname{col}(\mE)\) and extend linearly to all of \(\mathbb{R}^d\). 
+Thus, for the first-block output \(\vy= \vmu_t+ \mE \vq_{t+1}\),
+\[
+\mP \vy = \vq_{t+1}.
+\]
+
+By condition (iv), \(\vq_{t+1}\in\Delta_V^\epsilon\), where
+\[
+\Delta_V^\varepsilon
+:=
+\{\vp\in\mathbb{R}^V: \vp_b\ge\varepsilon, \; \forall b, \sum_b p_b=1\}.
+\]
+Choose \(\eta>0\) such that \(e^{2\eta}-1<\delta\). Let
+\(G:\mathbb{R}^V\to\mathbb{R}^V\) be a two-layer ReLU network satisfying
+\[
+\sup_{\vp\in\Delta_V^\epsilon}\|G(\vp)-\log \vp\|_\infty<\eta.
+\]
+Such a \(G\) can be obtained coordinatewise by a piecewise-linear ReLU spline
+approximation to \(\log\) on the compact interval \([\varepsilon,1]\).
+
+It is straightforward to construct an unembedding matrix \(\mW_U\) with full row rank, which admits a right inverse
+\(\mW_U^\dagger\in\mathbb{R}^{d\times V}\) with
+\[
+\mW_U \mW_U^\dagger = \mI_V.
+\]
+Define
+\[
+\mR:= \mW_U^\dagger \mW_U.
+\]
+The rank of \(\mR\) is at most \(V\). 
+Now define the second MLP by
+\[
+\texttt{MLP}_{\rm out}(\vy)
+:=
+\mW_U^\dagger G(\mP \vy)- \mR \vy.
+\]
+The first term is a two-layer ReLU MLP of width \(m_{\log}\), obtained by composing the input layer of \(G\) with \(\mP\) and the output layer with \(\mW_U^\dagger\). The second term \(-\mR \vy\) is a rank-at-most-\(V\) linear map, so it can be represented exactly using at most \(2V\) ReLU hidden units: if
+\(\mR= \mA \mB\) with \(\mB\in\mathbb{R}^{r\times d}\), \(\mA\in\mathbb{R}^{d\times r}\),
+\(r\le V\), then
+\[
+-\mR \vy=-\mA\bigl(\sigma(\mB \vy)-\sigma(-\mB \vy)\bigr).
+\]
+Concatenating these hidden units gives a two-layer ReLU MLP of width \(m_{\log}+2V\).
+
+The second residual block outputs \(\vy+\texttt{MLP}_{\rm out}(\vy)\). Its logits are
+\[
+\mW_U\bigl(\vy+\texttt{MLP}_{\rm out}(\vy)\bigr)
+=
+\mW_U \vy+ \mW_U \mW_U^\dagger G(\mP \vy)-\mW_U\mR \vy.
+\]
+Using \(\mW_U \mW_U^\dagger=\mI_V\) and \(\mR=\mW_U^\dagger \mW_U\), we get
+\[
+\mW_U \mR \vy= \mW_U \mW_U^\dagger \mW_U \vy= \mW_U \vy,
+\]
+so the residual contribution cancels at the logits:
+\[
+\mW_U\bigl(\vy+\texttt{MLP}_{\rm out}(\vy)\bigr)
+=
+G(\mP \vy)
+=
+G(\vq_{t+1}).
+\]
+Therefore
+\[
+\widehat \vp_{t+1}
+=
+\operatorname{softmax}(G(\vq_{t+1})).
+\]
+Write \(G(\vq_{t+1})=\log \vq_{t+1}+\ve\) with \(\|\ve\|_\infty<\eta\). 
+For each coordinate \(b\),
+\[
+\widehat p_{t+1,a}
+=
+\frac{\vq_{t+1,a} e^{\ve_a}}{\sum_b \vq_{t+1,b}e^{\ve_b}}.
+\]
+Since \(e^{-\eta}\le e^{\ve_b}\le e^\eta\), the ratio
+\(\widehat p_{t+1,x}/q_{t+1,x}\) lies in \([e^{-2\eta},e^{2\eta}]\). Hence
+\[
+|\widehat p_{t+1,x}-q_{t+1,x}|
+\le e^{2\eta}-1
+<\delta.
+\]
+Taking the maximum over \(x\) proves
+\[
+\|\widehat p_{t+1}-q_{t+1}\|_\infty<\delta.
+\]
+The construction uses the same \(\mC,\mE,\mP,G,\mW_U^\dagger\) for all \(t\in I\), so it is uniform over positions.
+\end{proof}
+
+
+
+
+
+\subsubsection{Technical Lemmas and Proofs}
+\label{sec:technical-lemmas}
+
+This subsection states and proves the two technical lemmas invoked in the construction of \Secref{sec:thm-statement-proof}: Lemma~\ref{lem:mlp_lookup_convex} (used in the first appended block) and Lemma~\ref{lem:approx_recover_prob_subspace} (used in the second).
+Both isolate a single capability of a two-layer ReLU MLP and are stated in self-contained form, independent of the transformer setting.
+
+\begin{lemma}[Width-\(KV\) lookup and convex-linearity in the latent index] \label{lem:mlp_lookup_convex}
+Let \(K,V,d_{\rm out}\in\mathbb{N}\). Suppose
+\[
+\{\vtheta_1,\ldots,\vtheta_K,\vnu_1,\ldots,\vnu_V\}\subset\mathbb{R}^d
+\]
+is linearly independent, and define
+\[
+\vu_{k,a}:=\vtheta_k+\vnu_a,\qquad (k,a)\in[K]\times[V].
+\]
+For any map \(\vf:[K]\times[V]\to\mathbb{R}^{d_{\rm out}}\), there exists a
+two-layer ReLU MLP \(L:\mathbb{R}^d\to\mathbb{R}^{d_{\rm out}}\) with hidden
+width \(KV\) such that
+\[
+L(\vu_{k,a})=\vf(k,a)
+\]
+for all \((k,a)\), and, more generally,
+\[
+L\left(\sum_{k=1}^K\alpha_k \vu_{k,a}\right)
+=
+\sum_{k=1}^K\alpha_k \vf(k,a)
+\]
+for every fixed \(a\in[V]\) and every
+\(\valpha\in\Delta^{K-1}:=\{\alpha_k\ge0,\sum_k\alpha_k=1\}\).
+\end{lemma}
+
+\begin{proof}
+By linear independence, there is a biorthogonal dual family
+\[
+\{\theta_1^*,\ldots,\theta_K^*,\nu_1^*,\ldots,\nu_V^*\}\subset\mathbb{R}^d
+\]
+satisfying
+\[
+\langle\theta_i^*,\theta_k\rangle=\mathbf{1}\{i=k\},
+\qquad
+\langle\theta_i^*,\nu_a\rangle=0,
+\]
+and
+\[
+\langle\nu_j^*,\nu_a\rangle=\mathbf{1}\{j=a\},
+\qquad
+\langle\nu_j^*,\theta_k\rangle=0.
+\]
+For each pair \((i,j)\), define
+\[
+\phi_{ij}:=\theta_i^*+\nu_j^*.
+\]
+Then
+\[
+\langle\phi_{ij},u_{k,a}\rangle
+=
+\mathbf{1}\{i=k\}+\mathbf{1}\{j=a\}.
+\]
+Define one hidden unit per pair:
+\[
+h_{ij}(u):=\sigma(\langle\phi_{ij},u\rangle-1).
+\]
+On the vertices \(u_{k,a}\), this gives
+\[
+h_{ij}(u_{k,a})=
+\mathbf{1}\{i=k,j=a\}.
+\]
+Now fix a token \(a\) and a simplex vector \(\alpha\). For
+\[
+u_a^{(\alpha)}
+:=
+\sum_{k=1}^K\alpha_k u_{k,a}
+=
+\sum_{k=1}^K\alpha_k\theta_k+\nu_a,
+\]
+we have
+\[
+\langle\phi_{ij},u_a^{(\alpha)}\rangle
+=
+\alpha_i+\mathbf{1}\{j=a\}.
+\]
+Therefore,
+\[
+h_{ij}(u_a^{(\alpha)})
+=
+\begin{cases}
+\sigma(\alpha_i)=\alpha_i, & j=a,\\
+\sigma(\alpha_i-1)=0, & j\ne a,
+\end{cases}
+\]
+because \(0\le\alpha_i\le1\).
+
+Finally define
+\[
+L(u):=\sum_{i=1}^K\sum_{j=1}^V h_{ij}(u) f(i,j).
+\]
+This is a two-layer ReLU MLP with hidden width \(KV\), output weights
+\(f(i,j)\), and zero output bias. The vertex and convex-linearity claims follow
+from the displayed identities.
+\end{proof}
+
+
+
+
+
+
+\begin{lemma}[Probability recovery from an affine embedding with nuisance directions]
+\label{lem:approx_recover_prob_subspace}
+Let \(M\subset\mathbb{R}^d\) be a linear subspace, let
+\(E\in\mathbb{R}^{d\times V}\) have full column rank, and assume
+\[
+M\cap\operatorname{col}(E)=\{0\}.
+\]
+Let \(W_U\in\mathbb{R}^{V\times d}\) have full row rank. For every
+\(\epsilon\in(0,1/V)\) and \(\delta>0\), there exists a two-layer ReLU MLP
+\(F:\mathbb{R}^d\to\mathbb{R}^d\) of hidden width
+\(m_{\log}(\delta,\epsilon,V)+2V\) such that
+\[
+\sup_{m\in M,\ p\in\Delta_V^\epsilon}
+\left\|
+\operatorname{softmax}\left(W_U(m+Ep+F(m+Ep))\right)-p
+\right\|_\infty
+<\delta .
+\]
+\end{lemma}
+
+\begin{proof}
+Because \(M\cap\operatorname{col}(E)=\{0\}\), define a linear map
+\(P\) on \(M\oplus\operatorname{col}(E)\) by
+\[
+P(m+Er)=r.
+\]
+Extend \(P\) linearly to all of \(\mathbb{R}^d\). Then \(Pm=0\) for \(m\in M\)
+and \(PE=I_V\).
+
+Choose \(\eta>0\) such that \(e^{2\eta}-1<\delta\). Let
+\(G:\mathbb{R}^V\to\mathbb{R}^V\) be a two-layer ReLU network satisfying
+\[
+\sup_{p\in\Delta_V^\epsilon}\|G(p)-\log p\|_\infty<\eta.
+\]
+For example, \(G\) can be constructed coordinatewise by a piecewise-linear
+spline approximation to \(\log\) on \([\epsilon,1]\), using the standard ReLU
+representation of continuous piecewise-affine functions.
+
+Let \(W_U^\dagger\) be a right inverse of \(W_U\), so
+\(W_UW_U^\dagger=I_V\), and set
+\[
+R:=W_U^\dagger W_U.
+\]
+Define
+\[
+F(y):=W_U^\dagger G(Py)-Ry.
+\]
+The first term is a two-layer ReLU MLP of width \(m_{\log}\). The second term is
+a rank-at-most-\(V\) linear map and is representable exactly with at most \(2V\)
+ReLU units using \(r(y)=\sigma(r(y))-\sigma(-r(y))\) on each scalar rank
+component. Thus \(F\) has width \(m_{\log}+2V\).
+
+For \(y=m+Ep\), we have \(Py=p\). Therefore
+\[
+W_U(y+F(y))
+=
+W_Uy+W_UW_U^\dagger G(Py)-W_UW_U^\dagger W_Uy
+=
+G(p).
+\]
+Thus the output distribution is \(\operatorname{softmax}(G(p))\). Writing
+\(G(p)=\log p+e\), with \(\|e\|_\infty<\eta\), gives
+\[
+\operatorname{softmax}(G(p))_x
+=
+\frac{p_x e^{e_x}}{\sum_b p_b e^{e_b}},
+\]
+so the ratio to \(p_x\) lies in \([e^{-2\eta},e^{2\eta}]\). Hence
+\[
+\|\operatorname{softmax}(G(p))-p\|_\infty
+\le e^{2\eta}-1
+<\delta.
+\]
+\end{proof}

@@ -8,7 +8,7 @@ This subsection provides the empirical details behind the long-context propertie
 
 We measure long-context stability (\texttt{P0}) and decoupling (\texttt{P1}) jointly through the residual variance ratio $\widehat{\mathrm{Var}}(\vh_t \mid z, s_t) / \widehat{\mathrm{Var}}(\vh_t)$, the fraction of hidden-state variance that is \emph{not} explained by the task identity $z$ together with the current token $s_t$.
 A small ratio at large $t$ indicates that the task and current token jointly account for almost all variation in $\vh_t$, which is the empirical content of \texttt{P0}--\texttt{P1}.
-This complements Table~\ref{tab:p0_p1_combined}(a) in the main text---which only reports the value at the last position---by displaying the full layer-by-layer trajectory across context positions for \texttt{E1}--\texttt{E3}.
+This complements Table~\ref{tab:p0_p1_combined}(a) in the main text (which only reports the value at the last position) by displaying the full layer-by-layer trajectory across context positions for \texttt{E1}--\texttt{E3}.
 
 \begin{figure}[h]
 \centering
@@ -43,7 +43,7 @@ while the full model allows a separate mean for each $(k, a)$ cell. This is a st
 where $\hat \vtheta_k = (1/V) \sum_a \hat \vmu_{t,k,a} - \hat \vmu_t$
 and $\hat \vnu_a = (1/K) \sum_k \hat \vmu_{t,k,a} - \hat \vmu_t$.
 
-For experiment \texttt{E2}, where the current token $\vx_t \in \R^{d_x}$ is a continuous covariate, the additive model is
+For experiment \texttt{E2}, where the current token $\vx_t \in \R^{D}$ is a continuous covariate, the additive model is
 \[
 \vh_t \;=\; \vmu_t + \vtheta_k + \mB\, \vx_t,
 \]

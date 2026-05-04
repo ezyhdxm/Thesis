@@ -7,7 +7,7 @@
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{}
-    \item[] Justification: The abstract and \Secref{sec:intro} state the three contributions that the paper delivers: (i) a probabilistic framework that mathematically defines task vectors and identifies two inference modes (developed in \Secref{sec:math}); (ii) a Bayesian task-retrieval mode whose simplex-projected coefficients track the true posterior (\Secref{sec:task-vectors}); and (iii) an extrapolative task-learning mode operating in a near-orthogonal subspace that emerges with sufficient task diversity (\Secref{sec:two-modes}, \Secref{sec:orth_ablation_main}). All claims are supported by either theorems with proofs (Theorems~\ref{thm:bayes_realization_from_hidden} and~\ref{thm:task-distance-lower}) or controlled synthetic experiments and additional pretrained-LLM validation.
+    \item[] Justification: The abstract and \Secref{sec:intro} state the three contributions that the paper delivers: (i) a probabilistic framework that mathematically defines task vectors and identifies two inference modes (developed in \Secref{sec:math}); (ii) a Bayesian task-retrieval mode whose simplex-projected coefficients track the true posterior (\Secref{sec:task-vectors}); and (iii) an extrapolative task-learning mode operating in a near-orthogonal subspace that emerges with sufficient task diversity (\Secref{sec:two-modes}, \Secref{sec:orth_ablation_main}). All claims are supported by either theorems with proofs (Theorems~\ref{thm:bayes_realization_from_hidden} and~\ref{thm:task-distance-lower}) or controlled synthetic experiments and a qualitative pretrained-LLM sanity check.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -35,7 +35,7 @@
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
     \item[] Answer: \answerYes{}
-    \item[] Justification: All theoretical results are numbered and cross-referenced. Properties \texttt{P0}--\texttt{P3} are stated in \Secref{sec:math} with their assumptions; the chain of implications among them is proved in \Secref{app:property-proofs}. Theorem~\ref{thm:bayes_realization_from_hidden} (Bayesian realizability) is stated in \Secref{sec:bayesian-mode} with its full hypotheses and proved in \Secref{app:transformer-construct}. Theorem~\ref{thm:task-distance-lower} (simplex packing obstruction) is proved in \Secref{sec:simplex-packing-obstruction}. Closed-form expressions underlying mode~\texttt{M2} are derived in \Secref{app:approx-posterior}.
+    \item[] Justification: All theoretical results are numbered and cross-referenced. Properties \texttt{P0}--\texttt{P3} are stated in \Secref{sec:math} with their assumptions; the chain of implications among them is proved in \Secref{app:property-proofs}. Theorem~\ref{thm:bayes_realization_from_hidden} (Bayesian realizability) is stated in \Secref{sec:bayesian-mode} with its full hypotheses and proof provided in \Secref{app:transformer-construct}. Theorem~\ref{thm:task-distance-lower} (simplex packing obstruction) is proved in \Secref{sec:simplex-packing-obstruction}. Closed-form expressions underlying mode~\texttt{M2} are derived in \Secref{app:approx-posterior}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include theoretical results. 
@@ -49,7 +49,10 @@
     \item {\bf Experimental result reproducibility}
     \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?
     \item[] Answer: \answerYes{}
-    \item[] Justification: All synthetic data-generation processes (\texttt{E1} biased dice, \texttt{E2} in-context linear regression, \texttt{E3} mixture of Markov chains, \texttt{E4} planted Dyck) are fully specified by closed-form latent priors and conditional distributions in \Secref{sec:setup}. Architecture, optimizer, learning-rate schedule, context length, batch size, and training horizon for every experiment are listed in Tables~\ref{tab:app-arch} and~\ref{tab:app-training} in \Secref{app:hyperparams}. Task-vector extraction, the simplex projection, the orthogonal-subspace optimization, and the causal interventions are described in \Secref{app:task-vec-computation} and \Secref{app:two-modes-evidence}. The pretrained-LLM experiments specify the model (Qwen2.5-7B), prompt format, hidden-state extraction position, task list, OOD task construction, and seeds (\Secref{app:real_llm}).
+    \item[] 
+    Justification: All synthetic data-generation processes are fully specified: \texttt{E1}--\texttt{E3} are described by closed-form latent priors and conditional distributions in \Secref{sec:setup}, while the planted-Dyck construction E4 is described in Sec.~\ref{sec:motivating-example} and expanded in Sec.~\ref{app:dyck-section}.
+    %All synthetic data-generation processes (\texttt{E1} biased dice, \texttt{E2} in-context linear regression, \texttt{E3} mixture of Markov chains, \texttt{E4} planted Dyck) are fully specified by closed-form latent priors and conditional distributions in \Secref{sec:setup}. 
+    Architecture, optimizer, learning-rate schedule, context length, batch size, and training horizon for every experiment are listed in Tables~\ref{tab:app-arch} and~\ref{tab:app-training} in \Secref{app:hyperparams}. Task-vector extraction, the simplex projection, the orthogonal-subspace optimization, and the causal interventions are described in \Secref{app:task-vec-computation} and \Secref{app:two-modes-evidence}. The pretrained-LLM experiments specify the model (Qwen2.5-7B), prompt format, hidden-state extraction position, task list, OOD task construction, and seeds (\Secref{app:real_llm}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -164,7 +167,7 @@
 \item {\bf Licenses for existing assets}
     \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected?
     \item[] Answer: \answerYes{}
-    \item[] Justification: All third-party assets are cited in the references: Qwen2.5-7B \citep{qwen2025qwen25technicalreport} (Apache~2.0), the HuggingFace \texttt{transformers} library \citep{wolf2019huggingface} (Apache~2.0), and the function-vectors task collection of \citet{toddfunction} (MIT). Each is used within the terms of its license, and version/source information is provided in \Secref{app:real_llm}.
+    \item[] Justification: All third-party assets are cited in the references: Qwen2.5-7B \citep{qwen2025qwen25technicalreport} (Apache~2.0), the HuggingFace \texttt{transformers} library \citep{wolf2019huggingface} (Apache~2.0), and the function-vectors task collection of \citet{toddfunction} (MIT). Each is used within the terms of its license.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not use existing assets.

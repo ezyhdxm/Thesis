@@ -30,8 +30,8 @@ from $\mathrm{Categorical}(\vp_k)$.
 %Since each observation is conditionally independent given $z$, 
 The posterior at position $t$ factorizes as
 \[
-\P(z = k \mid s_{1:t})
-\;=\; \frac{\P\left(s_{1:t} \mid z=k\right)}{\sum_{k=1}^K \P\left(s_{1:t} \mid z=k\right)} = \frac{\prod_{\tau=1}^t p_{k, s_{\tau}}}{\sum_{k'=1}^K \prod_{\tau=1}^t p_{k', s_{\tau}}}. 
+\P(z = k \mid s_{\le t})
+\;=\; \frac{\P\left(s_{\le t} \mid z=k\right)}{\sum_{k=1}^K \P\left(s_{\le t} \mid z=k\right)} = \frac{\prod_{\tau=1}^t p_{k, s_{\tau}}}{\sum_{k'=1}^K \prod_{\tau=1}^t p_{k', s_{\tau}}}. 
 \]
 Equivalently, let 
 \begin{equation}
@@ -40,7 +40,7 @@ Equivalently, let
 \end{equation}
 be the count of token $a$ in the first $t$ tokens, the log-likelihood is
 \[
-\log \P(s_{1:t} \mid z = k)
+\log \P(s_{\le t} \mid z = k)
 \;=\;
 \sum_{a=1}^{V} n_a(t)\, \log p_{k,a}.
 \]
@@ -66,11 +66,11 @@ $y_t = \vw_k^\top \vx_t + \varepsilon_t$ with
 $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ independently.
 
 %\paragraph{Posterior derivation.}
-At position $t$, define $\mX_{1:t} = (\vx_1, \ldots, \vx_t)^\top \in \R^{t \times D}$
-and $\vy_{1:t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
+At position $t$, define $\mX_{\le t} = (\vx_1, \ldots, \vx_t)^\top \in \R^{t \times D}$
+and $\vy_{\le t} = (y_1, \ldots, y_t)^\top \in \R^t$.  The cumulative
 log-likelihood under task $k$ is
 \[
-\log p(\vy_{1:t} \mid \mX_{1:t}, z = k)
+\log p(\vy_{\le t} \mid \mX_{\le t}, z = k)
 \;=\;
 -\frac{t}{2}\log(2\pi\sigma^2)
 \;-\;
@@ -104,7 +104,7 @@ Recall that each task $z = k$ is parameterized by a transition kernel $\mP^{(k)}
 %$h_t = \sum_{j=0}^{r-1} s_{t-r+j}\, V^{r-1-j} \in \{0, \ldots, V^r - 1\}$.
 %\paragraph{Posterior derivation.}
 The first tokens carry no task-discriminative information; therefore $\alpha_{t,k} = 1/K$ for
-$t = 1$.  For $t > r$, each new token $s_t$ provides a
+$t = 1$.  For $t > 1$, each new token $s_t$ provides a
 likelihood contribution:
 \[
 \P(s_t = a \mid s_{<t},\, z = k)
@@ -113,16 +113,16 @@ likelihood contribution:
 \]
 The posterior accumulates these contributions:
 \[
-\P(z = k \mid s_{1:t})
+\P(z = k \mid s_{\le t})
 \;=\;
-\frac{\P\left(s_{1:t} \mid z = k\right)}{\sum_{k'=1}^K\P\left(s_{1:t} \mid z = k'\right)}
+\frac{\P\left(s_{\le t} \mid z = k\right)}{\sum_{k'=1}^K\P\left(s_{\le t} \mid z = k'\right)}
 \]
 which yields
 \begin{equation}
 \alpha_{t,k}
 \;=\;
 \frac{\prod_{\tau=2}^{t} \mP^{(k)}_{s_{\tau-1}, s_{\tau}}}
-     {\sum_{k'=1}^{K} \prod_{\tau=2}^{t} \mP^{(k)}_{s_{\tau-1}, s_{\tau}}}.
+     {\sum_{k'=1}^{K} \prod_{\tau=2}^{t} \mP^{(k')}_{s_{\tau-1}, s_{\tau}}}.
 \end{equation}
 %The update is computed incrementally: at each step $t \ge r$, we look up
 %the row $T_k(h_t, \cdot)$ indexed by the order-$r$ history $h_t$, read off

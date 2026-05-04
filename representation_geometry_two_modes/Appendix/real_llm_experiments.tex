@@ -1,7 +1,10 @@
-\YZ{I think this section should be merged with H.2 and go right before the detailed empirical evidence for two two inference modes.}
+%\YZ{I think this section should be merged with H.2 and go right before the detailed empirical evidence for two two inference modes.}
 
-This subsection extends the simplex-trajectory analysis of \Secref{app:traj-simplex} from our synthetic experiments to a real pretrained large language model, Qwen2.5-7B \citep{qwen2025qwen25technicalreport}.
-The purpose is to show that the orthogonal-subspace decomposition reported in \Secref{sec:representation_geometry} is not an artifact of our training distribution: in a model trained on natural text, ID word-function tasks still track the task-vector simplex while OOD variants populate orthogonal directions.
+%This subsection provides a qualitative validation of our two-mode framework (\texttt{M1} from \Secref{sec:bayesian-mode}, \texttt{M2} from \Secref{sec:generalization-mode}; coexistence in \Secref{sec:two-modes}) on a real pretrained large language model, Qwen2.5-7B \citep{qwen2025qwen25technicalreport}, by extending the simplex-trajectory analysis of \Secref{app:traj-simplex}. We do not view this as a formal test, since in a pretrained setting there is no ground-truth latent or oracle posterior to compare against; rather, it serves as a sanity check that the simplex/orthogonal geometry observed synthetically (ID word-function tasks tracking the task-vector simplex, OOD variants populating orthogonal directions) also arises in a production-scale model trained on natural text.
+
+This subsection draws a qualitative analogy between our controlled two-mode framework and the representation geometry of a real pretrained language model, Qwen2.5-7B~\citep{qwen2025qwen25technicalreport}. The comparison should be read in light of the property framework of \Secref{sec:task_retrieval} and the two-mode geometry developed in \Secref{sec:bayesian-mode}, \Secref{sec:generalization-mode}, and \Secref{sec:representation_geometry}. In the synthetic setting, \texttt{P0}--\texttt{P3} can be tested directly because the latent tasks, task prior, token space, and oracle Bayesian posterior are all known. In a pretrained LLM, none of these objects are available: natural-language tasks do not come with a specified latent prior, the relevant token space is open-ended, and there is no ground-truth posterior over tasks. We therefore do not treat the pretrained-LLM experiments as formal validations of \texttt{P0}--\texttt{P3}; instead, we ask whether the same qualitative geometric signatures appear.
+
+Figure~\ref{fig:real_llm_traj} in \Secref{sec:representation_geometry} provides a trajectory-level view: ID prompts move toward the corresponding task-vector vertices, mirroring the long-context stabilization of \texttt{P0} and the finite-context interpolation of \texttt{P2}, while OOD prompts have small projection $R^2$ onto the ID task subspace, giving a real-LLM analog of the near-orthogonal \texttt{M2} geometry of \Secref{sec:representation_geometry}. Figure~\ref{fig:real_llm_lambda_id} provides a complementary coefficient-level view: on ID prompts, the affine coefficient associated with the prompted task rises toward one as demonstrations accumulate, echoing the posterior-concentration behavior of \texttt{P3} in the synthetic experiments. The analogy is intentionally limited: a direct test of \texttt{P1} would require reliable estimation of task--token interaction terms over a large set of real tokens, and a direct test of \texttt{P3} would require an oracle Bayesian posterior over natural-language tasks. Taken together, the pretrained-LLM results support the external plausibility of the same geometric motifs---task-subspace retrieval for ID prompts and near-orthogonal representations for OOD prompts---while the formal property tests remain those carried out in the controlled synthetic setting.
 
 \paragraph{Model.}
 We use Qwen2.5-7B \citep{qwen2025qwen25technicalreport}, a decoder-only transformer with 7.62\,B parameters and 28 transformer layers, loaded in \texttt{bfloat16} precision via the HuggingFace \texttt{transformers} library \citep{wolf2019huggingface}.
@@ -70,16 +73,16 @@ For each evaluation prompt, we construct a sequence of truncated prompts contain
 The trajectory of these projected points across shot counts is plotted inside the triangle.
 ID trajectories (solid, colored by task) converge toward the correct task vertex; OOD trajectories (dashed red) remain scattered outside the simplex.
 Marker size is proportional to the $R^2$ of the projection at that shot count.
-The figure shows layer~20, which exhibits the clearest task-subspace organization. \YZ{Change British writing to American writing.}
+The figure shows layer~20, which exhibits the clearest task-subspace organization. %\YZ{Change British writing to American writing.}
 
-\paragraph{\YZ{Add ``Additional result:''} Additional result: Posterior alignment in the pretrained LLM.}
+\paragraph{%\YZ{Add ``Additional result:''} 
+Additional result: Posterior alignment in the pretrained LLM.}
 In the synthetic experiments, the affine coefficients $\beta_{t,k}$ (obtained by projecting $\vh_t$ onto the task-vector simplex) track the Bayesian posterior over tasks as context accumulates (Property~\texttt{P3}, Eq.~\ref{eq:posterior_alignment_main}).
 We test the analogous prediction for Qwen2.5-7B by computing unconstrained affine coefficients $\beta_{t,k}$ (constrained to $\sum_k \beta_{t,k} = 1$ but allowed to be negative) at each shot position $t$ and each layer, using an enlarged basis of $K=6$ task vectors: the three ID tasks above together with \texttt{singular\_to\_plural}, \texttt{landmark\_to\_country}, and \texttt{english\_to\_spanish}, all extracted by the same procedure.
 
 Figure~\ref{fig:real_llm_lambda_id} shows the mean $\beta_{t,k}$ at layer~20 on ID evaluation prompts.
 For each ID task (column), the coefficient on the correct task rises steeply toward~1 as demonstrations accumulate, while every other coefficient remains near~0.
-\YZ{This analysis further validates posterior alignment in a pretrained LLM, beyond the synthetic setting.}
-\emph{This recapitulates Property~\texttt{P3} in a naturalistic setting: even without access to a ground-truth Bayesian posterior, the simplex-projected coefficients concentrate on the true task as in-context evidence grows}, indicating that the same task-vector subspace mediates Bayesian-style task retrieval in Qwen2.5-7B as in our controlled synthetic transformers and extending the empirical validity of \texttt{P3} beyond the controlled regime.
+This provides a posterior-alignment analog in a pretrained LLM: without a ground-truth Bayesian posterior, the affine coefficients nevertheless concentrate on the prompted task as demonstrations accumulate.
 
 \begin{figure}[t]
 \centering

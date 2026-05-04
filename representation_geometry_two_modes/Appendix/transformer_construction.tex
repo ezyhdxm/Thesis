@@ -1,4 +1,4 @@
-This subsection provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden} from \Secref{sec:task_retrieval}, which shows that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement the exact Bayesian predictive distribution under the task-retrieval mode \texttt{M1}.
+This subsection provides the formal statement and proof of Theorem~\ref{thm:bayes_realization_from_hidden} from \Secref{sec:bayesian-mode}, which shows that posterior-aligned representations (properties \texttt{P2}--\texttt{P3}) suffice for a transformer to implement the exact Bayesian predictive distribution under the task-retrieval mode \texttt{M1}.
 The high-level idea is that, once the residual stream encodes the posterior weights $\alpha_{t,k}$ as the coefficients in front of the task vectors $\vtheta_k$, the remaining Bayesian computation
 \[
 \vq_{t+1} \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vp_{k,s_t}
@@ -9,23 +9,38 @@ The full construction is given in \Secref{sec:thm-statement-proof} and relies on
 \subsubsection{Detailed Statement of Theorem~\ref{thm:bayes_realization_from_hidden} and Proof}
 \label{sec:thm-statement-proof}
 
-We now state and prove the formal version of Theorem~\ref{thm:bayes_realization_from_hidden}.
-The formal statement makes precise the minimal conditions on the residual stream that are needed---posterior alignment, linear independence of task and token vectors, and a uniform lower bound on the per-pair conditionals---and shows that two appended transformer blocks of width $O(KV)$ then drive the model's prediction within $\ell_{\infty}$ distance~$\delta$ of the Bayesian predictive $\vq_{t+1}$, for any prescribed $\delta>0$.
+We now state the formal version of Theorem~\ref{thm:bayes_realization_from_hidden}, an \emph{expressivity} statement: posterior-aligned residuals (\texttt{P2}--\texttt{P3}) together with the structural conditions (i)--(iv) below suffice for two appended transformer blocks to approximate the Bayesian predictive $\vq_{t+1}$ within $\ell_\infty$ tolerance $\delta$. Block~1 has hidden width $2KV$ (Lemma~\ref{lem:mlp_lookup_convex}); block~2 is obtained from universal approximation of the coordinatewise log, with width depending on $\delta,V,\varepsilon$. The theorem does \emph{not} address whether training finds this configuration, whether (i)--(iii) hold for arbitrary trained models, or whether the construction is width-optimal.
 
 \begin{thm}[Internal geometry mirrors Bayesian inference; formal version of Theorem~\ref{thm:bayes_realization_from_hidden}]
-Consider a transformer (without LayerNorm) with residual-stream dimension~$d$, vocabulary~$\gV$, training latent set $\gZ_{\mathrm{train}} = [K]$, and unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
+Consider a LayerNorm-free transformer 
+%omitted for brevity; the Pre-LN case used in our experiments extends by absorbing the LN scale into the appended MLP weights) 
+with residual-stream dimension~$d$, vocabulary~$\gV$, training latent set $\gZ_{\mathrm{train}} = [K]$. %and full-row-rank unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$.
 Suppose the following conditions hold.
 \begin{enumerate}[label=(\roman*)]
-\item \textbf{Posterior-aligned representation.}
-At some layer~$\ell$ and position~$t$, the residual stream satisfies
+\item \textbf{Uniform posterior-aligned representation.}
+At some layer~$\ell$, fix a set of positions
+\(\mathcal I\). For every \(t\in\mathcal I\), the residual stream satisfies
 \[
-\vh_t
-=
-\sum_{k=1}^{K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t},
+\vh_t=\vmu_t+\sum_{k=1}^K\alpha_{t,k}\vtheta_k+\vnu_{s_t},
 \qquad
-\alpha_{t,k} = \P(z=k\mid s_{\le t}),
+\alpha_{t,k}=\P(z=k\mid s_{\le t}),
 \]
-where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task_retrieval}) \YZ{fix}.
+where $\{\vtheta_k\}_{k=1}^K \subset \R^d$ are task vectors, and $\{\vnu_a\}_{a \in \gV} \subset \R^d$ are token-encoding vectors (cf.\ properties \texttt{P2}--\texttt{P3} in \Secref{sec:task_retrieval}). %the global mean $\vmu_t$ from Eq.~\ref{eq:additive_interp_main} has been absorbed into $\vnu_{s_t}$, which is permissible as $\vmu_t$ is independent of $k$ and the construction below depends only on $\vtheta_k+\vnu_{s_t}$).
+
+\item \textbf{Shared centering map.} Let
+\[
+\mathcal M_{\mathcal I}:=\operatorname{span}\{\vmu_t:t\in\mathcal I\},
+\qquad
+\mathcal U:=\operatorname{span}\big(\{\vtheta_k\}_{k\le K}
+\cup\{\vnu_a\}_{a\in\mathcal V}\big).
+\]
+Assume \(\mathcal M_{\mathcal I}\cap\mathcal U=\{0\}\). Equivalently, there
+exists a fixed linear map \(\mC:\mathbb R^d\to\mathbb R^d\) such that
+\[
+\mC\vmu_t=0,\qquad \mC\vtheta_k=\vtheta_k,\qquad \mC\vnu_a=\vnu_a
+\]
+for all \(t\in\mathcal I\), \(k\le K\), and \(a\in\mathcal V\). We call such a
+map a shared centering map.
 
 \item \textbf{Linear independence.}
 The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly independent in~$\R^d$; in particular $d \ge K + V$.
@@ -34,11 +49,11 @@ The family $\{\vtheta_1,\dots,\vtheta_K,\vnu_1,\dots,\vnu_V\}$ is linearly indep
 There exists $\varepsilon \in (0,1/V)$ such that
 \[
 \P(s_{t+1}=x \mid z=k,\, s_t=a) \ge \varepsilon
-\qquad \text{for all } x \in \gV,\; k \in [K],\; a \in \gV.
+\qquad \text{for all }  t\in\mathcal I,\; x \in \gV,\; k \in [K],\; a \in \gV.
 \]
 \end{enumerate}
 
-Then for every $\delta > 0$, there exist two additional transformer blocks (each comprising an attention sublayer and a two-layer ReLU MLP sublayer, with total hidden width $O(KV)$) appended after layer~$\ell$ such that the model's next-token prediction $\hat{\vp}_{t+1} \in \R^V$ satisfies
+Then for every $\delta > 0$, there exist two additional transformer blocks, shared across all \(t\in\mathcal I\) (each comprising an attention sublayer and a two-layer ReLU MLP sublayer) appended after layer~$\ell$ such that, for every \(t\in\mathcal I\), the model's next-token prediction $\hat{\vp}_{t+1} \in \R^V$ satisfies
 \[
 \bigl\|\hat{\vp}_{t+1} - \vq_{t+1}\bigr\|_\infty
 <
@@ -55,47 +70,68 @@ where $\vq_{t+1} \in \R^V$ is the Bayesian predictive distribution
 \end{thm}
 
 \begin{proof}
+%We first note a convention specific to this construction. Unlike the centered decomposition used to define task and token effects, we do not impose $\sum_{k=1}^K \vtheta_k=0$ or $\sum_{a=1}^V \vnu_a=0$, since either constraint would create a nontrivial linear dependence and conflict with the linear-independence assumption required for the lookup construction. This is only a choice of gauge: by setting $\bar{\vtheta}:=K^{-1}\sum_{k=1}^K \vtheta_k$, $\bar{\vnu}:=V^{-1}\sum_{a=1}^V \vnu_a$, and replacing $(\vmu_t,\vtheta_k,\vnu_a)$ with $(\vmu_t+\bar{\vtheta}+\bar{\vnu},\,\vtheta_k-\bar{\vtheta},\,\vnu_a-\bar{\vnu})$, one recovers the centered convention without changing any represented cell mean.
+We first note a convention specific to this construction. Although task and token effects are defined earlier in a centered gauge, the lookup construction is stated in an uncentered gauge. In particular, we do not impose $\sum_{k=1}^K \vtheta_k=0$ or $\sum_{a=1}^V \vnu_a=0$, since either constraint would create a nontrivial linear dependence and conflict with condition~(iii). All structural assumptions in the theorem, including the shared-centering map $\mC$, are understood in this uncentered gauge. This is only a gauge choice at the level of represented states: by setting $\bar{\vtheta}:=K^{-1}\sum_{k=1}^K \vtheta_k$, $\bar{\vnu}:=V^{-1}\sum_{a=1}^V \vnu_a$, and replacing $(\vmu_t,\vtheta_k,\vnu_a)$ with $(\vmu_t+\bar{\vtheta}+\bar{\vnu},\,\vtheta_k-\bar{\vtheta},\,\vnu_a-\bar{\vnu})$, one leaves $\vmu_t+\sum_k\alpha_k\vtheta_k+\vnu_a$ unchanged for every $\valpha\in\Delta^{K-1}$ and token $a$, and in particular recovers the centered convention.
+
 We append two transformer blocks after layer~$\ell$.
 Each block has the standard residual-connection architecture: for input~$\vx$, the attention sublayer outputs $\vx + \texttt{Attn}(\vx)$ and the MLP sublayer outputs $\vx + \texttt{MLP}(\vx)$.
-For brevity, write $\vu := \vh_t$ for the input to the first block, and recall that
+For brevity, write $\vx := \vh_t$ for the input to the first block and
+$\vu := \mC\vx$ for its centered version. By conditions~(i)--(ii),
 \[
-\vu \;=\; \sum_{k=1}^K \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
-\;=\; \sum_{k=1}^K \alpha_{t,k}\,(\vtheta_k + \vnu_{s_t})
-\;=\; \sum_{k=1}^K \alpha_{t,k}\,\vu_{k,s_t},
+\vu
+=
+\sum_{k=1}^K \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
+=
+\sum_{k=1}^K \alpha_{t,k}\,(\vtheta_k+\vnu_{s_t})
+=
+\sum_{k=1}^K \alpha_{t,k}\,\vu_{k,s_t},
 \]
-where $\vu_{k,a} := \vtheta_k + \vnu_a$ and we used $\sum_k \alpha_{t,k}=1$.
-Thus $\vu$ is a convex combination, in the latent index $k$, of the discrete points $\{\vu_{k,s_t}\}_{k=1}^K$, which is exactly the regime in which Lemma~\ref{lem:mlp_lookup_convex} applies.
+where $\vu_{k,a}:=\vtheta_k+\vnu_a$ and we used $\sum_k\alpha_{t,k}=1$.
+Thus the centered state $\vu=\mC\vx$ is a convex combination, in the latent index $k$, of the discrete points $\{\vu_{k,s_t}\}_{k=1}^K$, which is exactly the regime in which Lemma~\ref{lem:mlp_lookup_convex} applies.
 
 \paragraph{Step 1: Disable attention.}
 In both blocks, set the attention output projection to zero.
 By the residual connection, the input to each MLP sublayer then equals the input to the corresponding attention sublayer, so the attention contributes nothing and may be ignored in the analysis below.
 
-\paragraph{Step 2: Build the predictive mixture (first block).}
-Since $d \ge K + V > V$ by condition~(ii), we may choose a full-column-rank matrix $\mE \in \R^{d \times V}$.
+\paragraph{Step 2: Build the predictive mixture after shared centering (first block).}
+Since $d \ge K + V > V$ by condition~(iii), we may choose a full-column-rank matrix $\mE \in \R^{d \times V}$.
 Define the target lookup function
 \[
 \vf(k,a) \;:=\; \mE\,\vp_{k,a} - \vtheta_k - \vnu_a \;\in\; \R^d
-\qquad ((k,a)\in[K]\times[V]),
+\qquad ((k,a)\in[K]\times[V]).
 \]
-where the subtractions $-\vtheta_k - \vnu_a$ pre-cancel the residual connection (which will add $\vu_{k,a}=\vtheta_k+\vnu_a$ back).
-By condition~(ii) and Lemma~\ref{lem:mlp_lookup_convex}, there exists a two-layer ReLU MLP $\texttt{MLP}_{\mathrm{mix}}:\R^d \to \R^d$ of hidden width $2KV$ such that $\texttt{MLP}_{\mathrm{mix}}(\vu_{k,a}) = \vf(k,a)$ for every $(k,a)$ and, by convex-linearity in the latent index,
+By condition~(iii) and Lemma~\ref{lem:mlp_lookup_convex}, there exists a two-layer ReLU MLP
+$\texttt{MLP}_{\mathrm{lookup}}:\R^d\to\R^d$ of hidden width $2KV$ such that, for
+$\vu=\mC\vx$,
 \[
-\texttt{MLP}_{\mathrm{mix}}(\vu)
-\;=\;
+\texttt{MLP}_{\mathrm{lookup}}(\vu)
+=
 \sum_{k=1}^K \alpha_{t,k}\,\vf(k,s_t)
-\;=\;
-\mE\,\vq_{t+1} \;-\; \sum_{k=1}^K \alpha_{t,k}\,\vtheta_k \;-\; \vnu_{s_t}
-\;=\;
-\mE\,\vq_{t+1} - \vu.
+=
+\mE\,\vq_{t+1}-\vu.
 \]
-The residual connection then yields, as the output of the first block,
+Define the first block's MLP on the uncentered input $\vx$ by
 \[
-\vu + \texttt{MLP}_{\mathrm{mix}}(\vu) \;=\; \mE\,\vq_{t+1}.
+\texttt{MLP}_{\mathrm{mix}}(\vx)
+:=
+\texttt{MLP}_{\mathrm{lookup}}(\mC\vx) - (\mI-\mC)\vx.
 \]
+The composition $\texttt{MLP}_{\mathrm{lookup}}\circ \mC$ is still a two-layer ReLU MLP, obtained by composing the first-layer affine forms with $\mC$. The linear correction $-(\mI-\mC)\vx$ is realizable exactly using at most $2d$ additional ReLU units via $y=\sigma(y)-\sigma(-y)$. Hence the first block has hidden width $2KV+2d$.
+
+The residual connection then yields
+\[
+\vx+\texttt{MLP}_{\mathrm{mix}}(\vx)
+=
+\vx+\mE\,\vq_{t+1}-\mC\vx-(\mI-\mC)\vx
+=
+\mE\,\vq_{t+1}.
+\]
+This construction is uniform over \(t\in\mathcal I\), because $\mC$, $\mE$, and
+$\texttt{MLP}_{\mathrm{lookup}}$ do not depend on \(t\).
 
 \paragraph{Step 3: Convert to output probabilities (second block).}
-By condition~(iii), $\vq_{t+1} \in \Delta_V^\varepsilon$.
-Because $d > V$, the unembedding $\mW_{\mathrm{U}} \in \R^{V \times d}$ generically has full row rank, which we assume henceforth.
+By condition~(iv), $\vq_{t+1} \in \Delta_V^\varepsilon$.
+We construct an unembedding matrix $\mW_{\mathrm{U}} \in \R^{V \times d}$ with full-row-rank, which is easily met in this construction theorem: since $d \geq K+V > V$, one may choose the first $V$ columns of $\mW_{\mathrm{U}}$ to form $\mI_{V}$. 
 Together with the full column rank of $\mE$, this puts us in the setting of Lemma~\ref{lem:approx_recover_prob_subspace}: for any $\delta > 0$ there is a two-layer ReLU MLP $\texttt{MLP}_*:\R^d \to \R^d$ such that
 \[
 \sup_{\vp \in \Delta_V^\varepsilon}

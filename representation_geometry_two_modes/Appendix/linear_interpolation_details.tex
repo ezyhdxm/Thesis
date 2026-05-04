@@ -17,7 +17,7 @@ $\bar{\vh}_t \approx \sum_{k=1}^K \beta_{t,k}\,\hat{\vtheta}_k$ with $\sum_k \be
 without enforcing nonnegativity.
 Using $\hat{\vtheta}_K$ as an anchor reduces this to an unconstrained least-squares problem
 in $K-1$ variables, solved via the pseudoinverse of the matrix of pairwise differences
-$[\hat{\vtheta}_1 - \hat{\vtheta}_K \mid \cdots \mid \hat{\vtheta}_{K-1} - \hat{\vtheta}_K]$.
+$(\hat{\vtheta}_1 - \hat{\vtheta}_K, \cdots, \hat{\vtheta}_{K-1} - \hat{\vtheta}_K)$.
 The resulting affine coefficients satisfy sum-to-one but may be negative.
 %they are reported without the simplex step in \Secref{app:posterior-alignment-layers}.
 
@@ -29,7 +29,7 @@ The projected coefficients $\beta_{t,k}$ are what \Secref{sec:task-vectors} refe
 \subsubsection{Additional posterior alignment results}\label{app:posterior-alignment-layers}
 
 Figure~\ref{fig:beta_alpha_trajectory} in \Secref{sec:task-vectors} reports the simplex-projected coefficients $\beta_{t,k}$ at a representative middle layer.
-Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients. \YZ{Add a significance statement, like ``these additional results shows the property of posterior alignment is robust under variations of evaluation metrics''...}
+Here we provide two complementary views: alignment at later layers, and unconstrained (pre-projection) coefficients. %\YZ{Add a significance statement, like ``these additional results shows the property of posterior alignment is robust under variations of evaluation metrics''...}
 Together, these views demonstrate that posterior alignment (property~\texttt{P3}) is \emph{robust}, in the sense that: it holds across layers (not just the representative middle layer of the main text) and survives removal of the simplex projection (not just under the constrained estimator), confirming that the agreement between $\beta_{t,k}$ and $\alpha_{t,k}$ reflects a property of the hidden states themselves rather than an artifact of layer choice or the projection procedure.
 
 \paragraph{Later layers.}
@@ -44,19 +44,19 @@ Left: Dice (\texttt{E1}, layer~5). Middle: linear regression (\texttt{E2}, layer
 \label{fig:beta_alpha_later_layers}
 \end{figure}
 
-\paragraph{Unconstrained coefficients.}
-For completeness, we also report the unconstrained coefficients $\beta_{t,k}^{\mathrm{raw}}$, obtained by the same affine projection described in \Secref{app:lambda-computation} but without the simplex step (coefficients may be negative or exceed~1).
+\paragraph{Affine (pre-projection) coefficients.}
+For completeness, we also report the affine coefficients $\beta_{t,k}^{\mathrm{aff}}$, obtained by the same affine projection described in \Secref{app:lambda-computation} but without the simplex step (sum-to-one is enforced, but coefficients may be negative or exceed~1).
 The close match with the posterior even before simplex projection confirms that the alignment is not an artifact of the projection procedure.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{Figs/beta_alpha_traj_c3_l9_t3_nosimplex.png}
-\caption{Unconstrained projection coefficients $\beta_{t,k}^{\mathrm{raw}}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded percentile bands).
+\caption{Affine projection coefficients $\beta_{t,k}^{\mathrm{aff}}$ (markers with error bars) vs.\ Bayesian posterior $\alpha_{t,k}$ (dashed lines with shaded percentile bands).
 No simplex projection is applied; coefficients may be negative or exceed~1.
 Left: Dice (\texttt{E1}, layer~3). Middle: linear regression (\texttt{E2}, layer~9). Right: latent Markov (\texttt{E3}, layer~3).}
-\label{fig:beta_alpha_raw}
+\label{fig:beta_alpha_aff}
 \end{figure}
 
 \paragraph{Summary.}
-Taken together, Figures~\ref{fig:beta_alpha_later_layers} and~\ref{fig:beta_alpha_raw} show that posterior alignment $\beta_{t,k}\approx\alpha_{t,k}$ is \emph{not} contingent on the specific layer chosen for visualization in the main text, nor on the simplex-projection step in the estimator: the alignment persists at later layers (and in fact tightens) and survives when nonnegativity and sum-to-one are removed.
+Taken together, Figures~\ref{fig:beta_alpha_later_layers} and~\ref{fig:beta_alpha_aff} show that posterior alignment $\beta_{t,k}\approx\alpha_{t,k}$ is \emph{not} contingent on the specific layer chosen for visualization in the main text, nor on the simplex-projection step in the estimator: the alignment persists at later layers (and in fact tightens) and survives when the nonnegativity step is removed (Figure~\ref{fig:beta_alpha_aff} uses $\beta_{t,k}^{\mathrm{aff}}$ in place of the simplex-projected $\beta_{t,k}$).
 

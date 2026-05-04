@@ -1,16 +1,26 @@
 To validate the causal role of the two subspaces, we intervene on hidden representations at inference time and measure task-specific losses.
-Let $\Delta\gL_m / g_m$ denote the fractional loss degradation for $m \in \{\mathrm{maj},\mathrm{ood}\}$, where $g_m$ is the total in-context loss reduction (so $\Delta\gL_m / g_m \approx 100\%$ means the intervention has erased all in-context learning for mode~$m$).
+Let $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}}$ denote the fractional loss degradation for $\mathrm{mode} \in \{\mathrm{maj},\mathrm{ood}\}$, where $g_{\mathrm{mode}}$ is the total in-context loss reduction (so $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}} \approx 100\%$ means the intervention has erased all in-context learning for the corresponding mode).
 
-\textbf{Task subspace intervention.}
-Suppressing the task subspace via
-$\vh \leftarrow \vh - \gamma\hat{\mTheta}\hat{\mTheta}^\top\vh$
-substantially degrades major-task performance while leaving OOD losses near zero or slightly decreased (Table~\ref{tab:interventions}, left), confirming that $\operatorname{col}(\hat{\mTheta})$ is causally responsible for Bayesian task retrieval. Per-layer breakdowns are in Appendix~\ref{app:intervention_perlayer}.
+%\textbf{Task-subspace intervention.}
+%With $\mP_{\rm task}$ projecting onto $\operatorname{col}(\hat{\mTheta})$, the intervention
+%$\vh\!\leftarrow\!\vh-\gamma\mP_{\rm task}\vh$ selectively degrades major-task performance while largely preserving OOD losses (Table~\ref{tab:interventions}, left), causally implicating $\operatorname{col}(\hat{\mTheta})$ underlies Bayesian task retrieval. Layerwise results are in Sec.~\ref{app:intervention_perlayer}.
+
+\textbf{Task-subspace intervention.}
+With $\mP_{\rm task}$ projecting onto $\operatorname{col}(\hat{\mTheta})$,
+$\vh\!\leftarrow\!\vh-\gamma\mP_{\rm task}\vh$ selectively degrades major-task performance while largely preserving OOD losses (Table~\ref{tab:interventions}, left), showing that Bayesian task retrieval depends on $\operatorname{col}(\hat{\mTheta})$. Layerwise results are in Sec.~\ref{app:intervention_perlayer}.
+
+%\textbf{Task subspace intervention.}
+%Let $\mP_{\mathrm{task}}$ be the projection onto $\operatorname{col}(\hat{\mTheta})$. 
+%Suppressing the task subspace via
+%$\vh \leftarrow \vh - \gamma\mP_{\mathrm{task}}\vh$
+%degrades major-task performance while leaving OOD losses %near zero or slightly decreased 
+%mostly intact (Table~\ref{tab:interventions}, left), confirming that $\operatorname{col}(\hat{\mTheta})$ causally underlies Bayesian task retrieval. Per-layer breakdowns are in Sec.~\ref{app:intervention_perlayer}.
 
 \textbf{Orthogonal subspace intervention.}
-Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace $\hat{\mV}_\mathrm{opt}$ via optimization on held-out data and apply the analogous suppression $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$.
-Table~\ref{tab:interventions} (right) shows large, selective loss increases for OOD tasks, approaching or exceeding $g_\mathrm{ood}$, while major-task loss and a random same-rank baseline remain near zero.
-This double dissociation establishes that extrapolative task learning is driven by a distinct orthogonal mechanism.
-See Appendices~\ref{app:orth_ablation} and~\ref{app:orth_decomp} for implementation and a decomposition showing that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes running context statistics.
+Within $\operatorname{col}(\hat{\mTheta})^\perp$ we identify a low-rank subspace $\hat{\mV}_\mathrm{opt}$ via optimization on held-out minor-task data and apply $\vh \leftarrow \vh - \gamma \hat{\mV}_\mathrm{opt}\hat{\mV}_\mathrm{opt}^\top \vh$ ($\gamma>1$).
+Table~\ref{tab:interventions} (right) shows large, selective loss increases for OOD tasks, approaching $100\%$ of the OOD in-context gain, while major-task loss and a random same-rank baseline remain near zero.
+This double dissociation establishes a near-orthogonal mechanism for extrapolative task learning.
+See Sec.~\ref{app:orth_ablation} for implementation; Sec.~\ref{app:orth_decomp} shows that $\hat{\mV}_\mathrm{opt}^\top\vh$ linearly encodes running context statistics.
 %consistent with statistical induction heads \citep{edelman2024evolution}.
 
 \begin{table}[t]
@@ -20,8 +30,8 @@ See Appendices~\ref{app:orth_ablation} and~\ref{app:orth_decomp} for implementat
 \setlength{\tabcolsep}{5pt}
 \caption{%
 \textbf{Causal intervention on subspaces confirms near-orthogonal representations.}
-Relative loss degradation $\Delta\gL_m / g_m \times 100\%$, averaged across the middle-layer range where orthogonal separation is cleanest.
-``Rand.''\ is the mean over $5$ random same-rank directions from $\operatorname{col}(\hat{\mTheta})^{\perp}$.
+Relative loss degradation $\Delta\gL_{\mathrm{mode}} / g_{\mathrm{mode}} \times 100\%$, averaged across the middle-layer range where orthogonal separation is cleanest.
+``Rand.''\ is the mean over $5$ random same-rank directions from $\operatorname{col}(\hat{\mTheta})^{\perp}$. See Sec.~\ref{app:orth_ablation} for the exact construction.
 }
 \label{tab:interventions}
 \begin{tabular}{l l cc ccc}

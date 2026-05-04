@@ -3,28 +3,27 @@
 }\label{app:approx-posterior}
 
 This subsection derives the closed-form predictors that define the extrapolative task-learning mode \texttt{M2} introduced in \Secref{sec:generalization-mode}.
-Concretely, \texttt{M2} is the Bayesian posterior predictive obtained from Eq.~\ref{eq:bayes} by replacing the prior $\pi_{\mathrm{train}}$ over the finite training support $\gZ_{\mathrm{train}}$ with the \emph{generative} prior over the full latent space $\gZ$---i.e.\ the same parametric distribution that was used to sample tasks during training (symmetric Dirichlet for \texttt{E1} and \texttt{E3}, isotropic Gaussian for \texttt{E2}; cf.\ \Secref{sec:setup}).
+Concretely, \texttt{M2} is the Bayesian posterior predictive obtained from Eq.~\ref{eq:bayes} by replacing the prior $\pi_{\mathrm{train}}$ over the finite training support $\gZ_{\mathrm{train}}$ with the \emph{generative} prior over the full latent space $\gZ$, i.e.\ the same parametric distribution that was used to sample tasks during training (symmetric Dirichlet for \texttt{E1} and \texttt{E3}, isotropic Gaussian for \texttt{E2}; cf.\ \Secref{sec:setup}).
 For each of \texttt{E1}--\texttt{E3}, conjugacy of this prior with the per-token likelihood collapses the integral over $\gZ$ into a closed-form predictor that depends on the observed sequence only through a low-dimensional context statistic: a smoothed empirical unigram for \texttt{E1}, the ridge solution for \texttt{E2}, and a smoothed empirical bigram for \texttt{E3}.
 The derivations below thus pin down the concrete predictive targets that a model implementing \texttt{M2} must encode; whether the trained model actually encodes them, and where in the residual stream, is a separate empirical question taken up in the orthogonal-subspace decomposition of \Secref{app:orth_decomp}.
 
 \paragraph{Biased dice (\texttt{E1}).}
-Each latent task $z \in \gZ$ is sampled from the distribution
-$\mathrm{Dir}(\mathbf{1}_V)$.
-Recall that for $z \in \Delta^{V-1}$ from the symmetric Dirichlet distribution $\mathrm{Dir}(\alpha \mathbf{1}_V)$, its probability density function is given by
+Each latent task $z = \vp \in \gZ = \Delta^{V-1}$ is sampled from the symmetric Dirichlet prior
+$\mathrm{Dir}(\boldsymbol{1}_V)$.
+More generally, for $\vp \in \Delta^{V-1}$ drawn from $\mathrm{Dir}(\alpha_0 \boldsymbol{1}_V)$, the probability density function is
 $$
-f\left(z_1, \ldots, z_V ; \alpha\right)=\frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1}.
+f\left(p_1, \ldots, p_V ; \alpha_0\right)=\frac{\Gamma(\alpha_0 V)}{\Gamma(\alpha_0)^V} \prod_{a=1}^V p_a^{\alpha_0-1}.
 $$
 Recall the token count $n_a(t)$ defined in Equation~\eqref{eq:token-count}.
-The posterior predictive after observing $s_{1:t}$ is
+The posterior predictive after observing $s_{\le t}$ is
 \[
 \begin{aligned}
-    \P(s_{t+1}=a \mid s_{1:t}) 
-    &= \int_{z \in \gZ} \P(s_{t+1}=a \mid z, s_{1:t}) \P(z | s_{1:t}) dz \\
-    &= \frac{\int_{z \in \gZ} \P(s_{t+1}=a \mid z) \P(s_{1:t} \mid z) \P(z) dz}{\int_{z \in \gZ} \P(s_{1:t} \mid z) \P(z) dz} \\
-    &= \frac{\int_{z \in \gZ}  z_a \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1} dz}{\int_{z \in \gZ} \prod_{b=1}^V z_{b}^{n_b(t) + \alpha - 1} dz} \\
-    &= \frac{\Gamma(n_a(t)+\alpha+1) \prod_{b\neq a}^V \Gamma(n_b(t)+\alpha)}{\Gamma(t + V\alpha + 1)} \cdot \frac{\Gamma(t + V\alpha)}{\prod_{b=1}^V \Gamma(n_b(t)+\alpha)}\\
-    %&= \int_{z \in \gZ} \P(s_{t+1}=a \mid z) \frac{\Gamma(\alpha V)}{\Gamma(\alpha)^V} \prod_{a=1}^V z_a^{\alpha-1} .\\
-    &=\frac{n_a(t)+\alpha}{t + V\alpha},
+    \P(s_{t+1}=a \mid s_{\le t}) 
+    &= \int_{\vp \in \gZ} \P(s_{t+1}=a \mid \vp, s_{\le t})\, \P(\vp \mid s_{\le t})\, d\vp \\
+    &= \frac{\int_{\vp \in \gZ} \P(s_{t+1}=a \mid \vp)\, \P(s_{\le t} \mid \vp)\, \P(\vp)\, d\vp}{\int_{\vp \in \gZ} \P(s_{\le t} \mid \vp)\, \P(\vp)\, d\vp} \\
+    &= \frac{\int_{\vp \in \gZ}  p_a \prod_{b=1}^V p_{b}^{n_b(t) + \alpha_0 - 1}\, d\vp}{\int_{\vp \in \gZ} \prod_{b=1}^V p_{b}^{n_b(t) + \alpha_0 - 1}\, d\vp} \\
+    &= \frac{\Gamma(n_a(t)+\alpha_0+1) \prod_{b\neq a}^V \Gamma(n_b(t)+\alpha_0)}{\Gamma(t + V\alpha_0 + 1)} \cdot \frac{\Gamma(t + V\alpha_0)}{\prod_{b=1}^V \Gamma(n_b(t)+\alpha_0)}\\
+    &=\frac{n_a(t)+\alpha_0}{t + V\alpha_0},
 \end{aligned}
 \]
 which is a smoothed empirical unigram estimator.
@@ -38,27 +37,27 @@ which matches the generative prior of \Secref{sec:setup} when $\tau^2 = \sigma^2
 Conditional on $\vw$, inputs are i.i.d.\ $\vx_t \sim \mathcal{N}(\vzero, \mI_D)$ and
 $y_t \mid \vx_t, \vw \sim \mathcal{N}(\vx_t^\top \vw,\, \sigma^2)$.
 For the prediction of $y_{t+1}$ at a fresh covariate $\vx_{t+1}$, let
-$\mX_{1:t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t\times D}$ and
-$\vy_{1:t} = (y_1,\ldots,y_t)^\top \in \R^t$ collect the observed pairs.
+$\mX_{\le t} = (\vx_1,\ldots,\vx_t)^\top \in \R^{t\times D}$ and
+$\vy_{\le t} = (y_1,\ldots,y_t)^\top \in \R^t$ collect the observed pairs.
 By Gaussian--Gaussian conjugacy, the posterior over $\vw$ is again Gaussian:
 \[
-\vw \mid \mX_{1:t}, \vy_{1:t}
+\vw \mid \mX_{\le t}, \vy_{\le t}
 \;\sim\;
 \mathcal{N}\!\left(\hat{\vw}_{\mathrm{ridge}}(t),\; \sigma^2\,\mSigma_t\right),
 \qquad
-\mSigma_t := \bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1},
+\mSigma_t := \bigl(\mX_{\le t}^\top \mX_{\le t} + \tau^2 \mI_D\bigr)^{-1},
 \]
 where $\hat{\vw}_{\mathrm{ridge}}(t)$ is the ridge solution \citep{xieexplanation,raventos2023pretraining,akyurek2022learning}
 \[
 \hat{\vw}_{\mathrm{ridge}}(t)
 \;=\;
-\bigl(\mX_{1:t}^\top \mX_{1:t} + \tau^2 \mI_D\bigr)^{-1} \mX_{1:t}^\top \vy_{1:t}.
+\bigl(\mX_{\le t}^\top \mX_{\le t} + \tau^2 \mI_D\bigr)^{-1} \mX_{\le t}^\top \vy_{\le t}.
 \]
 Marginalising $\vw$ yields the posterior predictive
 \[
 \begin{aligned}
-\P\bigl(y_{t+1} \mid \vx_{t+1}, \mX_{1:t}, \vy_{1:t}\bigr)
-&= \int_{\R^D} \P(y_{t+1} \mid \vx_{t+1}, \vw)\, \P(\vw \mid \mX_{1:t}, \vy_{1:t})\, d\vw \\
+\P\bigl(y_{t+1} \mid \vx_{t+1}, \mX_{\le t}, \vy_{\le t}\bigr)
+&= \int_{\R^D} \P(y_{t+1} \mid \vx_{t+1}, \vw)\, \P(\vw \mid \mX_{\le t}, \vy_{\le t})\, d\vw \\
 &= \mathcal{N}\!\left(\vx_{t+1}^\top \hat{\vw}_{\mathrm{ridge}}(t),\;\, \sigma^2\bigl(1 + \vx_{t+1}^\top \mSigma_t\, \vx_{t+1}\bigr)\right).
 \end{aligned}
 \]
@@ -72,10 +71,10 @@ Each latent task $z = \mP \in \gZ = (\Delta^{V-1})^V$ is a row-stochastic
 $V \times V$ transition matrix, with each row drawn independently from the
 symmetric Dirichlet prior used to generate the training tasks (\Secref{sec:setup}):
 \[
-\mP_{a, \cdot} \;\stackrel{\text{i.i.d.}}{\sim}\; \mathrm{Dir}(\alpha \mathbf{1}_V),
+\mP_{a, \cdot} \;\stackrel{\text{i.i.d.}}{\sim}\; \mathrm{Dir}(\alpha_0 \boldsymbol{1}_V),
 \qquad a = 1, \ldots, V.
 \]
-For a Markov sequence $s_{1:t}$ generated under $\mP$ from a uniform initial
+For a Markov sequence $s_{\le t}$ generated under $\mP$ from a uniform initial
 distribution, let
 \[
 N_{ab}(t) \;:=\; \sum_{\tau = 2}^{t} \mathbf{1}\{s_{\tau-1} = a,\, s_{\tau} = b\}
@@ -87,32 +86,32 @@ N_{a\cdot}(t) \;:=\; \sum_{b=1}^{V} N_{ab}(t)
 denote the count of $a \to b$ transitions and the row total, respectively.
 The likelihood factorises across rows,
 \[
-\P(s_{1:t} \mid \mP) \;=\; \prod_{a=1}^{V} \prod_{b=1}^{V} P_{a,b}^{N_{ab}(t)},
+\P(s_{\le t} \mid \mP) \;=\; \prod_{a=1}^{V} \prod_{b=1}^{V} P_{a,b}^{N_{ab}(t)},
 \]
 which is a product of multinomial likelihoods. Combined with the
 row-independent Dirichlet prior, Dirichlet--multinomial conjugacy gives a
 posterior that factorises across rows,
 \[
-\mP_{a, \cdot} \mid s_{1:t}
+\mP_{a, \cdot} \mid s_{\le t}
 \;\sim\;
-\mathrm{Dir}\!\left(\alpha + N_{a1}(t),\, \ldots,\, \alpha + N_{aV}(t)\right),
+\mathrm{Dir}\!\left(\alpha_0 + N_{a1}(t),\, \ldots,\, \alpha_0 + N_{aV}(t)\right),
 \qquad a = 1, \ldots, V.
 \]
 The posterior predictive at the next position, given current state $s_t = a$,
 is then
 \[
 \begin{aligned}
-\P\bigl(s_{t+1} = b \mid s_t = a,\, s_{1:t}\bigr)
-&= \int_{\gZ} P_{a, b}\, \P(\mP \mid s_{1:t})\, d\mP \\
-&= \E\!\left[ P_{a, b} \mid s_{1:t} \right] \\
-&= \frac{N_{ab}(t) + \alpha}{N_{a\cdot}(t) + V\alpha},
+\P\bigl(s_{t+1} = b \mid s_t = a,\, s_{\le t}\bigr)
+&= \int_{\gZ} P_{a, b}\, \P(\mP \mid s_{\le t})\, d\mP \\
+&= \E\!\left[ P_{a, b} \mid s_{\le t} \right] \\
+&= \frac{N_{ab}(t) + \alpha_0}{N_{a\cdot}(t) + V\alpha_0},
 \end{aligned}
 \]
 where the last equality uses the mean of a Dirichlet distribution.
 This is a smoothed empirical bigram estimator, exactly analogous to the
 smoothed empirical unigram derived for \texttt{E1}: it pools every observed
 transition out of state $a$ and interpolates with the uniform prior at rate
-controlled by~$\alpha$.
+controlled by~$\alpha_0$.
 
 \paragraph{Summary.}
 In all three experiments, the predictor underlying \texttt{M2} is the exact
@@ -132,7 +131,7 @@ the model must encode in order to implement \texttt{M2}.
 %\subsection{Implementation Notes}\label{app:posterior-impl}
 
 %All posterior computations are performed in log-space to avoid numerical
-%underflow.  Specifically, we maintain unnormalised log-weights
+%underflow.  Specifically, we maintain unnormalized log-weights
 %$\ell_k^{(t)} = \log \pi_k + \sum_{\tau} \log p(s_\tau \mid \cdot,\, z = k)$
 %and normalize via the log-sum-exp operation:
 %\[

@@ -1,0 +1,1263 @@
+{
+  "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "per_layer": {
+    "0": {
+      "joint_r2_ood": 0.685779322273715,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 6.636280986394016e-05,
+        "beta_hat": -0.00012299671338888984,
+        "x_t": 0.6388398579894966,
+        "x_t @ beta_hat": -4.060778399095355e-06,
+        "P(Z=K+1)": -0.00039530168309709346,
+        "||x_t||^2": 0.03543655894186504,
+        "P(Z)": -0.00013971922198008357
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.6819756512514044,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 30.63798054587096,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 19.578771128319204,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 19.94287583604455,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 30.637991772033274,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 19.57877824967727,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 19.942882800940424,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0027915966667933388,
+          "q25": 0.0021660387137671933,
+          "q75": 0.002914601209340617
+        },
+        "ood": {
+          "mean": 0.011137041385518387,
+          "q25": 0.0038868125702720135,
+          "q75": 0.013713570719119161
+        },
+        "minor": {
+          "mean": 0.011933565384242683,
+          "q25": 0.003366485529113561,
+          "q75": 0.01734760613180697
+        }
+      }
+    },
+    "1": {
+      "joint_r2_ood": 0.6441977462851548,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": -7.80795373918064e-05,
+        "beta_hat": 2.4717518014139017e-05,
+        "x_t": 0.20451737931585645,
+        "x_t @ beta_hat": -5.388292269192796e-05,
+        "P(Z=K+1)": 8.160514655541906e-05,
+        "||x_t||^2": 0.4312648165341979,
+        "P(Z)": 2.3644852691351304e-06
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.6279698916544842,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 36.62062813015655,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 23.34833685029298,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 23.957452268339694,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 36.62061659479514,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 23.34832786070183,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 23.957443547900766,
+      "rand_stats": {
+        "major": {
+          "mean": 0.013417344994377346,
+          "q25": 0.00368920573964715,
+          "q75": 0.011967170881689526
+        },
+        "ood": {
+          "mean": 0.05372670226206537,
+          "q25": 0.029868972778785974,
+          "q75": 0.06628744999761693
+        },
+        "minor": {
+          "mean": 0.058328559552319345,
+          "q25": 0.028645037426031195,
+          "q75": 0.07419711785041727
+        }
+      }
+    },
+    "2": {
+      "joint_r2_ood": 0.7966106905948844,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": -0.00031245896974541054,
+        "beta_hat": -0.0003348627978385643,
+        "x_t": 0.025293860646749988,
+        "x_t @ beta_hat": -0.000489192751539802,
+        "P(Z=K+1)": -9.94564127554387e-05,
+        "||x_t||^2": 0.7677722052909608,
+        "P(Z)": -5.7789284507947514e-05
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.790619331057652,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 13.746699025854468,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 23.903586828149855,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 24.423724321182817,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 13.746698737493716,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 23.903587040491402,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 24.423724747262895,
+      "rand_stats": {
+        "major": {
+          "mean": 0.00788531703001354,
+          "q25": 0.0034957905008923262,
+          "q75": 0.004718212818261236
+        },
+        "ood": {
+          "mean": 0.04941284810192883,
+          "q25": 0.030910327695892192,
+          "q75": 0.057834003717289306
+        },
+        "minor": {
+          "mean": 0.050671420965227296,
+          "q25": 0.03284769745368976,
+          "q75": 0.057034151221159846
+        }
+      }
+    },
+    "3": {
+      "joint_r2_ood": 0.6701365463069,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.0003962967136662554,
+        "beta_hat": 0.0006856837553791406,
+        "x_t": 0.552899179892931,
+        "x_t @ beta_hat": 0.0003241621632538161,
+        "P(Z=K+1)": 0.00016374693993537193,
+        "||x_t||^2": 0.11745333767352084,
+        "P(Z)": -0.0002474182256628765
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.6673491442390973,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 23.339982447214425,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 19.364435918163508,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 19.933429440949112,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 23.33997801830992,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 19.364445019047707,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 19.933438992127776,
+      "rand_stats": {
+        "major": {
+          "mean": 0.005085321079241112,
+          "q25": 0.0019950148707721382,
+          "q75": 0.003437362174736336
+        },
+        "ood": {
+          "mean": 0.07023644392902498,
+          "q25": 0.04248080585966818,
+          "q75": 0.09511096388450824
+        },
+        "minor": {
+          "mean": 0.07318491810583509,
+          "q25": 0.04234959695895668,
+          "q75": 0.09375479065056425
+        }
+      }
+    },
+    "4": {
+      "joint_r2_ood": 0.20517625055492383,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.02403998827263598,
+        "beta_hat": 0.017981610889355015,
+        "x_t": 0.13471669713513135,
+        "x_t @ beta_hat": 0.00032291308143606035,
+        "P(Z=K+1)": 9.691281471058133e-05,
+        "||x_t||^2": 0.04029991888281137,
+        "P(Z)": 0.00015007121653132227
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 1,
+      "filtered_joint_r2": 0.20385551377495803,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 18.98478146106936,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 19.30780907906592,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 19.679709130432457,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.15722036290725327,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 1.0257518414291553,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 1.0383230861043558,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0066078105242922906,
+          "q25": 0.0014668973308289424,
+          "q75": 0.0068466924130916595
+        },
+        "ood": {
+          "mean": 0.0767550191609189,
+          "q25": 0.05817681213375181,
+          "q75": 0.0787519670848269
+        },
+        "minor": {
+          "mean": 0.07955889312142972,
+          "q25": 0.06470959637954365,
+          "q75": 0.08038612194650341
+        }
+      }
+    },
+    "5": {
+      "joint_r2_ood": 0.5258973649093793,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.011433950500257306,
+        "beta_hat": 0.009805738354046856,
+        "x_t": 0.18479836149457474,
+        "x_t @ beta_hat": 0.2991128148550106,
+        "P(Z=K+1)": 0.0001703620965689545,
+        "||x_t||^2": 0.021955306121461016,
+        "P(Z)": -0.0003378734716878995
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.5168705757646073,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 13.150937931379303,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 17.262054468505085,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 17.976977836806327,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 13.150936152553186,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 17.26205235067755,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 17.97697558766231,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0023570943070808426,
+          "q25": 0.000972597932559438,
+          "q75": 0.003972559265093878
+        },
+        "ood": {
+          "mean": 0.05638490473793354,
+          "q25": 0.032339755169232376,
+          "q75": 0.07674140228482429
+        },
+        "minor": {
+          "mean": 0.059903114577173254,
+          "q25": 0.03635404948727228,
+          "q75": 0.08234379334317055
+        }
+      }
+    },
+    "6": {
+      "joint_r2_ood": 0.5041326108154964,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.014791684080832534,
+        "beta_hat": 0.011633908628794654,
+        "x_t": 0.13816314912733663,
+        "x_t @ beta_hat": 0.25453332586510025,
+        "P(Z=K+1)": 0.0020297879836003174,
+        "||x_t||^2": 0.08641380074237326,
+        "P(Z)": 0.002104311462389763
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.49177459707013915,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 3.0365653883782215,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 18.26811516843736,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 18.654251838568598,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 3.0365655773930484,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 18.26811712468043,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 18.65425395872444,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0032240266096778213,
+          "q25": 0.0022463196073658764,
+          "q75": 0.004442785924766213
+        },
+        "ood": {
+          "mean": 0.0761116758309072,
+          "q25": 0.04210694303037599,
+          "q75": 0.10148910054704174
+        },
+        "minor": {
+          "mean": 0.07942938283958938,
+          "q25": 0.044199120689881966,
+          "q75": 0.1103178939956706
+        }
+      }
+    },
+    "7": {
+      "joint_r2_ood": 0.5885527603093401,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.01638213732038829,
+        "beta_hat": 0.013382636241736523,
+        "x_t": 0.14521048877897014,
+        "x_t @ beta_hat": 0.31467932850811164,
+        "P(Z=K+1)": 0.0026636799722835613,
+        "||x_t||^2": 0.10784605200899111,
+        "P(Z)": 0.002580424396371628
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.5828411007634214,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.35518505035724957,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 14.586640405934304,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 14.611393626779318,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.35518502382183215,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 14.586639760993421,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 14.611392904538661,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0021962395490845664,
+          "q25": 0.0013497368054231629,
+          "q75": 0.0031547255639452487
+        },
+        "ood": {
+          "mean": 0.04745995932607912,
+          "q25": 0.039568377047544345,
+          "q75": 0.05686478105781134
+        },
+        "minor": {
+          "mean": 0.04814574580814224,
+          "q25": 0.03464138355047908,
+          "q75": 0.057502440438838676
+        }
+      }
+    },
+    "8": {
+      "joint_r2_ood": 0.7528040053551663,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.005724061978956585,
+        "beta_hat": 0.007229139881478552,
+        "x_t": 0.09547751324306619,
+        "x_t @ beta_hat": 0.5333599679541385,
+        "P(Z=K+1)": 0.0011385855446067739,
+        "||x_t||^2": 0.11373738861498284,
+        "P(Z)": 0.0013312838665981985
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.7541384721630633,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.4248853043827694,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 27.833168025128543,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 27.868225486483425,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.424885401778738,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 27.833187761716545,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 27.86824500048533,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0018795499869156628,
+          "q25": 0.0002592221717350185,
+          "q75": 0.0020223757746862248
+        },
+        "ood": {
+          "mean": 0.0515635939897038,
+          "q25": 0.033095698250690475,
+          "q75": 0.07178761220711749
+        },
+        "minor": {
+          "mean": 0.053879972011782226,
+          "q25": 0.035341061680810526,
+          "q75": 0.07724560696806293
+        }
+      }
+    },
+    "9": {
+      "joint_r2_ood": 0.9001731059421573,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.002088074390335315,
+        "beta_hat": 0.002926663951247077,
+        "x_t": 0.08491314236707159,
+        "x_t @ beta_hat": 0.7627203018138391,
+        "P(Z=K+1)": 0.0025721945382669587,
+        "||x_t||^2": 0.04561453451194286,
+        "P(Z)": 0.003649691564028945
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.9009804034809267,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.3831322286714567,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 24.11621726769954,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 23.806160395033658,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.3831322910373274,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 24.116228724829853,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 23.806171933654696,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0016690601536538453,
+          "q25": 0.0009822394495131448,
+          "q75": 0.0011279011523583904
+        },
+        "ood": {
+          "mean": 0.02672680791001767,
+          "q25": 0.018085716117639095,
+          "q75": 0.026629151005181484
+        },
+        "minor": {
+          "mean": 0.027484253991860896,
+          "q25": 0.020744509893120266,
+          "q75": 0.02729685074882582
+        }
+      }
+    },
+    "10": {
+      "joint_r2_ood": 0.5638228106303208,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.01365039014828262,
+        "beta_hat": 0.009156868239696525,
+        "x_t": 0.036279518442526415,
+        "x_t @ beta_hat": 0.258102863846839,
+        "P(Z=K+1)": 0.027063633872293824,
+        "||x_t||^2": 0.2335997411230113,
+        "P(Z)": 0.03655829306578351
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.5621151250269705,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.22551101185308653,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 37.494307269342244,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 37.25425979588181,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.2255110025871545,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 37.49430439854041,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 37.25425699679181,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0011676001391606405,
+          "q25": 0.000761265357141383,
+          "q75": 0.0014873224718030542
+        },
+        "ood": {
+          "mean": 0.01582106501737144,
+          "q25": 0.008412181021412835,
+          "q75": 0.02455560932867229
+        },
+        "minor": {
+          "mean": 0.015841965528670697,
+          "q25": 0.00811455596704036,
+          "q75": 0.026664043631171808
+        }
+      }
+    },
+    "11": {
+      "joint_r2_ood": 0.5179327245507199,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.007449804516701741,
+        "beta_hat": 0.003302775618379883,
+        "x_t": 0.032922341743021555,
+        "x_t @ beta_hat": 0.07992813119754094,
+        "P(Z=K+1)": 0.03409472588276785,
+        "||x_t||^2": 0.36957482002149966,
+        "P(Z)": 0.043453118034837535
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.5120035519878863,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.27686770739092026,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 18.582490156404674,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 18.636696699541062,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.2768676689665881,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 18.582488179206848,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 18.636694656684995,
+      "rand_stats": {
+        "major": {
+          "mean": 0.003216459500254132,
+          "q25": 0.001541360339615494,
+          "q75": 0.0044672210060525686
+        },
+        "ood": {
+          "mean": 0.010908248834311962,
+          "q25": 0.006112239687354304,
+          "q75": 0.010669397117453627
+        },
+        "minor": {
+          "mean": 0.011405446726712398,
+          "q25": 0.0048416432400699705,
+          "q75": 0.011444105097325519
+        }
+      }
+    },
+    "12": {
+      "joint_r2_ood": 0.931006975181811,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.0011929228604679043,
+        "beta_hat": 0.0011566362780973671,
+        "x_t": 0.06574742131600175,
+        "x_t @ beta_hat": 0.8284045218207973,
+        "P(Z=K+1)": 0.0024324050138611053,
+        "||x_t||^2": 0.03162644700078643,
+        "P(Z)": 0.0018730985630831531
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.9284592132695771,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 0.3107153391538304,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 12.14016627985984,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 12.261859948281199,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 0.3107153282762738,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 12.140165543183684,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 12.261859220918268,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0026123896852368487,
+          "q25": 0.0016658661916153505,
+          "q75": 0.0020309543033363298
+        },
+        "ood": {
+          "mean": 0.006051786820171401,
+          "q25": 0.0023714580020168796,
+          "q75": 0.003239788391510956
+        },
+        "minor": {
+          "mean": 0.006480327347526326,
+          "q25": 0.0024289561551995575,
+          "q75": 0.004087996567250229
+        }
+      }
+    },
+    "13": {
+      "joint_r2_ood": 0.6655025546116311,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.003262607119345562,
+        "beta_hat": 0.0012851204933622684,
+        "x_t": 0.03675186898881089,
+        "x_t @ beta_hat": 0.30273350982942326,
+        "P(Z=K+1)": 0.011701915905718008,
+        "||x_t||^2": 0.2985042776195761,
+        "P(Z)": 0.012566843085218826
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.6552869031060993,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 2.266668566619046,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 24.663308933842927,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 24.649682429619133,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 2.266669701784849,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 24.663305146619678,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 24.649678679648787,
+      "rand_stats": {
+        "major": {
+          "mean": 0.0014446148183196784,
+          "q25": 0.001316225141636096,
+          "q75": 0.0014466923312284052
+        },
+        "ood": {
+          "mean": 0.00753771823074203,
+          "q25": 0.004945736756781116,
+          "q75": 0.010770882421638817
+        },
+        "minor": {
+          "mean": 0.007515042892191559,
+          "q25": 0.004169098814600147,
+          "q75": 0.011780450848164037
+        }
+      }
+    },
+    "14": {
+      "joint_r2_ood": 0.704118047932444,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.005248910716125543,
+        "beta_hat": 0.0026935844159310385,
+        "x_t": 0.06800210194691103,
+        "x_t @ beta_hat": 0.4603004742947985,
+        "P(Z=K+1)": 0.028829971194346382,
+        "||x_t||^2": 0.13340719371263965,
+        "P(Z)": 0.03016440202261883
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.7000669905587138,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 1.4293070011772215,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 7.002397715579718,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 7.009913184214383,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 1.4293068283004686,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 7.002397019416094,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 7.009912462439388,
+      "rand_stats": {
+        "major": {
+          "mean": 0.006490194285288453,
+          "q25": 0.0020776425808435306,
+          "q75": 0.007610409156768583
+        },
+        "ood": {
+          "mean": 0.00708326896710787,
+          "q25": 0.003755505633307621,
+          "q75": 0.006625274530961178
+        },
+        "minor": {
+          "mean": 0.007202769166906364,
+          "q25": 0.0038451293075922877,
+          "q75": 0.006612945056986064
+        }
+      }
+    },
+    "15": {
+      "joint_r2_ood": 0.6952782277728609,
+      "joint_r2_maj": null,
+      "enriched_r2_fwd_ood": {
+        "X^TY/t": 0.0036120986002595723,
+        "beta_hat": 0.0014938033494071856,
+        "x_t": 0.09216675618699055,
+        "x_t @ beta_hat": 0.42264341493974233,
+        "P(Z=K+1)": 0.02181186705587279,
+        "||x_t||^2": 0.14857317682520987,
+        "P(Z)": 0.020450284842070787
+      },
+      "enriched_r2_fwd_maj": {
+        "X^TY/t": null,
+        "beta_hat": null,
+        "x_t": null,
+        "x_t @ beta_hat": null,
+        "P(Z=K+1)": null,
+        "||x_t||^2": null,
+        "P(Z)": null
+      },
+      "filtered_n_dirs": 2,
+      "filtered_joint_r2": 0.6906591365457033,
+      "filtered_probe_names": [
+        "X^TY/t",
+        "beta_hat",
+        "x_t",
+        "x_t @ beta_hat",
+        "P(Z=K+1)",
+        "||x_t||^2",
+        "P(Z)"
+      ],
+      "baseline_to_oracle_major": 0.14734736901914403,
+      "intervened_to_oracle_major": 10.675864563323557,
+      "baseline_to_oracle_ood": 0.5988586690418742,
+      "intervened_to_oracle_ood": 20.766587901860476,
+      "baseline_to_oracle_minor": 0.6054371021145926,
+      "intervened_to_oracle_minor": 20.833960695192218,
+      "baseline_pos0_to_oracle_major": 7.352458626031876,
+      "baseline_pos0_to_oracle_ood": 7.648772299289703,
+      "baseline_pos0_to_oracle_minor": 7.573505192995071,
+      "filtered_baseline_to_oracle_major": 0.14734736901914403,
+      "filtered_intervened_to_oracle_major": 10.675865156576037,
+      "filtered_baseline_to_oracle_ood": 0.5988586690418742,
+      "filtered_intervened_to_oracle_ood": 20.766588227823377,
+      "filtered_baseline_to_oracle_minor": 0.6054371021145926,
+      "filtered_intervened_to_oracle_minor": 20.833960933610797,
+      "rand_stats": {
+        "major": {
+          "mean": 0.007136877698940225,
+          "q25": 0.0024577487929491326,
+          "q75": 0.007490963209420443
+        },
+        "ood": {
+          "mean": 0.010400282320915721,
+          "q25": 0.002538959466619417,
+          "q75": 0.01157203053298872
+        },
+        "minor": {
+          "mean": 0.010367025402956642,
+          "q25": 0.0025667866284493357,
+          "q75": 0.01102514831291046
+        }
+      }
+    }
+  },
+  "normalized_pct": {
+    "g_maj": 2.3276832160190852,
+    "g_ood": 1.9917817976295868,
+    "g_minor": 1.973901828296627,
+    "vopt": [
+      {
+        "layer": 0,
+        "maj_pct": 221.3058899434187,
+        "ood_pct": 183.2997434644435,
+        "min_pct": 186.82014835036262
+      },
+      {
+        "layer": 1,
+        "maj_pct": 243.4884369472564,
+        "ood_pct": 203.74481228898475,
+        "min_pct": 208.54819637378765
+      },
+      {
+        "layer": 2,
+        "maj_pct": 142.79415529327454,
+        "ood_pct": 206.61248472848254,
+        "min_pct": 210.94960279767906
+      },
+      {
+        "layer": 3,
+        "maj_pct": 191.06073185086953,
+        "ood_pct": 182.08040983531137,
+        "min_pct": 186.76656028161685
+      },
+      {
+        "layer": 4,
+        "maj_pct": 170.6973849794079,
+        "ood_pct": 181.7571394005885,
+        "min_pct": 185.3224602164411
+      },
+      {
+        "layer": 5,
+        "maj_pct": 139.30433680340468,
+        "ood_pct": 169.7426533835563,
+        "min_pct": 175.37996028898374
+      },
+      {
+        "layer": 6,
+        "maj_pct": 58.37202502160787,
+        "ood_pct": 175.73521248427255,
+        "min_pct": 179.38878132561277
+      },
+      {
+        "layer": 7,
+        "maj_pct": 9.11273089737713,
+        "ood_pct": 152.89759465940324,
+        "min_pct": 154.23192968652825
+      },
+      {
+        "layer": 8,
+        "maj_pct": 11.51246603780555,
+        "ood_pct": 226.02151214585922,
+        "min_pct": 228.02238508013818
+      },
+      {
+        "layer": 9,
+        "maj_pct": 10.10095490775531,
+        "ood_pct": 207.70181494971527,
+        "min_pct": 207.76399605589808
+      },
+      {
+        "layer": 10,
+        "maj_pct": 3.9103890659248464,
+        "ood_pct": 268.5735929298051,
+        "min_pct": 269.79702380175195
+      },
+      {
+        "layer": 11,
+        "maj_pct": 6.114391832835072,
+        "ood_pct": 177.5737515688988,
+        "min_pct": 179.2857991593863
+      },
+      {
+        "layer": 12,
+        "maj_pct": 7.456338177872351,
+        "ood_pct": 136.0798934016311,
+        "min_pct": 137.98029065801884
+      },
+      {
+        "layer": 13,
+        "maj_pct": 48.18900619008634,
+        "ood_pct": 210.48275343575568,
+        "min_pct": 212.10509077239718
+      },
+      {
+        "layer": 14,
+        "maj_pct": 34.870627965888424,
+        "ood_pct": 94.00351020181932,
+        "min_pct": 94.71219129213337
+      },
+      {
+        "layer": 15,
+        "maj_pct": 123.8800712950386,
+        "ood_pct": 189.939359648587,
+        "min_pct": 191.8193157671299
+      }
+    ],
+    "filtered": [
+      {
+        "layer": 0,
+        "maj_pct": 221.3059335093837,
+        "ood_pct": 183.29978386602014,
+        "min_pct": 186.82018785655305
+      },
+      {
+        "layer": 1,
+        "maj_pct": 243.48839600097426,
+        "ood_pct": 203.7447655864715,
+        "min_pct": 208.54815124407963
+      },
+      {
+        "layer": 2,
+        "maj_pct": 142.79415362263381,
+        "ood_pct": 206.6124858187466,
+        "min_pct": 210.94960498156394
+      },
+      {
+        "layer": 3,
+        "maj_pct": 191.0607121587618,
+        "ood_pct": 182.08046175228364,
+        "min_pct": 186.76661447051998
+      },
+      {
+        "layer": 4,
+        "maj_pct": 0.5435320014097275,
+        "ood_pct": 11.996017044289353,
+        "min_pct": 12.203393524512531
+      },
+      {
+        "layer": 5,
+        "maj_pct": 139.30432626678567,
+        "ood_pct": 169.74264058760411,
+        "min_pct": 175.37994685195048
+      },
+      {
+        "layer": 6,
+        "maj_pct": 58.372027351579746,
+        "ood_pct": 175.7352239738532,
+        "min_pct": 179.38879375996913
+      },
+      {
+        "layer": 7,
+        "maj_pct": 9.112729940965778,
+        "ood_pct": 152.89759042033393,
+        "min_pct": 154.2319249004414
+      },
+      {
+        "layer": 8,
+        "maj_pct": 11.512469247407907,
+        "ood_pct": 226.02160605739064,
+        "min_pct": 228.02247871467452
+      },
+      {
+        "layer": 9,
+        "maj_pct": 10.100957072061782,
+        "ood_pct": 207.70187351623974,
+        "min_pct": 207.7640559595963
+      },
+      {
+        "layer": 10,
+        "maj_pct": 3.9103886467923186,
+        "ood_pct": 268.5735811605547,
+        "min_pct": 269.7970121853038
+      },
+      {
+        "layer": 11,
+        "maj_pct": 6.1143902642202335,
+        "ood_pct": 177.57374005489353,
+        "min_pct": 179.2857871727379
+      },
+      {
+        "layer": 12,
+        "maj_pct": 7.456337758696611,
+        "ood_pct": 136.0798880941,
+        "min_pct": 137.98028539642345
+      },
+      {
+        "layer": 13,
+        "maj_pct": 48.18902238622042,
+        "ood_pct": 210.48273429216073,
+        "min_pct": 212.10507164012103
+      },
+      {
+        "layer": 14,
+        "maj_pct": 34.87062485975592,
+        "ood_pct": 94.00350359768046,
+        "min_pct": 94.71218438671528
+      },
+      {
+        "layer": 15,
+        "maj_pct": 123.88007519521419,
+        "ood_pct": 189.93936144420456,
+        "min_pct": 191.81931709024803
+      }
+    ]
+  }
+}

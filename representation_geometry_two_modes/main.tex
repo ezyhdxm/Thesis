@@ -54,6 +54,7 @@
 \newtheorem{cor}{Corollary}
 \newtheorem{lemma}{Lemma}
 
+\hypersetup{hidelinks}
 
 %\title{On Emergent Representation Geometry of Task Memorization and Generalization in Transformers}
 %\title{On Emergent Representation Geometry of Task Inference in Transformers}
@@ -83,13 +84,15 @@
 
 %\YZ{My initial version} A key ingredient of the success of large language models (LLMs) is their ability of inferring tasks from context, effectively retrieving previously learned tasks or even solving novel tasks. Recent interpretability research provides partial explanations by analyzing internal representations, showing the existence of task-specific vectors---also known as \textit{task vectors}---in middle-layer representations that steer model behavior. However, existing work neither characterizes how training distribution shapes the representation geometry, nor explains the emergence of task inference and out-of-distribution (OOD) generalization. In this paper, we address these questions by training small transformers on controlled synthetic data. Our synthetic setting allows us to develop clear mathematical characterization that connects training distribution, representation geometry, and generalization behavior. We find that two inference modes may co-exist within a model: first, a model implements \textbf{Bayesian task retrieval} internally through a convex combination of learned task vectors; second,  a model achieves OOD generalization through \textbf{extrapolative task learning}, which internally operates in a subspace nearly orthogonal to the subspace spanned by task vectors. Importantly, task diversity of training distribution is a key factor to the emergence of representation geometry and generalization behaviors.
 
-Transformers are effective at inferring the latent task from context via two inference modes: recognizing a task seen during training, and adapting to a novel one. Recent interpretability studies have identified from middle-layer representations task-specific directions, or \textit{task vectors}, that steer model behavior. However, a lack of rigorous foundations hinders connecting internal representations to external model behavior---existing work fails to explain how task-vector geometry is shaped by the training distribution, and what geometry enables out-of-distribution (OOD) generalization.
+Transformers are effective at inferring the latent task from context via two inference modes: recognizing a task seen during training, and adapting to a novel one. Recent interpretability studies have identified from middle-layer representations task-specific directions, or \textit{task vectors}, that steer model behavior. However, a lack of rigorous foundations hinders connecting internal representations to external model behavior: existing work fails to explain how task-vector geometry is shaped by the training distribution, and what geometry enables out-of-distribution (OOD) generalization.
 %rigorous analysis: existing work fails to explain how task-vector geometry is shaped by training distribution, and how the two inference modes coexist for both in-distribution and out-of-distribution (OOD) generalization.
 %they do not explain how training distribution shapes such representation geometry, or how it supports task inference for out-of-distribution (OOD) generalization. 
 In this paper, we study these questions in a controlled synthetic setting by training small transformers from scratch on latent-task sequence distributions, which allows a principled mathematical characterization. We show that two inference modes can coexist within a single model. In-distribution behavior is governed by Bayesian task retrieval, implemented internally through convex combinations of learned task vectors. OOD behavior, by contrast, arises through extrapolative task learning, whose representations occupy a subspace nearly orthogonal to the task-vector subspace. %Importantly, the diversity of latent tasks in the training distribution is a key factor to the model's representation geometry and changes its dominant mode of inference. 
 %Taken together, our results underscore representation geometry as the bridge connecting training distributions and generalization behaviors.
-Taken together, our probabilistic framework shows that task-vector geometry is grounded in properties of data distributions and underlies two coexisting inference modes.
+%Taken together, our probabilistic framework shows that task-vector geometry is grounded in properties of data distributions and underlies two coexisting inference modes.
 %representation geometry into  provides a rigorous trea unifies representation geometry and generalization behaviors
+Taken together, our results suggest that task-vector geometry, training distributions, and generalization behaviors are closely related.
+
 \end{abstract}
 
 
@@ -115,7 +118,7 @@ Taken together, our probabilistic framework shows that task-vector geometry is g
 %\subsection{Emergence of two inference modes}
 \label{sec:two-mode}
 
-\input{two_modes_v2}
+\input{two_modes_v3}
 
 
 \input{coexist-ortho_v2}
@@ -134,7 +137,7 @@ Taken together, our probabilistic framework shows that task-vector geometry is g
 
 \section{Limitations and Future Work}
 
-This work presents a modest attempt to bridge generalization and representation geometry in transformers. First, our analysis of \texttt{E1}---\texttt{E3} relies on the restrictive first-order Markov property on synthetic data; a more realistic setup may extend a single conditioning token $a$ to a local window. Second, our orthogonal subspace does not provide a mechanistic account of OOD generalization, which is complex in general. Third, our evaluation and analysis are theory-inspired, but not yet a formal theory of generalization or learning dynamics, which is left to future work.
+This work presents a modest attempt to bridge generalization and representation geometry in transformers. First, our analysis of \texttt{E1}--\texttt{E3} relies on the restrictive first-order Markov property on synthetic data; a more realistic setup may extend a single conditioning token $a$ to a local window. Second, our near-orthogonal subspace does not provide a mechanistic account of OOD generalization, which is complex in general. Third, our evaluation and analysis are theory-inspired, but not yet a formal theory of generalization or learning dynamics, which is left to future work.
 
 \iffalse{
 \section*{Acknowledgments}
@@ -157,11 +160,12 @@ Y.Z.~is partially supported by NSF-DMS grant 2412052 and by a Coefficient Giving
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
-\newpage
+%\newpage
 
 \appendix
 
-\YZ{Please give an outline of appendix organization. Say something like this:}
+%\YZ{Please give an outline of appendix organization. Say something like this:}
+\paragraph{Organization of the appendix.}
 We organize our appendix into five sections, following the sequential order of the main text. Specifically,
 \begin{itemize}
     \item \Secref{app:experiment-details} provides the architecture and training hyperparameters used throughout our synthetic experiments (complementing the Setup in \Secref{sec:setup}).
@@ -171,9 +175,9 @@ We organize our appendix into five sections, following the sequential order of t
     \item \Secref{app:dyck-section} reports the prefix-probe analysis of the planted Dyck experiment (\texttt{E4}) discussed in \Secref{sec:motivating-example}.
 \end{itemize}
 
-\YZ{The convention is to put the experimental details / hyperparameters in the first section. As we briefly explained in Section 3, please detail the data generation, and model configuration here.}
+%\YZ{The convention is to put the experimental details / hyperparameters in the first section. As we briefly explained in Section 3, please detail the data generation, and model configuration here.}
 
-\YZ{For additional plots, tables, analyses, clearly explain the connections with the main text: whether they provide detailed explanations, additional metrics,  new observations, etc.}
+%\YZ{For additional plots, tables, analyses, clearly explain the connections with the main text: whether they provide detailed explanations, additional metrics,  new observations, etc.}
 
 % =====================================================================
 % Appendix A — Experiment Details   (complements main Sec. 3)
@@ -203,7 +207,7 @@ This section collects the proofs and additional derivations that support the mat
 }
 \label{app:transformer-construct}
 
-\input{Appendix/transformer_construction}
+\input{Appendix/transformer_construction_v4}
 
 % B.3 — Explicit formulas for the M2 mode (subsection inside file)
 \input{Appendix/approximate_posterior_v2}

@@ -1,7 +1,7 @@
-\subsection{Proofs of property implications \YZ{Theoretical relationship between properties \texttt{P0}---\texttt{P3}}}
+\subsection{Theoretical relationship between properties \texttt{P0}--\texttt{P3}} %\YZ{Theoretical relationship between properties \texttt{P0}--\texttt{P3}}}
 \label{app:property-proofs}
 
-This subsection establishes the implication chain among the four geometric properties \texttt{P0}--\texttt{P3} introduced in \Secref{sec:task_retrieval}: \YZ{Fix}
+This subsection establishes the implication chain among the four geometric properties \texttt{P0}--\texttt{P3} introduced in \Secref{sec:task_retrieval}: %\YZ{Fix}
 \[
 \texttt{P3} \;\Rightarrow\; \texttt{P2}, \qquad
 \texttt{P3} \;\Rightarrow\; \texttt{P1}\ \text{in the long-context limit}, \qquad
@@ -21,17 +21,19 @@ This is precisely the simplex constraint required by \texttt{P2}.
 
 \begin{prop}[\texttt{P3} $\Rightarrow$ \texttt{P1} in the long-context limit]
 \label{prop:p3-implies-p1}
-If \texttt{P3} holds and the latent-variable data generation is identifiable (i.e., the emission distributions $\{P_z\}_{z \in [K]}$ are pairwise distinct), then \texttt{P1} holds in the limit $t \to \infty$.
+Suppose \texttt{P3} holds and the posterior concentrates on the true latent, i.e., $\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$ denotes the true latent.
+Then \texttt{P1} holds in the limit $t \to \infty$.
 \end{prop}
 \begin{proof}
-Under identifiability, Bayesian posterior consistency guarantees that $\alpha_{t,k} \to \delta_{k,z}$ almost surely as $t \to \infty$, where $z$ denotes the true latent.
-Substituting into the \texttt{P3} decomposition yields
+Substituting $\alpha_{t,k} \to \delta_{k,z}$ into the \texttt{P3} decomposition yields
 \[
 \vh_t \;\approx\; \vmu_t + \sum_{k \le K} \alpha_{t,k}\,\vtheta_k + \vnu_{s_t}
 \;\longrightarrow\;
 \vmu_t + \vtheta_z + \vnu_{s_t},
 \]
 recovering exactly the additive structure required by \texttt{P1}.
+%Boundedness of $\{\alpha_{t,k}\}$ and $\{\vtheta_k\}$ promotes the a.s.\ limit to the $L^2$ form of \texttt{P1} via dominated convergence.
+The hypothesis $\alpha_{t,k}\to\delta_{k,z}$ a.s.\ holds in our experiments by the ergodic theorem for finite-state Markov chains (\texttt{E1}, \texttt{E3}) and an analogous argument for \texttt{E2} \citep[e.g.,][Ch.~10]{vandervaart1998asymptotic}.
 \end{proof}
 
 \begin{prop}[\texttt{P1} $\Rightarrow$ \texttt{P0}]

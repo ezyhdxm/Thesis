@@ -2,16 +2,16 @@
 
 %\subsection{Data generation}
 %We study four synthetic experiments, each involving mixture of sequence data: we sample each sequence from a specific distribution family after drawing a latent variable $\vz \sim \mathcal{Z}$.
-\paragraph{Data generation.} In all synthetic experiments, we first draw a latent $z$ from a finite training set $\gZ_{\mathrm{train}} \subset \gZ$ and then sample a sequence from the latent-specific distribution $p_z$.
+\paragraph{Data generation.} In all synthetic experiments, we first draw a latent $z$ from a finite training set $\gZ_{\mathrm{train}} \subset \gZ$ and then sample a sequence from the latent-specific distribution.
 
 \textbf{E1.~Rolling biased dice.} Each latent $z$ corresponds to a probability vector $\vp$ drawn from a Dirichlet prior $\mathrm{Dir}(\boldsymbol{1}_6)$. For each sequence, we first sample $\vp$ and then sample tokens independently from $\vp$.
 
-\textbf{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we take the latent $z:= \vw \sim \gN(\vzero, \mI_D)$ as the $D$-dim regression weight vector (with $D = 6$). For each sequence, we first sample $\vw$ and then $T/2$ input-output pairs (treating each vector/scalar as a token) $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$, where
+\textbf{E2.~In-context linear regression.} Following \cite{raventos2023pretraining}, we take the latent $z:= \vw \sim \gN(\vzero, \mI_D)$ as the $D$-dim regression weight vector ($D = 6$). For each sequence, we first sample $\vw$ and then $T/2$ input-output pairs (treating each vector/scalar as a token) $\vx_1,y_1,\vx_2,y_2,\ldots,\vx_{T/2}, y_{T/2}$, where
 $
 \vx_t \sim \mathcal{N}(\vzero,\mI_D),
 y_t = \vx_t^\top \vw + \varepsilon_t,$ and $\varepsilon_t \sim \mathcal{N}(0, 0.25)\,.$
 
-\textbf{E3.~Mixture of Markov chains.} A latent $z := \mP \in \R^{V \times V}$ is a transition matrix for a first-order Markov chain. As in \cite{edelman2024evolution}, we draw rows in $\mP$ independently from a Dirichlet prior $\mathrm{Dir}(\boldsymbol{1}_V)$, and then sample the Markov sequence $s_1,s_2,\ldots,s_T$ based on $\mP$ starting from a uniform initial distribution. 
+\textbf{E3.~Mixture of Markov chains.} A latent $z := \mP \in \R^{V \times V}$ ($V = 6$) is a transition matrix for a first-order Markov chain. As in \cite{edelman2024evolution}, we draw rows of $\mP$ independently from a Dirichlet prior $\mathrm{Dir}(\boldsymbol{1}_V)$, then sample the Markov sequence $s_{1:T}$ using $\mP$, starting from a uniform initial distribution. 
 
 %\paragraph{E4.~Planted Dyck language.} A Dyck language (Dyck-1) is the collection of all balanced string of brackets that underlies arithmetic expressions and programming code. For example, a Dyck language of length $6$ consists of $5$ distinct strings:
 %\begin{equation*}
@@ -28,7 +28,7 @@ y_t = \vx_t^\top \vw + \varepsilon_t,$ and $\varepsilon_t \sim \mathcal{N}(0, 0.
 %\end{rmk}
 
 \begin{rmk}[on Markov property]
-In synthetic setup \texttt{E1}---\texttt{E3}, sequences satisfy the first-order Markov property given $z$: $p(s_{t+1} \mid z, s_{\le t}) = p(s_{t+1} \mid z, s_t)$. Thus we expect a performant model to infer the unobserved $z$ by internally compressing the context into a `belief' about $z$.
+In synthetic setup \texttt{E1}--\texttt{E3}, sequences satisfy the first-order Markov property given $z$: $p(s_{t+1} \mid z, s_{\le t}) = p(s_{t+1} \mid z, s_t)$. Thus we expect a performant model to infer the unobserved $z$ by internally compressing the context into a `belief' about $z$.
 \end{rmk}
 
 %\subsection{Model and training}

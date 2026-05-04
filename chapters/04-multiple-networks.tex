@@ -6,11 +6,12 @@
 
 % -----------------------------------------------------------
 
-% \chapterpreface{%
-% This chapter is based on joint work with Keith Levin and adapts the
-% manuscript \emph{Estimating Multiple Weighted Networks with Node-Sparse
-% Differences and Shared Low-Rank Structure}, currently under review.
-% }
+\noindent\emph{This chapter is based on joint work with Keith Levin and
+adapts the manuscript ``Estimating Multiple Weighted Networks with
+Node-Sparse Differences and Shared Low-Rank Structure'' (under review).
+The contents of this chapter were developed by the author in
+collaboration with the co-author.}
+\medskip
 
 \noindent
 The preceding chapters have studied eigenspace estimation from a single
@@ -1078,19 +1079,19 @@ in~\eqref{eq:ch4:first-order-approx} precise.
       \end{aligned}
       \end{equation}
     \item \textbf{($\ell_\infty$-perturbation.)}
-      \[
+      \begin{align*}
         \min\|\vu_l \pm \vustar_l\|_\infty
-        \lesssim
+        &\lesssim
           \sigma\sqrt{\kappa^2 r\log^7 n}
           \left\{
             \frac{1}{\lambdastarmin}
             + \frac{\kappa r}{\deltastar_l}\sqrt{\frac{\mub}{n}}
-          \right\}
-          + \left(
+          \right\} \\
+        &\quad + \left(
             \frac{\sigma^2\kappa^4 r^2\log^7 n}{(\deltastar_l)^2}
             + \frac{\kappa^2\sigma^2 n\log n}{(\lambdastarmin)^2}
           \right)\!\sqrt{\frac{\mub}{n}}.
-      \]
+      \end{align*}
   \end{enumerate}
 \end{theorem}
 \begin{proof}[Proof sketch]

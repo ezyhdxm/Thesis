@@ -1,19 +1,22 @@
 
 \label{app:dyck}
 
-This section provides the methodology and detailed results behind the planted Dyck experiment (\texttt{E4}) used as the motivating non-Markovian counterexample in \Secref{sec:motivating-example}. \YZ{What's the connection with the main text? Which further evidence supports the main text?}
+This section provides the methodology and detailed results behind the planted Dyck experiment (\texttt{E4}) used as the motivating non-Markovian counterexample in \Secref{sec:motivating-example}. The experiment matters for our main thesis because it shows that property \texttt{P0} (long-context stability) is conditional on the data-generating structure rather than an innate property of trained transformers: when the source is non-Markovian and admits no compact sufficient statistic, the model retains the full prefix history instead of collapsing onto a low-dimensional summary. %and the task-vector geometry that underlies the Bayesian retrieval mode \texttt{M1} does not emerge.
 The main text (Figure~\ref{fig:dyck_combined}) reported the residual variance left in $\vh_t$ after conditioning on the task $z$ and a local context window, and visualized the cluster structure of the final-layer hidden states at a single prefix length.
 This section sharpens that diagnosis along two complementary axes.
-First, we train linear probes that classify hidden states by the identity of the \emph{full} planted Dyck prefix at every length $l=1,\ldots,7$ and report the resulting validation accuracies, providing direct quantitative evidence---beyond the visual cluster separation shown in the main text---that the model retains an essentially lossless record of the prefix history rather than a compact summary statistic.
+First, we train linear probes that classify hidden states by the identity of the \emph{full} planted Dyck prefix at every length $l=1,\ldots,7$ and report the resulting validation accuracies, providing direct quantitative evidence (beyond the visual cluster separation shown in the main text) that the model retains an essentially lossless record of the prefix history rather than a compact summary statistic.
 Second, we show that this record is recoverable through a single shared low-dimensional projection across all prefix lengths and mask realizations, indicating that the prefix information is arranged along consistent directions in hidden-state space.
 Together these results constitute a sharp failure of property~\texttt{P0} in \texttt{E4} that does not occur in \texttt{E1}--\texttt{E3}.
+
+\paragraph{Sequence construction.}
+The main text introduces \texttt{E4} (\Secref{sec:motivating-example}) by describing each sequence as a length-$T$ background of i.i.d.\ uniform tokens into which the latent Dyck string $z$ of length $2L$ is planted at positions selected with probability~$\rho$. We expand on the planting rule here so the case $\rho T > 2L$ is unambiguous. Concretely, given $z = (z_1,\ldots,z_{2L})$ we draw a Bernoulli planting indicator vector $\vxi \in \{0,1\}^T$ with $\xi_t \stackrel{\text{i.i.d.}}{\sim} \mathrm{Bernoulli}(\rho)$, then enumerate its successes $1 \le \tau_1 < \tau_2 < \cdots$ in left-to-right order and overwrite background token $b_{\tau_j}$ with $z_j$ for every $j \in \{1,\ldots,\min(2L,\,\sum_{t=1}^{T}\xi_t)\}$. In other words, $z$ is embedded \emph{in order} into the first $2L$ Bernoulli successes of $\vxi$, and \emph{all} other positions, including any successes beyond the $2L$-th, keep their original background token. With the experimental settings used throughout this paper, $T = 192$, $2L = 20$, $\rho = 0.25$, the expected number of Bernoulli successes is $\rho T = 48 \gg 2L$, so undersampling (fewer than $2L$ successes) occurs with vanishingly small probability and the entire latent string $z$ is essentially always planted; the suffix of the sequence after the $2L$-th plant is pure background and therefore carries no further task-conditional signal.
 
 \paragraph{Prefix probe.}
 Consider the model trained on experiment \texttt{E4} with $K$ Dyck tasks (balanced bracket strings of length $2L = 20$).
 At each sequence position, define the \emph{Dyck prefix length} $l$ as the number of planted bracket characters observed so far.
 Two tasks that share the same first $l$ planted characters are indistinguishable given the observed Dyck prefix up to that point.
 We group tasks by their length-$l$ prefix and define the \emph{prefix class} of a hidden state as the identity of this prefix.
-The number of distinct prefix classes grows with $l$: for instance, $l = 1$ yields only $2$ classes (open or close), while $l = 7$ yields $35$ classes.
+The number of distinct prefix classes grows with $l$: for instance, $l = 2$ yields only $2$ classes (open or close), while $l = 7$ yields $35$ classes.
 
 We train a linear probe consisting of a shared $2$-dimensional linear projection $\mW \in \R^{2 \times d}$ followed by a separate two-layer $\texttt{MLP}$ classifier per prefix length.
 The probe is trained jointly across all prefix lengths $l = 1, \ldots, 7$, using hidden states extracted from layer~$5$ (the final layer).
@@ -26,12 +29,12 @@ Training and validation sets are constructed by generating sequences under multi
 %Figure~\ref{fig:dyck_proj} is essentially the same plot as the right panel of Figure~\ref{fig:dyck_combined}, with different cluster labeling scheme. In the right panel of Figure~\ref{fig:dyck_combined}, each cluster is annotated with a compact hexadecimal label encoding the bracket prefix: we map each step to a bit ($\text{`('} \to 1$, $\text{`)'} \to 0$), drop the leading `(' (which is always present), pad the remaining bits to a multiple of~$4$, and convert to hexadecimal.
 %For example, the length-$7$ prefix $(()())($ becomes bits $1,0,1,0,0,1$ after dropping the leading~`('; padding to~$8$ bits gives $10100100_2 = \texttt{A4}$.
 
-\paragraph{Results.}
+\paragraph{Probing results.}
 The probe achieves near-perfect validation accuracy ($>95\%$) for all prefix lengths up to $l=7$ (the longest tested), reaching $98.6\%$ at $l=7$ despite the rapid growth in the number of classes.
 Figure~\ref{fig:dyck_proj} shows a shared $2$-dimensional linear projection at $l=7$, where the $35$ distinct prefix classes form well-separated clusters. Points are colored by the number of unmatched left parentheses, and the shaded regions depict the decision boundaries of the per-length \texttt{MLP} classifier. This visualization is identical to the right panel of Figure~\ref{fig:dyck_combined} in projection and coloring; the only difference is that here each cluster is labeled by its literal bracket prefix, whereas in the main-text panel the same prefixes are encoded compactly in hexadecimal for legibility. The hexadecimal encoding is obtained by mapping each step to a bit ($\text{`('}\!\to\!1$, $\text{`)'}\!\to\!0$), dropping the leading `(' (present for all prefixes), padding the remaining bits to a multiple of~$4$, and converting to hexadecimal; for example, the length-$7$ prefix $(()())($ yields bits $1,0,1,0,0,1$ after dropping the first `(', and padding to $8$ bits gives $10100100_2=\texttt{A4}$. 
 
 This result has two implications.
-First, the hidden states encode a representation of the full Dyck prefix, not a compressed statistic such as the running difference between opening and closing brackets (which would yield only $l + 1$ distinguishable states at prefix length $l$, not the $C_l$ Catalan-number-many classes observed).
+First, the hidden states encode a representation of the full Dyck prefix, not a compressed statistic such as the running difference between opening and closing brackets (which would yield only $\lfloor l/2 \rfloor + 1$ distinguishable states at prefix length $l$, not the valid Dyck-prefix classes observed).
 Second, because this encoding is recoverable through a shared $2$-dimensional linear projection, the prefix information is arranged along consistent directions across different prefix lengths and mask realizations.
 
 \begin{figure}[t]
@@ -49,7 +52,8 @@ Second, because this encoding is recoverable through a shared $2$-dimensional li
 %\end{subfigure}
 \includegraphics[width=0.5\linewidth]{Figs/dyck_projection.png}
 \caption{\textbf{Hidden-state geometry for the planted Dyck language (\texttt{E4}).}
-Two-dimensional projection of final-layer hidden states at prefix length $l=7$ (yielding $35$ distinct Dyck prefixes). Points form well-separated clusters, with both clusters and induced decision regions colored by the number of unmatched left parentheses. The clear separation across all prefix classes indicates that the representation preserves the full Dyck prefix history, rather than compressing it to low-dimensional summary statistics. \YZ{What is the difference compared with the main figure? If it is a fine-grained version, need to say this explicitly both in main text and here.} This is the same projection (and the same coloring) as the right panel of Figure~\ref{fig:dyck_combined}; the only difference is that each cluster is annotated here with its literal bracket prefix, whereas the main-text panel encodes the same prefixes as compact hexadecimal codes for legibility at smaller figure size.
+Two-dimensional projection of final-layer hidden states at prefix length $l=7$ (yielding $35$ distinct Dyck prefixes). Points form well-separated clusters, with both clusters and induced decision regions colored by the number of unmatched left parentheses. The clear separation across all prefix classes indicates that the representation preserves the full Dyck prefix history, rather than compressing it to low-dimensional summary statistics. %\YZ{What is the difference compared with the main figure? If it is a fine-grained version, need to say this explicitly both in main text and here.}
+This is the same projection (and the same coloring) as the right panel of Figure~\ref{fig:dyck_combined}; the only difference is that each cluster is annotated here with its literal bracket prefix, whereas the main-text panel encodes the same prefixes as compact hexadecimal codes for legibility at smaller figure size.
 } 
 \vspace{-15pt}
 \label{fig:dyck_proj}

@@ -1,42 +1,117 @@
 \documentclass[12pt,oneside,openany]{book}
 
+% ======================================================================
+%  UW-Madison dissertation style, modelled on Will Benton's wi-thesis
+%  template (https://github.com/willb/wi-thesis-template).  That
+%  template is the de-facto UW-Madison dissertation format and is
+%  built on the memoir class with a custom "deposit" chapter style.
+%  Since this thesis is already structured around the standard book
+%  class, we replicate the look here using titlesec + mathpazo rather
+%  than switching document classes.
+% ======================================================================
+
+% --- Page geometry: UW-Madison requires at least 1 in margins. ---
 \usepackage[letterpaper,margin=1in]{geometry}
+
+% --- Encoding ---
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+
+% --- Fonts: Palatino-like serif + matching math, mirroring wi-thesis's
+%      tgpagella + eulervm choice.  mathpazo gives a single, well
+%      integrated package for text and math. ---
+\usepackage{mathpazo}
+\linespread{1.05}
+\usepackage[protrusion=true,expansion=true]{microtype}
+
+% --- Math ---
+\usepackage{amsmath,amssymb,amsthm}
+
+% --- Spacing (UW requires at least 1.5; wi-thesis uses onehalfspacing,
+%      but the thesis draft is written with doublespacing, which is also
+%      acceptable). ---
 \usepackage{setspace}
+\doublespacing
+
+% --- Graphics, floats, tables, lists ---
 \usepackage{graphicx}
 \usepackage{float}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage[numbers]{natbib}
-\usepackage[hidelinks]{hyperref}
 \usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{enumitem}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\usepackage{enumitem}
-\usepackage{tocbibind}
-\usepackage{fancyhdr}
+
+% --- Bibliography ---
+\usepackage[numbers]{natbib}
+
+% --- TikZ / tcolorbox / misc ---
 \usepackage{tikz}
 \usetikzlibrary{patterns}
-\usepackage{subcaption}
 \usepackage{tcolorbox}
-\usepackage{multirow}
 \usepackage{dsfont}
 \usepackage{accsupp}
+
+% --- Hyperlinks (load late; configured further in \hypersetup below). ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Page headers: plain page number at top right, no rules.  fancyhdr
+%      works cleanly in book + titlesec (we are not using classicthesis
+%      or scrlayer-scrpage here, so there is no \chead clash). ---
+\usepackage{fancyhdr}
+
+% --- Chapter / section heading format: replicate wi-thesis's "deposit"
+%      chapter style.  The template's own definition is:
+%        \printchapternum  = \parbox{2em}{\MakeLowercase{\Large\scshape\thechapter}}
+%        \printchaptertitle(#1) = \raggedright\Large\scshape\MakeLowercase{#1}
+%        \afterchaptertitle = \vskip\onelineskip \hrule \vskip\onelineskip
+%      We reproduce this with titlesec in a way that coexists with the
+%      standard book class. ---
+\usepackage[explicit]{titlesec}
+% Numbered chapters: "1 chapter title" in Large small caps, lowercased,
+% followed by a thin horizontal rule (wi-thesis "deposit" look).
+% We use fixed point sizes (not \baselineskip) for the inter-element
+% spacing so that global double-spacing of the body text does not blow
+% out the gap between the heading, the rule, and the first paragraph.
+\titleformat{\chapter}[hang]
+  {\normalfont\raggedright\Large\scshape}
+  {\thechapter}{1em}{\MakeLowercase{#1}}
+  [\vspace{10pt}{\titlerule[0.4pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+
+% Unnumbered chapters (Acknowledgments, Abstract, etc.): same look
+% without the number.
+\titleformat{name=\chapter,numberless}[hang]
+  {\normalfont\raggedright\Large\scshape}
+  {}{0pt}{\MakeLowercase{#1}}
+  [\vspace{10pt}{\titlerule[0.4pt]}]
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{10pt}
+
+% Sections, subsections, subsubsections: restrained serif styling.
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection}{0.75em}{#1}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection}{0.75em}{#1}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\itshape}{\thesubsubsection}{0.75em}{#1}
+
+% --- Accessibility helper (retained from the previous preamble). ---
 \newcommand{\imgalt}[3][]{%
   \BeginAccSupp{ActualText={#3}}%
   \includegraphics[#1]{#2}%
   \EndAccSupp{}%
 }
 
-\geometry{headheight=15pt,headsep=0.2in}
-\doublespacing
+% --- Header height, ToC depth, general spacing. ---
+\geometry{headheight=15pt,headsep=0.25in,footskip=0.5in}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{3em}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
+
 \hypersetup{
   plainpages=false,
   pdftitle={Latent Space Embeddings: Fine-Grained Theory, Estimation, and Interpretation},
@@ -47,10 +122,25 @@
   pdflang=en-US
 }
 
+% --- Running header: page number at top right, no rule, on every page. ---
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \fancyhead[R]{\thepage}
+
+% The book class uses the "plain" page style on chapter openings, the
+% ToC, LoF/LoT, etc.  Override it so the page number stays at the top
+% right in those places too (matching the wi-thesis template).
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyhead[R]{\thepage}%
+}
+
+% --- ToC / LoF / LoT: standard book-class layout (no classicthesis
+%      reformatting, no per-entry "Figure"/"Table" prefixes). ---
+\usepackage{tocbibind}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[chapter]
@@ -106,6 +196,8 @@
 \newcommand{\vv}{\boldsymbol{v}}
 \newcommand{\va}{\boldsymbol{a}}
 \newcommand{\ve}{\boldsymbol{e}}
+\providecommand{\vm}{\boldsymbol{m}}
+\providecommand{\vr}{\boldsymbol{r}}
 \newcommand{\vustar}{\vu^\star}
 \newcommand{\vuhat}{\widehat{\vu}}
 
@@ -465,30 +557,62 @@
 
 \begin{titlepage}
   \thispagestyle{empty}
+  % Title page layout follows the UW-Madison convention used by recent
+  % Statistics PhD theses (e.g. Chanwoo Lee, 2023):
+  %   * Title in bold uppercase.
+  %   * Lowercase "by" on its own line.
+  %   * Generous vertical spacing, with the committee block flush-left
+  %     at the bottom.
+  \singlespacing
+
   \begin{center}
-    \vspace*{\fill}
-    {\Large \ThesisTitle \par}
-    \vspace{1.5\baselineskip}
-    By\par
+    \vspace*{0.3in}
+    {\bfseries\MakeUppercase{\ThesisTitle}}\par
+    \vspace{0.7in}
+    by\par
+    \vspace{0.25in}
     \AuthorName\par
-    \vspace{1.5\baselineskip}
+    \vspace{0.7in}
     A dissertation submitted in partial fulfillment of\par
     the requirements for the degree of\par
-    Doctor of Philosophy (\ProgramName)\par
+    \vspace{0.35in}
+    Doctor of Philosophy\par
+    \vspace{0.25in}
+    (\ProgramName)\par
+    \vspace{0.35in}
     at the\par
+    \vspace{0.25in}
     UNIVERSITY OF WISCONSIN--MADISON\par
-    \DegreeYear\par
-    \vspace*{\fill}
+    \vspace{0.45in}
+    \DegreeYear
   \end{center}
 
-  \noindent Date of final oral examination:\hspace{1em}\FinalOralDate
+  \vfill
 
-  \vspace{\baselineskip}
-  \noindent The dissertation is approved by the following members of the Final Oral Committee:
-
-  \vspace{0.5\baselineskip}
+  \noindent Date of final oral examination:\hspace{1em}\FinalOralDate\par
+  \vspace{0.12in}
+  \noindent The dissertation is approved by the following members of the Final Oral Committee:\par
+  \vspace{0.05in}
   \hspace*{2em}\parbox[t]{0.85\textwidth}{\CommitteeMembers}
+
+  \vspace*{0.1in}
 \end{titlepage}
+
+% --- Copyright page: unnumbered page immediately after the title page.
+%     The UW-Madison Graduate School specifies the copyright text should
+%     be centred horizontally in the "bottom third" of the page within
+%     the margins.  We push the content to ~70% of the text height so
+%     it lands clearly inside the bottom third (matching the official
+%     Sample_PhD_title_page2026.pdf / Copyright-2026.pdf). ---
+\clearpage
+\thispagestyle{empty}
+\null
+\vspace*{0.68\textheight}
+\begin{center}
+  \copyright\ Copyright by \AuthorName\ \DegreeYear\\
+  All Rights Reserved
+\end{center}
+\vspace*{\fill}
 
 % Optional dedication page --- omitted in the current draft.
 % To include a dedication, uncomment the block below and set
@@ -505,9 +629,18 @@
 \frontmatter
 \pagenumbering{roman}
 
+% Acknowledgments: unnumbered chapter, NOT listed in the ToC
+% (Graduate School accepted format per the wi-thesis-template).
 \chapter*{Acknowledgments}
-\addcontentsline{toc}{chapter}{Acknowledgments}
-Thank the people and organizations who supported your work.
+I am grateful to my advisors, Prof. Keith Levin and Prof. Yiqiao Zhong, for their guidance and support throughout my Ph.D. I began working with Prof. Levin in the summer of 2022 on minimax lower bounds for random dot product graphs. His early trust and encouragement gave me confidence, and he gave me the freedom to explore difficult problems. That project led to later work in random matrix theory and shaped the first half of this thesis. From him, I learned to look for structure, work patiently through technical difficulties, and think carefully about what makes a question meaningful.
+
+I started working with Prof. Zhong toward the end of 2024. His enthusiasm for new problems and his openness to fast-moving areas encouraged me to approach research with a broader perspective. Through working with him, I was introduced to questions in the mechanistic interpretability of large language models, a direction that connects theoretical ideas with empirical investigation. His guidance played an important role in the later stage of my Ph.D. and helped me think more broadly about my research interests.
+
+I am also grateful to my committee members, Prof. Hanbaek Lyu, Prof. Joshua Cape, Prof. Karl Rohe, and Prof. Sebastien Roch. I benefited greatly from their knowledge, perspective, and encouragement. Their questions and suggestions helped me improve this thesis, and their warmth made the final stages of the process much easier. I am also very grateful to Prof. Yongyi Guo, with whom I had the privilege of collaborating on a bandit project. My interest in reinforcement learning led me to join a reading group that she organized, which later developed into our collaboration. I admire her ability to identify promising directions and reduce complicated questions to their essential causes. Although this work is not included in this thesis, it led to a publication at AISTATS 2026, and I learned a great deal from working with her.
+
+I would also like to thank Junhyung Chang, who read with me regularly in a small weekend reading group. Together, we studied Vershynin’s High-Dimensional Probability and materials on random matrix theory. Many of the proof techniques I rely on today were developed through those discussions, and I am grateful for his time and intellectual companionship. I also thank Nathan Aviles, Jingyun Jia, Sixu Li, Xindi Lin, Joseph Salzer, Roddy Taing, Shuchen Yan, and Heyan Zhang for their friendship, support, and encouragement throughout these years.
+
+Finally, I thank my parents for their steady love and support. They trusted my choices, gave me the freedom to follow my own path, and supported me through both difficult and rewarding moments. I am deeply grateful for everything they have done for me.
 
 \tableofcontents
 \listoftables
@@ -601,7 +734,11 @@ admits fine-grained statistical characterization.
 \chapter{Supplementary Material for Chapter~\ref{ch:task-vectors}}
 \input{chapters/appendix-task-vectors}
 
+% Bibliography: single-spaced with extra space between entries,
+% per the UW-Madison Graduate School formatting guide
+% ("may be single-spaced with an additional space between entries").
 \singlespacing
+\setlength{\bibsep}{0.8\baselineskip}
 \bibliographystyle{plainnat}
 \bibliography{references}
 

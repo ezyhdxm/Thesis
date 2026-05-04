@@ -1,0 +1,119 @@
+# Manifest of figures moved from Figs/ to legacy_Figs/
+# Generated automatically by classifying \includegraphics references.
+# Categories:
+#   C = referenced only in legacy/inactive .tex files (not \input by main.tex)
+#   D = never referenced anywhere in the repo
+# Tag: 'a' = uncommented \includegraphics, 'c' = commented out
+
+# Category C (49 files)
+anova_major_vs_minor_coin.png	Appendix/anova_major_vs_minor.tex:17a
+anova_major_vs_minor_latent.png	Appendix/anova_major_vs_minor.tex:25a
+anova_major_vs_minor_linear.png	Appendix/anova_major_vs_minor.tex:21a
+coin_additivity_r2_0.png	task_vectors.tex:297a
+coin_alpha_inject_0.png	task_vectors.tex:415a
+coin_averaging_r2.png	task_vectors_v2.tex:140a; task_vectors_v3.tex:85c
+coin_beta_alpha_traj.png	task_vectors_v2.tex:172a; task_vectors_v3.tex:118c
+coin_injection_simplex.png	task_vectors_v2.tex:262a; task_vectors_v3.tex:210c
+coin_lambda_task1_0.png	task_vectors.tex:389a
+coin_task_vector_r2_0.png	task_vectors.tex:216a; task_vectors_v2.tex:75a
+dyck_prefix_scatter_l7.png	Dyck.tex:24a; task_vectors_v2.tex:213c; task_vectors_v3.tex:160c
+dyck_task_vector_r2.png	Dyck.tex:18a; task_vectors_v2.tex:207c; task_vectors_v2.tex:225c; task_vectors_v3.tex:154c; task_vectors_v3.tex:172c
+forward_probe_coin.png	Appendix/coin_functions.tex:283a
+hellinger_agreement_coin_0.png	task_vectors.tex:408a
+hist_inject_coin_k10.png	Appendix/coin_functions.tex:227a
+hist_inject_coin_k5.png	Appendix/coin_functions.tex:225a
+lambda_vs_posterior_task0_coin.png	Appendix/coin_functions.tex:602a
+lambda_vs_posterior_task4_coin.png	Appendix/coin_functions.tex:610a
+latent_additive_r2_0.png	task_vectors.tex:304a
+latent_averaging_r2.png	task_vectors_v2.tex:152a; task_vectors_v3.tex:97c
+latent_beta_alpha_traj.png	task_vectors_v2.tex:184a; task_vectors_v3.tex:130c
+latent_injection_simplex.png	task_vectors_v2.tex:270a; task_vectors_v3.tex:218c
+latent_task_vector_r2_0.png	task_vectors.tex:230a; task_vectors_v2.tex:85a
+linear_additive_r2_0.png	task_vectors.tex:311a
+linear_averaging_r2.png	task_vectors_v2.tex:146a; task_vectors_v3.tex:91c
+linear_beta_alpha_traj.png	task_vectors_v2.tex:178a; task_vectors_v3.tex:124c
+linear_injection_simplex.png	task_vectors_v2.tex:266a
+linear_lambda_0.png	Appendix/more_experiments_on_linear_interpolation.tex:4a
+linear_task_vector_r2_0.png	task_vectors.tex:223a; task_vectors_v2.tex:80a
+lr_p1_var_0.png	Appendix/linear_regression_task_vector.tex:70c
+lr_p1_var_1024.png	Appendix/linear_regression_task_vector.tex:77c
+lr_p2_var_0.png	Appendix/linear_regression_task_vector.tex:145c
+lr_p2_var_1024.png	Appendix/linear_regression_task_vector.tex:152c
+ood_r2_coin.png	coexist-ortho.tex:60c
+ood_r2_latent.png	coexist-ortho.tex:72c
+ood_r2_linear.png	coexist-ortho.tex:66c
+p1_variance_coin_3.png	Appendix/coin_functions.tex:112a
+p2_variance_coin_3.png	Appendix/coin_functions.tex:178a
+reverse_probe_coin_k-1.png	Appendix/coin_functions.tex:390a
+reverse_probe_coin_k2.png	Appendix/coin_functions.tex:396a
+reverse_probe_coin_k2_train.png	Appendix/coin_functions.tex:409a
+reverse_probe_coin_k8.png	Appendix/coin_functions.tex:403a
+training_maj_r2_min_coin.png	Appendix/coin_functions.tex:723a
+training_maj_r2_ood_coin.png	Appendix/coin_functions.tex:717a
+training_min_r2_min_coin.png	Appendix/coin_functions.tex:730a
+training_min_r2_ood_coin.png	Appendix/coin_functions.tex:736a
+training_ood_loss_coin.png	Appendix/coin_functions.tex:743a
+traj_proj_coin_k-1.png	Appendix/coin_functions.tex:491a
+traj_proj_coin_k11.png	Appendix/coin_functions.tex:497a
+
+# Category D (60 files) — never referenced
+anova_interaction_combined.png	(no references found)
+beta_alpha_traj_c5_l9_t5_nosimplex.png	(no references found)
+beta_alpha_traj_c5_l9_t5_simplex.png	(no references found)
+coin_additive_r2_0.png	(no references found)
+coin_anova_interaction.png	(no references found)
+coin_beta_alpha_traj_later.png	(no references found)
+coin_beta_alpha_traj_raw.png	(no references found)
+coin_lambda_0.png	(no references found)
+coin_ortho_intervene - Copy.png	(no references found)
+coin_representation_0.png	(no references found)
+coin_representation_4096.png	(no references found)
+coin_task_subspace - Copy.png	(no references found)
+coins_0_traj_proj.png	(no references found)
+dyck_combined.png	(no references found)
+dyck_combined_count.png	(no references found)
+id_ood_loss_combined.png	(no references found)
+kl_transition_combined.png	(no references found)
+kl_two_bayes.png	(no references found)
+latent_128_layer_5.png	(no references found)
+latent_2048_layer_5.png	(no references found)
+latent_256_layer_5.png	(no references found)
+latent_2_layer_5.png	(no references found)
+latent_32_layer_5.png	(no references found)
+latent_64_layer_5.png	(no references found)
+latent_8_layer_5.png	(no references found)
+latent_anova_interaction.png	(no references found)
+latent_beta_alpha_traj_later.png	(no references found)
+latent_beta_alpha_traj_raw.png	(no references found)
+latent_id_ood_loss.png	(no references found)
+latent_intervene_filtered.png	(no references found)
+latent_layer5_r2_dynamic.png	(no references found)
+latent_ood_loss.png	(no references found)
+latent_ood_r2_maj_l5.png	(no references found)
+latent_task_vec_r2_0.png	(no references found)
+latent_var_1024.png	(no references found)
+layer_12_dynamic_r2.png	(no references found)
+linear_0_annotate_traj_mean.png	(no references found)
+linear_ancova_gap.png	(no references found)
+linear_beta_alpha_traj_later.png	(no references found)
+linear_beta_alpha_traj_raw.png	(no references found)
+linear_e2_causal_ridge_summary.json	(no references found)
+linear_filtered_intervention.before_causal_ridge.png	(no references found)
+linear_ols_probe_r2.before_causal_ridge.png	(no references found)
+linear_ood_training_loss.png	(no references found)
+linear_regression_task_vector_variance_plot.png	(no references found)
+linear_tv_traj_0.png	(no references found)
+linear_tv_traj_4096.png	(no references found)
+lr_p1_var.png	(no references found)
+minor_128_projection_pos_64.png	(no references found)
+minor_2_projection_pos_64.png	(no references found)
+minor_4096_projection_pos_64.png	(no references found)
+minor_64_projection_pos_64.png	(no references found)
+minor_8_projection_pos_64.png	(no references found)
+ood_loss_coin.png	(no references found)
+ood_loss_linear.png	(no references found)
+ood_posterior_coin.png	(no references found)
+ood_r2_c4_l10_t4.png	(no references found)
+ood_r2_coin_l5.png	(no references found)
+ood_r2_layer12_maj.png	(no references found)
+ood_r2_maj_ood.png	(no references found)
