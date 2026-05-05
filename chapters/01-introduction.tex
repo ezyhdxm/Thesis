@@ -9,18 +9,19 @@
 %From a practical standpoint, many modern datasets are high-dimensional and noisy: gene expression profiles, network adjacency matrices, text corpora, and sample covariance matrices based on thousands of variables all inhabit spaces that are difficult to analyze in raw form. 
 %Embedding such objects into a lower-dimensional latent space can render the data more tractable, reveal structure that would otherwise remain obscured, and enable comparisons that are not meaningful at the level of the original observations. 
 %From a conceptual standpoint, the latent space is not merely a computational device. It represents the modeling assumption that the observed complexity is driven by a lower-dimensional signal, and that recovering this signal is a central statistical objective.
+%TODO: You can resolve the TODOs above, I think?
 
 Latent structure provides a unifying framework in modern statistics and machine learning.
-In many high-dimensional settings (gene expression profiles, network adjacency matrices, text corpora, large covariance estimates), complex observations are modeled through lower-dimensional geometric objects.
+In many high-dimensional settings such as gene expression profiles, network adjacency matrices, text corpora, and large covariance estimates, complex observations are modeled through lower-dimensional geometric objects.
 This perspective reflects a statistical modeling assumption: the apparent complexity of high-dimensional data is driven by a lower-dimensional signal.
 By positing such structure, one obtains representations that are more tractable, more interpretable, and more amenable to comparison across conditions or experiments.
 
 Social network analysis offers a concrete illustration.
 Individuals with similar interests or backgrounds are more likely to form connections.
 This pattern can be modeled by assigning each person a latent position in a low-dimensional space, so that the probability of a connection between two individuals depends on the proximity of their positions.
-These latent positions are properties of the data-generating process and are not directly observed.
-To recover them from the observed network, one applies an embedding method: for instance, a spectral decomposition of the adjacency matrix or a graph neural network, each of which assigns every node a vector in a low-dimensional space.
-The same pattern recurs across genomics, natural language processing, and many other fields: a latent signal generates the high-dimensional observations, and an embedding procedure is used to recover it.
+These latent positions are properties of the data-generating process, but are not directly observed.
+To recover them from the observed network, one applies an embedding method, such as a spectral decomposition of the adjacency matrix or a graph neural network, which maps each node in the network to a vector in a low-dimensional space.
+The same pattern recurs across genomics, natural language processing, and many other fields: latent structure generates high-dimensional observations, and an embedding procedure is used to recover it.
 
 This example highlights a distinction worth making precise, because the two concepts involved are often conflated: \emph{latent structure} and \emph{embeddings}.
 Latent structure is a property of the data-generating process itself (the community memberships, the latent topics governing a text corpus, or the common factors driving a covariance matrix) and is not produced by any algorithm.
