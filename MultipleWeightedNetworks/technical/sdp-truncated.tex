@@ -19,15 +19,17 @@ We first treat the homogeneous signal model in \eqref{eq:B-more-general}, and th
 
 We condition our argument on the event $\calE$ defined as
 \begin{equation*}
-\left\{\|\mDeltatil\|_{\F} \! \leq \! C \sigma \sqrt{r n} \right\}
+\begin{aligned}
+& \left\{\|\mDeltatil\|_{\F} \! \leq \! C \sigma \sqrt{r n} \right\}
 \cap
-\left\{ \|\mDeltatil\| \! \leq \! C\sigma \sqrt{n} \right\}
-\cap
+\left\{ \|\mDeltatil\| \! \leq \! C\sigma \sqrt{n} \right\} \\
+& {}\cap
 \left\{ \|\mDeltatil\|_{\infty} 
 	\! \leq \!
 	\frac{C \sigma \mut^{1 / 2} r(\mut \!\vee\! \log n)^{1 / 2}}{\sqrt{n}}
 \right\}
 \cap \left\{c_0 \sigma \!\leq\! \tau \!\leq\! C_0 \sigma\right\}
+\end{aligned}
 \end{equation*}
 which holds with probability at least $1-O(n^{-6})$ by Theorem~\ref{thm:delta_row} (first three conjuncts) and Theorem~\ref{thm:tauhat} (last conjunct).
 

@@ -52,9 +52,10 @@ Expanding $\mG^{-1} = \mLambda^{-1}\mU^\top \mM^{(1)}\mM^{(2)}\mU\mLambda^{-1}$ 
 where $\mE_1 = \mLambda^{-1}\mU^\top(\mW^{(1)}\mMstar + \mMstar\mW^{(2)})\mU\mLambda^{-1}$ and $\mE_2 = \mLambda^{-1}\mU^\top\mW^{(1)}\mW^{(2)}\mU\mLambda^{-1}$.
 Submultiplicativity of the operator norm together with the spectral decomposition of $\mMstar$ gives
 \begin{equation*}
-\|\mE_1\| \le 2\|\mLambda^{-1}\|^2\|\mLambdastar\|\|\mUstart\mU\|\cdot\max_{\ell\in\{1,2\}}\|\mU^\top\mW^{(\ell)}\mUstar\|,
-\quad
-\|\mE_2\|\le \|\mLambda^{-1}\|^2\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\|.
+\begin{aligned}
+\|\mE_1\| &\le 2\|\mLambda^{-1}\|^2\|\mLambdastar\|\|\mUstart\mU\|\cdot\max_{\ell\in\{1,2\}}\|\mU^\top\mW^{(\ell)}\mUstar\|, \\
+\|\mE_2\| &\le \|\mLambda^{-1}\|^2\|\mU^\top\mW^{(1)}\mW^{(2)}\mU\|.
+\end{aligned}
 \end{equation*}
 We show below that with probability at least $1 - O(n^{-17})$,
 \begin{equation}\label{eq:UH1Ustar}

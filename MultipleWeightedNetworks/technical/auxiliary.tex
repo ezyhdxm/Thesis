@@ -13,7 +13,10 @@ Here we collect auxiliary technical results related to concentration inequalitie
     \end{equation*}
     Define $X_j:=\left|\sum_{i=1}^K \xi_{i j}\right|$ for $j \in [n]$. For a constant $C_0$ sufficiently large and $n$ sufficiently large, we have 
     \begin{equation*}
-        \Pr\left\{\exists \rho \in\left[1,\left\lceil c_u n\right\rceil\right]: \sum_{j=1}^{\lceil\rho\rceil} X_{(j)}>C_0 \lceil \rho \rceil \max\left[\sqrt{\nu_{\xi} \log(K/\lceil \rho \rceil)}, L_{\xi} \log (K/\lceil \rho \rceil) \right] \right\} = O(n^{-40}),
+    \begin{aligned}
+        &\Pr\left\{\exists \rho \in\left[1,\left\lceil c_u n\right\rceil\right]: \sum_{j=1}^{\lceil\rho\rceil} X_{(j)} \right. \\
+        &\qquad \left. >C_0 \lceil \rho \rceil \max\left[\sqrt{\nu_{\xi} \log(K/\lceil \rho \rceil)}, L_{\xi} \log (K/\lceil \rho \rceil) \right] \right\} = O(n^{-40}),
+    \end{aligned}
     \end{equation*}
     where $c_u > 0$ is a sufficiently small constant. 
 \end{lemma}
@@ -153,11 +156,18 @@ For symmetric positive definite matrices $\mA, \mB \in \R^{n\times n}$, suppose 
 \end{lemma}
 \begin{proof}
 For any unit eigenvector $\vx$ of $\mA^{1/2}-\mB^{1/2}$ with eigenvalue $\lambda$,
-$
-\vx^\top(\mA-\mB)\vx
-= \vx^\top\mA^{1/2}(\mA^{1/2}-\mB^{1/2})\vx + \vx^\top\mB^{1/2}(\mA^{1/2}-\mB^{1/2})\vx
-= \lambda\, \vx^\top(\mA^{1/2}+\mB^{1/2})\vx,
-$
-so $|\lambda| \le \|\mA-\mB\|/\bigl(\min_{\|\vx\|_2=1}\vx^\top\mA^{1/2}\vx + \min_{\|\vy\|_2=1}\vy^\top\mB^{1/2}\vy\bigr) \le \|\mA-\mB\|/(2\sqrt{\lambda_{\min}})$.
+$$
+\begin{aligned}
+    \vx^\top(\mA-\mB)\vx
+&= \vx^\top\mA^{1/2}(\mA^{1/2}-\mB^{1/2})\vx + \vx^\top\mB^{1/2}(\mA^{1/2}-\mB^{1/2})\vx \\
+&= \lambda\, \vx^\top(\mA^{1/2}+\mB^{1/2})\vx,
+\end{aligned}
+$$
+so 
+\begin{equation*}
+\begin{aligned}
+|\lambda| &\le \frac{\|\mA-\mB\|}{\displaystyle\min_{\|\vx\|_2=1}\vx^\top\mA^{1/2}\vx + \min_{\|\vy\|_2=1}\vy^\top\mB^{1/2}\vy} \le \frac{\|\mA-\mB\|}{2\sqrt{\lambda_{\min}}}.
+\end{aligned}
+\end{equation*}
 Maximizing over eigenvalues of $\mA^{1/2}-\mB^{1/2}$ yields the bound.
 \end{proof}
