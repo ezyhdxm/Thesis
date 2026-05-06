@@ -28,7 +28,7 @@ asymptotic error rate.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.65\linewidth]{neurips2024/figs/combined_lap_ece.png}%
+  \imgalt[width=0.8\linewidth]{neurips2024/figs/combined_lap_ece.png}%
     {Two-panel log-log line plot showing the error in recovering the largest entry of the signal eigenvector versus dimension n under Laplace noise. Left panel uses the Bernoulli scheme, right panel uses the Haar scheme. Blue lines show the spectral estimator and orange lines show Algorithm 1 for three coherence levels. The largest-entry error of Algorithm 1 is much smaller than the overall ell-infinity error, indicating the slight mu-dependence in Figure 2.3 originates from other entries.}
   \caption{Error in recovering the largest entry of $\vustar$ as a function
   of $n$, by the leading eigenvector (blue) and
@@ -63,7 +63,7 @@ be asymptotically negligible for the same reason as in the rank-one case.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.6\linewidth]{neurips2024/figs/combined_ec_r.png}%
+  \imgalt[width=0.65\linewidth]{neurips2024/figs/combined_ec_r.png}%
     {Six-panel grid of log-log line plots showing d-two-infinity estimation error versus dimension n for rank-2 (top row) and rank-3 (bottom row) eigenspace estimation. Columns correspond to Gaussian, Rademacher, and Laplace noise. Blue lines show the spectral estimator and orange lines show Algorithm 2 for three coherence levels. Algorithm 2 consistently achieves lower error across all settings.}
   \caption{Estimation error measured in $\dtti{\cdot}{\cdot}$ as a function
   of $n$, by the spectral estimator (blue) and
@@ -77,7 +77,7 @@ be asymptotically negligible for the same reason as in the rank-one case.
 
 \begin{figure}[ht]
   \centering
-  \imgalt[width=0.6\linewidth]{neurips2024/figs/rank_3_combined_ec.png}%
+  \imgalt[width=0.65\linewidth]{neurips2024/figs/rank_3_combined_ec.png}%
     {Three-panel grid of log-log line plots showing ell-infinity estimation error for rank-3 eigenspace estimation versus dimension n under Gaussian, Rademacher, and Laplace noise. Blue and purple lines of varying width show spectral estimates for eigenvectors 1 through 3; orange and red lines show Algorithm 2. Algorithm 2 consistently outperforms the spectral method across all coherence levels.}
   \caption{Estimation error measured in $d_\infty$ as a function of $n$ for
   rank-$r = 3$, by the $k$-th spectral eigenvector (blue/purple) and
@@ -110,7 +110,7 @@ recovery, where small $\ell_2$ error does not imply small entrywise error.
 
 \begin{figure}[H]
   \centering
-  \imgalt[width=0.5\linewidth]{neurips2024/figs/amp_ec.png}%
+  \imgalt[width=0.6\linewidth]{neurips2024/figs/amp_ec.png}%
     {Log-log line plot comparing entrywise estimation error versus dimension n for three methods under Gaussian noise: approximate message passing (green), spectral estimator (blue), and Algorithm 1 (orange), at three coherence levels. Algorithm 1 achieves the lowest error with no visible coherence dependence. AMP performs worst due to its mean-field assumption.}
   \caption{Estimation error under $d_\infty$ as a function of $n$, by AMP
   (green), the leading eigenvector (blue), and

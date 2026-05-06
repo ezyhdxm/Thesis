@@ -2152,7 +2152,7 @@ complementary OLS-probe decomposition for \texttt{E3}
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/task_vector_r2_combined.png}%
   {Three line plots showing residual variance ratio as a function of context position for experiments E1, E2, and E3, with one curve per layer. The ratio decreases as context grows and is smaller in later layers.}
 \caption{\textbf{Latent task and last token explain most variance in hidden
@@ -2246,7 +2246,7 @@ accurate.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.85\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/anova_interaction_combined_notitle.png}%
   {Three heatmaps in a single combined figure showing interaction proportion eta-squared as a function of context position and layer for experiments E1, E2, and E3. E1 (left): two-way ANOVA on discrete tokens. E2 (middle): ANCOVA on continuous covariates. E3 (right): two-way ANOVA on discrete tokens. Small values confirm additive separability; significant departures appear in late layers of E2 and E3.}
 \caption{\textbf{Additive separability of task and token effects.}
@@ -2334,7 +2334,7 @@ on the linear span of the other groups, not as independence statements.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/probe_e3.png}%
   {Two-panel bar chart showing OLS probe R-squared decomposition for experiment E3. Left panel: marginal R-squared for task identity, current token, and output logit across layers 0 through 5. Right panel: partial R-squared showing unique contribution of each feature group. Task identity peaks at layer 3 then decays; output logit dominates at the final layer.}
 \caption{\textbf{OLS probe $R^2$ decomposition for experiment \texttt{E3}.}
@@ -2619,7 +2619,7 @@ main text.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.85\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/beta_alpha_traj_c5_l15_t5_simplex.png}%
   {Combined three-panel line plot showing simplex-projected coefficients beta versus Bayesian posterior alpha at later layers for experiments E1 (layer 5), E2 (layer 15), and E3 (layer 5). The agreement between beta and alpha is tighter than at the middle layer shown in the main text.}
 \caption{Posterior alignment at later layers: simplex-projected
@@ -2645,7 +2645,7 @@ that the alignment is not an artifact of the projection procedure.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.85\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/beta_alpha_traj_c3_l9_t3_nosimplex.png}%
   {Combined three-panel line plot showing affine projection coefficients beta-aff versus Bayesian posterior for experiments E1 (layer 3), E2 (layer 9), and E3 (layer 3). Without the simplex projection, coefficients may be negative or exceed one, but the alignment with the posterior remains close.}
 \caption[Affine projection coefficients vs.\ Bayesian posterior]{Affine projection coefficients $\beta_{t,k}^{\mathrm{aff}}$
@@ -2749,7 +2749,7 @@ the hard-selection hypothesis cannot accommodate.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.85\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/mode_task_comparison_combined.png}%
   {Three pairs of bar plots comparing simplex steering against the mode-output baseline for experiments E1, E2, and E3. Each pair shows error (KL divergence or RMSE) under the two strategies; simplex steering achieves uniformly low error throughout the simplex interior, while the mode baseline performs well only near the vertices.}
 \caption{\textbf{Simplex steering outperforms the mode-output baseline
@@ -2910,7 +2910,7 @@ effective OOD generalization.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.62\linewidth]%
+\imgalt[width=0.8\linewidth]%
   {chapters/figs/ch5/id_ood_loss_combined_c6.png}%
   {Combined three-row figure showing training dynamics of in-distribution and out-of-distribution loss for experiments E1 (top), E2 (middle), and E3 (bottom). Each row compares ID and OOD performance over training. Strong OOD performance in the later training regime of high task diversity emerges in each experiment.}
 \caption{\textbf{Training dynamics of in-distribution and
@@ -2958,19 +2958,19 @@ persistent gap in explained variance.
 \centering
 \begin{subfigure}{\linewidth}
   \centering
-  \imgalt[width=0.7\linewidth]%
+  \imgalt[width=0.8\linewidth]%
     {chapters/figs/ch5/anova_major_vs_minor_coin.png}%
     {Two-panel line plot for experiment E1 showing ANOVA R-squared versus context position by layer. Left: major tasks with R-squared reaching 0.93 or above. Right: minor tasks with systematically lower R-squared in later layers.}
 \end{subfigure}
 \begin{subfigure}{\linewidth}
   \centering
-  \imgalt[width=0.7\linewidth]%
+  \imgalt[width=0.8\linewidth]%
     {chapters/figs/ch5/anova_major_vs_minor_linear.png}%
     {Two-panel line plot for experiment E2 showing ANOVA R-squared. Left: major tasks reach high R-squared. Right: minor tasks plateau at lower R-squared around 0.83.}
 \end{subfigure}
 \begin{subfigure}{\linewidth}
   \centering
-  \imgalt[width=0.7\linewidth]%
+  \imgalt[width=0.8\linewidth]%
     {chapters/figs/ch5/anova_major_vs_minor_latent.png}%
     {Two-panel line plot for experiment E3 showing ANOVA R-squared. Left: major tasks reach high R-squared. Right: minor tasks show larger gap, dropping to 0.74, consistent with slower variance decay.}
 \end{subfigure}
@@ -3288,7 +3288,7 @@ concentrate on the prompted task as demonstrations accumulate.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.65\textwidth]%
+\imgalt[width=0.9\textwidth]%
   {chapters/figs/ch5/real_llm_lambda_id_l20.png}%
   {Six-panel line plot showing mean affine coefficient beta versus shot position for Qwen2.5-7B at layer 20. Each panel corresponds to one ID task (columns), with one line per task k. The coefficient for the correct task rises sharply toward 1 as the number of demonstrations grows, while all other task coefficients remain near 0.}
 \caption{\textbf{Posterior alignment analog in Qwen2.5-7B (layer~20), ID
@@ -3332,7 +3332,7 @@ and the intervention again affects all three losses (e.g.\ layer~5 of
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/coin_ortho_intervene.png}%
@@ -3340,7 +3340,7 @@ and the intervention again affects all three losses (e.g.\ layer~5 of
   \caption*{(a) \texttt{E1} (Dice)}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/latent_ortho_intervene.png}%
@@ -3408,7 +3408,7 @@ Table~\ref{tab:ch5:interventions}.
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/coin_task_subspace.png}%
@@ -3416,7 +3416,7 @@ Table~\ref{tab:ch5:interventions}.
   \caption*{(a) \texttt{E1} (Dice)}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/latent_task_subspace.png}%
@@ -3669,7 +3669,7 @@ $\hat{\mV}_{\mathrm{opt}}$ and compare the resulting loss increases.
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/coin_ols_probe_r2.png}%
@@ -3677,7 +3677,7 @@ $\hat{\mV}_{\mathrm{opt}}$ and compare the resulting loss increases.
   \caption*{(a) \texttt{E1} (Dice)}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/latent_ols_probe_r2.png}%
@@ -3790,7 +3790,7 @@ content is well explained by these observable statistics.
 
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/coin_filtered_intervention.png}%
@@ -3798,7 +3798,7 @@ content is well explained by these observable statistics.
   \caption*{(a) \texttt{E1} (Dice)}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.42\linewidth}
+\begin{subfigure}[b]{0.46\linewidth}
   \centering
   \imgalt[width=\linewidth]%
     {chapters/figs/ch5/latent_filtered_intervention.png}%
@@ -3921,7 +3921,7 @@ $8$ bits gives $10100100_2 = \texttt{A4}$.
 
 \begin{figure}[h]
 \centering
-\imgalt[width=0.55\linewidth]%
+\imgalt[width=0.8\linewidth]%
   {chapters/figs/ch5/dyck_projection.png}%
   {Two-dimensional scatter plot of final-layer hidden states at Dyck prefix length 7. Thirty-five well-separated clusters appear, each labeled by its literal bracket prefix and colored by the number of unmatched left parentheses. Background shading shows the decision boundaries of the per-length MLP classifier.}
 \caption{\textbf{Hidden-state geometry for the planted Dyck language

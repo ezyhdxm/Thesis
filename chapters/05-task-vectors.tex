@@ -534,7 +534,7 @@ layers~\citep{hendel2023context}.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/averaging_r2_combined.png}%
   {Three heatmaps showing R-squared values of the interpolation model across context positions (x-axis) and layers (y-axis) for experiments E1, E2, and E3. Values are predominantly close to 1 (dark blue), with lower values appearing in late layers and early context positions.}
 \caption{\textbf{Finite-context interpolation approximately holds.}
@@ -563,7 +563,7 @@ an artifact of the simplex projection.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.75\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/beta_alpha_traj_c3_l9_t3_simplex.png}%
   {Three line plots comparing simplex-projected coefficients beta (markers with error bars) against ground-truth Bayesian posterior alpha (dashed lines with shaded bands) as context length increases, for experiments E1, E2, and E3. In all three panels, the projected coefficients closely track the posterior.}
 \caption{\textbf{Bayesian posterior alignment.}
@@ -595,7 +595,7 @@ representation through which the model interpolates between tasks.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.82\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/injection_simplex_combined.png}%
   {Three panels showing causal intervention results for experiments E1, E2, and E3. Each panel plots steered model outputs against theoretical mixture predictions on the task-vector simplex. Steered outputs closely match mixture targets, with KL divergence dropping from 0.11 to 0.03 in E1 and from 0.23 to 0.06 in E3.}
 \caption{\textbf{Causal intervention via the task-vector simplex.}
@@ -663,7 +663,7 @@ in \citet{raventos2023pretraining,lu2025asymptotic,park2025competition}.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/kl_transition_combined_logx.png}%
   {Three heatmaps showing log KL divergence ratio between two inference modes across training steps (x-axis, log scale) and task diversity K (y-axis). Blue indicates Bayesian task retrieval mode M1, red indicates extrapolative learning mode M2, white indicates no preference. A roughly diagonal boundary separates the two modes, shifting earlier with higher task diversity.}
 \caption{\textbf{Phase transition between two inference modes.}
@@ -717,7 +717,7 @@ differentiation~\citep{wang2024differentiation}.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/ood_r2_c4_l10_t4_logx.png}%
   {Three line plots showing projection R-squared of out-of-distribution hidden states onto the major task subspace as a function of training steps (log scale) for experiments E1, E2, and E3. Each plot shows multiple curves for different task diversity levels. At low diversity, R-squared remains high; at high diversity, R-squared drops toward zero, indicating near-orthogonality.}
 \caption{\textbf{Projection $R^2$ of out-of-distribution hidden states onto the
@@ -746,14 +746,14 @@ natural-language texts is beyond the scope of this chapter.
 
 \begin{figure}[t]
 \centering
-\begin{subfigure}{0.42\textwidth}
+\begin{subfigure}{0.45\textwidth}
   \centering
   \imgalt[width=\textwidth]%
     {chapters/figs/ch5/latent_traj_aligned.png}%
     {Simplex plot showing hidden-state trajectories for synthetic experiment E3 with three training tasks. In-distribution trajectories converge toward task vertices as context grows; out-of-distribution trajectories project near the simplex center with small R-squared.}
 \end{subfigure}
 \hfill
-\begin{subfigure}{0.42\textwidth}
+\begin{subfigure}{0.45\textwidth}
   \centering
   \imgalt[width=\textwidth]%
     {chapters/figs/ch5/real_llm_traj_l20.png}%
@@ -896,7 +896,7 @@ See Section~\ref{app:ch5:dyck} for experimental details.
 
 \begin{figure}[t]
 \centering
-\imgalt[width=0.78\linewidth]%
+\imgalt[width=0.9\linewidth]%
   {chapters/figs/ch5/dyck_combined.png}%
   {Two-panel figure for the planted Dyck language experiment E4. Left panel: line plot of residual variance ratio across layers 0--5 at each Dyck position, showing pronounced spikes at positions requiring long-range bracket matching. Right panel: 2D scatter plot of final-layer hidden states at Dyck prefix length 7, with 35 well-separated clusters labeled by hexadecimal prefix codes and colored by the number of unmatched left parentheses (1 through 7) using a viridis colorbar.}
 \caption{\textbf{Planted Dyck language (\texttt{E4}) exhibits long-context
