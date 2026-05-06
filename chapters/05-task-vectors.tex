@@ -615,7 +615,11 @@ tied to Bayesian retrieval among trained tasks.
 Trained transformers, however, do not always operate in this mode: at high task diversity they extrapolate to unseen tasks rather than retrieving memorized ones. 
 The question is then how a single trained model accommodates both modes at once. 
 %TODO: this next sentence feels a bit complicated. Do you mean to list the different things you find? I think it's worth explaining each of those things in its own sentence.
-We find a phase transition between the two modes governed by training-task diversity (Section~\ref{sec:ch5:two-mode-emergence}); a near-orthogonal decomposition of the hidden state into a task-retrieval subspace and an extrapolation subspace (Section~\ref{sec:ch5:ortho-geometry}); and causal interventions confirming that each subspace independently controls its corresponding mode (Section~\ref{sec:ch5:causal}).
+%HY: Split the single semicolon-separated sentence into three short, parallel sentences, one per finding (behavior / geometry / causation).
+We answer this question in three parts.
+Behaviorally, training-task diversity drives a phase transition between the two modes (Section~\ref{sec:ch5:two-mode-emergence}).
+Geometrically, the hidden state decomposes into a near-orthogonal pair of subspaces, one for task retrieval and one for extrapolation (Section~\ref{sec:ch5:ortho-geometry}).
+Causally, interventions on either subspace selectively control its associated mode while leaving the other intact (Section~\ref{sec:ch5:causal}).
 
 \subsection{Emergence of two inference modes}\label{sec:ch5:two-mode-emergence}
 
